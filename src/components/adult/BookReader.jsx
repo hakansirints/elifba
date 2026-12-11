@@ -385,10 +385,12 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
             speed={preferences.speed}
             completedStars={completedStars}
             theme={preferences.theme}
+            effects={effects}
             fullscreen={fullscreen}
             focus={focus}
             onLangChange={onLangChange}
             onThemeChange={theme => updatePreferences({ theme })}
+            onEffectsChange={onEffectsChange}
             onToggleFullscreen={toggleFullscreen}
             onToggleFocus={() => { setFocus(v => !v); setPanel(false); setSettings(false); }}
             onOpenGuide={() => setGuide(true)}
@@ -595,6 +597,18 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
             <span>{de ? 'Aktivitäten & Spiele anzeigen' : 'Etkinlikleri ve oyunları göster'}</span>
             <input type="checkbox" checked={preferences.activitiesEnabled === true} onChange={e => updatePreferences({ activitiesEnabled: e.target.checked })} />
           </label>
+          <label className="reader-activity-toggle">
+            <span>{de ? 'Klick- & Spielklänge' : 'Etkileşim sesleri'}</span>
+            <input
+              type="checkbox"
+              checked={effects}
+              onChange={e => {
+                const next = e.target.checked;
+                sfx.enabled = next;
+                onEffectsChange?.(next);
+              }}
+            />
+          </label>
           <fieldset><legend>{de ? 'Sprache' : 'Dil'}</legend><div className="reader-options"><button type="button" className="reader-lang-btn" onClick={() => onLangChange?.('tr')} aria-pressed={lang === 'tr'}><FlagTR /><span>Türkçe</span></button><button type="button" className="reader-lang-btn" onClick={() => onLangChange?.('de')} aria-pressed={lang === 'de'}><FlagDE /><span>Deutsch</span></button></div></fieldset>
         </div>}
       </div>
@@ -613,12 +627,17 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
         completedCount={completedStars}
         completedIds={reader.activityProgress?.completed || []}
         theme={preferences.theme}
+        effects={effects}
+        fullscreen={fullscreen}
         speed={preferences.speed}
         onChoose={activitiesEnabled => { updatePreferences({ activitiesEnabled }); setGardenOpen(false); }}
         onJumpPage={page => { updatePreferences({ activitiesEnabled: true }); setGardenOpen(false); go(page); }}
         onLaunchGame={launchGameFromHub}
         onThemeChange={theme => updatePreferences({ theme })}
         onLangChange={onLangChange}
+        onEffectsChange={onEffectsChange}
+        onToggleFullscreen={toggleFullscreen}
+        onOpenGuide={() => setGuide(true)}
       />
     )}
     {gardenOpen && preferences.activitiesEnabled !== null && (
@@ -629,6 +648,8 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
         completedCount={completedStars}
         completedIds={reader.activityProgress?.completed || []}
         theme={preferences.theme}
+        effects={effects}
+        fullscreen={fullscreen}
         speed={preferences.speed}
         isWelcome={false}
         onClose={() => setGardenOpen(false)}
@@ -636,6 +657,9 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
         onLaunchGame={launchGameFromHub}
         onThemeChange={theme => updatePreferences({ theme })}
         onLangChange={onLangChange}
+        onEffectsChange={onEffectsChange}
+        onToggleFullscreen={toggleFullscreen}
+        onOpenGuide={() => setGuide(true)}
       />
     )}
     {activitiesOpen&&(hasActivities||activitiesPage!==null)&&<ActivityDrawer pages={activityPages.length?activityPages:[activitiesPage]} initialSession={activitiesSession} initialPage={activitiesPage} lang={lang} speed={preferences.speed} progress={reader.activityProgress||{completed:[],attempts:[]}} effects={effects} onEffectsChange={onEffectsChange} onFinish={(p,id,result)=>onReaderChange({activityProgress:finishActivity(reader.activityProgress,p,id,result)})} onClose={closeActivities}/>}
@@ -656,30 +680,17 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
             speed={preferences.speed}
             backLabel={de ? 'Zurück' : 'Geri'}
             headerActions={(
-              <>
-                <button
-                  className="activity-btn"
-                  aria-label={effects ? (de ? 'Spielklänge ausschalten' : 'Etkinlik seslerini kapat') : (de ? 'Spielklänge einschalten' : 'Etkinlik seslerini aç')}
-                  aria-pressed={effects}
-                  onClick={() => {
-                    sfx.enabled = !effects;
-                    onEffectsChange?.(!effects);
-                  }}
-                >
-                  {effects ? <Volume2 size={18} /> : <VolumeX size={18} />}
-                </button>
-                <button
-                  className="activity-btn"
-                  onClick={() => {
-                    stopCurrentAudio();
-                    setSquirrelGameOpen(false);
-                  }}
-                  aria-label={de ? 'Spiel schließen' : 'Oyunu kapat'}
-                >
-                  <X size={18} />
-                  <span className="activity-close-label">{de ? 'Schließen' : 'Kapat'}</span>
-                </button>
-              </>
+              <button
+                className="activity-btn"
+                onClick={() => {
+                  stopCurrentAudio();
+                  setSquirrelGameOpen(false);
+                }}
+                aria-label={de ? 'Spiel schließen' : 'Oyunu kapat'}
+              >
+                <X size={18} />
+                <span className="activity-close-label">{de ? 'Schließen' : 'Kapat'}</span>
+              </button>
             )}
             onBack={() => {
               stopCurrentAudio();
@@ -711,17 +722,6 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
             </div>
           </div>
           <div className="activity-header-actions">
-            <button
-              className="activity-btn"
-              aria-label={effects ? (de ? 'Spielklänge ausschalten' : 'Etkinlik seslerini kapat') : (de ? 'Spielklänge einschalten' : 'Etkinlik seslerini aç')}
-              aria-pressed={effects}
-              onClick={() => {
-                sfx.enabled = !effects;
-                onEffectsChange?.(!effects);
-              }}
-            >
-              {effects ? <Volume2 size={19} /> : <VolumeX size={19} />}
-            </button>
             <button
               className="activity-btn"
               onClick={() => {
@@ -767,17 +767,6 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
             </div>
           </div>
           <div className="activity-header-actions">
-            <button
-              className="activity-btn"
-              aria-label={effects ? (de ? 'Spielklänge ausschalten' : 'Etkinlik seslerini kapat') : (de ? 'Spielklänge einschalten' : 'Etkinlik seslerini aç')}
-              aria-pressed={effects}
-              onClick={() => {
-                sfx.enabled = !effects;
-                onEffectsChange?.(!effects);
-              }}
-            >
-              {effects ? <Volume2 size={19} /> : <VolumeX size={19} />}
-            </button>
             <button
               className="activity-btn"
               onClick={() => {

@@ -13,8 +13,7 @@ import {
 import ReaderDialog from './ReaderDialog';
 import ElifbaMark from '../common/ElifbaMark';
 import RafiMascot from '../common/RafiMascot';
-import ThemePicker from '../common/ThemePicker';
-import { FlagTR, FlagDE } from '../common/CountryFlags';
+import SiteSettingsMenu from '../common/SiteSettingsMenu';
 import { SectionIcon, ActivityIcon } from '../common/GardenIcons';
 import { LETTERS, letterName } from '../../data/alphabetData';
 import { SECTIONS_DATA } from '../../data/curriculumData';
@@ -166,6 +165,8 @@ export default function GardenHub({
   completedCount = 0,
   completedIds = [],
   theme = 'aqua',
+  effects = true,
+  fullscreen = false,
   speed = 1,
   isWelcome = false,
   onChoose,
@@ -174,6 +175,9 @@ export default function GardenHub({
   onLaunchGame,
   onThemeChange,
   onLangChange,
+  onEffectsChange,
+  onToggleFullscreen,
+  onOpenGuide,
 }) {
   const de = lang === 'de';
   const topicsPanelRef = useRef(null);
@@ -241,21 +245,17 @@ export default function GardenHub({
               <span>{completedCount} {de ? 'Sterne' : 'Yıldız'}</span>
             </span>
 
-            {onLangChange && (
-              <button
-                type="button"
-                className="garden-flag-btn"
-                onClick={() => onLangChange(de ? 'tr' : 'de')}
-                aria-label={de ? 'Sprache: Deutsch (zu Türkisch wechseln)' : 'Dil: Türkçe (Almancaya geç)'}
-                title={de ? 'Deutsch · Türkçeye geç' : 'Türkçe · Auf Deutsch wechseln'}
-              >
-                {de ? <FlagDE circle size={24} /> : <FlagTR circle size={24} />}
-              </button>
-            )}
-
-            {onThemeChange && (
-              <ThemePicker theme={theme} onChange={onThemeChange} lang={lang} />
-            )}
+            <SiteSettingsMenu
+              lang={lang}
+              theme={theme}
+              effects={effects}
+              fullscreen={fullscreen}
+              onLangChange={onLangChange}
+              onThemeChange={onThemeChange}
+              onEffectsChange={onEffectsChange}
+              onToggleFullscreen={onToggleFullscreen}
+              onOpenGuide={onOpenGuide}
+            />
 
             {!isWelcome && onClose && (
               <button

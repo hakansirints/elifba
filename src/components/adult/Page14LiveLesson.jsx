@@ -1,23 +1,16 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
-  CircleHelp,
   Copy,
-  Focus,
   Home,
   Info,
-  Maximize2,
-  Minimize2,
-  Moon,
-  Settings,
   Star,
-  Sun,
   Volume2,
   X,
 } from 'lucide-react';
 import { LETTERS, letterName } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
-import { FlagDE, FlagTR } from '../common/CountryFlags.jsx';
+import SiteSettingsMenu from '../common/SiteSettingsMenu.jsx';
 import '../../styles/page14-live.css';
 
 const SIZE_MIN = 26;
@@ -52,10 +45,12 @@ export default function Page14LiveLesson({
   speed = 1,
   completedStars = 0,
   theme = 'aqua',
+  effects = true,
   fullscreen = false,
   focus = false,
   onLangChange,
   onThemeChange,
+  onEffectsChange,
   onToggleFullscreen,
   onToggleFocus,
   onOpenGuide,
@@ -69,9 +64,7 @@ export default function Page14LiveLesson({
   const [selectedId, setSelectedId] = useState(1);
   const [filterKind, setFilterKind] = useState(null); // null | 'thick' | 'lisp' | 'variable'
   const [arSize, setArSize] = useState(() => loadTileSize());
-  const [menuOpen, setMenuOpen] = useState(false);
   const [infoLetter, setInfoLetter] = useState(null);
-  const menuWrapRef = useRef(null);
 
   useEffect(() => {
     if (!infoLetter) return undefined;
@@ -81,24 +74,6 @@ export default function Page14LiveLesson({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [infoLetter]);
-
-  useEffect(() => {
-    if (!menuOpen) return undefined;
-    const onPointerDown = (e) => {
-      if (menuWrapRef.current && !menuWrapRef.current.contains(e.target)) {
-        setMenuOpen(false);
-      }
-    };
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setMenuOpen(false);
-    };
-    window.addEventListener('pointerdown', onPointerDown);
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [menuOpen]);
 
   const selected = LETTERS.find(l => l.id === selectedId) || LETTERS[0];
 
@@ -218,123 +193,19 @@ export default function Page14LiveLesson({
               </button>
             )}
 
-            <div className="p14-settings-wrap" ref={menuWrapRef}>
-              <button
-                type="button"
-                className="p14-settings-btn"
-                aria-expanded={menuOpen}
-                aria-haspopup="menu"
-                aria-label={de ? 'Einstellungen' : 'Ayarlar'}
-                title={de ? 'Einstellungen' : 'Ayarlar'}
-                onClick={() => setMenuOpen(v => !v)}
-              >
-                <Settings size={16} aria-hidden="true" />
-                <span>{de ? 'Menü' : 'Ayarlar'}</span>
-              </button>
-
-              {menuOpen && (
-                <div className="p14-settings-popover" role="menu" aria-label={de ? 'Einstellungen' : 'Ayarlar menüsü'}>
-                  {onLangChange && (
-                    <div className="p14-pop-section">
-                      <span className="p14-pop-label">{de ? 'Sprache' : 'Dil'}</span>
-                      <div className="p14-pop-row">
-                        <button
-                          type="button"
-                          className={`p14-pop-chip ${lang === 'tr' ? 'is-active' : ''}`}
-                          aria-pressed={lang === 'tr'}
-                          onClick={() => onLangChange('tr')}
-                        >
-                          <FlagTR circle size={16} />
-                          <span>Türkçe</span>
-                        </button>
-                        <button
-                          type="button"
-                          className={`p14-pop-chip ${lang === 'de' ? 'is-active' : ''}`}
-                          aria-pressed={lang === 'de'}
-                          onClick={() => onLangChange('de')}
-                        >
-                          <FlagDE circle size={16} />
-                          <span>Deutsch</span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {onThemeChange && (
-                    <div className="p14-pop-section">
-                      <span className="p14-pop-label">{de ? 'Design' : 'Tema'}</span>
-                      <div className="p14-pop-row">
-                        <button
-                          type="button"
-                          className={`p14-pop-chip ${theme !== 'dark' ? 'is-active' : ''}`}
-                          aria-pressed={theme !== 'dark'}
-                          onClick={() => onThemeChange('aqua')}
-                        >
-                          <Sun size={15} aria-hidden="true" />
-                          <span>{de ? 'Tag' : 'Gündüz'}</span>
-                        </button>
-                        <button
-                          type="button"
-                          className={`p14-pop-chip ${theme === 'dark' ? 'is-active' : ''}`}
-                          aria-pressed={theme === 'dark'}
-                          onClick={() => onThemeChange('dark')}
-                        >
-                          <Moon size={15} aria-hidden="true" />
-                          <span>{de ? 'Nacht' : 'Gece'}</span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="p14-pop-divider" />
-
-                  {onToggleFullscreen && (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="p14-pop-item"
-                      onClick={() => {
-                        onToggleFullscreen();
-                        setMenuOpen(false);
-                      }}
-                    >
-                      {fullscreen ? <Minimize2 size={16} aria-hidden="true" /> : <Maximize2 size={16} aria-hidden="true" />}
-                      <span>{fullscreen ? (de ? 'Vollbild verlassen' : 'Tam Ekrandan Çık') : (de ? 'Vollbild' : 'Tam Ekran')}</span>
-                    </button>
-                  )}
-
-                  {onToggleFocus && (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className={`p14-pop-item ${focus ? 'is-active' : ''}`}
-                      onClick={() => {
-                        onToggleFocus();
-                        setMenuOpen(false);
-                      }}
-                    >
-                      <Focus size={16} aria-hidden="true" />
-                      <span>{focus ? (de ? 'Fokus beenden' : 'Odak Modundan Çık') : (de ? 'Fokusmodus' : 'Odak Modu')}</span>
-                    </button>
-                  )}
-
-                  {onOpenGuide && (
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="p14-pop-item"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onOpenGuide();
-                      }}
-                    >
-                      <CircleHelp size={16} aria-hidden="true" />
-                      <span>{de ? 'Hilfe & Anleitung' : 'Yardım & Kılavuz'}</span>
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+            <SiteSettingsMenu
+              lang={lang}
+              theme={theme}
+              effects={effects}
+              fullscreen={fullscreen}
+              focus={focus}
+              onLangChange={onLangChange}
+              onThemeChange={onThemeChange}
+              onEffectsChange={onEffectsChange}
+              onToggleFullscreen={onToggleFullscreen}
+              onToggleFocus={onToggleFocus}
+              onOpenGuide={onOpenGuide}
+            />
           </div>
         </header>
 

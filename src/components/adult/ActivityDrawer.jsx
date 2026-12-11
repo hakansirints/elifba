@@ -241,24 +241,14 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
   const resolvedTarget = typeof targetId === 'number' ? targetId : LETTERS[Math.floor(Math.random() * LETTERS.length)].id;
   const hasOwnUnifiedHeader = active && (session === 'makhraj' || session === 'squirrel');
   const modalActions = (
-    <>
-      <button
-        className="activity-btn"
-        aria-label={effects ? (de ? 'Spielklänge ausschalten' : 'Etkinlik seslerini kapat') : (de ? 'Spielklänge einschalten' : 'Etkinlik seslerini aç')}
-        aria-pressed={effects}
-        onClick={() => { sfx.enabled = !effects; onEffectsChange?.(!effects); }}
-      >
-        {effects ? <Volume2 size={18} /> : <VolumeX size={18} />}
-      </button>
-      <button
-        className="activity-btn"
-        onClick={onClose}
-        aria-label={de ? 'Aktivitäten schließen' : 'Kapat'}
-      >
-        <X size={18} />
-        <span className="activity-close-label">{de ? 'Schließen' : 'Kapat'}</span>
-      </button>
-    </>
+    <button
+      className="activity-btn"
+      onClick={onClose}
+      aria-label={de ? 'Aktivitäten schließen' : 'Kapat'}
+    >
+      <X size={18} />
+      <span className="activity-close-label">{de ? 'Schließen' : 'Kapat'}</span>
+    </button>
   );
   return <ReaderDialog labelledBy="activity-drawer-title" onClose={onClose} className="activity-drawer-backdrop">
     {hasOwnUnifiedHeader ? (

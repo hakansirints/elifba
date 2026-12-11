@@ -8,12 +8,17 @@ export default function ReaderWelcome({
   completedCount = 0,
   completedIds = [],
   theme = 'aqua',
+  effects = true,
+  fullscreen = false,
   speed = 1,
   onChoose,
   onJumpPage,
   onLaunchGame,
   onThemeChange,
   onLangChange,
+  onEffectsChange,
+  onToggleFullscreen,
+  onOpenGuide,
 }) {
   return (
     <GardenHub
@@ -23,6 +28,8 @@ export default function ReaderWelcome({
       completedCount={completedCount}
       completedIds={completedIds}
       theme={theme}
+      effects={effects}
+      fullscreen={fullscreen}
       speed={speed}
       isWelcome
       onChoose={onChoose}
@@ -36,6 +43,9 @@ export default function ReaderWelcome({
       }}
       onThemeChange={onThemeChange}
       onLangChange={onLangChange}
+      onEffectsChange={onEffectsChange}
+      onToggleFullscreen={onToggleFullscreen}
+      onOpenGuide={onOpenGuide}
     />
   );
 }
