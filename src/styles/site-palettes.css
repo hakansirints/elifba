@@ -1,39 +1,60 @@
-/* Three retained color modes, independent of the glass effect. */
+/* Konsept 1 — Güneşli Bahçe (Playful Storybook & Tactile Joy)
+   Two harmonized color modes: Güneşli Bahçe (aqua default) & Gece Bahçesi (dark). */
 :root {
-  --site-bg:#fdfbf7;
-  --site-ink:#123e37;
-  --site-muted:#45635b;
-  --site-surface:rgba(237,250,245,.76);
-  --site-tint:#d7eee4;
-  --site-line:rgba(44,113,94,.24);
-  --site-edge:rgba(255,255,255,.8);
-  --site-shadow:rgba(16,65,50,.13);
-  --site-accent:#14654f;
-  --site-thick:#a91f36;
-  color-scheme:light;
+  --site-bg: #fffbf0;
+  --site-bg-stage: #fbf4e2;
+  --site-ink: #14533c;
+  --site-muted: #506f62;
+  --site-surface: #ffffff;
+  --site-tint: #e6f7f1;
+  --site-line: #efe2c2;
+  --site-edge: #e9dab6;
+  --site-shadow: rgba(94, 66, 15, 0.12);
+  --site-accent: #16805c;
+  --site-accent-dark: #0e5a40;
+  --site-gold: #f5a623;
+  --site-gold-dark: #c27808;
+  --site-gold-soft: #fef3c7;
+  --site-gold-ink: #422006;
+  --site-coral: #f26457;
+  --site-coral-dark: #c23d31;
+  --site-coral-soft: #fff1f0;
+  --site-sky: #0ea5e9;
+  --site-sky-dark: #0284c7;
+  --site-sky-soft: #ebf7ff;
+  --site-plum: #9333ea;
+  --site-plum-soft: #fceeff;
+  --site-thick: #b42336;
+  --font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-arabic: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
+  color-scheme: light;
 }
-:root[data-theme="sepia"] {
-  --site-bg:#f4ecd8;
-  --site-ink:#4e3613;
-  --site-muted:#71583c;
-  --site-surface:rgba(255,247,226,.8);
-  --site-tint:#eaddbe;
-  --site-line:rgba(139,102,40,.28);
-  --site-edge:rgba(255,253,235,.85);
-  --site-shadow:rgba(88,56,16,.14);
-  --site-accent:#795019;
-  --site-thick:#9c2633;
-}
+
 :root[data-theme="dark"] {
-  --site-bg:#141617;
-  --site-ink:#d4be98;
-  --site-muted:#a89984;
-  --site-surface:rgba(29,32,33,.88);
-  --site-tint:#282828;
-  --site-line:rgba(212,190,152,.16);
-  --site-edge:rgba(212,190,152,.22);
-  --site-shadow:rgba(0,0,0,.5);
-  --site-accent:#e78a4e;
-  --site-thick:#ea6962;
-  color-scheme:dark;
+  --site-bg: #111e1a;
+  --site-bg-stage: #0d1815;
+  --site-ink: #f3e8d2;
+  --site-muted: #a9bfb5;
+  --site-surface: #1a2d27;
+  --site-tint: #233d35;
+  --site-line: rgba(243, 232, 210, 0.16);
+  --site-edge: rgba(245, 196, 81, 0.24);
+  --site-shadow: rgba(0, 0, 0, 0.48);
+  --site-accent: #22a87b;
+  --site-accent-dark: #147555;
+  --site-gold: #f5a623;
+  --site-gold-dark: #b97507;
+  --site-gold-soft: rgba(245, 166, 35, 0.2);
+  --site-gold-ink: #2b1502;
+  --site-coral: #f26457;
+  --site-coral-dark: #b93b30;
+  --site-coral-soft: rgba(242, 100, 87, 0.2);
+  --site-sky: #38bdf8;
+  --site-sky-dark: #0284c7;
+  --site-sky-soft: rgba(56, 189, 248, 0.18);
+  --site-plum: #c084fc;
+  --site-plum-soft: rgba(192, 132, 252, 0.18);
+  --site-thick: #f87171;
+  color-scheme: dark;
 }

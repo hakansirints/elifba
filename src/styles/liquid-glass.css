@@ -1,0 +1,528 @@
+/* ==========================================================================
+   APPLE LIQUID GLASS × GÜNEŞLİ BAHÇE
+   Preserves the exact Güneşli Bahçe palette (#FFFBF0, #16805C, #F5A623,
+   #F26457, #0EA5E9, #9333EA) while elevating every surface into translucent
+   frosted Liquid Glass with specular rims, soft color refraction, and depth.
+   ========================================================================== */
+
+:root {
+  --lg-surface: rgba(255, 255, 255, 0.56);
+  --lg-surface-card: rgba(255, 255, 255, 0.68);
+  --lg-surface-strong: rgba(255, 253, 247, 0.78);
+  --lg-rim: rgba(255, 255, 255, 0.9);
+  --lg-rim-soft: rgba(255, 255, 255, 0.72);
+  --lg-inner-top: rgba(255, 255, 255, 0.92);
+  --lg-inner-bottom: rgba(20, 83, 60, 0.09);
+  --lg-shadow: rgba(20, 83, 60, 0.13);
+  --lg-blur: blur(24px) saturate(185%) brightness(1.02);
+  --lg-blur-soft: blur(16px) saturate(170%);
+}
+
+:root[data-theme="dark"] {
+  --lg-surface: rgba(22, 42, 35, 0.62);
+  --lg-surface-card: rgba(28, 52, 44, 0.68);
+  --lg-surface-strong: rgba(19, 36, 30, 0.82);
+  --lg-rim: rgba(255, 246, 224, 0.24);
+  --lg-rim-soft: rgba(255, 246, 224, 0.15);
+  --lg-inner-top: rgba(255, 248, 232, 0.2);
+  --lg-inner-bottom: rgba(0, 0, 0, 0.35);
+  --lg-shadow: rgba(0, 0, 0, 0.48);
+  --lg-blur: blur(26px) saturate(175%);
+  --lg-blur-soft: blur(18px) saturate(160%);
+}
+
+/* ==========================================================================
+   1. LUMINOUS AMBIENT BACKDROP (Refracts softly through Liquid Glass)
+   ========================================================================== */
+.section-book .book-reader {
+  background:
+    radial-gradient(640px circle at 10% 8%, rgba(52, 211, 153, 0.24), transparent 62%),
+    radial-gradient(580px circle at 90% 10%, rgba(245, 166, 35, 0.22), transparent 60%),
+    radial-gradient(620px circle at 24% 92%, rgba(56, 189, 248, 0.18), transparent 62%),
+    radial-gradient(560px circle at 84% 88%, rgba(192, 132, 252, 0.16), transparent 60%),
+    linear-gradient(135deg, #fff9e8 0%, #ecfbf4 50%, #fff5dc 100%);
+}
+
+.section-book .book-reader.reader-theme-dark {
+  background:
+    radial-gradient(640px circle at 12% 10%, rgba(34, 168, 123, 0.24), transparent 60%),
+    radial-gradient(560px circle at 88% 12%, rgba(245, 166, 35, 0.16), transparent 58%),
+    radial-gradient(580px circle at 22% 90%, rgba(56, 189, 248, 0.14), transparent 60%),
+    radial-gradient(520px circle at 86% 86%, rgba(192, 132, 252, 0.14), transparent 58%),
+    linear-gradient(135deg, #0c1713 0%, #11221c 50%, #0e1a16 100%);
+}
+
+/* ==========================================================================
+   2. BOOK READER LIQUID GLASS CHROME (Top Pills, Arrows, Dock, Side Rail)
+   ========================================================================== */
+.book-reader .reader-glass,
+.book-reader .reader-home,
+.book-reader .reader-guide-trigger,
+.book-reader .reader-focus-toggle,
+.book-reader .theme-toggle {
+  background:
+    radial-gradient(ellipse at var(--glass-light-x, 28%) 0%, rgba(255, 255, 255, 0.65), transparent 68%),
+    var(--lg-surface);
+  border: 1.5px solid var(--lg-rim);
+  box-shadow:
+    inset 0 1.5px 1px var(--lg-inner-top),
+    inset 0 -1.5px 3px var(--lg-inner-bottom),
+    0 10px 28px var(--lg-shadow);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+}
+
+.book-reader.reader-theme-dark .reader-glass,
+.book-reader.reader-theme-dark .reader-home,
+.book-reader.reader-theme-dark .reader-guide-trigger,
+.book-reader.reader-theme-dark .reader-focus-toggle,
+.book-reader.reader-theme-dark .theme-toggle {
+  background:
+    radial-gradient(ellipse at var(--glass-light-x, 28%) 0%, rgba(255, 248, 232, 0.12), transparent 68%),
+    var(--lg-surface);
+}
+
+.book-reader .reader-chapter-pill,
+.book-reader .reader-star-pill {
+  background: rgba(254, 243, 199, 0.66) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1.5px 3px rgba(180, 105, 14, 0.14),
+    0 8px 22px rgba(180, 105, 14, 0.14) !important;
+  backdrop-filter: var(--lg-blur-soft);
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+}
+
+.book-reader.reader-theme-dark .reader-chapter-pill,
+.book-reader.reader-theme-dark .reader-star-pill {
+  background: rgba(245, 166, 35, 0.24) !important;
+  border-color: rgba(253, 230, 138, 0.35) !important;
+}
+
+.book-reader .reader-lang-pill {
+  background: rgba(22, 128, 92, 0.84) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    0 8px 20px rgba(14, 90, 64, 0.24) !important;
+  backdrop-filter: var(--lg-blur-soft);
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+}
+
+.book-reader .reader-edge {
+  background: var(--lg-surface-card);
+  border: 1.5px solid var(--lg-rim);
+  box-shadow:
+    inset 0 1.5px 1px var(--lg-inner-top),
+    inset 0 -1.5px 3px var(--lg-inner-bottom),
+    0 10px 26px var(--lg-shadow);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+}
+
+.book-reader .reader-edge:hover:not(:disabled) {
+  background: rgba(230, 247, 241, 0.78);
+  border-color: rgba(255, 255, 255, 0.98);
+  transform: translateY(-2px) scale(1.04);
+}
+
+.book-reader.reader-theme-dark .reader-edge:hover:not(:disabled) {
+  background: rgba(34, 168, 123, 0.32);
+}
+
+.book-reader .reader-dock {
+  border-radius: 999px;
+  padding: 7px 14px;
+  background:
+    radial-gradient(ellipse at var(--glass-light-x, 50%) 0%, rgba(255, 255, 255, 0.72), transparent 68%),
+    var(--lg-surface);
+  border: 1.5px solid var(--lg-rim);
+  box-shadow:
+    inset 0 1.5px 1px var(--lg-inner-top),
+    inset 0 -2px 4px var(--lg-inner-bottom),
+    0 16px 38px var(--lg-shadow);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+}
+
+.book-reader.reader-theme-dark .reader-dock {
+  background:
+    radial-gradient(ellipse at var(--glass-light-x, 50%) 0%, rgba(255, 248, 232, 0.14), transparent 68%),
+    var(--lg-surface);
+}
+
+.book-reader .reader-panel-trigger {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.52);
+  border: 1.5px solid var(--lg-rim-soft);
+}
+
+.book-reader.reader-theme-dark .reader-panel-trigger {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.book-reader .reader-learn-play-btn.is-active,
+.book-reader .reader-learn-play-btn.is-shimmering {
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(251, 184, 56, 0.94) 0%, rgba(245, 166, 35, 0.9) 100%) !important;
+  border: 1.5px solid rgba(255, 248, 220, 0.9) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.75),
+    inset 0 -2px 4px rgba(161, 98, 7, 0.28),
+    0 8px 22px rgba(217, 130, 11, 0.34) !important;
+  backdrop-filter: var(--lg-blur-soft);
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+}
+
+/* Floating Page 14/15 Side Rail in Liquid Glass */
+.page14-controls-glass {
+  background: var(--lg-surface);
+  border: 1.5px solid var(--lg-rim);
+  box-shadow:
+    inset 0 1.5px 1px var(--lg-inner-top),
+    inset 0 -2px 4px var(--lg-inner-bottom),
+    0 14px 32px var(--lg-shadow);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+}
+
+/* ==========================================================================
+   3. ELİF-BA BAHÇESİ HOME HUB — APPLE LIQUID GLASS
+   ========================================================================== */
+.garden-hub-backdrop {
+  background: rgba(14, 46, 35, 0.36);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.garden-hub-backdrop .reader-dialog {
+  background:
+    radial-gradient(520px circle at 8% 8%, rgba(52, 211, 153, 0.25), transparent 62%),
+    radial-gradient(500px circle at 92% 6%, rgba(245, 166, 35, 0.23), transparent 60%),
+    radial-gradient(540px circle at 32% 94%, rgba(56, 189, 248, 0.19), transparent 62%),
+    radial-gradient(460px circle at 88% 92%, rgba(192, 132, 252, 0.17), transparent 60%),
+    linear-gradient(135deg, rgba(255, 251, 240, 0.92) 0%, rgba(236, 251, 244, 0.92) 50%, rgba(255, 247, 224, 0.92) 100%);
+  border: 2px solid var(--lg-rim);
+  border-radius: 32px;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.95),
+    0 28px 72px rgba(14, 52, 38, 0.28);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+}
+
+.reader-theme-dark .garden-hub-backdrop .reader-dialog {
+  background:
+    radial-gradient(520px circle at 10% 8%, rgba(34, 168, 123, 0.26), transparent 60%),
+    radial-gradient(480px circle at 90% 8%, rgba(245, 166, 35, 0.18), transparent 58%),
+    radial-gradient(500px circle at 30% 94%, rgba(56, 189, 248, 0.16), transparent 60%),
+    linear-gradient(135deg, rgba(16, 31, 26, 0.92) 0%, rgba(20, 38, 32, 0.92) 100%);
+  border-color: var(--lg-rim);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 248, 232, 0.18),
+    0 28px 72px rgba(0, 0, 0, 0.6);
+}
+
+/* Floating Glass Top Nav Pill */
+.garden-hub-nav {
+  border-radius: 999px;
+  background: var(--lg-surface);
+  border: 1.5px solid var(--lg-rim);
+  box-shadow:
+    inset 0 1.5px 1px var(--lg-inner-top),
+    inset 0 -1.5px 3px var(--lg-inner-bottom),
+    0 10px 26px var(--lg-shadow);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+}
+
+.garden-stat-star {
+  background: rgba(254, 243, 199, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 12px rgba(180, 105, 14, 0.12);
+}
+
+.garden-pill-mint,
+.garden-icon-btn {
+  background: var(--lg-surface-card);
+  border: 1.5px solid var(--lg-rim);
+  box-shadow: inset 0 1px 1px var(--lg-inner-top), 0 4px 12px var(--lg-shadow);
+}
+
+/* Translucent Emerald Liquid Glass Hero Banner */
+.garden-hero {
+  border-radius: 28px;
+  background: linear-gradient(135deg, rgba(22, 128, 92, 0.86) 0%, rgba(29, 154, 111, 0.78) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 5px rgba(8, 56, 39, 0.25),
+    0 16px 36px rgba(14, 90, 64, 0.22);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+}
+
+.garden-hero-mascot {
+  background: rgba(255, 255, 255, 0.82);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    0 10px 24px rgba(10, 48, 34, 0.18);
+  backdrop-filter: var(--lg-blur-soft);
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+}
+
+.garden-btn {
+  border-radius: 999px;
+}
+
+.garden-btn-gold {
+  background: linear-gradient(180deg, rgba(251, 184, 56, 0.95) 0%, rgba(245, 166, 35, 0.92) 100%);
+  border: 1.5px solid rgba(255, 248, 220, 0.9);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 4px rgba(161, 98, 7, 0.25),
+    0 8px 20px rgba(120, 68, 4, 0.22);
+}
+
+.garden-btn-emerald-outline {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1.5px solid rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  backdrop-filter: var(--lg-blur-soft);
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+}
+
+.garden-daily-card {
+  background: rgba(255, 255, 255, 0.74);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    0 10px 24px rgba(10, 48, 34, 0.16);
+  backdrop-filter: var(--lg-blur-soft);
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+}
+
+/* Main Translucent Glass Panels */
+.garden-panel {
+  border-radius: 26px;
+  background: var(--lg-surface);
+  border: 1.5px solid var(--lg-rim);
+  box-shadow:
+    inset 0 1.5px 1px var(--lg-inner-top),
+    inset 0 -2px 4px var(--lg-inner-bottom),
+    0 14px 32px var(--lg-shadow);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+}
+
+.garden-progress-chip {
+  background: rgba(220, 252, 231, 0.75);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+.reader-theme-dark .garden-progress-chip {
+  background: rgba(34, 168, 123, 0.26);
+  border-color: rgba(255, 246, 224, 0.2);
+}
+
+/* Tinted Frosted Glass Section Cards (4 Ana Bölümler) */
+.garden-chapter-card {
+  border-radius: 20px;
+  border: 1.5px solid var(--lg-rim);
+  box-shadow:
+    inset 0 1.5px 1px var(--lg-inner-top),
+    inset 0 -1.5px 3px var(--lg-inner-bottom),
+    0 8px 20px rgba(20, 83, 60, 0.08);
+  backdrop-filter: var(--lg-blur-soft);
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+}
+
+.garden-chapter-card.accent-emerald { background: rgba(220, 252, 231, 0.56); }
+.garden-chapter-card.accent-gold    { background: rgba(254, 243, 199, 0.58); }
+.garden-chapter-card.accent-sky     { background: rgba(224, 242, 254, 0.58); }
+.garden-chapter-card.accent-plum    { background: rgba(243, 232, 255, 0.58); }
+
+.reader-theme-dark .garden-chapter-card.accent-emerald { background: rgba(22, 128, 92, 0.28); }
+.reader-theme-dark .garden-chapter-card.accent-gold    { background: rgba(245, 166, 35, 0.22); }
+.reader-theme-dark .garden-chapter-card.accent-sky     { background: rgba(14, 165, 233, 0.22); }
+.reader-theme-dark .garden-chapter-card.accent-plum    { background: rgba(147, 51, 234, 0.22); }
+
+.garden-chapter-card.is-active {
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    0 0 0 2px rgba(22, 128, 92, 0.28),
+    0 12px 26px rgba(20, 83, 60, 0.14);
+}
+
+.garden-chapter-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.98);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.95),
+    0 14px 28px rgba(20, 83, 60, 0.14);
+}
+
+.garden-chapter-pages {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.reader-theme-dark .garden-chapter-pages {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Liquid Glass Segmented Tab Switcher */
+.garden-quick-tabs {
+  border-radius: 999px;
+  padding: 4px;
+  background: rgba(255, 255, 255, 0.52);
+  border: 1.5px solid var(--lg-rim);
+  box-shadow: inset 0 1px 2px rgba(20, 83, 60, 0.08);
+  backdrop-filter: var(--lg-blur-soft);
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+}
+
+.reader-theme-dark .garden-quick-tabs {
+  background: rgba(10, 22, 18, 0.55);
+}
+
+.garden-quick-tab {
+  border-radius: 999px;
+}
+
+.book-reader .garden-quick-tab.is-active,
+.book-reader .garden-quick-tab[aria-selected="true"] {
+  background: linear-gradient(180deg, rgba(28, 152, 109, 0.92) 0%, rgba(22, 128, 92, 0.9) 100%) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    0 6px 16px rgba(14, 90, 64, 0.24) !important;
+}
+
+/* Liquid Glass Scrollable Rows (Activities & Surahs) */
+.garden-game-tile,
+.garden-surah-row {
+  background: var(--lg-surface-card);
+  border: 1.5px solid var(--lg-rim);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 1px var(--lg-inner-top),
+    0 4px 12px rgba(20, 83, 60, 0.07);
+  backdrop-filter: var(--lg-blur-soft);
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+}
+
+.garden-game-tile:hover,
+.garden-surah-row:hover {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(255, 255, 255, 0.98);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    0 8px 18px rgba(20, 83, 60, 0.12);
+}
+
+.reader-theme-dark .garden-game-tile:hover,
+.reader-theme-dark .garden-surah-row:hover {
+  background: rgba(34, 62, 52, 0.85);
+}
+
+.garden-page-chip {
+  background: rgba(230, 247, 241, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  color: var(--site-accent);
+}
+
+.reader-theme-dark .garden-page-chip {
+  background: rgba(34, 168, 123, 0.24);
+  border-color: rgba(255, 246, 224, 0.18);
+  color: #a7f3d0;
+}
+
+/* Frosted Liquid Glass Scrollbar */
+.garden-scroll-list::-webkit-scrollbar-track,
+.reader-sidebar-content::-webkit-scrollbar-track,
+.activity-drawer-body::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.82);
+}
+
+.garden-scroll-list::-webkit-scrollbar-thumb,
+.reader-sidebar-content::-webkit-scrollbar-thumb,
+.activity-drawer-body::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(29, 154, 111, 0.82) 0%, rgba(22, 128, 92, 0.88) 100%);
+  border: 2.5px solid transparent;
+  background-clip: content-box;
+}
+
+/* ==========================================================================
+   4. ACTIVITY DRAWER, SIDEBAR, SETTINGS, GUIDE, MINI PLAYER & VIDEO MODAL
+   ========================================================================== */
+.book-reader .activity-drawer-backdrop .reader-dialog,
+.book-reader .reader-sidebar,
+.book-reader .reader-settings,
+.book-reader .reader-guide,
+.theme-options,
+.reader-mini-player,
+.glass-video {
+  background: var(--lg-surface-strong);
+  border: 1.5px solid var(--lg-rim);
+  box-shadow:
+    inset 0 1.5px 1px var(--lg-inner-top),
+    inset 0 -2px 4px var(--lg-inner-bottom),
+    0 20px 52px var(--lg-shadow);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+}
+
+.book-reader .activity-drawer-header {
+  background: var(--lg-surface);
+  border-bottom: 1.5px solid var(--lg-rim-soft);
+}
+
+.book-reader .activity-card,
+.book-reader .activity-letter,
+.book-reader .activity-btn:not(.activity-primary),
+.book-reader .guide-grid article {
+  background: var(--lg-surface-card);
+  border: 1.5px solid var(--lg-rim);
+  box-shadow:
+    inset 0 1.5px 1px var(--lg-inner-top),
+    0 8px 20px var(--lg-shadow);
+  backdrop-filter: var(--lg-blur-soft);
+  -webkit-backdrop-filter: var(--lg-blur-soft);
+}
+
+.book-reader .activity-btn.activity-primary {
+  background: linear-gradient(180deg, rgba(29, 154, 111, 0.94) 0%, rgba(22, 128, 92, 0.92) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+    0 8px 20px rgba(14, 90, 64, 0.25);
+}
+
+/* Accessibility: honor reduced-transparency / high-contrast preferences */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .book-reader .reader-glass,
+  .book-reader .reader-home,
+  .book-reader .reader-dock,
+  .garden-hub-backdrop .reader-dialog,
+  .garden-hub-nav,
+  .garden-panel,
+  .garden-chapter-card,
+  .garden-game-tile,
+  .garden-surah-row,
+  .book-reader .activity-drawer-backdrop .reader-dialog,
+  .book-reader .reader-sidebar,
+  .book-reader .reader-settings {
+    background: var(--site-surface) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

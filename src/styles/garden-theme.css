@@ -1,0 +1,1650 @@
+/* ==========================================================================
+   KONSEPT 1 — GÜNEŞLİ BAHÇE (Playful Storybook & Tactile Joy · 6–13 Yaş)
+   Full-site design system applied across Home Hub, e-Book Reader, Sidebar,
+   Settings, Guide, Mini Player, Video Modal, and all Games/Workshops.
+   ========================================================================== */
+
+body,
+.platform,
+.book-reader {
+  font-family: var(--font-body, 'Nunito', system-ui, sans-serif);
+  color: var(--site-ink);
+}
+
+.book-reader h1,
+.book-reader h2,
+.book-reader h3,
+.garden-hub h2,
+.garden-hub h3,
+.reader-guide h2,
+.reader-guide h3,
+.reader-sidebar-heading h2,
+.reader-settings-title h2,
+.video-heading h2 {
+  font-family: var(--font-display, 'Baloo 2', 'Nunito', sans-serif);
+}
+
+/* ==========================================================================
+   1. BOOK READER — SUNLIT STAGE & TACTILE CHROME
+   ========================================================================== */
+.platform.section-book {
+  background: var(--site-bg-stage);
+}
+
+.section-book .book-reader {
+  --reader-ink: var(--site-ink);
+  --reader-muted: var(--site-muted);
+  --reader-line: var(--site-line);
+  --reader-surface: var(--site-surface);
+  --reader-selected: var(--site-tint);
+  --activity-surface: var(--site-bg);
+  --activity-card: var(--site-surface);
+  --reader-heading: var(--site-ink);
+  --play-sky: var(--site-sky-soft);
+  --play-berry: var(--site-coral-soft);
+  --play-sun: var(--site-gold-soft);
+  --play-good: var(--site-tint);
+  --play-pop: var(--site-gold-dark);
+  --play-green: var(--site-accent);
+  --play-green-edge: var(--site-accent-dark);
+  --play-green-ink: #ffffff;
+  --play-select: var(--site-accent);
+  --memory-back: var(--site-gold-soft);
+  --memory-edge: var(--site-gold);
+  background:
+    radial-gradient(ellipse at 14% 10%, rgba(254, 243, 199, 0.72), transparent 46%),
+    radial-gradient(ellipse at 88% 88%, rgba(230, 247, 241, 0.75), transparent 48%),
+    var(--site-bg-stage);
+}
+
+.section-book .book-reader.reader-theme-dark {
+  --play-green-ink: #ffffff;
+  --memory-back: #20372f;
+  --memory-edge: #f5a623;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(22, 128, 92, 0.22), transparent 50%),
+    radial-gradient(ellipse at 85% 85%, rgba(245, 166, 35, 0.12), transparent 45%),
+    var(--site-bg-stage);
+}
+
+/* Crisp warm storybook cards instead of faint monochrome glass */
+.book-reader .reader-glass {
+  background: var(--site-surface);
+  color: var(--site-ink);
+  border: 2px solid var(--site-line);
+  box-shadow: 0 4px 0 var(--site-line), 0 10px 24px var(--site-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.book-reader.reader-theme-dark .reader-glass {
+  box-shadow: 0 4px 0 #08110e, 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+/* Top Bar Left & Right Clusters */
+.reader-top-left {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 340px);
+}
+
+.book-reader .reader-home {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 6px 16px 6px 8px;
+  border-radius: 999px;
+  background: var(--site-surface);
+  border: 2px solid var(--site-line);
+  box-shadow: 0 3px 0 var(--site-line), 0 6px 16px var(--site-shadow);
+  color: var(--site-ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.book-reader .reader-home:hover {
+  background: var(--site-tint);
+  border-color: var(--site-accent);
+  transform: translateY(-1px);
+}
+
+.book-reader .reader-home:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--site-line);
+}
+
+.reader-home-mark {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.reader-chapter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: 380px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--site-gold-soft) !important;
+  border: 2px solid rgba(245, 166, 35, 0.55) !important;
+  box-shadow: 0 3px 0 rgba(217, 150, 30, 0.35), 0 6px 14px var(--site-shadow) !important;
+  color: var(--site-gold-ink) !important;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.reader-theme-dark .reader-chapter-pill {
+  color: #fde68a !important;
+  border-color: rgba(245, 166, 35, 0.45) !important;
+}
+
+.reader-chapter-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+.reader-chapter-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reader-chapter-page {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.reader-top-tools {
+  top: 16px;
+  right: 20px;
+  gap: 8px;
+  align-items: center;
+}
+
+.reader-star-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--site-gold-soft) !important;
+  border: 2px solid rgba(245, 166, 35, 0.6) !important;
+  box-shadow: 0 3px 0 rgba(217, 150, 30, 0.35) !important;
+  color: #92400e !important;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.reader-star-pill svg {
+  color: #f5a623;
+}
+
+.reader-theme-dark .reader-star-pill {
+  color: #fde68a !important;
+}
+
+.reader-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--site-accent) !important;
+  border: 2px solid var(--site-accent-dark) !important;
+  box-shadow: 0 3px 0 var(--site-accent-dark) !important;
+  color: #ffffff !important;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.reader-lang-pill:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.book-reader .reader-guide-trigger,
+.book-reader .reader-focus-toggle,
+.book-reader .theme-toggle {
+  min-height: 44px;
+  border-radius: 999px;
+  background: var(--site-surface);
+  border: 2px solid var(--site-line);
+  box-shadow: 0 3px 0 var(--site-line), 0 6px 14px var(--site-shadow);
+  color: var(--site-ink);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.book-reader .reader-guide-trigger:hover,
+.book-reader .reader-focus-toggle:hover,
+.book-reader .theme-toggle:hover {
+  background: var(--site-tint);
+  border-color: var(--site-accent);
+  transform: translateY(-1px);
+}
+
+/* Book Sheet Warm Elevation */
+.book-reader .reader-book {
+  border-radius: 14px;
+  overflow: visible;
+  box-shadow: 0 20px 50px rgba(94, 66, 15, 0.2), 0 4px 10px rgba(94, 66, 15, 0.12);
+}
+
+.book-reader .reader-sheet {
+  border-radius: 10px;
+}
+
+/* Tactile 3D Prev / Next Circular Page Arrows */
+.book-reader .reader-edge {
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  background: var(--site-surface);
+  border: 2.5px solid var(--site-edge);
+  color: var(--site-ink);
+  box-shadow: 0 5px 0 var(--site-edge), 0 10px 20px var(--site-shadow);
+}
+
+.book-reader .reader-edge:hover:not(:disabled) {
+  background: var(--site-tint);
+  border-color: var(--site-accent);
+  color: var(--site-accent);
+  transform: translateY(-2px);
+}
+
+.book-reader .reader-edge:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--site-edge);
+}
+
+/* Bottom Kid-Friendly Reader Dock */
+.reader-bottom {
+  bottom: 34px;
+  max-width: 980px;
+}
+
+.book-reader .reader-dock {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  gap: 5px;
+  padding: 7px 14px;
+  min-height: 62px;
+  border-radius: 24px;
+  background: var(--site-surface);
+  border: 2px solid var(--site-line);
+  box-shadow: 0 5px 0 var(--site-line), 0 14px 32px var(--site-shadow);
+}
+
+.book-reader .reader-control {
+  min-width: 42px;
+  min-height: 44px;
+  border-radius: 14px;
+  background: transparent;
+  border: 1.5px solid transparent;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--site-ink);
+}
+
+.book-reader .reader-control:hover:not(:disabled) {
+  background: var(--site-tint);
+  border-color: rgba(22, 128, 92, 0.25);
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.book-reader .reader-panel-trigger {
+  padding: 0 14px;
+  background: var(--site-bg);
+  border-color: var(--site-line);
+}
+
+.book-reader .reader-page-navigation {
+  gap: 4px;
+}
+
+.book-reader .reader-page-navigation input {
+  width: 40px;
+  min-height: 38px;
+  border-radius: 11px;
+  border: 2px solid var(--site-line);
+  background: var(--site-bg);
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.book-reader .reader-page-navigation form span {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.reader-dock-progress {
+  width: 84px;
+  height: 10px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--site-line);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.reader-dock-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--site-accent);
+  transition: width 0.3s ease;
+}
+
+.book-reader .reader-zoom-readout {
+  background: transparent;
+  border: 1.5px solid transparent;
+  box-shadow: none;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Signature Honey-Gold 3D "Eğlen & Öğren" CTA Button */
+.book-reader .reader-learn-play-btn {
+  min-height: 46px;
+  padding: 0 16px 0 14px;
+  border-radius: 16px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.book-reader .reader-learn-play-btn.is-active {
+  background: var(--site-gold) !important;
+  color: var(--site-gold-ink) !important;
+  border: 2px solid var(--site-gold-dark) !important;
+  box-shadow: 0 4px 0 var(--site-gold-dark), 0 8px 18px rgba(194, 120, 8, 0.28) !important;
+}
+
+.book-reader .reader-learn-play-btn.is-active:hover {
+  background: #fbb034 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--site-gold-dark), 0 12px 22px rgba(194, 120, 8, 0.34) !important;
+}
+
+.book-reader .reader-learn-play-btn.is-active:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--site-gold-dark) !important;
+}
+
+.book-reader .reader-learn-play-btn.is-shimmering {
+  background: var(--site-gold) !important;
+  color: var(--site-gold-ink) !important;
+  border-color: var(--site-gold-dark) !important;
+  animation: garden-gold-pulse 1.6s ease-in-out infinite;
+}
+
+.book-reader .reader-learn-play-btn.is-shimmering .learn-play-icon {
+  color: var(--site-gold-ink);
+}
+
+.book-reader .learn-play-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  background: var(--site-gold-ink);
+  color: #fff8dc;
+  font-family: var(--font-display);
+  font-size: 12px;
+}
+
+@keyframes garden-gold-pulse {
+  0%, 100% {
+    box-shadow: 0 4px 0 var(--site-gold-dark), 0 0 0 0 rgba(245, 166, 35, 0.45);
+  }
+  50% {
+    box-shadow: 0 4px 0 var(--site-gold-dark), 0 0 0 8px rgba(245, 166, 35, 0);
+  }
+}
+
+.reader-help {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--site-muted);
+}
+
+.reader-focus .reader-top-left,
+.reader-focus .reader-star-pill,
+.reader-focus .reader-lang-pill,
+.reader-focus .reader-guide-trigger,
+.reader-focus .theme-picker {
+  display: none;
+}
+
+/* ==========================================================================
+   2. HARF BAHÇESİ — HOME & WELCOME HUB (Konsept 1 Screen 1A)
+   ========================================================================== */
+.garden-hub-backdrop {
+  padding: 12px;
+  background: rgba(16, 48, 36, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.garden-hub-backdrop .reader-dialog {
+  max-width: 1160px;
+  width: 100%;
+  max-height: calc(100dvh - 24px);
+  padding: 14px 18px 16px;
+  border-radius: 26px;
+  background: var(--site-bg);
+  border: 3px solid var(--site-edge);
+  box-shadow: 0 24px 64px rgba(16, 48, 36, 0.3);
+  overflow-y: auto;
+}
+
+.garden-hub {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.garden-hub-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: var(--site-surface);
+  border: 2px solid var(--site-line);
+  box-shadow: 0 3px 0 var(--site-line);
+  flex-wrap: wrap;
+}
+
+.garden-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.garden-brand-mark {
+  width: 38px;
+  height: 38px;
+}
+
+.garden-brand-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 19px;
+  line-height: 1.1;
+  color: var(--site-ink);
+}
+
+.garden-brand-sub {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--site-muted);
+}
+
+.garden-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.garden-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.garden-stat-star {
+  background: var(--site-gold-soft);
+  color: #92400e;
+  border: 2px solid rgba(245, 166, 35, 0.55);
+}
+
+.garden-stat-star svg {
+  color: #f5a623;
+}
+
+.reader-theme-dark .garden-stat-star {
+  color: #fde68a;
+}
+
+.garden-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.garden-pill-mint {
+  background: var(--site-tint);
+  color: var(--site-ink);
+  border-color: rgba(22, 128, 92, 0.28);
+}
+
+.garden-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--site-bg);
+  border: 2px solid var(--site-line);
+  color: var(--site-ink);
+}
+
+.garden-icon-btn:hover {
+  background: var(--site-tint);
+  border-color: var(--site-accent);
+}
+
+/* Emerald Hero Banner (Compact for Zero-Scroll Desktop) */
+.garden-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 22px;
+  border-radius: 22px;
+  background: var(--site-accent);
+  color: #ffffff;
+  box-shadow: 0 5px 0 var(--site-accent-dark), 0 12px 24px rgba(14, 90, 64, 0.2);
+}
+
+.garden-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: 1;
+  min-width: 0;
+}
+
+.garden-hero-mascot {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  padding: 7px;
+  border-radius: 20px;
+  background: #fff8e7;
+  border: 3px solid #f5c451;
+  box-shadow: 0 6px 14px rgba(14, 60, 42, 0.2);
+  display: grid;
+  place-items: center;
+}
+
+.garden-hero-mascot svg {
+  width: 100%;
+  height: 100%;
+}
+
+.garden-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.garden-hero-eyebrow {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff6cf;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.garden-hero-copy h2 {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.garden-hero-copy p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 560px;
+}
+
+.garden-hero-cta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.garden-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  border: 2px solid transparent;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+
+.garden-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.garden-btn:active {
+  transform: translateY(2px);
+}
+
+.garden-btn-gold {
+  background: #f5a623;
+  color: #422006;
+  border-color: #c27808;
+  box-shadow: 0 4px 0 #c27808, 0 8px 16px rgba(0, 0, 0, 0.16);
+}
+
+.garden-btn-gold:active {
+  box-shadow: 0 1px 0 #c27808;
+}
+
+.garden-btn-emerald-outline {
+  background: rgba(14, 90, 64, 0.65);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 4px 0 rgba(8, 56, 39, 0.65);
+}
+
+/* Daily Letter Audio Card */
+.garden-daily-card {
+  flex-shrink: 0;
+  min-width: 144px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: #fffbf0;
+  border: 2.5px solid #f5c451;
+  color: #14533c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  box-shadow: 0 6px 16px rgba(10, 48, 34, 0.2);
+}
+
+.garden-daily-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #b4690e;
+}
+
+.garden-daily-glyph {
+  font-size: 42px;
+  line-height: 1.1;
+  color: #14533c;
+}
+
+.garden-daily-listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #e6f7f1;
+  border: 1.5px solid #96dbc2;
+  color: #14533c;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.garden-daily-listen:hover {
+  background: #cff2e5;
+  transform: scale(1.04);
+}
+
+/* Bottom Hub Grid */
+.garden-hub-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.garden-panel {
+  background: var(--site-surface);
+  border: 2px solid var(--site-line);
+  border-radius: 22px;
+  padding: 14px 16px;
+  box-shadow: 0 4px 0 var(--site-line);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.garden-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.garden-panel-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18.5px;
+  color: var(--site-ink);
+}
+
+.garden-panel-head p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--site-muted);
+}
+
+.garden-progress-chip {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--site-tint);
+  color: var(--site-accent);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 2x2 Main Section Cards */
+.garden-chapters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  flex: 1;
+}
+
+.garden-chapter-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 13px;
+  border-radius: 18px;
+  border: 2.5px solid var(--ch-border, #86dfb9);
+  background: var(--ch-bg, #e8fbf2);
+  color: var(--site-ink);
+  text-align: left;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.garden-chapter-card.accent-emerald { --ch-bg: #e8fbf2; --ch-accent: #16805c; --ch-border: #86dfb9; }
+.garden-chapter-card.accent-gold    { --ch-bg: #fff5e0; --ch-accent: #c27808; --ch-border: #f7d28b; }
+.garden-chapter-card.accent-sky     { --ch-bg: #ebf7ff; --ch-accent: #0284c7; --ch-border: #a5dcfa; }
+.garden-chapter-card.accent-plum    { --ch-bg: #fceeff; --ch-accent: #9333ea; --ch-border: #dfb8fa; }
+
+.reader-theme-dark .garden-chapter-card.accent-emerald { --ch-bg: rgba(22, 128, 92, 0.2); --ch-accent: #34d399; --ch-border: rgba(52, 211, 153, 0.45); }
+.reader-theme-dark .garden-chapter-card.accent-gold    { --ch-bg: rgba(245, 166, 35, 0.18); --ch-accent: #fbbf24; --ch-border: rgba(251, 191, 36, 0.42); }
+.reader-theme-dark .garden-chapter-card.accent-sky     { --ch-bg: rgba(14, 165, 233, 0.18); --ch-accent: #38bdf8; --ch-border: rgba(56, 189, 248, 0.42); }
+.reader-theme-dark .garden-chapter-card.accent-plum    { --ch-bg: rgba(147, 51, 234, 0.18); --ch-accent: #c084fc; --ch-border: rgba(192, 132, 252, 0.42); }
+
+.garden-chapter-card.is-active {
+  box-shadow: 0 4px 0 var(--ch-accent);
+}
+
+.garden-chapter-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--ch-border);
+}
+
+.garden-chapter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.garden-chapter-pages {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--site-surface);
+  color: var(--ch-accent);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.garden-chapter-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--site-surface);
+  color: var(--ch-accent);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.garden-chapter-badge.is-now {
+  background: #f5a623;
+  color: #422006;
+}
+
+.garden-chapter-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.garden-chapter-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+}
+
+.garden-chapter-icon-wrap > .garden-custom-svg {
+  width: 52px;
+  height: 52px;
+  display: block;
+}
+
+.garden-chapter-body > div {
+  min-width: 0;
+}
+
+.garden-chapter-body > div > strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  line-height: 1.2;
+  color: var(--site-ink);
+}
+
+.garden-chapter-body > div > span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--site-muted);
+}
+
+/* Quick Access Tabs (Hızlı Etkinlikler | Hızlı Sureler) */
+.garden-quick-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--site-bg);
+  border: 2px solid var(--site-line);
+}
+
+.garden-quick-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--site-muted);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.garden-quick-tab:hover:not(.is-active) {
+  color: var(--site-ink);
+  background: rgba(22, 128, 92, 0.08);
+}
+
+.book-reader .garden-quick-tab.is-active,
+.book-reader .garden-quick-tab[aria-selected="true"] {
+  background: var(--site-accent) !important;
+  color: #ffffff !important;
+  border-color: var(--site-accent-dark) !important;
+  box-shadow: 0 3px 0 var(--site-accent-dark) !important;
+}
+
+.garden-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(20, 83, 60, 0.1);
+  color: inherit;
+}
+
+.garden-quick-tab.is-active .garden-tab-count {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+/* Scrollable Right Panel List + Custom Güneşli Bahçe Scrollbar */
+.garden-games-panel {
+  min-height: 0;
+}
+
+.garden-scroll-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 274px;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 2px 10px 6px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #16805c #f8f0dc;
+}
+
+.garden-scroll-list::-webkit-scrollbar,
+.reader-sidebar-content::-webkit-scrollbar,
+.activity-drawer-body::-webkit-scrollbar {
+  width: 12px;
+}
+
+.garden-scroll-list::-webkit-scrollbar-button,
+.reader-sidebar-content::-webkit-scrollbar-button,
+.activity-drawer-body::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.garden-scroll-list::-webkit-scrollbar-track,
+.reader-sidebar-content::-webkit-scrollbar-track,
+.activity-drawer-body::-webkit-scrollbar-track {
+  background: #f8f0dc;
+  border-radius: 999px;
+  border: 2px solid #efe2c2;
+}
+
+.garden-scroll-list::-webkit-scrollbar-thumb,
+.reader-sidebar-content::-webkit-scrollbar-thumb,
+.activity-drawer-body::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #1d9a6f 0%, #16805c 100%);
+  border-radius: 999px;
+  border: 2.5px solid #f8f0dc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.garden-scroll-list::-webkit-scrollbar-thumb:hover,
+.reader-sidebar-content::-webkit-scrollbar-thumb:hover,
+.activity-drawer-body::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #fbb234 0%, #f5a623 100%);
+}
+
+.garden-scroll-list::-webkit-scrollbar-thumb:active,
+.reader-sidebar-content::-webkit-scrollbar-thumb:active,
+.activity-drawer-body::-webkit-scrollbar-thumb:active {
+  background: #c27808;
+}
+
+.reader-theme-dark .garden-scroll-list,
+.reader-theme-dark .reader-sidebar-content,
+.reader-theme-dark .activity-drawer-body {
+  scrollbar-color: #22a87b #13231d;
+}
+
+.reader-theme-dark .garden-scroll-list::-webkit-scrollbar-track,
+.reader-theme-dark .reader-sidebar-content::-webkit-scrollbar-track,
+.reader-theme-dark .activity-drawer-body::-webkit-scrollbar-track {
+  background: #13231d;
+  border-color: rgba(243, 232, 210, 0.14);
+}
+
+.reader-theme-dark .garden-scroll-list::-webkit-scrollbar-thumb,
+.reader-theme-dark .reader-sidebar-content::-webkit-scrollbar-thumb,
+.reader-theme-dark .activity-drawer-body::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #27be8b 0%, #1d926a 100%);
+  border-color: #13231d;
+}
+
+.reader-theme-dark .garden-scroll-list::-webkit-scrollbar-thumb:hover,
+.reader-theme-dark .reader-sidebar-content::-webkit-scrollbar-thumb:hover,
+.reader-theme-dark .activity-drawer-body::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #fbb234 0%, #f5a623 100%);
+}
+
+.garden-game-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 16px;
+  border: 2px solid var(--g-accent);
+  background: var(--g-bg);
+  color: var(--site-ink);
+  text-align: left;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.garden-game-icon-wrap,
+.garden-surah-icon-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.garden-game-icon-wrap > .garden-custom-svg,
+.garden-surah-icon-wrap > .garden-custom-svg {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+.garden-game-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.garden-game-copy strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.garden-game-copy small {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--site-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.garden-item-meta,
+.garden-surah-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.garden-done-icon {
+  color: var(--site-accent);
+}
+
+.garden-page-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--site-surface);
+  border: 1.5px solid var(--site-line);
+  color: var(--site-ink);
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.garden-game-tile .garden-page-chip {
+  color: var(--g-accent);
+  border-color: transparent;
+}
+
+/* Scrollable Surahs List */
+.garden-surah-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 11px;
+  border-radius: 15px;
+  border: 2px solid var(--site-line);
+  background: var(--site-bg);
+  color: var(--site-ink);
+  text-align: left;
+  flex-shrink: 0;
+  min-height: 50px;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.garden-surah-row:hover {
+  background: var(--site-tint);
+  border-color: var(--site-accent);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 var(--site-accent);
+}
+
+.garden-surah-arab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: var(--site-surface);
+  border: 1.5px solid var(--site-line);
+  color: var(--site-accent);
+  font-size: 18px;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.garden-surah-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--site-ink);
+}
+
+.garden-surah-arrow {
+  color: var(--site-accent);
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.garden-game-tile.accent-coral   { --g-bg: var(--site-coral-soft); --g-accent: var(--site-coral); }
+.garden-game-tile.accent-emerald { --g-bg: var(--site-tint); --g-accent: var(--site-accent); }
+.garden-game-tile.accent-gold    { --g-bg: var(--site-gold-soft); --g-accent: #d9820b; }
+.garden-game-tile.accent-sky     { --g-bg: var(--site-sky-soft); --g-accent: var(--site-sky-dark); }
+
+.garden-game-tile:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 var(--g-accent);
+}
+
+.garden-welcome-foot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--site-muted);
+}
+
+/* ==========================================================================
+   3. ACTIVITIES, DRAWER, BALLOONS, MEMORY, MAKHRAJ & QUIZ (Konsept 1 Unity)
+   ========================================================================== */
+.book-reader .reader-dialog {
+  background: var(--site-bg);
+  border: 2.5px solid var(--site-edge);
+  border-radius: 28px;
+  box-shadow: 0 24px 64px rgba(16, 48, 36, 0.28);
+}
+
+.book-reader .activity-drawer-header {
+  background: var(--site-surface);
+  border-bottom: 2px solid var(--site-line);
+}
+
+.book-reader .activity-btn {
+  border-radius: 15px;
+  border: 2px solid var(--site-line);
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: 0 3px 0 var(--site-line);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.book-reader .activity-btn:hover:not(:disabled) {
+  border-color: var(--site-accent);
+  background: var(--site-tint);
+}
+
+.book-reader .activity-btn.activity-primary {
+  background: var(--site-accent);
+  color: #ffffff;
+  border-color: var(--site-accent-dark);
+  box-shadow: 0 4px 0 var(--site-accent-dark);
+}
+
+.book-reader .activity-btn.activity-primary:hover:not(:disabled) {
+  background: #1a9168;
+  border-color: var(--site-accent-dark);
+}
+
+.book-reader .activity-card {
+  border-radius: 24px;
+  border: 2.5px solid var(--site-line);
+  background: var(--site-surface);
+  box-shadow: 0 5px 0 var(--site-line), 0 8px 20px var(--site-shadow);
+}
+
+.book-reader .activity-card:hover {
+  border-color: var(--site-accent);
+  transform: translateY(-2px);
+}
+
+.book-reader .activity-card-icon {
+  border-radius: 18px;
+  background: var(--site-gold-soft);
+  color: #b4690e;
+}
+
+.book-reader .activity-card[data-accent=sky] .activity-card-icon {
+  background: var(--site-sky-soft);
+  color: var(--site-sky-dark);
+}
+
+.book-reader .activity-card[data-accent=berry] .activity-card-icon {
+  background: var(--site-coral-soft);
+  color: var(--site-coral-dark);
+}
+
+.book-reader .activity-card[data-accent=mint] .activity-card-icon {
+  background: var(--site-tint);
+  color: var(--site-accent);
+}
+
+.book-reader .activity-letter {
+  border-radius: 22px;
+  border: 2.5px solid var(--site-line);
+  background: var(--site-surface);
+  box-shadow: 0 4px 0 var(--site-line);
+}
+
+.book-reader .activity-letter:hover:not(:disabled) {
+  border-color: var(--site-accent);
+  background: var(--site-tint);
+}
+
+.book-reader .activity-letter.is-selected {
+  background: var(--site-gold-soft);
+  border-color: var(--site-gold);
+  box-shadow: 0 4px 0 var(--site-gold-dark);
+}
+
+.book-reader .activity-letter.is-correct {
+  background: var(--site-tint);
+  border-color: var(--site-accent);
+  box-shadow: 0 4px 0 var(--site-accent-dark);
+}
+
+.book-reader .activity-feedback {
+  border: 2px solid var(--site-line);
+  border-radius: 22px;
+  box-shadow: 0 4px 0 var(--site-line);
+}
+
+/* Page 15 Quiz — Sunlit Güneşli Bahçe Refresh (replaces harsh dark slate) */
+.book-reader:not(.reader-theme-dark) .kahoot-hud-btn {
+  background: var(--site-surface);
+  border: 2px solid var(--site-line);
+  box-shadow: 0 3px 0 var(--site-line);
+  color: var(--site-ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-progress-pill {
+  background: var(--site-surface);
+  border: 2px solid var(--site-line);
+  color: var(--site-ink);
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-progress-num {
+  color: var(--site-accent);
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-progress-total {
+  color: var(--site-muted);
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-score-val {
+  background: var(--site-gold-soft);
+  border: 2px solid rgba(245, 166, 35, 0.55);
+  color: #92400e;
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-question-box {
+  background: var(--site-accent);
+  border: 2.5px solid var(--site-accent-dark);
+  border-radius: 24px;
+  box-shadow: 0 6px 0 var(--site-accent-dark), 0 14px 26px rgba(14, 90, 64, 0.2);
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-q-eyebrow {
+  color: #fef08a;
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-question-text {
+  font-family: var(--font-display);
+  color: #ffffff;
+}
+
+.book-reader .kahoot-tile {
+  border-radius: 22px;
+}
+
+.book-reader .kahoot-tile-red {
+  background: linear-gradient(135deg, #f26457 0%, #e04b3e 100%);
+  box-shadow: 0 6px 0 #b83328, 0 10px 20px rgba(242, 100, 87, 0.28);
+}
+
+.book-reader .kahoot-tile-blue {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  box-shadow: 0 6px 0 #0369a1, 0 10px 20px rgba(14, 165, 233, 0.28);
+}
+
+.book-reader .kahoot-tile-yellow {
+  background: linear-gradient(135deg, #f5a623 0%, #e09112 100%);
+  box-shadow: 0 6px 0 #b4690e, 0 10px 20px rgba(245, 166, 35, 0.28);
+}
+
+.book-reader .kahoot-tile-green {
+  background: linear-gradient(135deg, #16805c 0%, #116b4c 100%);
+  box-shadow: 0 6px 0 #0b4a34, 0 10px 20px rgba(22, 128, 92, 0.28);
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-finish-card {
+  background: var(--site-surface);
+  border: 3px solid var(--site-edge);
+  color: var(--site-ink);
+  box-shadow: 0 16px 40px var(--site-shadow);
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-finish-title {
+  color: var(--site-ink);
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-finish-desc {
+  color: var(--site-muted);
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-stat-box {
+  background: var(--site-bg);
+  border: 2px solid var(--site-line);
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-stat-lbl {
+  color: var(--site-muted);
+}
+
+.book-reader:not(.reader-theme-dark) .kahoot-btn-secondary {
+  background: var(--site-bg);
+  border: 2px solid var(--site-line);
+  color: var(--site-ink);
+}
+
+/* ==========================================================================
+   4. SIDEBAR, SETTINGS, GUIDE, THEME PICKER, MINI PLAYER & VIDEO MODAL
+   ========================================================================== */
+.book-reader .reader-sidebar {
+  border-radius: 26px;
+  background: var(--site-surface);
+  border: 2px solid var(--site-line);
+  box-shadow: 0 14px 36px var(--site-shadow);
+}
+
+.book-reader .reader-sidebar-mark {
+  background: var(--site-accent);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--site-accent-dark);
+}
+
+.book-reader .reader-sidebar-progress progress::-webkit-progress-value {
+  background: var(--site-accent);
+}
+
+.book-reader .reader-sidebar-progress progress::-moz-progress-bar {
+  background: var(--site-accent);
+}
+
+.book-reader .reader-settings {
+  border-radius: 24px;
+  background: var(--site-surface);
+  border: 2px solid var(--site-line);
+  box-shadow: 0 16px 40px var(--site-shadow);
+}
+
+.book-reader .reader-guide {
+  background: var(--site-bg);
+  border: 3px solid var(--site-edge);
+  border-radius: 28px;
+}
+
+.book-reader .reader-guide h2 {
+  font-family: var(--font-display);
+  color: var(--site-ink);
+}
+
+.book-reader .guide-mark {
+  background: var(--site-accent);
+  color: #ffffff;
+  box-shadow: 0 4px 0 var(--site-accent-dark);
+}
+
+.book-reader .guide-grid article {
+  background: var(--site-surface);
+  border: 2px solid var(--site-line);
+  border-radius: 20px;
+}
+
+.book-reader .guide-start {
+  background: var(--site-gold);
+  color: var(--site-gold-ink);
+  border: 2px solid var(--site-gold-dark);
+  box-shadow: 0 4px 0 var(--site-gold-dark);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.theme-options {
+  border: 2px solid var(--site-line);
+  border-radius: 20px;
+  background: var(--site-surface);
+  box-shadow: 0 14px 32px var(--site-shadow);
+}
+
+.theme-option {
+  border: 2px solid var(--site-line);
+  border-radius: 14px;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.swatch-aqua { background: linear-gradient(135deg, #fffbf0 45%, #16805c 45%); }
+.swatch-dark { background: linear-gradient(135deg, #111e1a 45%, #f5a623 45%); }
+
+.reader-mini-player {
+  background: var(--site-surface);
+  border: 2px solid var(--site-line);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--site-line), 0 12px 28px var(--site-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.glass-video {
+  background: var(--site-surface);
+  border: 2.5px solid var(--site-edge);
+  border-radius: 28px;
+}
+
+/* ==========================================================================
+   5. RESPONSIVE ADJUSTMENTS (Tablet & Mobile)
+   ========================================================================== */
+@media (max-width: 1080px) {
+  .reader-chapter-pill,
+  .reader-dock-progress {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .book-reader .reader-dock {
+    gap: 2px;
+    padding: 6px 9px;
+  }
+  .book-reader .reader-control {
+    min-width: 38px;
+  }
+  .book-reader .reader-panel-trigger {
+    padding: 0 10px;
+  }
+  .book-reader .reader-learn-play-btn {
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+  .garden-hub-grid {
+    grid-template-columns: 1fr;
+  }
+  .garden-hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .garden-daily-card {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 12px 18px;
+  }
+}
+
+@media (max-width: 680px) {
+  .garden-hub-backdrop {
+    padding: 8px;
+  }
+  .garden-hub-backdrop .reader-dialog {
+    padding: 14px;
+    border-radius: 22px;
+    max-height: calc(100dvh - 16px);
+  }
+  .garden-hero {
+    padding: 16px;
+  }
+  .garden-hero-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .garden-hero-mascot {
+    width: 84px;
+    height: 84px;
+  }
+  .garden-chapters {
+    grid-template-columns: 1fr;
+  }
+  .reader-top-left {
+    top: 10px;
+    left: 10px;
+    max-width: calc(100% - 170px);
+  }
+  .book-reader .reader-home {
+    min-height: 40px;
+    padding: 4px 12px 4px 6px;
+    font-size: 13px;
+  }
+  .reader-home-mark {
+    width: 26px;
+    height: 26px;
+  }
+  .reader-top-tools {
+    top: 10px;
+    right: 10px;
+    gap: 5px;
+  }
+  .reader-star-pill span {
+    display: none;
+  }
+  .reader-star-pill {
+    padding: 0 10px;
+    min-height: 40px;
+  }
+  .reader-lang-pill {
+    min-width: 38px;
+    min-height: 40px;
+    padding: 0 10px;
+  }
+  .book-reader .reader-edge {
+    width: 40px;
+    height: 40px;
+  }
+  .book-reader .reader-dock {
+    min-height: 54px;
+    padding: 5px 8px;
+    border-radius: 20px;
+  }
+  .book-reader .reader-learn-play-btn {
+    padding: 0 10px;
+    min-height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-reader .reader-learn-play-btn.is-shimmering,
+  .garden-btn,
+  .garden-chapter-card,
+  .garden-game-tile {
+    animation: none !important;
+    transition: none !important;
+  }
+}

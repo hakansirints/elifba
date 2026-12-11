@@ -28,7 +28,7 @@
 .activity-drawer-header {display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 20px;border-bottom:2px solid var(--reader-line);flex-shrink:0;min-height:74px;}
 .activity-brand {display:flex;align-items:center;gap:12px;min-width:0;}
 .activity-brand>.elifba-mark {width:48px;height:48px;}
-.activity-drawer-header h2 {font-family:'Fredoka','Inter',sans-serif;font-size:23px;margin:0;line-height:1.2;}
+.activity-drawer-header h2 {font-family:'Baloo 2','Inter',sans-serif;font-size:23px;margin:0;line-height:1.2;}
 .activity-header-actions {display:flex;gap:9px;align-items:center;flex-shrink:0;}
 .activity-drawer-body {padding:14px 22px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
 .activity-drawer-body:has(.balloon-workshop-frame),
@@ -55,7 +55,7 @@
 .activity-card[data-accent=sky] .activity-card-icon {background:var(--play-sky);}
 .activity-card[data-accent=berry] .activity-card-icon {background:var(--play-berry);}
 .activity-card[data-accent=mint] .activity-card-icon {background:var(--play-good);}
-.activity-card strong {font-family:'Fredoka','Inter',sans-serif;font-size:25px;line-height:1.2;}
+.activity-card strong {font-family:'Baloo 2','Inter',sans-serif;font-size:25px;line-height:1.2;}
 .activity-card>span:not(.activity-card-icon) {font-size:13px;line-height:1.4;}
 .activity-card small {display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--reader-muted);}
 .activity-game-frame {display:grid;grid-template-rows:32px minmax(0,1fr) 104px;gap:12px;flex:1;min-height:0;}
@@ -67,7 +67,7 @@
 .activity-stars {display:flex;align-items:center;gap:5px;color:var(--play-pop);font-weight:700;}
 .activity-workspace {display:grid;grid-template-columns:minmax(180px,.9fr) minmax(0,2fr);gap:24px;min-height:0;}
 .activity-prompt {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px;text-align:center;min-width:0;min-height:0;padding:8px;}
-.activity-prompt h3 {font-family:'Fredoka','Inter',sans-serif;font-size:27px;line-height:1.2;font-weight:600;}
+.activity-prompt h3 {font-family:'Baloo 2','Inter',sans-serif;font-size:27px;line-height:1.2;font-weight:600;}
 .activity-prompt-hint,.activity-audio-error {font-size:13px;line-height:1.4;}
 .activity-prompt-hint {color:var(--reader-muted);}
 .activity-audio-error {color:var(--reader-ink);}
@@ -92,7 +92,7 @@
 .feedback-correct,.feedback-match,.feedback-complete {background:var(--play-good);}
 .feedback-encourage {background:var(--play-sun);}
 .feedback-copy {min-width:0;}
-.feedback-copy strong {display:block;font-family:'Fredoka','Inter',sans-serif;font-size:20px;line-height:1.2;font-weight:600;}
+.feedback-copy strong {display:block;font-family:'Baloo 2','Inter',sans-serif;font-size:20px;line-height:1.2;font-weight:600;}
 .feedback-copy p {font-size:12px;line-height:1.35;margin-top:4px;color:var(--reader-muted);}
 .feedback-actions,.activity-actions {display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
 .feedback-actions {justify-content:flex-end;flex-wrap:nowrap;}
@@ -152,7 +152,7 @@
 .finish-mascot {display:grid;justify-items:center;gap:20px;}
 .finish-mascot .activity-buddy {width:115px;height:120px;}
 .finish-stars {display:flex;gap:8px;color:var(--play-pop);}.finish-stars svg {width:28px;height:28px;}
-.activity-finish h3 {font-family:'Fredoka','Inter',sans-serif;font-size:30px;line-height:1.2;font-weight:600;}
+.activity-finish h3 {font-family:'Baloo 2','Inter',sans-serif;font-size:30px;line-height:1.2;font-weight:600;}
 .activity-finish p {font-size:14px;margin:16px 0;}
 .activity-stations {display:flex;gap:9px;align-items:center;}
 .activity-stations .activity-btn {min-height:32px;padding:6px 12px;font-size:12px;}
@@ -302,7 +302,7 @@
   height: 52px;
 }
 .all-letters-prompt h3 {
-  font-family: 'Fredoka', 'Inter', sans-serif;
+  font-family: 'Baloo 2', 'Inter', sans-serif;
   font-size: 19px;
   line-height: 1.25;
   margin: 0;
@@ -1378,7 +1378,7 @@
 }
 
 .balloon-intro-title {
-  font-family: 'Fredoka', 'Inter', system-ui, sans-serif;
+  font-family: 'Baloo 2', 'Inter', system-ui, sans-serif;
   font-size: 22px;
   font-weight: 800;
   color: var(--reader-heading, #0f172a);
@@ -1478,7 +1478,7 @@
   gap: 10px;
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
   color: #ffffff;
-  font-family: 'Fredoka', 'Inter', system-ui, sans-serif;
+  font-family: 'Baloo 2', 'Inter', system-ui, sans-serif;
   font-size: 17px;
   font-weight: 800;
   padding: 12px 36px;
@@ -2751,7 +2751,7 @@
   color: #ffffff;
   padding: 5px 11px;
   border-radius: 8px;
-  font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Baloo 2', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -2834,7 +2834,7 @@
   pointer-events: none;
   background: linear-gradient(135deg, #059669 0%, #047857 100%);
   color: #ffffff;
-  font-family: 'Fredoka', 'Inter', system-ui, sans-serif;
+  font-family: 'Baloo 2', 'Inter', system-ui, sans-serif;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.4px;

@@ -5,7 +5,7 @@ import { emptyStore, readStore, STORE_KEY } from '../src/utils/learningStore.js'
 
 test('Reader notes, bookmarks and preferences survive saving and restoring the learning store', () => {
   const store = emptyStore();
-  store.reader = { ...store.reader, page: 53, bookmarks: [53, 14], notes: { 53: 'Bu duayı tekrar et.' }, preferences: { ...store.reader.preferences, theme: 'sepia', spread: true, speed: .75, brightness: .85 } };
+  store.reader = { ...store.reader, page: 53, bookmarks: [53, 14], notes: { 53: 'Bu duayı tekrar et.' }, preferences: { ...store.reader.preferences, theme: 'dark', spread: true, speed: .75, brightness: .85 } };
   assert.deepEqual(readStore({ getItem: key => key === STORE_KEY ? JSON.stringify(store) : null }).reader, store.reader);
 });
 test('Legacy reader data receives defaults; malformed positions, notes and preferences are bounded', () => {
@@ -29,13 +29,15 @@ test('Book search handles Turkish letters, Arabic vowel marks, German accents an
 });
 
 
-test('All three color modes survive restore, and legacy light migrates to aqua', () => {
-  for (const theme of ['sepia','aqua','dark']) {
+test('Active color modes survive restore, and legacy light/sepia migrate to aqua', () => {
+  for (const theme of ['aqua','dark']) {
     const store=emptyStore(); store.theme=theme; store.reader.preferences.theme=theme;
     const restored=readStore({getItem:()=>JSON.stringify(store)});
     assert.equal(restored.theme,theme); assert.equal(restored.reader.preferences.theme,theme);
   }
-  const store=emptyStore(); store.theme='light'; store.reader.preferences.theme='light';
-  const restored=readStore({getItem:()=>JSON.stringify(store)});
-  assert.equal(restored.theme,'aqua'); assert.equal(restored.reader.preferences.theme,'aqua');
+  for (const legacy of ['light','sepia']) {
+    const store=emptyStore(); store.theme=legacy; store.reader.preferences.theme=legacy;
+    const restored=readStore({getItem:()=>JSON.stringify(store)});
+    assert.equal(restored.theme,'aqua'); assert.equal(restored.reader.preferences.theme,'aqua');
+  }
 });

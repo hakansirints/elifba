@@ -1,0 +1,434 @@
+import React, { useMemo, useState } from 'react';
+import {
+  BookOpen,
+  Play,
+  Star,
+  Volume2,
+  X,
+  Gamepad2,
+  CheckCircle2,
+  ScrollText,
+  ArrowRight,
+} from 'lucide-react';
+import ReaderDialog from './ReaderDialog';
+import ElifbaMark from '../common/ElifbaMark';
+import RafiMascot from '../common/RafiMascot';
+import ThemePicker from '../common/ThemePicker';
+import { SectionIcon, SurahIcon, ActivityIcon } from '../common/GardenIcons';
+import { LETTERS, letterName } from '../../data/alphabetData';
+import { PAGE_ACTIVITIES, activityKey } from '../../data/bookActivities';
+import { playAudioFile, sfx } from '../../utils/audioPlayer';
+
+const MAIN_SECTIONS = [
+  {
+    num: 1,
+    page: 14,
+    startPage: 6,
+    endPage: 44,
+    arab: 'ا ب',
+    accent: 'emerald',
+    pagesTr: '1. Bölüm',
+    pagesDe: '1. Teil',
+    titleTr: 'Elifba ve Kur’an Harfleri',
+    titleDe: 'Elifba & Koranbuchstaben',
+    subTr: 'Harfler, harekeler, cezm ve şedde',
+    subDe: 'Buchstaben, Vokale, Dschezm & Schedde',
+  },
+  {
+    num: 2,
+    page: 47,
+    startPage: 45,
+    endPage: 56,
+    arab: 'دُعَاء',
+    accent: 'gold',
+    pagesTr: '2. Bölüm',
+    pagesDe: '2. Teil',
+    titleTr: 'Namaz Duaları ve Tesbihât',
+    titleDe: 'Namaz-Bittgebete & Tesbihât',
+    subTr: 'Sübhâneke, Tahiyyât, Salli-Bârik, Kunût',
+    subDe: 'Subhâneke, Tahiyyât, Salli-Bârik & Qunût',
+  },
+  {
+    num: 3,
+    page: 60,
+    startPage: 57,
+    endPage: 66,
+    arab: 'سُورَة',
+    accent: 'sky',
+    pagesTr: '3. Bölüm',
+    pagesDe: '3. Teil',
+    titleTr: 'Kısa Namaz Sureleri',
+    titleDe: 'Kurze Gebetssuren',
+    subTr: 'Fâtiha, İhlâs, Felak, Nâs ve Âyetü’l-Kürsî',
+    subDe: 'Fâtiha, Ichlâs, Felaq, Nâs & Âyetul-Kursî',
+  },
+  {
+    num: 4,
+    page: 68,
+    startPage: 67,
+    endPage: 74,
+    arab: '٣٢',
+    accent: 'plum',
+    pagesTr: '4. Bölüm',
+    pagesDe: '4. Teil',
+    titleTr: 'Temel Dini Bilgiler (32 Farz)',
+    titleDe: 'Religiöses Grundwissen (32 Farz)',
+    subTr: 'İslam, iman, abdest ve namazın farzları',
+    subDe: 'Säulen des Islam, Wudû & Gebetspflichten',
+  },
+];
+
+const ACTIVITY_ACCENTS = {
+  balloon:   'coral',
+  makhraj:   'sky',
+  recognize: 'gold',
+  listen:    'emerald',
+  pairs:     'gold',
+  trace:     'emerald',
+  quiz:      'gold',
+  similar:   'coral',
+  grid:      'sky',
+  train:     'sky',
+  chameleon: 'coral',
+  detective: 'gold',
+  puzzle:    'emerald',
+};
+
+function buildAllSortedActivities() {
+  const pages = Object.keys(PAGE_ACTIVITIES)
+    .map(Number)
+    .sort((a, b) => a - b);
+
+  const items = [];
+  for (const page of pages) {
+    if (page === 15) {
+      items.push({
+        page: 15,
+        id: 'quiz',
+        tr: 'Harf Testi (10 Soru)',
+        de: 'Buchstaben-Quiz (10 Fragen)',
+        hint: {
+          tr: '10 soruluk renkli harf yarışması!',
+          de: 'Buntes Buchstaben-Quiz mit 10 Fragen!',
+        },
+        accent: ACTIVITY_ACCENTS.quiz,
+      });
+    }
+    for (const act of PAGE_ACTIVITIES[page]) {
+      items.push({ page, ...act, accent: ACTIVITY_ACCENTS[act.id] || 'emerald' });
+    }
+  }
+  return items;
+}
+
+const ALL_ACTIVITIES = buildAllSortedActivities();
+
+const ALL_SURAHS = [
+  { page: 60, iconId: 'fatiha',  tr: 'Fâtiha Suresi',       de: 'Sure Fâtiha' },
+  { page: 61, iconId: 'fil',     tr: 'Fîl Suresi',          de: 'Sure Fîl' },
+  { page: 61, iconId: 'kureys',  tr: 'Kureyş Suresi',       de: 'Sure Quraysch' },
+  { page: 62, iconId: 'maun',    tr: 'Mâûn Suresi',         de: 'Sure Mâ’ûn' },
+  { page: 62, iconId: 'kevser',  tr: 'Kevser Suresi',       de: 'Sure Kewser' },
+  { page: 63, iconId: 'kafirun', tr: 'Kâfirûn Suresi',      de: 'Sure Kâfirûn' },
+  { page: 63, iconId: 'nasr',    tr: 'Nasr Suresi',         de: 'Sure Nasr' },
+  { page: 64, iconId: 'tebbet',  tr: 'Tebbet (Mesed)',      de: 'Sure Tebbet (Mesed)' },
+  { page: 64, iconId: 'ihlas',   tr: 'İhlâs Suresi',        de: 'Sure Ichlâs' },
+  { page: 65, iconId: 'felak',   tr: 'Felak Suresi',        de: 'Sure Felaq' },
+  { page: 65, iconId: 'nas',     tr: 'Nâs Suresi',          de: 'Sure Nâs' },
+  { page: 66, iconId: 'kursi',   tr: 'Âyetü’l-Kürsî',       de: 'Âyetul-Kursî' },
+];
+
+export default function GardenHub({
+  lang = 'tr',
+  currentPage = 14,
+  totalPages = 69,
+  completedCount = 0,
+  completedIds = [],
+  theme = 'aqua',
+  speed = 1,
+  isWelcome = false,
+  onChoose,
+  onClose,
+  onJumpPage,
+  onLaunchGame,
+  onThemeChange,
+  onLangChange,
+}) {
+  const de = lang === 'de';
+  const [quickTab, setQuickTab] = useState('activities');
+  const progressPct = Math.max(0, Math.min(100, Math.round(((currentPage - 5) / Math.max(1, totalPages)) * 100)));
+  const dailyLetter = useMemo(() => {
+    const idx = (new Date().getDate() % Math.min(LETTERS.length, 28));
+    return LETTERS[idx] || LETTERS[1] || LETTERS[0];
+  }, []);
+
+  const activeSection = MAIN_SECTIONS.find(s => currentPage >= s.startPage && currentPage <= s.endPage)?.num || 1;
+
+  const listenDailyLetter = () => {
+    if (!dailyLetter?.audio) return;
+    sfx.playStar();
+    playAudioFile(dailyLetter.audio, {
+      label: `${letterName(dailyLetter, lang)} · ${de ? 'Buchstabe des Tages' : 'Günün harfi'}`,
+      speed,
+      presentation: 'activity',
+    });
+  };
+
+  const handleContinueWithGames = () => {
+    sfx.playStar();
+    if (isWelcome) {
+      onChoose?.(true);
+    } else {
+      onClose?.();
+    }
+  };
+
+  const handleReadOnly = () => {
+    if (isWelcome) {
+      onChoose?.(false);
+    } else {
+      onClose?.();
+    }
+  };
+
+  return (
+    <ReaderDialog
+      labelledBy="garden-hub-title"
+      onClose={isWelcome ? undefined : onClose}
+      className="garden-hub-backdrop"
+    >
+      <div className="garden-hub">
+        {/* Top Bar */}
+        <header className="garden-hub-nav">
+          <div className="garden-brand">
+            <ElifbaMark className="garden-brand-mark" />
+            <div>
+              <strong className="garden-brand-title">{de ? 'Elif-Ba Garten' : 'Elif-Ba Bahçesi'}</strong>
+              <span className="garden-brand-sub">{de ? 'Koranbuchstaben entdecken' : 'Kur’an Harflerini Keşfet'}</span>
+            </div>
+          </div>
+
+          <div className="garden-nav-actions">
+            <span className="garden-stat-pill garden-stat-star">
+              <Star size={16} fill="currentColor" aria-hidden="true" />
+              <span>{completedCount} {de ? 'Sterne' : 'Yıldız'}</span>
+            </span>
+
+            {onLangChange && (
+              <button
+                type="button"
+                className="garden-pill-btn garden-pill-mint"
+                onClick={() => onLangChange(de ? 'tr' : 'de')}
+                aria-label={de ? 'Sprache wechseln' : 'Dili değiştir'}
+              >
+                {de ? 'DE → TR' : 'TR → DE'}
+              </button>
+            )}
+
+            {onThemeChange && (
+              <ThemePicker theme={theme} onChange={onThemeChange} lang={lang} />
+            )}
+
+            {!isWelcome && onClose && (
+              <button
+                type="button"
+                className="garden-icon-btn"
+                onClick={onClose}
+                aria-label={de ? 'Schließen' : 'Kapat'}
+              >
+                <X size={20} />
+              </button>
+            )}
+          </div>
+        </header>
+
+        {/* Compact Emerald Hero Banner */}
+        <section className="garden-hero">
+          <div className="garden-hero-left">
+            <div className="garden-hero-mascot" aria-hidden="true">
+              <RafiMascot state="idle" />
+            </div>
+
+            <div className="garden-hero-copy">
+              <span className="garden-hero-eyebrow">
+                {de ? 'WILLKOMMEN, KLEINER ENTDECKER!' : 'HOŞ GELDİN KÜÇÜK KÂŞİF!'}
+              </span>
+              <h2 id="garden-hub-title">
+                {de ? 'Hallo! Welchen Buchstaben lernen wir heute?' : 'Merhaba! Bugün hangi dersi öğrenelim?'}
+              </h2>
+              <p>
+                {de
+                  ? `Du bist auf Seite ${currentPage}. Höre Buchstaben, lerne kurze Suren oder übe spielerisch!`
+                  : `Kitabında ${currentPage}. sayfadasın. Harfleri sesli dinle, kısa sureleri öğren veya etkinliklerle pratik yap!`}
+              </p>
+
+              <div className="garden-hero-cta">
+                <button
+                  type="button"
+                  className="garden-btn garden-btn-gold"
+                  onClick={handleContinueWithGames}
+                >
+                  <Play size={17} fill="currentColor" aria-hidden="true" />
+                  <span>
+                    {isWelcome
+                      ? (de ? 'Mit Aktivitäten entdecken' : 'Etkinliklerle Keşfet')
+                      : (de ? `Weiter ab Seite ${currentPage}` : `Sayfa ${currentPage}’ten Devam Et`)}
+                  </span>
+                </button>
+
+                {isWelcome && (
+                  <button
+                    type="button"
+                    className="garden-btn garden-btn-emerald-outline"
+                    onClick={handleReadOnly}
+                  >
+                    <BookOpen size={17} aria-hidden="true" />
+                    <span>{de ? 'Nur lesen & hören' : 'Sadece Oku & Dinle'}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {dailyLetter && (
+            <div className="garden-daily-card">
+              <span className="garden-daily-label">{de ? 'BUCHSTABE DES TAGES' : 'GÜNÜN HARFİ'}</span>
+              <span className="garden-daily-glyph font-quran" lang="ar" dir="rtl">{dailyLetter.char}</span>
+              <button type="button" className="garden-daily-listen" onClick={listenDailyLetter}>
+                <Volume2 size={14} aria-hidden="true" />
+                <span>{de ? 'Hören' : 'Dinle'} · {letterName(dailyLetter, lang)}</span>
+              </button>
+            </div>
+          )}
+        </section>
+
+        {/* Bottom Two-Column Grid: 4 Ana Bölüm + Scrollable Hızlı Etkinlikler / Hızlı Sureler */}
+        <div className="garden-hub-grid">
+          <section className="garden-panel garden-journey-panel">
+            <div className="garden-panel-head">
+              <h3>{de ? 'Hauptbereiche' : 'Ana Bölümler'}</h3>
+              <span className="garden-progress-chip">%{progressPct} {de ? 'gelesen' : 'İlerleme'}</span>
+            </div>
+
+            <div className="garden-chapters">
+              {MAIN_SECTIONS.map(ch => {
+                const isActive = activeSection === ch.num;
+                return (
+                  <button
+                    key={ch.num}
+                    type="button"
+                    className={`garden-chapter-card accent-${ch.accent} ${isActive ? 'is-active' : ''}`}
+                    onClick={() => {
+                      sfx.playStar();
+                      onJumpPage?.(ch.page);
+                    }}
+                  >
+                    <div className="garden-chapter-top">
+                      <span className="garden-chapter-pages">{de ? ch.pagesDe : ch.pagesTr}</span>
+                      <span className={`garden-chapter-badge ${isActive ? 'is-now' : ''}`}>
+                        {isActive ? (de ? 'Aktuell' : 'Şimdi Burada!') : (de ? 'Öffnen' : 'Keşfet')}
+                      </span>
+                    </div>
+                    <div className="garden-chapter-body">
+                      <span className="garden-chapter-icon-wrap">
+                        <SectionIcon id={ch.num} />
+                      </span>
+                      <div>
+                        <strong>{de ? ch.titleDe : ch.titleTr}</strong>
+                        <span>{de ? ch.subDe : ch.subTr}</span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="garden-panel garden-games-panel">
+            <div className="garden-quick-tabs" role="tablist" aria-label={de ? 'Schnellzugriff' : 'Hızlı erişim'}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={quickTab === 'activities'}
+                className={`garden-quick-tab ${quickTab === 'activities' ? 'is-active' : ''}`}
+                onClick={() => setQuickTab('activities')}
+              >
+                <Gamepad2 size={15} aria-hidden="true" />
+                <span>{de ? 'Aktivitäten' : 'Hızlı Etkinlikler'}</span>
+                <span className="garden-tab-count">{ALL_ACTIVITIES.length}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={quickTab === 'surahs'}
+                className={`garden-quick-tab ${quickTab === 'surahs' ? 'is-active' : ''}`}
+                onClick={() => setQuickTab('surahs')}
+              >
+                <ScrollText size={15} aria-hidden="true" />
+                <span>{de ? 'Kurze Suren' : 'Hızlı Sureler'}</span>
+                <span className="garden-tab-count">{ALL_SURAHS.length}</span>
+              </button>
+            </div>
+
+            {quickTab === 'activities' ? (
+              <div className="garden-scroll-list garden-quick-games" role="tabpanel" aria-label={de ? 'Alle Aktivitäten nach Seitenzahl' : 'Sayfa sırasına göre tüm etkinlikler'}>
+                {ALL_ACTIVITIES.map(item => {
+                  const done = completedIds.includes(activityKey(item.page, item.id));
+                  return (
+                    <button
+                      key={`${item.page}-${item.id}`}
+                      type="button"
+                      className={`garden-game-tile accent-${item.accent} ${done ? 'is-done' : ''}`}
+                      onClick={() => {
+                        sfx.playPop();
+                        onLaunchGame?.(item.page, item.id);
+                      }}
+                    >
+                      <span className="garden-game-icon-wrap"><ActivityIcon id={item.id} /></span>
+                      <span className="garden-game-copy">
+                        <strong>{de ? item.de : item.tr}</strong>
+                        <small>{item.hint[lang]}</small>
+                      </span>
+                      <span className="garden-item-meta">
+                        {done && <CheckCircle2 size={14} className="garden-done-icon" aria-hidden="true" />}
+                        <span className="garden-page-chip">{de ? `S.${item.page}` : `S.${item.page}`}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="garden-scroll-list garden-quick-surahs-list" role="tabpanel" aria-label={de ? 'Alle Suren nach Seitenzahl' : 'Sayfa sırasına göre tüm sureler'}>
+                {ALL_SURAHS.map((s, idx) => (
+                  <button
+                    key={`${s.page}-${s.tr}-${idx}`}
+                    type="button"
+                    className="garden-surah-row"
+                    onClick={() => {
+                      sfx.playStar();
+                      onJumpPage?.(s.page);
+                    }}
+                  >
+                    <span className="garden-surah-icon-wrap"><SurahIcon id={s.iconId} /></span>
+                    <span className="garden-surah-name">{de ? s.de : s.tr}</span>
+                    <span className="garden-surah-meta">
+                      <span className="garden-page-chip">{de ? `S.${s.page}` : `S.${s.page}`}</span>
+                      <ArrowRight size={14} className="garden-surah-arrow" aria-hidden="true" />
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {isWelcome && (
+              <p className="garden-welcome-foot">
+                <CheckCircle2 size={14} aria-hidden="true" />
+                <span>{de ? 'Deine Wahl wird in diesem Browser gespeichert.' : 'Tercihin bu tarayıcıda hatırlanır.'}</span>
+              </p>
+            )}
+          </section>
+        </div>
+      </div>
+    </ReaderDialog>
+  );
+}

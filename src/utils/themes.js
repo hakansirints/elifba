@@ -1,7 +1,6 @@
 export const THEMES = [
-  { id: 'sepia', tr: 'Sepya', de: 'Sepia' },
-  { id: 'aqua', tr: 'Su Yeşili', de: 'Wassergrün' },
-  { id: 'dark', tr: 'Karanlık', de: 'Dunkel' },
+  { id: 'aqua', tr: 'Güneşli Bahçe', de: 'Sonnengarten' },
+  { id: 'dark', tr: 'Gece Bahçesi', de: 'Nachtgarten' },
 ];
-// Existing light-mode preferences migrate to the new water-green theme.
+// Existing light/sepia preferences migrate cleanly to the Güneşli Bahçe (aqua) theme.
 export const normalizeTheme = value => THEMES.some(t => t.id === value) ? value : 'aqua';

@@ -7,7 +7,7 @@ const tips=[
  [PanelLeft,'Dizinden yolunu bul','Dizin düğmesinden konulara, sayfa önizlemelerine, yer imlerine ve notlarına ulaş. Arama kutusuyla kitapta bir kelime veya konu ara.','Orientierung','Inhalt, Seitenvorschau, Lesezeichen und Notizen im linken Bereich öffnen. Nach Wörtern und Themen suchen.'],
  [Volume2,'Dokun, dinle ve izle','Harf veya metne dokunarak kaydı dinle. Kısa harflerde yalnızca köşe işareti görünür. Uzun kayıtlarda cam mini oynatıcıyı tutamacından boş bir alana taşı. Video simgeleri orijinal dersi açar.','Hören und sehen','Buchstaben und Texte antippen. Kurze Aufnahmen zeigen nur eine Eckmarkierung. Den Mini-Player am Griff verschieben. Videos öffnen die Originalaufnahme.'],
  [Bookmark,'Kaldığın yeri hatırla','Yer imi ekle, sayfaya not yaz. Okuma konumun, notların ve tercihlerin bu tarayıcıda otomatik saklanır. Başka cihazlara aktarılmaz.','Merken','Lesezeichen und Seitennotizen werden zusammen mit der Leseposition in diesem Browser gespeichert. Keine geräteübergreifende Synchronisierung.'],
- [Sun,'Kendine göre ayarla','Sepya, Su Yeşili veya Karanlık okuma zemini seç. Parlaklığı, ses hızını ve sayfa görünümünü düzenle. Odak düğmesiyle kontrolleri gizleyebilirsin.','Anpassen','Sepia, Wassergrün oder Dunkel wählen. Helligkeit, Tempo und Seitenansicht einstellen. Im Fokusmodus die Steuerung ausblenden.']
+ [Sun,'Kendine göre ayarla','Güneşli Bahçe veya Gece Bahçesi okuma zemini seç. Parlaklığı, ses hızını ve sayfa görünümünü düzenle. Odak düğmesiyle kontrolleri gizleyebilirsin.','Anpassen','Sonnengarten oder Nachtgarten wählen. Helligkeit, Tempo und Seitenansicht einstellen. Im Fokusmodus die Steuerung ausblenden.']
 ];
 export default function ReaderGuide({onClose,lang}){
  const ref=useRef(null),de=lang==='de';

@@ -1,14 +1,15 @@
 import ThemePicker from '../common/ThemePicker';
 import { assetUrl } from '../../utils/urls';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ChevronLeft, ChevronRight, PanelLeft, ZoomIn, ZoomOut, Bookmark, Maximize2, Minimize2, SlidersHorizontal, X, Columns2, File, Focus, Eye, Sun, Moon, Coffee, Volume2, VolumeX, BookOpen, CircleHelp, Sparkles, Gamepad2, Trophy } from 'lucide-react';
-import { ARABIC_LETTERS } from '../../data/curriculumData';
+import { ChevronLeft, ChevronRight, PanelLeft, ZoomIn, ZoomOut, Bookmark, Maximize2, Minimize2, SlidersHorizontal, X, Columns2, File, Focus, Eye, Sun, Moon, Coffee, Volume2, VolumeX, BookOpen, CircleHelp, Sparkles, Gamepad2, Trophy, Star, Home } from 'lucide-react';
+import { ARABIC_LETTERS, SECTIONS_DATA } from '../../data/curriculumData';
 import { playAudioFile, stopCurrentAudio, setGlobalPlaybackSpeed, subscribeAudio, getAudioSnapshot, sfx } from '../../utils/audioPlayer';
 import { READER_DEFAULTS } from '../../utils/readerTools';
 import { isQuickLetterAudio } from '../../utils/readerMedia';
 import ActivityDrawer from './ActivityDrawer';
 import ReaderDialog from './ReaderDialog';
 import ReaderWelcome from './ReaderWelcome';
+import GardenHub from './GardenHub';
 import Page14ActivityLaunchers, { Page15ActivityLaunchers } from './PageBalloonLauncher';
 import BalloonWorkshop from './BalloonWorkshop';
 import Page15QuizWorkshop from './Page15QuizWorkshop';
@@ -21,6 +22,8 @@ import BookHotspot from './BookHotspot';
 import '../../styles/reader.css';
 import '../../styles/book-activities.css';
 import '../../styles/page15-quiz.css';
+import '../../styles/garden-theme.css';
+import '../../styles/liquid-glass.css';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const ASPECT = 561.26 / 788.03;
@@ -64,6 +67,8 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
   const [activitiesPage, setActivitiesPage] = useState(null);
   const [balloonGameOpen, setBalloonGameOpen] = useState(false);
   const [quiz15Open, setQuiz15Open] = useState(false);
+  const [gardenOpen, setGardenOpen] = useState(false);
+  const pendingLaunchRef = useRef(null);
   const activitiesTrigger=useRef(null);
   const [shimmerActive, setShimmerActive] = useState(false);
   const shimmerTimer = useRef(null);
@@ -79,8 +84,52 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
   const hasPage14Launchers = visible.some(p => p.page_number === 14 || p.page_number === 15);
   const activityPages=visible.filter(p=>activitiesForPage(p.page_number).length).map(p=>p.page_number);
   const hasActivities=preferences.activitiesEnabled===true&&activityPages.length>0;
+  const completedStars = reader.activityProgress?.completed?.length || 0;
+  const totalBookPages = Math.max(1, total - 5);
+  const readingPct = Math.max(0, Math.min(100, Math.round(((currentPage - 5) / totalBookPages) * 100)));
+  const orderedTopics = SECTIONS_DATA.flatMap(s => s.topics).sort((a, b) => a.page - b.page);
+  const currentTopic = orderedTopics.filter(t => t.page <= currentPage).at(-1);
+  const currentTopicLabel = currentTopic ? (de ? currentTopic.nameDe : currentTopic.nameTr) : (de ? 'Kur’an Öğreniyorum' : 'Kur’an Öğreniyorum');
   const closeActivities=()=>{stopCurrentAudio();setActivitiesOpen(false);setActivitiesSession(null);setActivitiesPage(null);};
-  useEffect(()=>{setActivitiesOpen(false);setBalloonGameOpen(false);setQuiz15Open(false);stopCurrentAudio();},[currentPage,preferences.activitiesEnabled,spread]);
+  const openGameNow = (targetPage, gameId) => {
+    stopCurrentAudio();
+    setPanel(false);
+    setSettings(false);
+    setGardenOpen(false);
+    if (gameId === 'balloon') {
+      setBalloonGameOpen(true);
+    } else if (gameId === 'quiz') {
+      setQuiz15Open(true);
+    } else {
+      setActivitiesSession(gameId);
+      setActivitiesPage(targetPage);
+      setActivitiesOpen(true);
+    }
+  };
+  const launchGameFromHub = (targetPage, gameId) => {
+    setGardenOpen(false);
+    if (preferences.activitiesEnabled !== true) {
+      updatePreferences({ activitiesEnabled: true });
+    }
+    if (targetPage === currentPage) {
+      openGameNow(targetPage, gameId);
+    } else {
+      pendingLaunchRef.current = { page: targetPage, gameId };
+      onPageChange(targetPage);
+    }
+  };
+  useEffect(()=>{
+    const pending = pendingLaunchRef.current;
+    if (pending && pending.page === currentPage) {
+      pendingLaunchRef.current = null;
+      openGameNow(pending.page, pending.gameId);
+      return;
+    }
+    setActivitiesOpen(false);
+    setBalloonGameOpen(false);
+    setQuiz15Open(false);
+    stopCurrentAudio();
+  },[currentPage,preferences.activitiesEnabled,spread]);
   useEffect(() => {
     if (hasActivities) {
       setShimmerActive(true);
@@ -281,8 +330,31 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
     <h1 className="sr-only">{de ? 'Interaktives E-Book' : 'İnteraktif e-Kitap'}</h1>
     {panel && <><button className="reader-panel-scrim" onClick={closePanel} aria-label={de ? 'Navigation schließen' : 'Paneli kapat'} /><ReaderSidebar tab={tab} setTab={setTab} pages={pagesData.slice(5)} currentPage={currentPage} reader={reader} onReaderChange={onReaderChange} go={go} close={closePanel} lang={lang} /></>}
     <div className={`reader-stage ${hasActivities ? 'has-activities' : ''} ${floatingAudio ? 'has-floating-audio' : ''}`} onPointerMove={e => { const rect = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--glass-light-x', `${(e.clientX - rect.left) / rect.width * 100}%`); }}>
-      <button className="reader-home reader-glass" onClick={togglePanel} aria-label={de?'Buchinhalt öffnen':'Kitap dizinini aç'}><BookOpen size={17}/><span>Elif-Ba</span></button>
-      <div className="reader-top-tools"><button className="reader-guide-trigger reader-glass" onClick={()=>setGuide(true)} aria-label={de?'E-Book-Anleitung':'e-Kitap kullanım kılavuzu'}><CircleHelp size={18}/></button><ThemePicker theme={preferences.theme} onChange={theme=>updatePreferences({theme})} lang={lang}/><button className="reader-focus-toggle reader-glass" onClick={() => { setFocus(v => !v); setPanel(false); setSettings(false); }} aria-pressed={focus} aria-label={focus ? (de ? 'Steuerung anzeigen' : 'Kontrolleri göster') : (de ? 'Fokusmodus' : 'Odak modu')}><Focus size={17} /><span>{focus ? (de ? 'Steuerung anzeigen' : 'Kontrolleri göster') : (de ? 'Fokus' : 'Odak')}</span></button></div>
+      <div className="reader-top-left">
+        <button className="reader-home reader-glass" onClick={() => { stopCurrentAudio(); setPanel(false); setSettings(false); setGardenOpen(true); }} aria-label={de ? 'Startseite und Lernreise öffnen' : 'Elif-Ba Bahçesi ana ekranını aç'}>
+          <ElifbaMark className="reader-home-mark" />
+          <span>{de ? 'Elif-Ba' : 'Elif-Ba Bahçesi'}</span>
+        </button>
+        <button className="reader-chapter-pill reader-glass" onClick={togglePanel} aria-label={de ? 'Buchinhalt öffnen' : 'Kitap dizinini aç'}>
+          <span className="reader-chapter-name">{currentTopicLabel}</span>
+          <span className="reader-chapter-sep" aria-hidden="true">·</span>
+          <span className="reader-chapter-page">{de ? 'Seite' : 'Sayfa'} {currentPage}</span>
+        </button>
+      </div>
+      <div className="reader-top-tools">
+        <button type="button" className="reader-star-pill reader-glass" onClick={() => { stopCurrentAudio(); setGardenOpen(true); }} aria-label={de ? `${completedStars} Sterne gesammelt` : `${completedStars} yıldız toplandı`}>
+          <Star size={16} fill="currentColor" aria-hidden="true" />
+          <span>{completedStars} {de ? 'Sterne' : 'Yıldız'}</span>
+        </button>
+        {onLangChange && (
+          <button type="button" className="reader-lang-pill reader-glass" onClick={() => onLangChange(de ? 'tr' : 'de')} aria-label={de ? 'Sprache wechseln' : 'Dili değiştir'}>
+            {de ? 'DE' : 'TR'}
+          </button>
+        )}
+        <button className="reader-guide-trigger reader-glass" onClick={()=>setGuide(true)} aria-label={de?'E-Book-Anleitung':'e-Kitap kullanım kılavuzu'}><CircleHelp size={18}/></button>
+        <ThemePicker theme={preferences.theme} onChange={theme=>updatePreferences({theme})} lang={lang}/>
+        <button className="reader-focus-toggle reader-glass" onClick={() => { setFocus(v => !v); setPanel(false); setSettings(false); }} aria-pressed={focus} aria-label={focus ? (de ? 'Steuerung anzeigen' : 'Kontrolleri göster') : (de ? 'Fokusmodus' : 'Odak modu')}><Focus size={17} /><span>{focus ? (de ? 'Steuerung anzeigen' : 'Kontrolleri göster') : (de ? 'Fokus' : 'Odak')}</span></button>
+      </div>
       <div className="reader-viewport" ref={viewportRef} aria-describedby="reader-help">
         <div className={`reader-desk ${hasPage14Launchers ? 'has-page14-launchers' : ''}`} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e => pointerUp(e, false)} onPointerCancel={e => pointerUp(e, true)} onClickCapture={e => { if (gesture.current?.moved) { e.preventDefault(); e.stopPropagation(); } }} style={{ '--page-width': `${pageWidth}px`, '--reader-zoom': zoom, '--page-height': `${pageWidth / ASPECT}px`, '--page-count': visible.length }}>
           <div className={`reader-book ${spread ? 'reader-spread' : ''} ${turn ? 'is-turning' : ''}`} onDragStart={e => e.preventDefault()} style={{ '--page-brightness': preferences.brightness }}>
@@ -343,7 +415,12 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
         <div className="reader-dock reader-glass" role="toolbar" aria-label={de ? 'Lesewerkzeuge' : 'Okuma araçları'}>
           <button ref={panelTrigger} className="reader-control reader-panel-trigger" onClick={togglePanel} aria-label={de ? 'Inhalt und Buchnavigation' : 'Dizin ve kitap gezinmesi'} aria-expanded={panel} aria-controls="reader-sidebar" data-tip={de ? 'Buchnavigation' : 'Dizin ve kitap gezinmesi'}><PanelLeft size={19} /><span>{de ? 'Inhalt' : 'Dizin'}</span></button>
           <span className="reader-dock-divider" />
-          <div className="reader-page-navigation"><Control label={de ? 'Vorherige Seite' : 'Önceki sayfa'} onClick={() => go(currentPage - step)} disabled={currentPage === 6 || Boolean(turn)}><ChevronLeft size={19} /></Control><form onSubmit={e => { e.preventDefault(); commitPage(); }}><input value={draft} onChange={e => setDraft(e.target.value)} onBlur={commitPage} inputMode="numeric" aria-label={de ? 'Seitennummer' : 'Sayfa numarası'} /><span>/ {total}</span></form><Control label={de ? 'Nächste Seite' : 'Sonraki sayfa'} onClick={() => go(currentPage + step)} disabled={currentPage + visible.length > total || Boolean(turn)}><ChevronRight size={19} /></Control></div>
+          <div className="reader-page-navigation">
+            <Control label={de ? 'Vorherige Seite' : 'Önceki sayfa'} onClick={() => go(currentPage - step)} disabled={currentPage === 6 || Boolean(turn)}><ChevronLeft size={19} /></Control>
+            <form onSubmit={e => { e.preventDefault(); commitPage(); }}><input value={draft} onChange={e => setDraft(e.target.value)} onBlur={commitPage} inputMode="numeric" aria-label={de ? 'Seitennummer' : 'Sayfa numarası'} /><span>/ {total}</span></form>
+            <Control label={de ? 'Nächste Seite' : 'Sonraki sayfa'} onClick={() => go(currentPage + step)} disabled={currentPage + visible.length > total || Boolean(turn)}><ChevronRight size={19} /></Control>
+            <div className="reader-dock-progress" aria-hidden="true" title={`${readingPct}%`}><span style={{ width: `${readingPct}%` }} /></div>
+          </div>
           <span className="reader-dock-divider" />
           <div className="reader-zoom-tools"><Control label={de ? 'Verkleinern' : 'Uzaklaştır'} onClick={() => zoomCenter(zoom - .15)} disabled={zoom <= .5}><ZoomOut size={18} /></Control><button className="reader-zoom-readout" onClick={() => zoomCenter(1)} aria-label={de ? 'An Seite anpassen' : 'Sayfaya sığdır'}>{Math.round(zoom * 100)}%</button><Control label={de ? 'Vergrößern' : 'Yakınlaştır'} onClick={() => zoomCenter(zoom + .15)} disabled={zoom >= 3}><ZoomIn size={18} /></Control></div>
           <Control label={saved ? (de ? 'Lesezeichen entfernen' : 'Yer imini kaldır') : (de ? 'Lesezeichen setzen' : 'Yer imi ekle')} onClick={toggleBookmark} aria-pressed={saved}><Bookmark size={18} fill={saved ? 'currentColor' : 'none'} /></Control>
@@ -377,11 +454,15 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
           </button>
         </div>
         {settings && <div id="reader-settings" className="reader-settings reader-glass" ref={settingsRef} role="dialog" aria-label={de ? 'Leseeinstellungen' : 'Okuma ayarları'} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setSettings(false); settingsTrigger.current?.focus(); } }}><div className="reader-settings-title"><h2>{de ? 'Leseeinstellungen' : 'Okuma ayarları'}</h2><Control label={de ? 'Schließen' : 'Kapat'} onClick={() => { setSettings(false); settingsTrigger.current?.focus(); }}><X size={17} /></Control></div>
-          <fieldset><legend>{de ? 'Hintergrund' : 'Okuma zemini'}</legend><div className="reader-options">{[['aqua', Sun, de ? 'Wassergrün' : 'Su Yeşili'], ['sepia', Coffee, de ? 'Sepia' : 'Sepya'], ['dark', Moon, de ? 'Dunkel' : 'Karanlık']].map(([value, Icon, label]) => <button key={value} onClick={() => updatePreferences({ theme: value })} aria-pressed={preferences.theme === value}><Icon size={17} />{label}</button>)}</div></fieldset>
+          <fieldset><legend>{de ? 'Hintergrund' : 'Okuma zemini'}</legend><div className="reader-options">{[['aqua', Sun, de ? 'Sonnengarten' : 'Güneşli Bahçe'], ['dark', Moon, de ? 'Nachtgarten' : 'Gece Bahçesi']].map(([value, Icon, label]) => <button key={value} onClick={() => updatePreferences({ theme: value })} aria-pressed={preferences.theme === value}><Icon size={17} />{label}</button>)}</div></fieldset>
           <fieldset><legend>{de ? 'Seitenansicht' : 'Sayfa görünümü'}</legend><div className="reader-options"><button onClick={() => updatePreferences({ spread: false })} aria-pressed={!preferences.spread}><File size={17} />{de ? 'Einzelseite' : 'Tek sayfa'}</button><button onClick={() => updatePreferences({ spread: true })} disabled={!wide} aria-pressed={preferences.spread && wide}><Columns2 size={17} />{de ? 'Doppelseite' : 'Çift sayfa'}</button></div>{!wide && <p>{de ? 'Doppelseiten sind auf breiten Bildschirmen verfügbar.' : 'Çift sayfa geniş ekranlarda kullanılabilir.'}</p>}</fieldset>
           <div className="reader-fit-options"><button onClick={() => zoomCenter(1)}><BookOpen size={16} />{de ? 'Ganze Seite' : 'Sayfaya sığdır'}</button><button onClick={fitWidth}><Eye size={16} />{de ? 'Seitenbreite' : 'Genişliğe sığdır'}</button></div>
           <label className="reader-settings-row"><span><ZoomIn size={16} />{de ? 'Zoom' : 'Yakınlaştırma'} · {Math.round(zoom * 100)}%</span><input type="range" min=".5" max="3" step=".05" value={zoom} onChange={e => zoomCenter(Number(e.target.value))} /></label>
           <label className="reader-settings-row"><span><Volume2 size={16} />{de ? 'Audiotempo' : 'Seslendirme hızı'}</span><select value={preferences.speed} onChange={e => updatePreferences({ speed: Number(e.target.value) })}>{[.5, .75, 1, 1.25, 1.5, 2].map(value => <option value={value} key={value}>{value}×</option>)}</select></label>
+          <label className="reader-activity-toggle">
+            <span>{de ? 'Aktivitäten & Spiele anzeigen' : 'Etkinlikleri ve oyunları göster'}</span>
+            <input type="checkbox" checked={preferences.activitiesEnabled === true} onChange={e => updatePreferences({ activitiesEnabled: e.target.checked })} />
+          </label>
           <fieldset><legend>{de ? 'Sprache' : 'Dil'}</legend><div className="reader-options"><button type="button" className="reader-lang-btn" onClick={() => onLangChange?.('tr')} aria-pressed={lang === 'tr'}><FlagTR /><span>Türkçe</span></button><button type="button" className="reader-lang-btn" onClick={() => onLangChange?.('de')} aria-pressed={lang === 'de'}><FlagDE /><span>Deutsch</span></button></div></fieldset>
         </div>}
       </div>
@@ -389,7 +470,39 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
       <span className="sr-only" role="status" aria-live="polite">{de ? 'Seite' : 'Sayfa'} {currentPage}{visible.length === 2 ? `–${currentPage + 1}` : ''} / {total}</span>
       {fullscreenError && <p className="reader-notice" role="status">{fullscreenError}<button onClick={() => setFullscreenError('')} aria-label={de ? 'Schließen' : 'Kapat'}><X size={15} /></button></p>}
     </div>
-    {preferences.activitiesEnabled===null&&<ReaderWelcome lang={lang} onChoose={activitiesEnabled=>updatePreferences({activitiesEnabled})}/>}
+    {preferences.activitiesEnabled===null&&(
+      <ReaderWelcome
+        lang={lang}
+        currentPage={currentPage}
+        totalPages={totalBookPages}
+        completedCount={completedStars}
+        completedIds={reader.activityProgress?.completed || []}
+        theme={preferences.theme}
+        speed={preferences.speed}
+        onChoose={activitiesEnabled=>updatePreferences({activitiesEnabled})}
+        onJumpPage={page => go(page)}
+        onLaunchGame={launchGameFromHub}
+        onThemeChange={theme => updatePreferences({ theme })}
+        onLangChange={onLangChange}
+      />
+    )}
+    {gardenOpen && preferences.activitiesEnabled !== null && (
+      <GardenHub
+        lang={lang}
+        currentPage={currentPage}
+        totalPages={totalBookPages}
+        completedCount={completedStars}
+        completedIds={reader.activityProgress?.completed || []}
+        theme={preferences.theme}
+        speed={preferences.speed}
+        isWelcome={false}
+        onClose={() => setGardenOpen(false)}
+        onJumpPage={page => { setGardenOpen(false); go(page); }}
+        onLaunchGame={launchGameFromHub}
+        onThemeChange={theme => updatePreferences({ theme })}
+        onLangChange={onLangChange}
+      />
+    )}
     {activitiesOpen&&hasActivities&&<ActivityDrawer pages={activityPages} initialSession={activitiesSession} initialPage={activitiesPage} lang={lang} speed={preferences.speed} progress={reader.activityProgress||{completed:[],attempts:[]}} effects={effects} onEffectsChange={onEffectsChange} onFinish={(p,id,result)=>onReaderChange({activityProgress:finishActivity(reader.activityProgress,p,id,result)})} onClose={closeActivities}/>}
     {balloonGameOpen && (
       <ReaderDialog

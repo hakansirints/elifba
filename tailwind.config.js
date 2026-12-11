@@ -32,7 +32,7 @@ export default {
       fontFamily: {
         arabic: ['"Traditional Arabic"', '"Amiri"', '"Scheherazade New"', 'system-ui', 'serif'],
         sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
-        kid: ['"Fredoka"', '"Comic Sans MS"', '"Quicksand"', 'sans-serif']
+        kid: ['"Baloo 2"', '"Comic Sans MS"', '"Quicksand"', 'sans-serif']
       },
       animation: {
         'bounce-soft': 'bounceSoft 2s infinite',
