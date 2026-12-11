@@ -10,9 +10,10 @@ import ActivityDrawer from './ActivityDrawer';
 import ReaderDialog from './ReaderDialog';
 import ReaderWelcome from './ReaderWelcome';
 import GardenHub from './GardenHub';
-import Page14ActivityLaunchers, { Page15ActivityLaunchers } from './PageBalloonLauncher';
+import Page14ActivityLaunchers, { Page15ActivityLaunchers, Page53ActivityLaunchers, PageHomeOnlyLauncher } from './PageBalloonLauncher';
 import SquirrelWorkshop from './SquirrelWorkshop';
 import Page15QuizWorkshop from './Page15QuizWorkshop';
+import KunutWorkshop from './KunutWorkshop';
 import ElifbaMark from '../common/ElifbaMark';
 import { activitiesForPage, finishActivity } from '../../data/bookActivities';
 import PaperCurl from './PaperCurl';
@@ -42,6 +43,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
   const [activitiesPage, setActivitiesPage] = useState(null);
   const [squirrelGameOpen, setSquirrelGameOpen] = useState(false);
   const [quiz15Open, setQuiz15Open] = useState(false);
+  const [kunut53Mode, setKunut53Mode] = useState(null);
   const [gardenOpen, setGardenOpen] = useState(false);
   const pendingLaunchRef = useRef(null);
   const activitiesTrigger=useRef(null);
@@ -56,7 +58,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
   const floatingAudio = audio.status !== 'idle' && audio.presentation !== 'activity' && (audio.presentation !== 'quiet' || audio.status === 'error');
   const spread = preferences.spread && wide && currentPage < total, step = preferences.spread && wide ? 2 : 1;
   const visible = spread && currentPage < total ? [page, pagesData[currentPage]] : [page];
-  const hasPage14Launchers = visible.some(p => p.page_number === 14 || p.page_number === 15);
+  const hasPage14Launchers = true;
   const activityPages=visible.filter(p=>activitiesForPage(p.page_number).length).map(p=>p.page_number);
   const hasActivities=preferences.activitiesEnabled===true&&activityPages.length>0;
   const completedStars = reader.activityProgress?.completed?.length || 0;
@@ -75,6 +77,12 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
       setSquirrelGameOpen(true);
     } else if (gameId === 'quiz') {
       setQuiz15Open(true);
+    } else if (gameId === 'kunut_ladder') {
+      setKunut53Mode('ladder');
+    } else if (gameId === 'kunut_train') {
+      setKunut53Mode('train');
+    } else if (gameId === 'kunut_eraser') {
+      setKunut53Mode('eraser');
     } else {
       setActivitiesSession(gameId);
       setActivitiesPage(targetPage);
@@ -103,6 +111,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
     setActivitiesOpen(false);
     setSquirrelGameOpen(false);
     setQuiz15Open(false);
+    setKunut53Mode(null);
     stopCurrentAudio();
   },[currentPage,preferences.activitiesEnabled,spread]);
   useEffect(() => {
@@ -426,6 +435,50 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
                           }}
                         />
                       )}
+                      {p.page_number === 53 && (
+                        <Page53ActivityLaunchers
+                          lang={lang}
+                          pageWidth={pageWidth}
+                          disabled={Boolean(turn)}
+                          onGoHome={() => {
+                            stopCurrentAudio();
+                            setPanel(false);
+                            setSettings(false);
+                            setGardenOpen(true);
+                          }}
+                          onLaunchLadder={() => {
+                            stopCurrentAudio();
+                            setPanel(false);
+                            setSettings(false);
+                            setKunut53Mode('ladder');
+                          }}
+                          onLaunchTrain={() => {
+                            stopCurrentAudio();
+                            setPanel(false);
+                            setSettings(false);
+                            setKunut53Mode('train');
+                          }}
+                          onLaunchEraser={() => {
+                            stopCurrentAudio();
+                            setPanel(false);
+                            setSettings(false);
+                            setKunut53Mode('eraser');
+                          }}
+                        />
+                      )}
+                      {p.page_number !== 14 && p.page_number !== 15 && p.page_number !== 53 && index === 0 && (
+                        <PageHomeOnlyLauncher
+                          lang={lang}
+                          pageWidth={pageWidth}
+                          disabled={Boolean(turn)}
+                          onGoHome={() => {
+                            stopCurrentAudio();
+                            setPanel(false);
+                            setSettings(false);
+                            setGardenOpen(true);
+                          }}
+                        />
+                      )}
                     </>
                   )}
                 </div>
@@ -454,30 +507,17 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
           <Control label={fullscreen ? (de ? 'Vollbild verlassen' : 'Tam ekrandan çık') : (de ? 'Vollbild' : 'Tam ekran')} onClick={toggleFullscreen}>{fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</Control>
           <button ref={settingsTrigger} className="reader-control" aria-label={de ? 'Leseeinstellungen' : 'Okuma ayarları'} aria-expanded={settings} aria-controls="reader-settings" data-tip={de ? 'Leseeinstellungen' : 'Okuma ayarları'} onClick={() => setSettings(v => !v)}><SlidersHorizontal size={18} /></button>
           <span className="reader-dock-divider" />
-          <button
-            ref={activitiesTrigger}
-            className={`reader-control reader-learn-play-btn ${hasActivities ? 'is-active' : 'is-disabled'} ${shimmerActive ? 'is-shimmering' : ''}`}
-            disabled={!hasActivities}
+          <Control
+            label={de ? 'Startseite' : 'Anasayfa'}
             onClick={() => {
-              if (!hasActivities) return;
               stopCurrentAudio();
               setPanel(false);
               setSettings(false);
-              setActivitiesOpen(true);
+              setGardenOpen(true);
             }}
-            aria-haspopup="dialog"
-            aria-expanded={activitiesOpen}
-            aria-label={de ? 'Spielen & Lernen' : 'Eğlen & Öğren'}
-            data-tip={hasActivities ? (de ? 'Spielen & Lernen' : 'Eğlen & Öğren') : (de ? 'Keine Spiele auf dieser Seite' : 'Bu sayfada etkinlik yok')}
           >
-            <Gamepad2 size={18} className="learn-play-icon" />
-            <span className="learn-play-text">{de ? 'Spielen & Lernen' : 'Eğlen & Öğren'}</span>
-            {hasActivities && (
-              <span className="learn-play-badge">
-                {activityPages.reduce((n, p) => n + activitiesForPage(p).length, 0)}
-              </span>
-            )}
-          </button>
+            <Home size={18} />
+          </Control>
         </div>
         {settings && <div id="reader-settings" className="reader-settings reader-glass" ref={settingsRef} role="dialog" aria-label={de ? 'Leseeinstellungen' : 'Okuma ayarları'} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setSettings(false); settingsTrigger.current?.focus(); } }}><div className="reader-settings-title"><h2>{de ? 'Leseeinstellungen' : 'Okuma ayarları'}</h2><Control label={de ? 'Schließen' : 'Kapat'} onClick={() => { setSettings(false); settingsTrigger.current?.focus(); }}><X size={17} /></Control></div>
           <fieldset><legend>{de ? 'Hintergrund' : 'Okuma zemini'}</legend><div className="reader-options">{[['aqua', Sun, de ? 'Sonnengarten' : 'Güneşli Bahçe'], ['dark', Moon, de ? 'Nachtgarten' : 'Gece Bahçesi']].map(([value, Icon, label]) => <button key={value} onClick={() => updatePreferences({ theme: value })} aria-pressed={preferences.theme === value}><Icon size={17} />{label}</button>)}</div></fieldset>
@@ -586,6 +626,63 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
               onReaderChange({
                 activityProgress: finishActivity(reader.activityProgress, 14, 'squirrel', result)
               });
+            }}
+          />
+        </div>
+      </ReaderDialog>
+    )}
+    {kunut53Mode && (
+      <ReaderDialog
+        labelledBy="kunut-workshop-title"
+        onClose={() => {
+          stopCurrentAudio();
+          setKunut53Mode(null);
+        }}
+        className="activity-drawer-backdrop kunut-modal-backdrop"
+      >
+        <header className="activity-drawer-header">
+          <div className="activity-brand">
+            <ElifbaMark />
+            <div>
+              <p className="activity-eyebrow">{de ? 'QUNÛT-LERNSTUDIO' : 'KUNÛT EZBER STÜDYOSU'}</p>
+              <h2 id="kunut-workshop-title">{de ? 'Qunût-Bittgebete (1 & 2)' : 'Kunût Duaları (1 & 2)'} · {de ? 'Seite 53' : 'Sayfa 53'}</h2>
+            </div>
+          </div>
+          <div className="activity-header-actions">
+            <button
+              className="activity-btn"
+              aria-label={effects ? (de ? 'Spielklänge ausschalten' : 'Etkinlik seslerini kapat') : (de ? 'Spielklänge einschalten' : 'Etkinlik seslerini aç')}
+              aria-pressed={effects}
+              onClick={() => {
+                sfx.enabled = !effects;
+                onEffectsChange?.(!effects);
+              }}
+            >
+              {effects ? <Volume2 size={19} /> : <VolumeX size={19} />}
+            </button>
+            <button
+              className="activity-btn"
+              onClick={() => {
+                stopCurrentAudio();
+                setKunut53Mode(null);
+              }}
+              aria-label={de ? 'Schließen' : 'Kapat'}
+            >
+              <X size={19} />
+              <span className="activity-close-label">{de ? 'Schließen' : 'Kapat'}</span>
+            </button>
+          </div>
+        </header>
+        <div className="activity-drawer-body">
+          <KunutWorkshop
+            key={`kunut-53-${kunut53Mode}`}
+            initialMode={kunut53Mode}
+            lang={lang}
+            speed={preferences.speed}
+            backLabel={de ? 'Zum Buch' : 'Kitaba Dön'}
+            onBack={() => {
+              stopCurrentAudio();
+              setKunut53Mode(null);
             }}
           />
         </div>

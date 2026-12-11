@@ -120,6 +120,32 @@ function buildAllSortedActivities() {
       items.push({ page, ...act, accent: ACTIVITY_ACCENTS[act.id] || 'emerald' });
     }
   }
+  items.push(
+    {
+      page: 53,
+      id: 'kunut_ladder',
+      tr: 'Kunût · Yankı Merdiveni',
+      de: 'Qunût · Echo-Treppe',
+      hint: { tr: 'Türkçe okunuşla basamak basamak dinle ve tekrarla!', de: 'Schritt für Schritt hören und nachsprechen!' },
+      accent: 'emerald',
+    },
+    {
+      page: 53,
+      id: 'kunut_train',
+      tr: 'Kunût · Dua Treni',
+      de: 'Qunût · Bittgebet-Zug',
+      hint: { tr: 'Karışık Türkçe kelimeleri doğru sırayla vagonlara diz!', de: 'Ordne die Wörter in der richtigen Reihenfolge!' },
+      accent: 'sky',
+    },
+    {
+      page: 53,
+      id: 'kunut_eraser',
+      tr: 'Kunût · Sihirli Silgi',
+      de: 'Qunût · Zauberradierer',
+      hint: { tr: 'Kelimeleri kademeli gizleyerek ezberini test et!', de: 'Wörter schrittweise verdecken und auswendig üben!' },
+      accent: 'plum',
+    }
+  );
   return items;
 }
 
@@ -166,7 +192,6 @@ export default function GardenHub({
 
   const listenDailyLetter = () => {
     if (!dailyLetter?.audio) return;
-    sfx.playStar();
     playAudioFile(dailyLetter.audio, {
       label: `${letterName(dailyLetter, lang)} · ${de ? 'Buchstabe des Tages' : 'Günün harfi'}`,
       speed,
@@ -307,7 +332,7 @@ export default function GardenHub({
         <div className="garden-hub-grid">
           <section className="garden-panel garden-journey-panel">
             <div className="garden-panel-head">
-              <h3>{de ? 'Hauptbereiche' : 'Ana Bölümler'}</h3>
+              <h3>{de ? 'Lernstationen' : 'Öğrenme Durakları'}</h3>
               <span className="garden-progress-chip">%{progressPct} {de ? 'gelesen' : 'İlerleme'}</span>
             </div>
 
@@ -329,9 +354,11 @@ export default function GardenHub({
                   >
                     <div className="garden-chapter-top">
                       <span className="garden-chapter-pages">{de ? ch.pagesDe : ch.pagesTr}</span>
-                      <span className={`garden-chapter-badge ${isSelected ? 'is-now' : ''}`}>
-                        {isSelected ? (de ? 'Ausgewählt' : 'Seçili') : isCurrent ? (de ? 'Aktuell' : 'Şimdi Burada!') : (de ? 'Anzeigen' : 'Alt Başlıklar')}
-                      </span>
+                      {isSelected && (
+                        <span className="garden-chapter-badge is-now">
+                          {de ? 'Ausgewählt' : 'Seçili'}
+                        </span>
+                      )}
                     </div>
                     <div className="garden-chapter-body">
                       <span className="garden-chapter-icon-wrap">
@@ -380,7 +407,7 @@ export default function GardenHub({
                   <span className="garden-section-filter-label">
                     {selectedSectionId === 'all'
                       ? (de ? 'Alle 4 Bereiche' : 'Tüm Bölümler (4)')
-                      : (de ? `${selectedSectionId}. Teil ausgewählt` : `${selectedSectionId}. Bölüm Alt Başlıkları`)}
+                      : (de ? `${selectedSectionId}. Teil · Themen` : `${selectedSectionId}. Bölüm · Konular`)}
                   </span>
                   <button
                     type="button"
@@ -430,7 +457,6 @@ export default function GardenHub({
                       type="button"
                       className={`garden-game-tile accent-${item.accent} ${done ? 'is-done' : ''}`}
                       onClick={() => {
-                        sfx.playPop();
                         onLaunchGame?.(item.page, item.id);
                       }}
                     >

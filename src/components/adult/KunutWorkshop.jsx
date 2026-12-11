@@ -1,0 +1,673 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, BookOpen, CheckCircle2, Cloud, Layers, Link2, Puzzle, RotateCcw, Sparkles, Square, Star, Volume2 } from 'lucide-react';
+import { KUNUT_DUAS, getDuaWords } from '../../data/kunutData.js';
+import { shuffle } from '../../data/alphabetData.js';
+import { assetUrl } from '../../utils/urls.js';
+import { stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
+import '../../styles/kunut-workshop.css';
+
+const MODES = [
+  { id: 'ladder', Icon: Layers, tr: 'Yankı Merdiveni', de: 'Echo-Treppe' },
+  { id: 'train', Icon: Puzzle, tr: 'Dua Treni', de: 'Bittgebet-Zug' },
+  { id: 'eraser', Icon: Cloud, tr: 'Sihirli Silgi', de: 'Zauberradierer' },
+];
+
+const FADE_LEVELS = [
+  { id: 0, ratio: 0, tr: '1. Hepsi Açık', de: '1. Alle sichtbar' },
+  { id: 1, ratio: 0.3, tr: '2. %30 Gizli', de: '2. 30% verdeckt' },
+  { id: 2, ratio: 0.65, tr: '3. %65 Gizli', de: '3. 65% verdeckt' },
+  { id: 3, ratio: 1, tr: '4. Tam Ezber', de: '4. Komplett auswendig' },
+];
+
+const PLAYBACK_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+export default function KunutWorkshop({
+  initialMode = 'ladder',
+  lang = 'tr',
+  speed = 1,
+  onBack,
+  onFinish,
+  backLabel,
+}) {
+  const de = lang === 'de';
+  const [mode, setMode] = useState(initialMode);
+  const [duaId, setDuaId] = useState('kunut1');
+  const [showArabic, setShowArabic] = useState(false);
+
+  // Authentic audio segment player state
+  const [playingKey, setPlayingKey] = useState(null);
+  const [playbackRate, setPlaybackRate] = useState(1);
+  const mediaRef = useRef(null);
+  const stopAtRef = useRef(null);
+  const onSegmentCompleteRef = useRef(null);
+  const playbackRateRef = useRef(1);
+  playbackRateRef.current = playbackRate;
+
+  // Mode 1: Yankı Merdiveni state
+  const [repeatCounts, setRepeatCounts] = useState({});
+  const [activeStepId, setActiveStepId] = useState('k1-1');
+  const [chainOpen, setChainOpen] = useState(false);
+
+  // Mode 2: Dua Treni state
+  const [trainStepIdx, setTrainStepIdx] = useState(0);
+  const [trainPlaced, setTrainPlaced] = useState([]);
+  const [trainBank, setTrainBank] = useState([]);
+  const [trainWrongIdx, setTrainWrongIdx] = useState(null);
+  const [trainErrors, setTrainErrors] = useState(0);
+  const [trainDone, setTrainDone] = useState(false);
+  const [trainMsg, setTrainMsg] = useState('');
+
+  // Mode 3: Sihirli Silgi state
+  const [fadeLevel, setFadeLevel] = useState(1);
+  const [fadeSeed, setFadeSeed] = useState(0);
+  const [peekingIds, setPeekingIds] = useState([]);
+  const [peekCount, setPeekCount] = useState(0);
+
+  const timersRef = useRef([]);
+  const dua = KUNUT_DUAS[duaId] || KUNUT_DUAS.kunut1;
+  const activeStep = dua.steps.find(s => s.id === activeStepId) || dua.steps[0];
+
+  const clearTimers = () => {
+    for (const id of timersRef.current) clearTimeout(id);
+    timersRef.current = [];
+  };
+
+  const stopRecitation = useCallback(() => {
+    stopAtRef.current = null;
+    onSegmentCompleteRef.current = null;
+    setPlayingKey(null);
+    if (mediaRef.current) {
+      mediaRef.current.pause();
+    }
+    stopCurrentAudio();
+  }, []);
+
+  /**
+   * Plays an exact [startSec, endSec] segment from the authentic site recording
+   * (assets/videos/Kunut_1_1.mp4 or assets/videos/kunut2.mp4) using HTML5 Audio.
+   * Calls optional onComplete() strictly AFTER the segment finishes playing.
+   */
+  const playAuthenticSegment = useCallback((mediaPath, startSec, endSec, key, onComplete = null) => {
+    stopCurrentAudio();
+    const resolvedSrc = assetUrl(mediaPath);
+    let el = mediaRef.current;
+    if (!el) {
+      el = new Audio();
+      el.preload = 'auto';
+      mediaRef.current = el;
+    }
+
+    stopAtRef.current = endSec;
+    onSegmentCompleteRef.current = onComplete;
+    setPlayingKey(key);
+
+    const finishSegment = () => {
+      stopAtRef.current = null;
+      setPlayingKey(null);
+      const cb = onSegmentCompleteRef.current;
+      onSegmentCompleteRef.current = null;
+      if (cb) cb();
+    };
+
+    const startPlayback = () => {
+      try {
+        el.currentTime = startSec;
+      } catch {
+        // Ignore seek error before metadata
+      }
+      el.playbackRate = playbackRateRef.current;
+      el.play().catch(() => {
+        finishSegment();
+      });
+    };
+
+    el.ontimeupdate = () => {
+      if (stopAtRef.current !== null && el.currentTime >= stopAtRef.current) {
+        el.pause();
+        finishSegment();
+      }
+    };
+    el.onended = () => {
+      finishSegment();
+    };
+
+    if (el.getAttribute('data-src') !== resolvedSrc) {
+      el.setAttribute('data-src', resolvedSrc);
+      el.src = resolvedSrc;
+      el.onloadedmetadata = () => {
+        el.onloadedmetadata = null;
+        startPlayback();
+      };
+      el.load();
+    } else if (el.readyState >= 1) {
+      startPlayback();
+    } else {
+      el.onloadedmetadata = () => {
+        el.onloadedmetadata = null;
+        startPlayback();
+      };
+    }
+  }, []);
+
+  const handleSpeedSelect = (rate) => {
+    setPlaybackRate(rate);
+    playbackRateRef.current = rate;
+    if (mediaRef.current) {
+      mediaRef.current.playbackRate = rate;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      clearTimers();
+      stopRecitation();
+    };
+  }, [stopRecitation]);
+
+  // Reset Train round when dua or trainStepIdx changes
+  useEffect(() => {
+    const step = dua.steps[trainStepIdx] || dua.steps[0];
+    const items = step.chunks.map((text, idx) => ({ id: `${step.id}-c${idx}`, text, order: idx }));
+    let shuffled = shuffle(items);
+    if (shuffled.length > 1 && shuffled.every((item, i) => item.order === i)) {
+      shuffled = [...shuffled.slice(1), shuffled[0]];
+    }
+    setTrainPlaced([]);
+    setTrainBank(shuffled);
+    setTrainWrongIdx(null);
+    setTrainMsg('');
+  }, [dua, trainStepIdx]);
+
+  const handleSelectDua = (nextDuaId) => {
+    stopRecitation();
+    setDuaId(nextDuaId);
+    setActiveStepId(KUNUT_DUAS[nextDuaId].steps[0].id);
+    setChainOpen(false);
+    setTrainStepIdx(0);
+    setTrainDone(false);
+    setTrainErrors(0);
+    setPeekingIds([]);
+    setPeekCount(0);
+  };
+
+  const handlePlayFullDua = () => {
+    if (playingKey === 'full') {
+      stopRecitation();
+      return;
+    }
+    playAuthenticSegment(dua.recitationMedia, dua.fullStartSec, dua.fullEndSec, 'full');
+  };
+
+  // --- Mode 1 Handlers ---
+  const handleStepRepeat = (step) => {
+    setActiveStepId(step.id);
+    setChainOpen(false);
+    if (playingKey === step.id) {
+      stopRecitation();
+      return;
+    }
+    playAuthenticSegment(dua.recitationMedia, step.startSec, step.endSec, step.id);
+    setRepeatCounts(prev => {
+      const next = Math.min(3, (prev[step.id] || 0) + 1);
+      return { ...prev, [step.id]: next };
+    });
+  };
+
+  const handleChainPlay = () => {
+    if (playingKey === 'chain') {
+      stopRecitation();
+      return;
+    }
+    setChainOpen(true);
+    playAuthenticSegment(dua.recitationMedia, dua.fullStartSec, activeStep.endSec, 'chain');
+  };
+
+  // --- Mode 2 Handlers ---
+  const currentTrainStep = dua.steps[trainStepIdx] || dua.steps[0];
+  const isTrainStepComplete = trainPlaced.length === currentTrainStep.chunks.length && !trainDone;
+
+  const advanceTrainStep = () => {
+    clearTimers();
+    stopRecitation();
+    if (trainStepIdx + 1 < dua.steps.length) {
+      setTrainStepIdx(i => i + 1);
+    } else {
+      setTrainDone(true);
+      sfx.playSuccess();
+      onFinish?.({ correct: dua.steps.length, total: dua.steps.length + trainErrors });
+    }
+  };
+
+  const handleTrainTileClick = (tile) => {
+    if (trainDone) return;
+    const expectedOrder = trainPlaced.length;
+    if (tile.order === expectedOrder) {
+      const nextPlaced = [...trainPlaced, tile];
+      const nextBank = trainBank.filter(b => b.id !== tile.id);
+      setTrainPlaced(nextPlaced);
+      setTrainBank(nextBank);
+      setTrainWrongIdx(null);
+
+      if (nextPlaced.length === currentTrainStep.chunks.length) {
+        // Wait until the authentic recitation of the completed step finishes BEFORE advancing!
+        setTrainMsg(de ? 'Super! Höre dir den ganzen Schritt an...' : 'Harika! Şimdi bu basamağı dinle, bitince sıradaki gelecek...');
+        playAuthenticSegment(
+          dua.recitationMedia,
+          currentTrainStep.startSec,
+          currentTrainStep.endSec,
+          `train-${currentTrainStep.id}`,
+          () => {
+            const t = setTimeout(() => {
+              if (trainStepIdx + 1 < dua.steps.length) {
+                setTrainStepIdx(i => i + 1);
+              } else {
+                setTrainDone(true);
+                sfx.playSuccess();
+                onFinish?.({ correct: dua.steps.length, total: dua.steps.length + trainErrors });
+              }
+            }, 450);
+            timersRef.current.push(t);
+          }
+        );
+      } else {
+        sfx.playPop();
+      }
+    } else {
+      sfx.playTryAgain();
+      setTrainErrors(e => e + 1);
+      setTrainWrongIdx(tile.id);
+      setTrainMsg(de ? 'Fast! Probiere das nächste Wort.' : 'Yaklaştın! Bir sonraki doğru kelimeyi seç.');
+      const t = setTimeout(() => setTrainWrongIdx(null), 420);
+      timersRef.current.push(t);
+    }
+  };
+
+  // --- Mode 3 Computed Hidden Words ---
+  const allWords = useMemo(() => getDuaWords(duaId), [duaId]);
+  const hiddenWordSet = useMemo(() => {
+    const lvl = FADE_LEVELS.find(f => f.id === fadeLevel) || FADE_LEVELS[1];
+    if (lvl.ratio <= 0) return new Set();
+    if (lvl.ratio >= 1) return new Set(allWords.map(w => w.id));
+    const candidates = allWords.filter(w => !(lvl.id === 1 && w.isStepStart));
+    const count = Math.max(1, Math.round(allWords.length * lvl.ratio));
+    const chosen = shuffle(candidates).slice(0, count);
+    return new Set(chosen.map(w => w.id));
+  }, [allWords, fadeLevel, fadeSeed]);
+
+  const handlePeekWord = (word) => {
+    if (peekingIds.includes(word.id)) return;
+    setPeekingIds(prev => [...prev, word.id]);
+    setPeekCount(c => c + 1);
+    const t = setTimeout(() => {
+      setPeekingIds(prev => prev.filter(id => id !== word.id));
+    }, 2400);
+    timersRef.current.push(t);
+  };
+
+  const completedStepsCount = dua.steps.filter(s => (repeatCounts[s.id] || 0) >= 3).length;
+
+  return (
+    <div className="activity-game-frame kunut-workshop-frame">
+      {/* Top Bar: Back + 3 Mode Tabs + Arabic Toggle */}
+      <div className="kunut-top-bar">
+        <button type="button" className="activity-btn" onClick={onBack} aria-label={de ? 'Zurück' : 'Geri'}>
+          <ArrowLeft size={16} />
+          <span>{backLabel || (de ? 'Zum Buch' : 'Kitaba Dön')}</span>
+        </button>
+
+        <div className="kunut-mode-tabs" role="tablist" aria-label={de ? 'Lernmethoden' : 'Ezber yöntemleri'}>
+          {MODES.map(m => {
+            const Icon = m.Icon;
+            const active = mode === m.id;
+            return (
+              <button
+                key={m.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                className={`kunut-mode-tab ${active ? 'is-active' : ''}`}
+                onClick={() => {
+                  stopRecitation();
+                  setMode(m.id);
+                }}
+              >
+                <Icon size={15} aria-hidden="true" />
+                <span>{de ? m.de : m.tr}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          className={`kunut-arabic-toggle ${showArabic ? 'is-on' : ''}`}
+          aria-pressed={showArabic}
+          onClick={() => setShowArabic(v => !v)}
+        >
+          <BookOpen size={14} aria-hidden="true" />
+          <span>{de ? (showArabic ? 'Arabisch: An' : 'Arabisch: Aus') : (showArabic ? 'Arapça: Açık' : 'Arapça: Kapalı')}</span>
+        </button>
+      </div>
+
+      {/* Sub-bar: Kunût-1 / Kunût-2 Selector + Full Authentic Recitation */}
+      <div className="kunut-sub-bar">
+        <div className="kunut-dua-switch" role="group" aria-label={de ? 'Gebet wählen' : 'Dua seç'}>
+          <button
+            type="button"
+            className={`kunut-pill ${duaId === 'kunut1' ? 'is-active' : ''}`}
+            aria-pressed={duaId === 'kunut1'}
+            onClick={() => handleSelectDua('kunut1')}
+          >
+            🤲 {de ? 'Qunût 1' : 'Kunût-1'} ({KUNUT_DUAS.kunut1.steps.length} {de ? 'Schritte' : 'Basamak'})
+          </button>
+          <button
+            type="button"
+            className={`kunut-pill ${duaId === 'kunut2' ? 'is-active' : ''}`}
+            aria-pressed={duaId === 'kunut2'}
+            onClick={() => handleSelectDua('kunut2')}
+          >
+            🤲 {de ? 'Qunût 2' : 'Kunût-2'} ({KUNUT_DUAS.kunut2.steps.length} {de ? 'Schritte' : 'Basamak'})
+          </button>
+        </div>
+
+        <div className="kunut-audio-controls">
+          <div className="kunut-speed-group" role="group" aria-label={de ? 'Abspielgeschwindigkeit' : 'Okuma hızı'}>
+            {PLAYBACK_SPEEDS.map(rate => (
+              <button
+                key={rate}
+                type="button"
+                className={`kunut-speed-btn ${playbackRate === rate ? 'is-active' : ''}`}
+                aria-pressed={playbackRate === rate}
+                onClick={() => handleSpeedSelect(rate)}
+              >
+                {rate}x
+              </button>
+            ))}
+          </div>
+          <button type="button" className="kunut-listen-all-btn" onClick={handlePlayFullDua}>
+            {playingKey === 'full' ? <Square size={15} fill="currentColor" aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
+            <span>{playingKey === 'full' ? (de ? 'Stoppen' : 'Durdur') : (de ? 'Ganzes Gebet anhören' : 'Tüm Duayı Dinle')}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* MODE 1: YANKI MERDİVENİ */}
+      {mode === 'ladder' && (
+        <div className="kunut-stage kunut-ladder-stage">
+          <div className="kunut-ladder-list">
+            {dua.steps.map(step => {
+              const count = repeatCounts[step.id] || 0;
+              const isDone = count >= 3;
+              const isSelected = activeStep.id === step.id;
+              const isPlaying = playingKey === step.id;
+              return (
+                <div
+                  key={step.id}
+                  className={`kunut-step-card ${isSelected ? 'is-selected' : ''} ${isDone ? 'is-done' : ''}`}
+                >
+                  <span className="kunut-step-num">{isDone ? <CheckCircle2 size={18} /> : step.num}</span>
+                  <div className="kunut-step-copy">
+                    <strong className="kunut-step-tr">{step.tr}</strong>
+                    {showArabic && <span className="kunut-step-ar font-quran" lang="ar" dir="rtl">{step.ar}</span>}
+                    <small className="kunut-step-meaning">{de ? step.meaningDe : step.meaningTr}</small>
+                  </div>
+                  <div className="kunut-step-actions">
+                    <span className="kunut-step-stars" aria-label={`${count} / 3`}>
+                      {[1, 2, 3].map(n => (
+                        <Star key={n} size={15} fill={n <= count ? '#f5a623' : 'none'} color={n <= count ? '#d9820b' : '#cbd5e1'} />
+                      ))}
+                    </span>
+                    <button
+                      type="button"
+                      className={`kunut-repeat-btn ${isPlaying ? 'is-playing' : ''}`}
+                      onClick={() => handleStepRepeat(step)}
+                    >
+                      {isPlaying ? <Square size={14} fill="currentColor" aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
+                      <span>{isPlaying ? (de ? 'Stopp' : 'Durdur') : count >= 3 ? (de ? 'Nochmal' : 'Dinle') : `${count}/3 ${de ? 'Üben' : 'Dinle'}`}</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="kunut-ladder-footer">
+            <span className="kunut-progress-note">
+              ⭐ {completedStepsCount} / {dua.steps.length} {de ? 'Schritte gemeistert' : 'basamak tamamlandı'}
+            </span>
+            <button type="button" className="kunut-chain-btn" onClick={handleChainPlay}>
+              {playingKey === 'chain' ? <Square size={15} fill="currentColor" aria-hidden="true" /> : <Link2 size={16} aria-hidden="true" />}
+              <span>
+                {playingKey === 'chain'
+                  ? (de ? 'Stoppen' : 'Durdur')
+                  : activeStep.num === 1
+                    ? (de ? '1. Schritt anhören' : '1. Basamağı Dinle & Tekrarla')
+                    : (de ? `Schritte 1–${activeStep.num} verbinden` : `1–${activeStep.num}. Basamakları Birleştirip Dinle`)}
+              </span>
+            </button>
+          </div>
+
+          {chainOpen && (
+            <div className="kunut-chain-preview">
+              <strong>🔗 {de ? `Verbundene Schritte (1–${activeStep.num}):` : `Zincirleme Okuma (1–${activeStep.num}. Basamak):`}</strong>
+              <p>{dua.steps.slice(0, activeStep.num).map(s => s.tr).join(' ')}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MODE 2: DUA TRENİ (WORDWALL UNJUMBLE) */}
+      {mode === 'train' && (
+        <div className="kunut-stage kunut-train-stage">
+          {trainDone ? (
+            <div className="kunut-train-done">
+              <div className="kunut-done-badge">🏆</div>
+              <h3>{de ? `${dua.titleDe} gemeistert!` : `${dua.titleTr} Treni Tamamlandı!`}</h3>
+              <p>
+                {de
+                  ? `Alle ${dua.steps.length} Schritte richtig geordnet! Fehler: ${trainErrors}`
+                  : `${dua.steps.length} basamağın tamamını doğru sırayla dizdin! Hata: ${trainErrors}`}
+              </p>
+              <div className="kunut-done-actions">
+                <button
+                  type="button"
+                  className="activity-btn activity-primary"
+                  onClick={() => {
+                    setTrainStepIdx(0);
+                    setTrainDone(false);
+                    setTrainErrors(0);
+                  }}
+                >
+                  <RotateCcw size={16} />
+                  <span>{de ? 'Nochmal spielen' : 'Yeniden Oyna'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="activity-btn"
+                  onClick={() => handleSelectDua(duaId === 'kunut1' ? 'kunut2' : 'kunut1')}
+                >
+                  <Sparkles size={16} />
+                  <span>{duaId === 'kunut1' ? 'Kunût-2’ye Geç' : 'Kunût-1’e Geç'}</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="kunut-train-prompt">
+                <span className="kunut-train-step-pill">
+                  🚂 {de ? 'Schritt' : 'Basamak'} {trainStepIdx + 1} / {dua.steps.length}
+                </span>
+                <button
+                  type="button"
+                  className="kunut-mini-speak-btn"
+                  onClick={() => {
+                    const key = `train-${currentTrainStep.id}`;
+                    if (playingKey === key) stopRecitation();
+                    else playAuthenticSegment(dua.recitationMedia, currentTrainStep.startSec, currentTrainStep.endSec, key);
+                  }}
+                >
+                  {playingKey === `train-${currentTrainStep.id}` ? <Square size={14} fill="currentColor" aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
+                  <span>{playingKey === `train-${currentTrainStep.id}` ? (de ? 'Stopp' : 'Durdur') : (de ? 'Schritt anhören' : 'Bu Basamağı Dinle')}</span>
+                </button>
+                <span className="kunut-train-meaning">“{de ? currentTrainStep.meaningDe : currentTrainStep.meaningTr}”</span>
+              </div>
+
+              {showArabic && (
+                <div className="kunut-train-arabic font-quran" lang="ar" dir="rtl">
+                  {currentTrainStep.ar}
+                </div>
+              )}
+
+              {/* Left-to-right Wagons */}
+              <div className="kunut-wagons-row" aria-label={de ? 'Reihenfolge der Wörter' : 'Kelime vagonları'}>
+                {currentTrainStep.chunks.map((_, idx) => {
+                  const placed = trainPlaced[idx];
+                  return (
+                    <div key={idx} className={`kunut-wagon-slot ${placed ? 'is-filled' : ''}`}>
+                      {placed ? (
+                        <strong>{placed.text}</strong>
+                      ) : (
+                        <span>{idx + 1}. {de ? 'Waggon' : 'Vagon'}</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Shuffled Word Tiles or Next-Step Skip Action */}
+              <div className="kunut-word-bank">
+                <p className="kunut-bank-label">
+                  {trainMsg || (de ? 'Tippe die Wörter in der richtigen Reihenfolge an:' : 'Doğru sıradaki Türkçe okunuş taşına dokun:')}
+                </p>
+                {isTrainStepComplete ? (
+                  <div className="kunut-skip-wrap">
+                    <button
+                      type="button"
+                      className="kunut-skip-btn"
+                      onClick={advanceTrainStep}
+                    >
+                      <span>
+                        {trainStepIdx + 1 < dua.steps.length
+                          ? (de ? 'Ohne Warten weiter →' : 'Dinlemeden Geç →')
+                          : (de ? 'Ergebnis anzeigen →' : 'Sonucu Gör →')}
+                      </span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="kunut-bank-tiles">
+                    {trainBank.map(tile => (
+                      <button
+                        key={tile.id}
+                        type="button"
+                        className={`kunut-word-tile ${trainWrongIdx === tile.id ? 'is-wrong' : ''}`}
+                        onClick={() => handleTrainTileClick(tile)}
+                      >
+                        {tile.text}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* MODE 3: SİHİRLİ SİLGİ (PROGRESSIVE FADE) */}
+      {mode === 'eraser' && (
+        <div className="kunut-stage kunut-eraser-stage">
+          <div className="kunut-fade-toolbar">
+            <div className="kunut-fade-levels" role="group" aria-label={de ? 'Verdeckungsgrad' : 'Gizleme seviyesi'}>
+              {FADE_LEVELS.map(lvl => (
+                <button
+                  key={lvl.id}
+                  type="button"
+                  className={`kunut-fade-btn ${fadeLevel === lvl.id ? 'is-active' : ''}`}
+                  aria-pressed={fadeLevel === lvl.id}
+                  onClick={() => {
+                    setFadeLevel(lvl.id);
+                    setPeekingIds([]);
+                  }}
+                >
+                  {de ? lvl.de : lvl.tr}
+                </button>
+              ))}
+            </div>
+
+            {fadeLevel > 0 && fadeLevel < 3 && (
+              <button
+                type="button"
+                className="kunut-remix-btn"
+                onClick={() => {
+                  setFadeSeed(s => s + 1);
+                  setPeekingIds([]);
+                }}
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+                <span>{de ? 'Neu mischen' : 'Bulutları Karıştır'}</span>
+              </button>
+            )}
+          </div>
+
+          <div className="kunut-eraser-board">
+            {dua.steps.map(step => {
+              const stepWords = allWords.filter(w => w.stepNum === step.num);
+              const lineKey = `eraser-${step.id}`;
+              const isLinePlaying = playingKey === lineKey;
+              return (
+                <div key={step.id} className="kunut-eraser-line">
+                  <button
+                    type="button"
+                    className={`kunut-eraser-line-num ${isLinePlaying ? 'is-playing' : ''}`}
+                    title={de ? 'Diesen Schritt anhören' : 'Bu satırı orijinal sesten dinle'}
+                    aria-label={de ? `Schritt ${step.num} anhören` : `${step.num}. satırı dinle`}
+                    onClick={() => {
+                      if (isLinePlaying) stopRecitation();
+                      else playAuthenticSegment(dua.recitationMedia, step.startSec, step.endSec, lineKey);
+                    }}
+                  >
+                    {isLinePlaying ? <Square size={12} fill="currentColor" /> : <Volume2 size={13} />}
+                  </button>
+                  <div className="kunut-eraser-words">
+                    {stepWords.map(w => {
+                      const isHidden = hiddenWordSet.has(w.id);
+                      const isPeeking = peekingIds.includes(w.id);
+                      if (!isHidden) {
+                        return <span key={w.id} className="kunut-word-chip is-visible">{w.text}</span>;
+                      }
+                      return (
+                        <button
+                          key={w.id}
+                          type="button"
+                          className={`kunut-word-chip is-cloud ${isPeeking ? 'is-peeking' : ''}`}
+                          onClick={() => handlePeekWord(w)}
+                          aria-label={isPeeking ? w.text : (de ? 'Wort kurz anzeigen' : 'Gizli kelimeyi gör')}
+                        >
+                          {isPeeking ? w.text : '☁️ Dokun'}
+                        </button>
+                      );
+                    })}
+                    {showArabic && (
+                      <div className="kunut-eraser-ar font-quran" lang="ar" dir="rtl">{step.ar}</div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="kunut-eraser-footer">
+            <span>
+              💡 {de
+                ? 'Tippe auf eine Wolke für das Wort oder auf 🔊 links für die Originalaufnahme!'
+                : 'Takıldığın buluta dokunarak kelimeyi gör, satır başındaki 🔊 ile orijinal kaydı dinle!'}
+            </span>
+            <span className="kunut-peek-stat">
+              ☁️ {de ? 'Tipps genutzt' : 'İpucu'}: <strong>{peekCount}</strong>
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

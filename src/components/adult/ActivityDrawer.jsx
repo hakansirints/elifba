@@ -164,10 +164,11 @@ function Pairs({page,lang,speed=1,onFinish}) {
   };
   const flip=key=>{
     if(intro!=='ready'||state.open.length===2||state.matched.includes(key)||state.open.includes(key))return;
-    sfx.playFlip();
     const card=state.cards.find(c=>c.key===key);
     if(card?.letter?.audio){
       playAudioFile(card.letter.audio,{label:letterName(card.letter,lang),speed,presentation:'activity'});
+    } else {
+      sfx.playFlip();
     }
     dispatch({type:'flip',key});
   };

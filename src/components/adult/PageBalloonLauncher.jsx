@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Volume2, Copy, Trophy } from 'lucide-react';
+import { Home, Volume2, Copy, Trophy, Layers, Puzzle, Cloud } from 'lucide-react';
 import { sfx } from '../../utils/audioPlayer';
 import '../../styles/page14-launchers.css';
 
@@ -50,6 +50,30 @@ const PAGE14_LAUNCHER_META = {
     actionDe: 'Spiel starten',
     sound: 'star',
   },
+  kunut_ladder: {
+    Icon: Layers,
+    titleTr: 'Yankı Merdiveni (Kunût)',
+    titleDe: 'Echo-Treppe (Qunût)',
+    actionTr: 'Ezber stüdyosunu aç',
+    actionDe: 'Lernstudio öffnen',
+    sound: 'none',
+  },
+  kunut_train: {
+    Icon: Puzzle,
+    titleTr: 'Dua Treni (Kunût)',
+    titleDe: 'Bittgebet-Zug (Qunût)',
+    actionTr: 'Sıralama oyununu aç',
+    actionDe: 'Sortierspiel öffnen',
+    sound: 'none',
+  },
+  kunut_eraser: {
+    Icon: Cloud,
+    titleTr: 'Sihirli Silgi (Kunût)',
+    titleDe: 'Zauberradierer (Qunût)',
+    actionTr: 'Ezber testini aç',
+    actionDe: 'Auswendig-Modus öffnen',
+    sound: 'none',
+  },
 };
 
 function ActivityLauncher({ activity, lang = 'tr', disabled = false, onLaunch }) {
@@ -71,7 +95,7 @@ function ActivityLauncher({ activity, lang = 'tr', disabled = false, onLaunch })
       onClick={event => {
         event.stopPropagation();
         if (disabled) return;
-        if (meta.sound === 'pop') sfx.playPop(); else sfx.playStar();
+        if (activity === 'home' || activity === 'pairs') sfx.playStar();
         onLaunch?.();
       }}
     >
@@ -127,6 +151,63 @@ export default function Page14ActivityLaunchers({
         <PageSquirrelLauncher lang={lang} disabled={disabled} onLaunch={onLaunchSquirrel} />
         <PageMakhrajLauncher lang={lang} disabled={disabled} onLaunch={onLaunchMakhraj} />
         <PagePairsLauncher lang={lang} disabled={disabled} onLaunch={onLaunchPairs} />
+      </div>
+    </div>
+  );
+}
+
+export function Page53ActivityLaunchers({
+  lang = 'tr',
+  pageWidth = 320,
+  disabled = false,
+  onGoHome,
+  onLaunchLadder,
+  onLaunchTrain,
+  onLaunchEraser,
+}) {
+  const de = lang === 'de';
+  const marginWidth = pageWidth * 148 / 1281;
+  const railWidth = marginWidth * .78;
+  const sizeFactor = .75;
+  return (
+    <div
+      className="page14-activity-launchers page53-activity-launchers"
+      style={{
+        '--launcher-size-factor': sizeFactor,
+        '--page14-mobile-scale': railWidth / 64,
+        '--page14-mobile-inset': `${(marginWidth - railWidth * sizeFactor) / 2}px`,
+      }}
+      role="region"
+      aria-label={de ? 'Qunût-Lernstudio' : 'Kunût ezber etkinlikleri'}
+    >
+      <div className="page14-controls-glass">
+        {onGoHome && <PageHomeLauncher lang={lang} disabled={disabled} onLaunch={onGoHome} />}
+        <ActivityLauncher activity="kunut_ladder" lang={lang} disabled={disabled} onLaunch={onLaunchLadder} />
+        <ActivityLauncher activity="kunut_train" lang={lang} disabled={disabled} onLaunch={onLaunchTrain} />
+        <ActivityLauncher activity="kunut_eraser" lang={lang} disabled={disabled} onLaunch={onLaunchEraser} />
+      </div>
+    </div>
+  );
+}
+
+export function PageHomeOnlyLauncher({ lang = 'tr', pageWidth = 320, disabled = false, onGoHome }) {
+  const de = lang === 'de';
+  const marginWidth = pageWidth * 148 / 1281;
+  const railWidth = marginWidth * .78;
+  const sizeFactor = .75;
+  return (
+    <div
+      className="page14-activity-launchers page-home-only-launchers"
+      style={{
+        '--launcher-size-factor': sizeFactor,
+        '--page14-mobile-scale': railWidth / 64,
+        '--page14-mobile-inset': `${(marginWidth - railWidth * sizeFactor) / 2}px`,
+      }}
+      role="region"
+      aria-label={de ? 'Startseite' : 'Anasayfa'}
+    >
+      <div className="page14-controls-glass">
+        <PageHomeLauncher lang={lang} disabled={disabled} onLaunch={onGoHome} />
       </div>
     </div>
   );

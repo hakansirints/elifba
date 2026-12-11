@@ -1,0 +1,797 @@
+/* ==========================================================================
+   SAYFA 53 · KUNÛT EZBER STÜDYOSU (Türkçe Okunuş Odaklı · Güneşli Bahçe)
+   ========================================================================== */
+
+.activity-drawer-body:has(.kunut-workshop-frame) {
+  padding: 10px 14px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.activity-game-frame.kunut-workshop-frame {
+  display: flex !important;
+  flex-direction: column;
+  grid-template-rows: none !important;
+  gap: 9px;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+}
+
+/* Top Bar */
+.kunut-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.kunut-mode-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(243, 247, 244, 0.92);
+  border: 1.5px solid #d5e4dc;
+}
+
+.kunut-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #14533c;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.book-reader .kunut-mode-tab.is-active,
+.book-reader .kunut-mode-tab[aria-selected="true"] {
+  background: #16805c !important;
+  color: #ffffff !important;
+}
+
+.kunut-arabic-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #d5e4dc;
+  background: #ffffff;
+  color: #527366;
+  font-family: var(--font-body, 'Nunito', sans-serif);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.book-reader .kunut-arabic-toggle.is-on,
+.book-reader .kunut-arabic-toggle[aria-pressed="true"] {
+  background: #16805c !important;
+  border-color: #0e5a40 !important;
+  color: #ffffff !important;
+}
+
+/* Sub-bar */
+.kunut-sub-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.kunut-dua-switch,
+.kunut-audio-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kunut-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #d5e4dc;
+  background: #ffffff;
+  color: #14533c;
+  font-family: var(--font-body, 'Nunito', sans-serif);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.book-reader .kunut-pill.is-active,
+.book-reader .kunut-pill[aria-pressed="true"] {
+  background: #16805c !important;
+  border-color: #0e5a40 !important;
+  color: #ffffff !important;
+}
+
+.kunut-listen-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid #d9820b;
+  background: #f5a623;
+  color: #422006;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #c27808;
+}
+
+.kunut-listen-all-btn:hover {
+  filter: brightness(1.04);
+}
+
+.kunut-speed-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(243, 247, 244, 0.94);
+  border: 1.5px solid #d5e4dc;
+}
+
+.kunut-speed-btn {
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #14533c;
+  font-family: var(--font-body, 'Nunito', sans-serif);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.book-reader .kunut-speed-btn.is-active,
+.book-reader .kunut-speed-btn[aria-pressed="true"] {
+  background: #16805c !important;
+  color: #ffffff !important;
+}
+
+/* Main Stage */
+.kunut-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+
+/* MODE 1: YANKI MERDİVENİ */
+.kunut-ladder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kunut-step-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #e2ece6;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.kunut-step-card.is-selected {
+  background: #ecfdf5;
+  border-color: #10b981;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.14);
+}
+
+.kunut-step-card.is-done {
+  border-color: #86efac;
+}
+
+.kunut-step-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #e6f7f1;
+  color: #16805c;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 15px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.kunut-step-card.is-done .kunut-step-num {
+  background: #16805c;
+  color: #ffffff;
+}
+
+.kunut-step-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kunut-step-tr {
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: clamp(15.5px, 2vw, 19px);
+  line-height: 1.25;
+  color: #14533c;
+}
+
+.kunut-step-ar {
+  font-family: 'Amiri Quran', 'Lateef', 'Scheherazade New', 'Amiri', serif;
+  font-size: 23px;
+  line-height: 2;
+  color: #0e5a40;
+  font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
+}
+
+.kunut-step-meaning {
+  font-size: 12px;
+  font-weight: 600;
+  color: #527366;
+}
+
+.kunut-step-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.kunut-step-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.kunut-repeat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1.5px solid #0e5a40;
+  background: #16805c;
+  color: #ffffff;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kunut-repeat-btn:hover {
+  filter: brightness(1.06);
+}
+
+.kunut-repeat-btn.is-playing {
+  background: #f26457;
+  border-color: #c23d31;
+}
+
+.kunut-ladder-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid #dceae2;
+}
+
+.kunut-progress-note {
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #14533c;
+}
+
+.kunut-chain-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #c27808;
+  background: #f5a623;
+  color: #422006;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kunut-chain-preview {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #fffbeb;
+  border: 2px solid #fcd34d;
+  color: #78350f;
+}
+
+.kunut-chain-preview strong {
+  display: block;
+  font-size: 12.5px;
+  margin-bottom: 4px;
+}
+
+.kunut-chain-preview p {
+  margin: 0;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: #14533c;
+}
+
+/* MODE 2: DUA TRENİ */
+.kunut-train-stage {
+  justify-content: space-between;
+}
+
+.kunut-train-prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #e0f2fe;
+  border: 1.5px solid #7dd3fc;
+}
+
+.kunut-train-step-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #0284c7;
+  color: #ffffff;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.kunut-mini-speak-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #0284c7;
+  background: #ffffff;
+  color: #0369a1;
+  font-family: var(--font-body, 'Nunito', sans-serif);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.kunut-train-meaning {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0c4a6e;
+}
+
+.kunut-train-arabic {
+  font-family: 'Amiri Quran', 'Lateef', 'Scheherazade New', 'Amiri', serif;
+  text-align: center;
+  font-size: 26px;
+  line-height: 2;
+  color: #14533c;
+  padding: 4px 8px;
+  font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
+}
+
+.kunut-wagons-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 220px);
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 2px solid #d7e8df;
+}
+
+.kunut-wagon-slot {
+  width: 220px;
+  height: 74px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 2px dashed #94a3b8;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #94a3b8;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  box-sizing: border-box;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.kunut-wagon-slot.is-filled {
+  border-style: solid;
+  border-color: #10b981;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 15.5px;
+  box-shadow: 0 4px 0 #86efac;
+}
+
+.kunut-word-bank {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 251, 240, 0.9);
+  border: 2px solid #f5d896;
+}
+
+.kunut-bank-label {
+  margin: 0;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: #92400e;
+  text-align: center;
+}
+
+.kunut-bank-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, 220px);
+  justify-content: center;
+  gap: 10px;
+}
+
+.kunut-word-tile {
+  width: 220px;
+  height: 64px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 2px solid #f5a623;
+  background: #ffffff;
+  color: #14533c;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  box-sizing: border-box;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #d9820b;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.kunut-word-tile:hover {
+  transform: translateY(-2px);
+  background: #fffbeb;
+}
+
+.kunut-word-tile.is-wrong {
+  border-color: #ef4444;
+  background: #fee2e2;
+  color: #991b1b;
+  animation: kunutShake 0.35s ease;
+}
+
+.kunut-skip-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.kunut-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #0e5a40;
+  background: #16805c;
+  color: #ffffff;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #0e5a40;
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.kunut-skip-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+@keyframes kunutShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.kunut-train-done {
+  margin: auto;
+  text-align: center;
+  padding: 26px 20px;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 2px solid #86efac;
+  max-width: 460px;
+}
+
+.kunut-done-badge {
+  font-size: 48px;
+  margin-bottom: 6px;
+}
+
+.kunut-train-done h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 22px;
+  color: #14533c;
+}
+
+.kunut-train-done p {
+  margin: 0 0 16px;
+  color: #527366;
+  font-weight: 700;
+}
+
+.kunut-done-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* MODE 3: SİHİRLİ SİLGİ */
+.kunut-fade-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kunut-fade-levels {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kunut-fade-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #e9d5ff;
+  background: #ffffff;
+  color: #6b21a8;
+  font-family: var(--font-body, 'Nunito', sans-serif);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.book-reader .kunut-fade-btn.is-active,
+.book-reader .kunut-fade-btn[aria-pressed="true"] {
+  background: #9333ea !important;
+  border-color: #7e22ce !important;
+  color: #ffffff !important;
+}
+
+.kunut-remix-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid #d8b4fe;
+  background: #faf5ff;
+  color: #7e22ce;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.kunut-eraser-board {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #e9d5ff;
+}
+
+.kunut-eraser-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.kunut-eraser-line-num {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1.5px solid #d8b4fe;
+  border-radius: 999px;
+  background: #f3e8ff;
+  color: #7e22ce;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 4px;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.kunut-eraser-line-num:hover {
+  background: #e9d5ff;
+  transform: scale(1.06);
+}
+
+.kunut-eraser-line-num.is-playing {
+  background: #9333ea;
+  border-color: #7e22ce;
+  color: #ffffff;
+}
+
+.kunut-eraser-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: 1;
+}
+
+.kunut-word-chip {
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.kunut-word-chip.is-visible {
+  background: #faf5ff;
+  border: 1.5px solid #e9d5ff;
+  color: #14533c;
+}
+
+.kunut-word-chip.is-cloud {
+  background: #f3e8ff;
+  border: 1.5px solid #c084fc;
+  color: #7e22ce;
+  cursor: pointer;
+  min-width: 96px;
+  font-size: 13px;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.kunut-word-chip.is-cloud:hover {
+  transform: translateY(-1px);
+  background: #e9d5ff;
+}
+
+.kunut-word-chip.is-cloud.is-peeking {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #047857;
+  font-size: 15.5px;
+}
+
+.kunut-eraser-ar {
+  font-family: 'Amiri Quran', 'Lateef', 'Scheherazade New', 'Amiri', serif;
+  width: 100%;
+  font-size: 22px;
+  line-height: 2;
+  color: #527366;
+  margin-top: 2px;
+  font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
+}
+
+.kunut-eraser-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: #faf5ff;
+  border: 1.5px solid #e9d5ff;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #6b21a8;
+}
+
+/* Dark Theme Support */
+.reader-theme-dark .kunut-mode-tabs,
+.reader-theme-dark .kunut-step-card,
+.reader-theme-dark .kunut-ladder-footer,
+.reader-theme-dark .kunut-eraser-board,
+.reader-theme-dark .kunut-wagons-row {
+  background: rgba(24, 44, 37, 0.88);
+  border-color: rgba(255, 246, 224, 0.16);
+}
+
+.reader-theme-dark .kunut-step-tr,
+.reader-theme-dark .kunut-mode-tab,
+.reader-theme-dark .kunut-progress-note {
+  color: #ecfdf5;
+}
+
+/* Mobile Responsive */
+@media (max-width: 680px) {
+  .kunut-top-bar {
+    gap: 6px;
+  }
+  .kunut-mode-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .kunut-mode-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 11.5px;
+  }
+  .kunut-step-card {
+    flex-wrap: wrap;
+    padding: 10px 11px;
+  }
+  .kunut-step-actions {
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+  .kunut-wagons-row,
+  .kunut-bank-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .kunut-wagon-slot {
+    width: 100%;
+    height: 60px;
+    font-size: 13px;
+  }
+  .kunut-word-tile {
+    width: 100%;
+    height: 54px;
+    padding: 6px 8px;
+    font-size: 13.5px;
+  }
+  .kunut-speed-btn {
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+}
