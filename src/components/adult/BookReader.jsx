@@ -44,7 +44,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
   const [squirrelGameOpen, setSquirrelGameOpen] = useState(false);
   const [quiz15Open, setQuiz15Open] = useState(false);
   const [kunut53Mode, setKunut53Mode] = useState(null);
-  const [gardenOpen, setGardenOpen] = useState(false);
+  const [gardenOpen, setGardenOpen] = useState(true);
   const pendingLaunchRef = useRef(null);
   const activitiesTrigger=useRef(null);
   const [shimmerActive, setShimmerActive] = useState(false);
@@ -545,8 +545,8 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
         completedIds={reader.activityProgress?.completed || []}
         theme={preferences.theme}
         speed={preferences.speed}
-        onChoose={activitiesEnabled=>updatePreferences({activitiesEnabled})}
-        onJumpPage={page => go(page)}
+        onChoose={activitiesEnabled => { updatePreferences({ activitiesEnabled }); setGardenOpen(false); }}
+        onJumpPage={page => { updatePreferences({ activitiesEnabled: true }); setGardenOpen(false); go(page); }}
         onLaunchGame={launchGameFromHub}
         onThemeChange={theme => updatePreferences({ theme })}
         onLangChange={onLangChange}

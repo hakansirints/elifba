@@ -20,6 +20,20 @@ const FADE_LEVELS = [
 ];
 
 const PLAYBACK_SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+const ARABIC_SIZE_MIN = 18;
+const ARABIC_SIZE_MAX = 36;
+const ARABIC_SIZE_STEP = 4;
+const ARABIC_SIZE_KEY = 'elifba_kunut_ar_size_v1';
+
+function loadArabicSize() {
+  try {
+    const val = Number(window.localStorage?.getItem(ARABIC_SIZE_KEY));
+    if (Number.isFinite(val) && val >= ARABIC_SIZE_MIN && val <= ARABIC_SIZE_MAX) return val;
+  } catch {
+    // Ignore storage errors
+  }
+  return 24;
+}
 
 export default function KunutWorkshop({
   initialMode = 'ladder',
@@ -33,6 +47,15 @@ export default function KunutWorkshop({
   const [mode, setMode] = useState(initialMode);
   const [duaId, setDuaId] = useState('kunut1');
   const [showArabic, setShowArabic] = useState(false);
+  const [arabicSize, setArabicSize] = useState(() => loadArabicSize());
+
+  const adjustArabicSize = (delta) => {
+    setArabicSize(prev => {
+      const next = Math.max(ARABIC_SIZE_MIN, Math.min(ARABIC_SIZE_MAX, prev + delta));
+      try { window.localStorage?.setItem(ARABIC_SIZE_KEY, String(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
 
   // Authentic audio segment player state
   const [playingKey, setPlayingKey] = useState(null);
@@ -48,7 +71,7 @@ export default function KunutWorkshop({
   const [activeStepId, setActiveStepId] = useState('k1-1');
   const [chainOpen, setChainOpen] = useState(false);
 
-  // Mode 2: Dua Treni state
+  // Mode 2: Dua Treni state (fixed-length slot array supports both tap-in-order AND drag-to-any-wagon!)
   const [trainStepIdx, setTrainStepIdx] = useState(0);
   const [trainPlaced, setTrainPlaced] = useState([]);
   const [trainBank, setTrainBank] = useState([]);
@@ -56,6 +79,9 @@ export default function KunutWorkshop({
   const [trainErrors, setTrainErrors] = useState(0);
   const [trainDone, setTrainDone] = useState(false);
   const [trainMsg, setTrainMsg] = useState('');
+  const [dragState, setDragState] = useState(null); // { tile, x, y, overIdx }
+  const dragRef = useRef(null);
+  const wagonElsRef = useRef([]);
 
   // Mode 3: Sihirli Silgi state
   const [fadeLevel, setFadeLevel] = useState(1);
@@ -172,10 +198,12 @@ export default function KunutWorkshop({
     if (shuffled.length > 1 && shuffled.every((item, i) => item.order === i)) {
       shuffled = [...shuffled.slice(1), shuffled[0]];
     }
-    setTrainPlaced([]);
+    setTrainPlaced(Array(step.chunks.length).fill(null));
     setTrainBank(shuffled);
     setTrainWrongIdx(null);
     setTrainMsg('');
+    setDragState(null);
+    dragRef.current = null;
   }, [dua, trainStepIdx]);
 
   const handleSelectDua = (nextDuaId) => {
@@ -224,7 +252,10 @@ export default function KunutWorkshop({
 
   // --- Mode 2 Handlers ---
   const currentTrainStep = dua.steps[trainStepIdx] || dua.steps[0];
-  const isTrainStepComplete = trainPlaced.length === currentTrainStep.chunks.length && !trainDone;
+  const isTrainStepComplete =
+    trainPlaced.length === currentTrainStep.chunks.length &&
+    trainPlaced.every(Boolean) &&
+    !trainDone;
 
   const advanceTrainStep = () => {
     clearTimers();
@@ -238,18 +269,17 @@ export default function KunutWorkshop({
     }
   };
 
-  const handleTrainTileClick = (tile) => {
-    if (trainDone) return;
-    const expectedOrder = trainPlaced.length;
-    if (tile.order === expectedOrder) {
-      const nextPlaced = [...trainPlaced, tile];
+  const tryPlaceTileInSlot = (tile, targetSlotIdx) => {
+    if (trainDone || trainPlaced[targetSlotIdx]) return;
+    if (tile.order === targetSlotIdx) {
+      const nextPlaced = [...trainPlaced];
+      nextPlaced[targetSlotIdx] = tile;
       const nextBank = trainBank.filter(b => b.id !== tile.id);
       setTrainPlaced(nextPlaced);
       setTrainBank(nextBank);
       setTrainWrongIdx(null);
 
-      if (nextPlaced.length === currentTrainStep.chunks.length) {
-        // Wait until the authentic recitation of the completed step finishes BEFORE advancing!
+      if (nextPlaced.every(Boolean)) {
         setTrainMsg(de ? 'Super! Höre dir den ganzen Schritt an...' : 'Harika! Şimdi bu basamağı dinle, bitince sıradaki gelecek...');
         playAuthenticSegment(
           dua.recitationMedia,
@@ -276,9 +306,67 @@ export default function KunutWorkshop({
       sfx.playTryAgain();
       setTrainErrors(e => e + 1);
       setTrainWrongIdx(tile.id);
-      setTrainMsg(de ? 'Fast! Probiere das nächste Wort.' : 'Yaklaştın! Bir sonraki doğru kelimeyi seç.');
+      setTrainMsg(de ? 'Fast! Probiere einen anderen Waggon.' : 'Yaklaştın! Doğru vagonu veya sıradaki kelimeyi dene.');
       const t = setTimeout(() => setTrainWrongIdx(null), 420);
       timersRef.current.push(t);
+    }
+  };
+
+  const handleTrainTileClick = (tile) => {
+    const nextEmptyIdx = trainPlaced.findIndex(slot => !slot);
+    if (nextEmptyIdx === -1) return;
+    tryPlaceTileInSlot(tile, nextEmptyIdx);
+  };
+
+  const findWagonAtPoint = (clientX, clientY) => {
+    for (let i = 0; i < currentTrainStep.chunks.length; i++) {
+      const el = wagonElsRef.current[i];
+      if (!el || trainPlaced[i]) continue;
+      const rect = el.getBoundingClientRect();
+      if (clientX >= rect.left - 8 && clientX <= rect.right + 8 && clientY >= rect.top - 8 && clientY <= rect.bottom + 8) {
+        return i;
+      }
+    }
+    return null;
+  };
+
+  const handleTilePointerDown = (tile, e) => {
+    if (trainDone || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
+    dragRef.current = {
+      pointerId: e.pointerId,
+      tile,
+      startX: e.clientX,
+      startY: e.clientY,
+      moved: false,
+    };
+  };
+
+  const handleTilePointerMove = (e) => {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 8) {
+      d.moved = true;
+    }
+    if (d.moved) {
+      const overIdx = findWagonAtPoint(e.clientX, e.clientY);
+      setDragState({ tile: d.tile, x: e.clientX, y: e.clientY, overIdx });
+    }
+  };
+
+  const handleTilePointerUp = (e, cancelled = false) => {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    dragRef.current = null;
+    setDragState(null);
+    if (cancelled) return;
+    if (d.moved) {
+      const dropIdx = findWagonAtPoint(e.clientX, e.clientY);
+      if (dropIdx !== null) {
+        tryPlaceTileInSlot(d.tile, dropIdx);
+      }
+    } else {
+      handleTrainTileClick(d.tile);
     }
   };
 
@@ -307,7 +395,7 @@ export default function KunutWorkshop({
   const completedStepsCount = dua.steps.filter(s => (repeatCounts[s.id] || 0) >= 3).length;
 
   return (
-    <div className="activity-game-frame kunut-workshop-frame">
+    <div className="activity-game-frame kunut-workshop-frame" style={{ '--kunut-ar-size': `${arabicSize}px` }}>
       {/* Top Bar: Back + 3 Mode Tabs + Arabic Toggle */}
       <div className="kunut-top-bar">
         <button type="button" className="activity-btn" onClick={onBack} aria-label={de ? 'Zurück' : 'Geri'}>
@@ -338,15 +426,41 @@ export default function KunutWorkshop({
           })}
         </div>
 
-        <button
-          type="button"
-          className={`kunut-arabic-toggle ${showArabic ? 'is-on' : ''}`}
-          aria-pressed={showArabic}
-          onClick={() => setShowArabic(v => !v)}
-        >
-          <BookOpen size={14} aria-hidden="true" />
-          <span>{de ? (showArabic ? 'Arabisch: An' : 'Arabisch: Aus') : (showArabic ? 'Arapça: Açık' : 'Arapça: Kapalı')}</span>
-        </button>
+        <div className="kunut-arabic-controls">
+          <button
+            type="button"
+            className={`kunut-arabic-toggle ${showArabic ? 'is-on' : ''}`}
+            aria-pressed={showArabic}
+            onClick={() => setShowArabic(v => !v)}
+          >
+            <BookOpen size={14} aria-hidden="true" />
+            <span>{de ? (showArabic ? 'Arabisch: An' : 'Arabisch: Aus') : (showArabic ? 'Arapça: Açık' : 'Arapça: Kapalı')}</span>
+          </button>
+          {showArabic && (
+            <div className="kunut-ar-size-group" role="group" aria-label={de ? 'Arabische Schriftgröße' : 'Arapça yazı boyutu'}>
+              <button
+                type="button"
+                className="kunut-ar-size-btn"
+                onClick={() => adjustArabicSize(-ARABIC_SIZE_STEP)}
+                disabled={arabicSize <= ARABIC_SIZE_MIN}
+                aria-label={de ? 'Arabische Schrift verkleinern' : 'Arapça yazıyı küçült'}
+                title={de ? 'Kleiner' : 'Küçült'}
+              >
+                A−
+              </button>
+              <button
+                type="button"
+                className="kunut-ar-size-btn"
+                onClick={() => adjustArabicSize(ARABIC_SIZE_STEP)}
+                disabled={arabicSize >= ARABIC_SIZE_MAX}
+                aria-label={de ? 'Arabische Schrift vergrößern' : 'Arapça yazıyı büyüt'}
+                title={de ? 'Größer' : 'Büyüt'}
+              >
+                A+
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Sub-bar: Kunût-1 / Kunût-2 Selector + Full Authentic Recitation */}
@@ -518,12 +632,17 @@ export default function KunutWorkshop({
                 </div>
               )}
 
-              {/* Left-to-right Wagons */}
+              {/* Left-to-right Wagons (Drop Targets) */}
               <div className="kunut-wagons-row" aria-label={de ? 'Reihenfolge der Wörter' : 'Kelime vagonları'}>
                 {currentTrainStep.chunks.map((_, idx) => {
                   const placed = trainPlaced[idx];
+                  const isDropTarget = dragState?.overIdx === idx && !placed;
                   return (
-                    <div key={idx} className={`kunut-wagon-slot ${placed ? 'is-filled' : ''}`}>
+                    <div
+                      key={idx}
+                      ref={el => { wagonElsRef.current[idx] = el; }}
+                      className={`kunut-wagon-slot ${placed ? 'is-filled' : ''} ${isDropTarget ? 'is-drop-target' : ''}`}
+                    >
                       {placed ? (
                         <strong>{placed.text}</strong>
                       ) : (
@@ -534,10 +653,10 @@ export default function KunutWorkshop({
                 })}
               </div>
 
-              {/* Shuffled Word Tiles or Next-Step Skip Action */}
+              {/* Shuffled Word Tiles (Tap OR Drag & Drop) or Next-Step Skip Action */}
               <div className="kunut-word-bank">
                 <p className="kunut-bank-label">
-                  {trainMsg || (de ? 'Tippe die Wörter in der richtigen Reihenfolge an:' : 'Doğru sıradaki Türkçe okunuş taşına dokun:')}
+                  {trainMsg || (de ? 'Tippe das richtige Wort an oder ziehe es in den Waggon:' : 'Doğru sıradaki taşa dokun veya istediğin vagona sürükle:')}
                 </p>
                 {isTrainStepComplete ? (
                   <div className="kunut-skip-wrap">
@@ -555,19 +674,41 @@ export default function KunutWorkshop({
                   </div>
                 ) : (
                   <div className="kunut-bank-tiles">
-                    {trainBank.map(tile => (
-                      <button
-                        key={tile.id}
-                        type="button"
-                        className={`kunut-word-tile ${trainWrongIdx === tile.id ? 'is-wrong' : ''}`}
-                        onClick={() => handleTrainTileClick(tile)}
-                      >
-                        {tile.text}
-                      </button>
-                    ))}
+                    {trainBank.map(tile => {
+                      const isDragging = dragState?.tile.id === tile.id;
+                      return (
+                        <button
+                          key={tile.id}
+                          type="button"
+                          className={`kunut-word-tile ${trainWrongIdx === tile.id ? 'is-wrong' : ''} ${isDragging ? 'is-dragging-source' : ''}`}
+                          onPointerDown={e => handleTilePointerDown(tile, e)}
+                          onPointerMove={handleTilePointerMove}
+                          onPointerUp={e => handleTilePointerUp(e, false)}
+                          onPointerCancel={e => handleTilePointerUp(e, true)}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleTrainTileClick(tile);
+                            }
+                          }}
+                        >
+                          {tile.text}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
+
+              {dragState && (
+                <div
+                  className="kunut-drag-ghost"
+                  style={{ left: `${dragState.x}px`, top: `${dragState.y}px` }}
+                  aria-hidden="true"
+                >
+                  {dragState.tile.text}
+                </div>
+              )}
             </>
           )}
         </div>

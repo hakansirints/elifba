@@ -83,6 +83,44 @@
   color: #ffffff !important;
 }
 
+.kunut-arabic-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kunut-ar-size-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(243, 247, 244, 0.94);
+  border: 1.5px solid #d5e4dc;
+}
+
+.kunut-ar-size-btn {
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #14533c;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s ease, opacity 0.14s ease;
+}
+
+.kunut-ar-size-btn:hover:not(:disabled) {
+  background: #e6f7f1;
+}
+
+.kunut-ar-size-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
 /* Sub-bar */
 .kunut-sub-bar {
   display: flex;
@@ -245,7 +283,7 @@
 
 .kunut-step-ar {
   font-family: 'Amiri Quran', 'Lateef', 'Scheherazade New', 'Amiri', serif;
-  font-size: 23px;
+  font-size: var(--kunut-ar-size, 24px);
   line-height: 2;
   color: #0e5a40;
   font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
@@ -401,7 +439,7 @@
 .kunut-train-arabic {
   font-family: 'Amiri Quran', 'Lateef', 'Scheherazade New', 'Amiri', serif;
   text-align: center;
-  font-size: 26px;
+  font-size: calc(var(--kunut-ar-size, 24px) + 2px);
   line-height: 2;
   color: #14533c;
   padding: 4px 8px;
@@ -447,6 +485,14 @@
   box-shadow: 0 4px 0 #86efac;
 }
 
+.kunut-wagon-slot.is-drop-target {
+  border-color: #16805c;
+  background: rgba(230, 247, 241, 0.9);
+  color: #16805c;
+  transform: scale(1.03);
+  box-shadow: 0 0 0 4px rgba(22, 128, 92, 0.16);
+}
+
 .kunut-word-bank {
   display: flex;
   flex-direction: column;
@@ -489,9 +535,42 @@
   place-items: center;
   text-align: center;
   box-sizing: border-box;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   box-shadow: 0 4px 0 #d9820b;
-  transition: transform 0.14s ease, background 0.14s ease;
+  transition: transform 0.14s ease, background 0.14s ease, opacity 0.14s ease;
+}
+
+.kunut-word-tile:active {
+  cursor: grabbing;
+}
+
+.kunut-word-tile.is-dragging-source {
+  opacity: 0.3;
+  transform: scale(0.96);
+}
+
+.kunut-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  width: 220px;
+  min-height: 60px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 2.5px solid #16805c;
+  background: #fffbeb;
+  color: #14533c;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.05) rotate(-1.5deg);
+  box-shadow: 0 14px 32px rgba(20, 83, 60, 0.28);
 }
 
 .kunut-word-tile:hover {
@@ -712,7 +791,7 @@
 .kunut-eraser-ar {
   font-family: 'Amiri Quran', 'Lateef', 'Scheherazade New', 'Amiri', serif;
   width: 100%;
-  font-size: 22px;
+  font-size: var(--kunut-ar-size, 24px);
   line-height: 2;
   color: #527366;
   margin-top: 2px;
