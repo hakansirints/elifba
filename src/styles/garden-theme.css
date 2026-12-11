@@ -564,20 +564,32 @@ body,
   border-color: rgba(22, 128, 92, 0.28);
 }
 
-.garden-icon-btn {
+.garden-icon-btn,
+.garden-flag-btn {
   display: grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
   background: var(--site-bg);
   border: 2px solid var(--site-line);
   color: var(--site-ink);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease;
 }
 
-.garden-icon-btn:hover {
+.garden-icon-btn:hover,
+.garden-flag-btn:hover {
   background: var(--site-tint);
   border-color: var(--site-accent);
+  transform: translateY(-1px) scale(1.04);
+}
+
+.reader-flag-icon {
+  display: block;
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
 }
 
 /* Emerald Hero Banner (Compact for Zero-Scroll Desktop) */
@@ -1567,6 +1579,10 @@ body,
     justify-content: space-between;
     padding: 12px 18px;
   }
+  .garden-scroll-list {
+    max-height: 300px;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 @media (max-width: 680px) {
@@ -1574,34 +1590,67 @@ body,
     padding: 8px;
   }
   .garden-hub-backdrop .reader-dialog {
-    padding: 14px;
+    padding: 12px;
     border-radius: 22px;
     max-height: calc(100dvh - 16px);
   }
+  .garden-hub-nav {
+    border-radius: 22px !important;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .garden-brand-title {
+    font-size: 16.5px;
+  }
+  .garden-nav-actions {
+    gap: 6px;
+  }
+  .garden-stat-pill {
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
   .garden-hero {
-    padding: 16px;
+    padding: 14px;
+    gap: 12px;
   }
   .garden-hero-left {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
   }
   .garden-hero-mascot {
-    width: 84px;
-    height: 84px;
+    width: 64px;
+    height: 64px;
+    padding: 5px;
+    border-radius: 16px;
+  }
+  .garden-hero-copy h2 {
+    font-size: 18px;
+  }
+  .garden-hero-copy p {
+    font-size: 12.5px;
+  }
+  .garden-hero-cta {
+    width: 100%;
+    justify-content: center;
   }
   .garden-chapters {
     grid-template-columns: 1fr;
   }
+  .garden-quick-tab {
+    font-size: 12.5px;
+    padding: 8px 10px;
+    gap: 5px;
+  }
   .reader-top-left {
     top: 10px;
     left: 10px;
-    max-width: calc(100% - 170px);
+    max-width: calc(100% - 220px);
   }
   .book-reader .reader-home {
-    min-height: 40px;
-    padding: 4px 12px 4px 6px;
-    font-size: 13px;
+    min-height: 38px;
+    padding: 4px 10px 4px 5px;
+    font-size: 12.5px;
   }
   .reader-home-mark {
     width: 26px;
@@ -1612,30 +1661,56 @@ body,
     right: 10px;
     gap: 5px;
   }
-  .reader-star-pill span {
+  .reader-star-pill span,
+  .reader-focus-toggle span {
     display: none;
   }
-  .reader-star-pill {
-    padding: 0 10px;
-    min-height: 40px;
-  }
-  .reader-lang-pill {
-    min-width: 38px;
-    min-height: 40px;
-    padding: 0 10px;
+  .reader-star-pill,
+  .reader-lang-pill,
+  .reader-guide-trigger,
+  .book-reader .theme-toggle,
+  .book-reader .reader-focus-toggle {
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 !important;
+    justify-content: center;
   }
   .book-reader .reader-edge {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
   }
   .book-reader .reader-dock {
-    min-height: 54px;
+    min-height: 52px;
     padding: 5px 8px;
-    border-radius: 20px;
+    border-radius: 22px;
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .book-reader .reader-dock::-webkit-scrollbar {
+    display: none;
   }
   .book-reader .reader-learn-play-btn {
     padding: 0 10px;
-    min-height: 42px;
+    min-height: 40px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .garden-brand-sub,
+  .book-reader .reader-home span {
+    display: none;
+  }
+  .book-reader .reader-home {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .reader-top-left {
+    max-width: 48px;
   }
 }
 

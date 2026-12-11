@@ -11,7 +11,7 @@ import ReaderDialog from './ReaderDialog';
 import ReaderWelcome from './ReaderWelcome';
 import GardenHub from './GardenHub';
 import Page14ActivityLaunchers, { Page15ActivityLaunchers } from './PageBalloonLauncher';
-import BalloonWorkshop from './BalloonWorkshop';
+import SquirrelWorkshop from './SquirrelWorkshop';
 import Page15QuizWorkshop from './Page15QuizWorkshop';
 import ElifbaMark from '../common/ElifbaMark';
 import { activitiesForPage, finishActivity } from '../../data/bookActivities';
@@ -19,6 +19,7 @@ import PaperCurl from './PaperCurl';
 import ReaderGuide from './ReaderGuide';
 import ReaderSidebar from './ReaderSidebar';
 import BookHotspot from './BookHotspot';
+import { FlagTR, FlagDE } from '../common/CountryFlags';
 import '../../styles/reader.css';
 import '../../styles/book-activities.css';
 import '../../styles/page15-quiz.css';
@@ -31,32 +32,6 @@ function Control({ label, children, ...props }) {
   return <button type="button" className="reader-control" aria-label={label} data-tip={label} {...props}>{children}</button>;
 }
 
-function FlagTR() {
-  return (
-    <svg width="22" height="15" viewBox="0 0 1200 800" className="reader-flag-icon" aria-hidden="true">
-      <rect width="1200" height="800" fill="#E30A17" rx="60"/>
-      <circle cx="425" cy="400" r="200" fill="#ffffff"/>
-      <circle cx="475" cy="400" r="160" fill="#E30A17"/>
-      <polygon fill="#ffffff" points="583.3,400 706.7,440.1 630.5,335.2 630.5,464.8 706.7,359.9"/>
-    </svg>
-  );
-}
-
-function FlagDE() {
-  return (
-    <svg width="22" height="15" viewBox="0 0 5 3" className="reader-flag-icon" aria-hidden="true">
-      <clipPath id="reader-flag-de-clip">
-        <rect width="5" height="3" rx="0.3"/>
-      </clipPath>
-      <g clipPath="url(#reader-flag-de-clip)">
-        <rect width="5" height="1" y="0" fill="#000000"/>
-        <rect width="5" height="1" y="1" fill="#DD0000"/>
-        <rect width="5" height="1" y="2" fill="#FFCE00"/>
-      </g>
-    </svg>
-  );
-}
-
 export default function BookReader({ pagesData, currentPage = 6, onPageChange, onOpenVideo, lang = 'tr', reader = { bookmarks: [], notes: {}, preferences: READER_DEFAULTS }, onReaderChange = () => {}, onLangChange, effects=true, onEffectsChange }) {
   const de = lang === 'de', total = pagesData.length, page = pagesData[currentPage - 1];
   const preferences = { ...READER_DEFAULTS, ...reader.preferences };
@@ -65,7 +40,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
   const [activitiesOpen,setActivitiesOpen]=useState(false);
   const [activitiesSession, setActivitiesSession] = useState(null);
   const [activitiesPage, setActivitiesPage] = useState(null);
-  const [balloonGameOpen, setBalloonGameOpen] = useState(false);
+  const [squirrelGameOpen, setSquirrelGameOpen] = useState(false);
   const [quiz15Open, setQuiz15Open] = useState(false);
   const [gardenOpen, setGardenOpen] = useState(false);
   const pendingLaunchRef = useRef(null);
@@ -96,8 +71,8 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
     setPanel(false);
     setSettings(false);
     setGardenOpen(false);
-    if (gameId === 'balloon') {
-      setBalloonGameOpen(true);
+    if (gameId === 'squirrel') {
+      setSquirrelGameOpen(true);
     } else if (gameId === 'quiz') {
       setQuiz15Open(true);
     } else {
@@ -126,7 +101,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
       return;
     }
     setActivitiesOpen(false);
-    setBalloonGameOpen(false);
+    setSquirrelGameOpen(false);
     setQuiz15Open(false);
     stopCurrentAudio();
   },[currentPage,preferences.activitiesEnabled,spread]);
@@ -347,8 +322,14 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
           <span>{completedStars} {de ? 'Sterne' : 'Yıldız'}</span>
         </button>
         {onLangChange && (
-          <button type="button" className="reader-lang-pill reader-glass" onClick={() => onLangChange(de ? 'tr' : 'de')} aria-label={de ? 'Sprache wechseln' : 'Dili değiştir'}>
-            {de ? 'DE' : 'TR'}
+          <button
+            type="button"
+            className="reader-lang-pill reader-glass"
+            onClick={() => onLangChange(de ? 'tr' : 'de')}
+            aria-label={de ? 'Sprache: Deutsch (zu Türkisch wechseln)' : 'Dil: Türkçe (Almancaya geç)'}
+            title={de ? 'Deutsch · Türkçeye geç' : 'Türkçe · Auf Deutsch wechseln'}
+          >
+            {de ? <FlagDE circle size={24} /> : <FlagTR circle size={24} />}
           </button>
         )}
         <button className="reader-guide-trigger reader-glass" onClick={()=>setGuide(true)} aria-label={de?'E-Book-Anleitung':'e-Kitap kullanım kılavuzu'}><CircleHelp size={18}/></button>
@@ -371,17 +352,25 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
                           lang={lang}
                           pageWidth={pageWidth}
                           disabled={Boolean(turn)}
-                          onLaunchBalloon={() => {
+                          onLaunchSquirrel={() => {
                             stopCurrentAudio();
                             setPanel(false);
                             setSettings(false);
-                            setBalloonGameOpen(true);
+                            setSquirrelGameOpen(true);
                           }}
-                          onLaunchListen={() => {
+                          onLaunchMakhraj={() => {
                             stopCurrentAudio();
                             setPanel(false);
                             setSettings(false);
-                            setActivitiesSession('listen');
+                            setActivitiesSession('makhraj');
+                            setActivitiesPage(14);
+                            setActivitiesOpen(true);
+                          }}
+                          onLaunchPairs={() => {
+                            stopCurrentAudio();
+                            setPanel(false);
+                            setSettings(false);
+                            setActivitiesSession('pairs');
                             setActivitiesPage(14);
                             setActivitiesOpen(true);
                           }}
@@ -503,22 +492,22 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
         onLangChange={onLangChange}
       />
     )}
-    {activitiesOpen&&hasActivities&&<ActivityDrawer pages={activityPages} initialSession={activitiesSession} initialPage={activitiesPage} lang={lang} speed={preferences.speed} progress={reader.activityProgress||{completed:[],attempts:[]}} effects={effects} onEffectsChange={onEffectsChange} onFinish={(p,id,result)=>onReaderChange({activityProgress:finishActivity(reader.activityProgress,p,id,result)})} onClose={closeActivities}/>}
-    {balloonGameOpen && (
+    {activitiesOpen&&(hasActivities||activitiesPage!==null)&&<ActivityDrawer pages={activityPages.length?activityPages:[activitiesPage]} initialSession={activitiesSession} initialPage={activitiesPage} lang={lang} speed={preferences.speed} progress={reader.activityProgress||{completed:[],attempts:[]}} effects={effects} onEffectsChange={onEffectsChange} onFinish={(p,id,result)=>onReaderChange({activityProgress:finishActivity(reader.activityProgress,p,id,result)})} onClose={closeActivities}/>}
+    {squirrelGameOpen && (
       <ReaderDialog
-        labelledBy="balloon-workshop-title"
+        labelledBy="squirrel-workshop-title"
         onClose={() => {
           stopCurrentAudio();
-          setBalloonGameOpen(false);
+          setSquirrelGameOpen(false);
         }}
-        className="activity-drawer-backdrop balloon-modal-backdrop"
+        className="activity-drawer-backdrop squirrel-modal-backdrop"
       >
         <header className="activity-drawer-header">
           <div className="activity-brand">
             <ElifbaMark />
             <div>
               <p className="activity-eyebrow">{de ? 'KLEINE BUCHSTABEN-ENTDECKER' : 'KÜÇÜK HARF KÂŞİFLERİ'}</p>
-              <h2 id="balloon-workshop-title">{de ? 'Fliegende Ballons' : 'Uçan Balonlar'} · {de ? 'Seite 14' : 'Sayfa 14'}</h2>
+              <h2 id="squirrel-workshop-title">{de ? 'Eichhörnchen-Jagd' : 'Sincap Harf Avı'} · {de ? 'Seite 14' : 'Sayfa 14'}</h2>
             </div>
           </div>
           <div className="activity-header-actions">
@@ -537,7 +526,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
               className="activity-btn"
               onClick={() => {
                 stopCurrentAudio();
-                setBalloonGameOpen(false);
+                setSquirrelGameOpen(false);
               }}
               aria-label={de ? 'Spiel schließen' : 'Oyunu kapat'}
             >
@@ -547,18 +536,18 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
           </div>
         </header>
         <div className="activity-drawer-body">
-          <BalloonWorkshop
-            key={`balloon-workshop-page-14`}
+          <SquirrelWorkshop
+            key={`squirrel-workshop-page-14`}
             lang={lang}
             speed={preferences.speed}
             backLabel={de ? 'Zum Buch' : 'Kitaba Dön'}
             onBack={() => {
               stopCurrentAudio();
-              setBalloonGameOpen(false);
+              setSquirrelGameOpen(false);
             }}
             onFinish={result => {
               onReaderChange({
-                activityProgress: finishActivity(reader.activityProgress, 14, 'balloon', result)
+                activityProgress: finishActivity(reader.activityProgress, 14, 'squirrel', result)
               });
             }}
           />

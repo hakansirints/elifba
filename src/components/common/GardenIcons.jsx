@@ -176,13 +176,16 @@ export function ActivityIcon({ id, className = '' }) {
   };
 
   switch (id) {
-    case 'balloon':
+    case 'squirrel':
       return (
         <svg {...props}>
-          <rect x="2" y="2" width="32" height="32" rx="10" fill="#F26457" />
-          <ellipse cx="18" cy="15.5" rx="6.5" ry="7.8" fill="#FFFFFF" />
-          <path d="M18 23.5V28.5" stroke="#FFF4D6" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="15.5" cy="13" r="1.5" fill="#F5A623" />
+          <rect x="2" y="2" width="32" height="32" rx="10" fill="#EA732D" />
+          <ellipse cx="12.5" cy="11" rx="2.8" ry="3.8" transform="rotate(-12 12.5 11)" fill="#FFFFFF" />
+          <ellipse cx="23.5" cy="11" rx="2.8" ry="3.8" transform="rotate(12 23.5 11)" fill="#FFFFFF" />
+          <ellipse cx="18" cy="19.5" rx="9" ry="7.6" fill="#FFFFFF" />
+          <circle cx="14.8" cy="18.2" r="1.4" fill="#92400E" />
+          <circle cx="21.2" cy="18.2" r="1.4" fill="#92400E" />
+          <ellipse cx="18" cy="21" rx="1.6" ry="1.1" fill="#92400E" />
         </svg>
       );
     case 'makhraj':

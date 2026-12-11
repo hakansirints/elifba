@@ -64,16 +64,23 @@
   opacity: 1;
 }
 
-.page14-activity-balloon .page14-glass-icon {
+.page14-activity-squirrel .page14-glass-icon {
   color: #ffffff;
-  background: #f26457;
-  box-shadow: 0 4px 0 #c23d31, 0 6px 14px rgba(242, 100, 87, 0.35);
+  background: #ea732d;
+  box-shadow: 0 4px 0 #b95012, 0 6px 14px rgba(234, 115, 45, 0.36);
 }
 
+.page14-activity-makhraj .page14-glass-icon,
 .page14-activity-listen .page14-glass-icon {
   color: #ffffff;
-  background: #16805c;
-  box-shadow: 0 4px 0 #0e5a40, 0 6px 14px rgba(22, 128, 92, 0.35);
+  background: #0ea5e9;
+  box-shadow: 0 4px 0 #0284c7, 0 6px 14px rgba(14, 165, 233, 0.35);
+}
+
+.page14-activity-pairs .page14-glass-icon {
+  color: #422006;
+  background: #f5a623;
+  box-shadow: 0 4px 0 #c27808, 0 6px 14px rgba(245, 166, 35, 0.35);
 }
 
 .page15-activity-quiz .page14-glass-icon {
@@ -140,11 +147,20 @@
     --launcher-scale: calc(var(--reader-zoom, 1) * var(--page14-mobile-scale) * var(--launcher-size-factor, 1));
     left: calc(var(--page14-mobile-inset) * var(--reader-zoom, 1));
   }
+  .page14-controls-glass {
+    padding: 10px 7px;
+    gap: 11px;
+    border-radius: 30px;
+  }
   .page14-activity-button {
     width: calc(44px / var(--page14-mobile-scale));
     height: calc(44px / var(--page14-mobile-scale));
   }
   .reader-stage:has(.page14-activity-launchers) > .reader-edge { display: none; }
+}
+
+@media (hover: none) {
+  .page14-activity-tooltip { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -14,6 +14,7 @@ import ReaderDialog from './ReaderDialog';
 import ElifbaMark from '../common/ElifbaMark';
 import RafiMascot from '../common/RafiMascot';
 import ThemePicker from '../common/ThemePicker';
+import { FlagTR, FlagDE } from '../common/CountryFlags';
 import { SectionIcon, SurahIcon, ActivityIcon } from '../common/GardenIcons';
 import { LETTERS, letterName } from '../../data/alphabetData';
 import { PAGE_ACTIVITIES, activityKey } from '../../data/bookActivities';
@@ -79,7 +80,7 @@ const MAIN_SECTIONS = [
 ];
 
 const ACTIVITY_ACCENTS = {
-  balloon:   'coral',
+  squirrel:  'coral',
   makhraj:   'sky',
   recognize: 'gold',
   listen:    'emerald',
@@ -217,11 +218,12 @@ export default function GardenHub({
             {onLangChange && (
               <button
                 type="button"
-                className="garden-pill-btn garden-pill-mint"
+                className="garden-flag-btn"
                 onClick={() => onLangChange(de ? 'tr' : 'de')}
-                aria-label={de ? 'Sprache wechseln' : 'Dili değiştir'}
+                aria-label={de ? 'Sprache: Deutsch (zu Türkisch wechseln)' : 'Dil: Türkçe (Almancaya geç)'}
+                title={de ? 'Deutsch · Türkçeye geç' : 'Türkçe · Auf Deutsch wechseln'}
               >
-                {de ? 'DE → TR' : 'TR → DE'}
+                {de ? <FlagDE circle size={24} /> : <FlagTR circle size={24} />}
               </button>
             )}
 

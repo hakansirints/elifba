@@ -4,7 +4,7 @@ import ReaderDialog from './ReaderDialog';
 import ActivityRound from './ActivityRound';
 import AllLettersBoard from './AllLettersBoard';
 import PositionWorkshop from './PositionWorkshop';
-import BalloonWorkshop from './BalloonWorkshop';
+import SquirrelWorkshop from './SquirrelWorkshop';
 import MakhrajWorkshop from './MakhrajWorkshop';
 import ElifbaMark from '../common/ElifbaMark';
 import {CardConfetti,Feedback,Glyph} from './ActivityPrimitives';
@@ -20,21 +20,32 @@ const formatTimer = secs => {
 };
 
 function RehalBookIcon(props) {
+  // Çocuklara sevimli gelen, tüm hafıza kartlarının arkasında aynı görünen gülümseyen yıldızlı kitap logosu
   return (
     <svg viewBox="0 0 100 100" fill="none" aria-hidden="true" {...props}>
-      {/* Wooden Rehal Legs (X structure) */}
-      <path d="M26 80L72 44M74 80L28 44" stroke="currentColor" strokeWidth="6" strokeLinecap="round" opacity="0.95"/>
-      {/* Wooden Rehal hinge & arch curve */}
-      <path d="M42 63C47 59 53 59 58 63" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
-      {/* Open Book Left Page */}
-      <path d="M50 41C41 37 31 37 22 41C20.5 41.5 19.5 42.8 19.5 44.5L19.5 61C19.5 62.5 20.8 63.5 22 63C31 59 41 59 50 63Z" fill="var(--activity-card, #ffffff)" stroke="currentColor" strokeWidth="2.8" strokeLinejoin="round"/>
-      {/* Open Book Right Page */}
-      <path d="M50 41C59 37 69 37 78 41C79.5 41.5 80.5 42.8 80.5 44.5L80.5 61C80.5 62.5 79.2 63.5 78 63C69 59 59 59 50 63Z" fill="var(--activity-card, #ffffff)" stroke="currentColor" strokeWidth="2.8" strokeLinejoin="round"/>
-      {/* Book spine line */}
-      <line x1="50" y1="41" x2="50" y2="63" stroke="currentColor" strokeWidth="2.2"/>
-      {/* Radiant Rays of Light (Nur) */}
-      <path d="M50 19V27M37 23L42 29M63 23L58 29" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"/>
-      <circle cx="50" cy="32" r="2.8" fill="currentColor"/>
+      {/* Yumuşak dairesel hale */}
+      <circle cx="50" cy="52" r="38" fill="#E6F7F1" stroke="#96DBC2" strokeWidth="2.2" />
+      {/* Üstte parlayan sevimli yıldızlar */}
+      <path d="M50 10L52.6 16.2L59.2 17L54.2 21.4L55.6 28L50 24.6L44.4 28L45.8 21.4L40.8 17L47.4 16.2L50 10Z" fill="#F5A623" stroke="#C27808" strokeWidth="1.4" strokeLinejoin="round" />
+      <circle cx="31" cy="24" r="3" fill="#F5A623" opacity="0.85" />
+      <circle cx="69" cy="24" r="3" fill="#F5A623" opacity="0.85" />
+      {/* Minik kurdele ayaklar */}
+      <path d="M38 76V88L42.5 84.5L47 88V76H38Z" fill="#F5A623" stroke="#C27808" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M53 76V88L57.5 84.5L62 88V76H53Z" fill="#F5A623" stroke="#C27808" strokeWidth="1.4" strokeLinejoin="round" />
+      {/* Sevimli zümrüt kitap gövdesi */}
+      <rect x="26" y="32" width="48" height="46" rx="13" fill="#16805C" stroke="#0E5A40" strokeWidth="2.4" />
+      {/* Krem sayfalar */}
+      <rect x="31" y="37" width="38" height="36" rx="9" fill="#FFFBF0" />
+      <line x1="50" y1="39" x2="50" y2="71" stroke="#F5C451" strokeWidth="1.8" strokeDasharray="2 3" strokeLinecap="round" />
+      {/* Mutlu gözler & parıltılar */}
+      <circle cx="41" cy="52" r="4.2" fill="#14533C" />
+      <circle cx="42.4" cy="50.6" r="1.4" fill="#FFFFFF" />
+      <circle cx="59" cy="52" r="4.2" fill="#14533C" />
+      <circle cx="60.4" cy="50.6" r="1.4" fill="#FFFFFF" />
+      {/* Pembe yanaklar & sevimli gülümseme */}
+      <ellipse cx="36" cy="57.5" rx="3.5" ry="2" fill="#F26457" opacity="0.55" />
+      <ellipse cx="64" cy="57.5" rx="3.5" ry="2" fill="#F26457" opacity="0.55" />
+      <path d="M44.5 58.5Q50 64.5 55.5 58.5" stroke="#14533C" strokeWidth="2.6" strokeLinecap="round" fill="none" />
     </svg>
   );
 }
@@ -229,7 +240,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
   const resolvedTarget = typeof targetId === 'number' ? targetId : LETTERS[Math.floor(Math.random() * LETTERS.length)].id;
   return <ReaderDialog labelledBy="activity-drawer-title" onClose={onClose} className="activity-drawer-backdrop"><header className="activity-drawer-header"><div className="activity-brand"><ElifbaMark/><div><p className="activity-eyebrow">{de?'KLEINE BUCHSTABEN-ENTDECKER':'KÜÇÜK HARF KÂŞİFLERİ'}</p><h2 id="activity-drawer-title">{de?'Elif-Ba · Entdecken':'Elif-Ba · Keşfet'} · {de?'Seite':'Sayfa'} {page}</h2></div></div><div className="activity-header-actions"><button className="activity-btn" aria-label={effects?(de?'Spielklänge ausschalten':'Etkinlik seslerini kapat'):(de?'Spielklänge einschalten':'Etkinlik seslerini aç')} aria-pressed={effects} onClick={()=>{sfx.enabled=!effects;onEffectsChange?.(!effects);}}>{effects?<Volume2 size={19}/>:<VolumeX size={19}/>}</button><button className="activity-btn" onClick={onClose} aria-label={de?'Aktivitäten schließen':'Etkinlik çekmecesini kapat'}><X size={19}/><span className="activity-close-label">{de?'Schließen':'Kapat'}</span></button></div></header>
     <div className="activity-drawer-body">
-      {session !== 'trace' && session !== 'balloon' && session !== 'makhraj' && !['train', 'chameleon', 'detective', 'puzzle'].includes(session) && (
+      {session !== 'trace' && session !== 'squirrel' && session !== 'makhraj' && !['train', 'chameleon', 'detective', 'puzzle'].includes(session) && (
         <div className="activity-session-heading">
           {active ? (
             <>
@@ -255,9 +266,9 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
         </div>
       )}
       {active ? (
-        session === 'balloon' ? (
-          <BalloonWorkshop
-            key={`balloon-${page}-${run}`}
+        session === 'squirrel' ? (
+          <SquirrelWorkshop
+            key={`squirrel-${page}-${run}`}
             lang={lang}
             speed={speed}
             onBack={back}
@@ -307,8 +318,8 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
         )
       ) : (
         <div className="activity-cards">
-          {list.filter(a => !(page === 14 && ['balloon', 'listen'].includes(a.id))).map(a => {
-            const Icon = a.id === 'balloon' ? Sparkles
+          {list.map(a => {
+            const Icon = a.id === 'squirrel' ? Sparkles
               : a.id === 'makhraj' ? Volume2
               : a.id === 'listen' ? Headphones
               : a.id === 'pairs' ? Copy
@@ -317,7 +328,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
               : a.id === 'train' ? Layers
               : a.id === 'chameleon' ? Sparkles
               : Search;
-            const accent = a.id === 'balloon' ? 'berry'
+            const accent = a.id === 'squirrel' ? 'berry'
               : a.id === 'makhraj' ? 'sky'
               : a.id === 'listen' || a.id === 'train' ? 'sky'
               : a.id === 'pairs' || a.id === 'chameleon' ? 'berry'

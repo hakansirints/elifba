@@ -1,0 +1,724 @@
+/* ==========================================================================
+   SİNCAP & KUNDUZ HARF AVI (Güneşli Bahçe × Apple Liquid Glass)
+   ========================================================================== */
+
+.activity-drawer-body:has(.squirrel-workshop-frame) {
+  padding: 10px 14px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.activity-game-frame.squirrel-workshop-frame {
+  display: flex !important;
+  flex-direction: column;
+  grid-template-rows: none !important;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+}
+
+/* Top HUD */
+.squirrel-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.squirrel-sound-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 16px 6px 7px;
+  border-radius: 999px;
+  background: rgba(230, 247, 241, 0.92);
+  border: 1.5px solid rgba(150, 219, 194, 0.9);
+  color: #14533c;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(20, 83, 60, 0.1);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.squirrel-sound-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(20, 83, 60, 0.16);
+}
+
+.squirrel-sound-pill:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.squirrel-sound-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #16805c;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.squirrel-score-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.squirrel-score-pills.is-summary {
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.squirrel-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: var(--font-body, 'Nunito', sans-serif);
+  font-size: 12.5px;
+  font-weight: 800;
+  border: 1.5px solid transparent;
+}
+
+.squirrel-stat-pill strong {
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 14px;
+}
+
+.squirrel-stat-pill.caught {
+  background: rgba(220, 252, 231, 0.92);
+  border-color: #86efac;
+  color: #166534;
+}
+
+.squirrel-stat-pill.wrong {
+  background: rgba(254, 226, 226, 0.92);
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.squirrel-stat-pill.streak {
+  background: rgba(254, 243, 199, 0.95);
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.squirrel-stat-pill.best {
+  background: rgba(238, 242, 255, 0.94);
+  border-color: #c7d2fe;
+  color: #3730a3;
+}
+
+.squirrel-stat-pill.record {
+  background: linear-gradient(135deg, #fde047 0%, #f5a623 100%);
+  border-color: #d97706;
+  color: #422006;
+  box-shadow: 0 4px 14px rgba(245, 166, 35, 0.35);
+}
+
+.squirrel-bonus-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #fef08a;
+  border: 1.5px solid #f59e0b;
+  color: #78350f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* Round Countdown Bar */
+.squirrel-timer-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.squirrel-timer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--site-ink, #14533c);
+  padding: 0 2px;
+}
+
+.squirrel-round-badge {
+  font-size: 12px;
+  color: var(--site-muted, #527366);
+}
+
+.squirrel-timer-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(20, 83, 60, 0.12);
+  overflow: hidden;
+}
+
+.squirrel-timer-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981 0%, #f5a623 75%, #fb923c 100%);
+  transition: width 60ms linear;
+}
+
+.squirrel-timer-fill.is-low {
+  background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%);
+}
+
+.squirrel-timer-fill.is-bonus {
+  background: linear-gradient(90deg, #f59e0b 0%, #fde047 50%, #f59e0b 100%);
+}
+
+/* Sunlit Meadow Table Arena */
+.squirrel-meadow-arena {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 2px solid #9ce2b5;
+  background: linear-gradient(180deg, #ddf6ff 0%, #e8fcef 31%, #9ee8b2 32%, #59c47f 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 10px 26px rgba(20, 83, 60, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px 14px;
+}
+
+.squirrel-sun {
+  position: absolute;
+  top: 14px;
+  right: 22px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fef08a 0%, #fde047 65%, #f5a623 100%);
+  box-shadow: 0 0 0 6px rgba(253, 224, 71, 0.3), 0 0 24px rgba(245, 166, 35, 0.4);
+  pointer-events: none;
+}
+
+.squirrel-hill {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.squirrel-hill.hill-left {
+  width: 65%;
+  height: 46%;
+  left: -12%;
+  top: 21%;
+  background: #a5ebb7;
+}
+
+.squirrel-hill.hill-right {
+  width: 68%;
+  height: 48%;
+  right: -12%;
+  top: 20%;
+  background: #91e2a7;
+}
+
+/* 5x Streak Rainbow in Sky */
+.squirrel-rainbow {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 86%);
+  height: 220px;
+  border-radius: 50% 50% 0 0;
+  pointer-events: none;
+  opacity: 0.65;
+  background: radial-gradient(
+    circle at 50% 100%,
+    transparent 52%,
+    rgba(168, 85, 247, 0.55) 53%,
+    rgba(56, 189, 248, 0.55) 58%,
+    rgba(52, 211, 153, 0.55) 63%,
+    rgba(253, 224, 71, 0.65) 68%,
+    rgba(251, 146, 60, 0.6) 73%,
+    rgba(242, 100, 87, 0.55) 78%,
+    transparent 80%
+  );
+  animation: squirrelRainbowFade 0.5s ease-out;
+}
+
+@keyframes squirrelRainbowFade {
+  from { opacity: 0; transform: translateX(-50%) scale(0.92); }
+  to { opacity: 0.65; transform: translateX(-50%) scale(1); }
+}
+
+/* 3x Streak Blooming Meadow Flowers */
+.squirrel-meadow-flowers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.meadow-flower {
+  position: absolute;
+  font-size: 20px;
+  animation: flowerBloom 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.meadow-flower.f1 { left: 6%; top: 44%; animation-delay: 0.02s; }
+.meadow-flower.f2 { right: 8%; top: 42%; animation-delay: 0.08s; }
+.meadow-flower.f3 { left: 10%; bottom: 14%; animation-delay: 0.14s; }
+.meadow-flower.f4 { right: 9%; bottom: 16%; animation-delay: 0.2s; }
+.meadow-flower.f5 { left: 48%; top: 36%; animation-delay: 0.1s; }
+.meadow-flower.f6 { left: 32%; bottom: 8%; animation-delay: 0.18s; }
+
+@keyframes flowerBloom {
+  from { opacity: 0; transform: scale(0.2) rotate(-25deg); }
+  to { opacity: 0.95; transform: scale(1) rotate(0deg); }
+}
+
+/* 5 Burrows Layout: 2 Top + 3 Bottom */
+.squirrel-burrows-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.squirrel-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(16px, 3.6vw, 44px);
+}
+
+.squirrel-burrow-btn {
+  position: relative;
+  width: clamp(132px, 18vw, 182px);
+  height: clamp(132px, 19vh, 158px);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.squirrel-burrow-btn:focus-visible .squirrel-letter-sign {
+  outline: 3px solid #f5a623;
+  outline-offset: 3px;
+}
+
+.squirrel-hole-back {
+  position: absolute;
+  bottom: 8px;
+  width: 88%;
+  height: 36px;
+  border-radius: 50%;
+  background: #472c1a;
+  box-shadow: 0 0 0 7px #3b8d59;
+  z-index: 1;
+}
+
+.squirrel-hole-front {
+  position: absolute;
+  bottom: 2px;
+  width: 92%;
+  height: 18px;
+  border-radius: 50%;
+  background: #48b46e;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.squirrel-critter-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 14px;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease;
+  transform-origin: center bottom;
+}
+
+.squirrel-burrow-btn.is-peeking .squirrel-critter-wrap {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.squirrel-burrow-btn.is-peeking:not(:disabled):hover .squirrel-critter-wrap {
+  transform: translateY(-6px) scale(1.04);
+}
+
+.squirrel-burrow-btn.is-hiding .squirrel-critter-wrap {
+  transform: translateY(68px) scale(0.75);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.squirrel-burrow-btn.is-correct .squirrel-critter-wrap {
+  transform: translateY(-10px) scale(1.08);
+}
+
+/* Wrong click head-shake before ducking */
+.squirrel-burrow-btn.is-shaking .squirrel-critter-wrap {
+  animation: squirrelWrongShake 0.3s ease-in-out;
+}
+
+@keyframes squirrelWrongShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px) rotate(-4deg); }
+  65% { transform: translateX(8px) rotate(4deg); }
+}
+
+/* Gentle helpful hint wiggle in last 1.5s */
+.squirrel-burrow-btn.is-hint-wiggle .squirrel-critter-wrap {
+  animation: squirrelHintWiggle 0.55s ease-in-out infinite;
+}
+
+@keyframes squirrelHintWiggle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-6px) rotate(-3deg); }
+  65% { transform: translateY(-4px) rotate(3deg); }
+}
+
+/* Golden Crown Bonus Highlight */
+.squirrel-burrow-btn.is-bonus-crown .squirrel-letter-sign {
+  background: linear-gradient(180deg, #fffdf0 0%, #fef3c7 100%);
+  border-color: #f59e0b;
+  box-shadow: 0 5px 0 #b45309, 0 0 22px rgba(245, 166, 35, 0.55);
+}
+
+.critter-svg {
+  width: clamp(104px, 13vw, 136px);
+  height: auto;
+  margin-bottom: -24px;
+  filter: drop-shadow(0 3px 4px rgba(35, 24, 21, 0.18));
+}
+
+.squirrel-sign-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.squirrel-letter-sign {
+  min-width: clamp(86px, 11vw, 114px);
+  height: clamp(58px, 8vh, 72px);
+  padding: 0 12px;
+  border-radius: 18px;
+  background: #fffbf0;
+  border: 2.5px solid #d9820b;
+  box-shadow: 0 5px 0 #b86804, 0 8px 18px rgba(74, 46, 27, 0.22);
+  display: grid;
+  place-items: center;
+  transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.squirrel-letter-sign .activity-glyph {
+  font-size: clamp(34px, 4.5vw, 46px);
+  line-height: 1;
+  color: #14533c;
+}
+
+.squirrel-burrow-btn:not(:disabled):hover .squirrel-letter-sign {
+  background: #fff6dc;
+  border-color: #f5a623;
+}
+
+.squirrel-burrow-btn.is-correct .squirrel-letter-sign {
+  background: #ecfdf5;
+  border-color: #10b981;
+  box-shadow: 0 5px 0 #059669, 0 0 22px rgba(16, 185, 129, 0.5);
+}
+
+.squirrel-burrow-btn.is-correct .squirrel-letter-sign .activity-glyph {
+  color: #047857;
+}
+
+.squirrel-paw {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 13px;
+  border-radius: 50%;
+  background: #d9772e;
+  border: 2px solid #8c4212;
+  transform: translateY(-50%);
+  z-index: 4;
+}
+
+.squirrel-meadow-arena.critter-beaver .squirrel-paw {
+  background: #8d5b3c;
+  border-color: #53321e;
+}
+
+.squirrel-meadow-arena.critter-rabbit .squirrel-paw {
+  background: #fffdf9;
+  border-color: #c7b9a5;
+}
+
+.squirrel-meadow-arena.critter-fox .squirrel-paw {
+  background: #f97316;
+  border-color: #9a3412;
+}
+
+.squirrel-paw.left { left: -9px; }
+.squirrel-paw.right { right: -9px; }
+
+/* Floating Hit Badge + Confetti */
+.squirrel-hit-badge {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: #f5a623;
+  color: #422006;
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(180, 105, 14, 0.35);
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: squirrelBadgePop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.squirrel-burrow-btn.is-timeout-reveal .squirrel-hit-badge {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.squirrel-confetti {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.squirrel-confetti-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  animation: squirrelConfetti 0.65s ease-out forwards;
+}
+
+@keyframes squirrelBadgePop {
+  from { opacity: 0; transform: translate(-50%, 8px) scale(0.7); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@keyframes squirrelConfetti {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--cx), var(--cy)) scale(0.4); }
+}
+
+/* Bottom Bar */
+.squirrel-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid rgba(215, 232, 223, 0.95);
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.squirrel-feedback-text {
+  margin: 0;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--site-ink, #14533c);
+}
+
+.squirrel-feedback-text.is-good {
+  color: #047857;
+}
+
+.squirrel-feedback-text.is-warn {
+  color: #b45309;
+}
+
+.squirrel-feedback-text.is-unlock {
+  color: #7c3aed;
+}
+
+.squirrel-chip.is-locked {
+  opacity: 0.65;
+  border-style: dashed;
+}
+
+.chip-lock {
+  margin-left: 4px;
+  font-size: 10.5px;
+  opacity: 0.9;
+}
+
+.squirrel-mode-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.squirrel-chip-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.squirrel-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #d5e4dc;
+  background: #f3f7f4;
+  color: #14533c;
+  font-family: var(--font-body, 'Nunito', sans-serif);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.squirrel-chip.is-active,
+.book-reader .squirrel-chip.is-active,
+.book-reader .squirrel-chip[aria-pressed="true"] {
+  background: #16805c !important;
+  border-color: #0e5a40 !important;
+  color: #ffffff !important;
+}
+
+/* Dark Theme Support */
+.reader-theme-dark .squirrel-sound-pill {
+  background: rgba(22, 128, 92, 0.25);
+  border-color: rgba(150, 219, 194, 0.35);
+  color: #ecfdf5;
+}
+
+.reader-theme-dark .squirrel-meadow-arena {
+  border-color: rgba(110, 212, 148, 0.35);
+  background: linear-gradient(180deg, #132a35 0%, #163738 31%, #1b4d37 32%, #123626 100%);
+}
+
+.reader-theme-dark .squirrel-hill.hill-left { background: #1e593f; }
+.reader-theme-dark .squirrel-hill.hill-right { background: #184c35; }
+.reader-theme-dark .squirrel-hole-back { box-shadow: 0 0 0 7px #14402c; }
+.reader-theme-dark .squirrel-hole-front { background: #1a543a; }
+
+.reader-theme-dark .squirrel-bottom-bar {
+  background: rgba(24, 44, 37, 0.85);
+  border-color: rgba(255, 246, 224, 0.16);
+}
+
+.reader-theme-dark .squirrel-feedback-text {
+  color: #e6f7f1;
+}
+
+.reader-theme-dark .squirrel-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #e6f7f1;
+}
+
+.reader-theme-dark .squirrel-chip.is-active {
+  background: #22a87b;
+  border-color: #16805c;
+  color: #ffffff;
+}
+
+/* Mobile Responsive */
+@media (max-width: 680px) {
+  .squirrel-workshop-frame {
+    gap: 7px;
+  }
+  .squirrel-sound-pill {
+    font-size: 12.5px;
+    padding: 5px 12px 5px 6px;
+  }
+  .squirrel-stat-pill {
+    font-size: 11.5px;
+    padding: 4px 8px;
+  }
+  .squirrel-stat-pill .stat-label {
+    display: none;
+  }
+  .squirrel-meadow-arena {
+    padding: 10px 8px 12px;
+    min-height: 250px;
+  }
+  .squirrel-burrows-grid {
+    gap: 8px;
+  }
+  .squirrel-row {
+    gap: 8px;
+  }
+  .squirrel-burrow-btn {
+    width: clamp(98px, 29vw, 128px);
+    height: 126px;
+  }
+  .critter-svg {
+    width: 88px;
+    margin-bottom: -18px;
+  }
+  .squirrel-letter-sign {
+    min-width: 74px;
+    height: 50px;
+    border-radius: 14px;
+  }
+  .squirrel-letter-sign .activity-glyph {
+    font-size: 32px;
+  }
+  .squirrel-bottom-bar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .squirrel-feedback-text {
+    font-size: 12.5px;
+  }
+  .squirrel-chip {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squirrel-critter-wrap,
+  .squirrel-hit-badge,
+  .squirrel-confetti-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}

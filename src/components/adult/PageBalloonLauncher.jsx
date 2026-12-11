@@ -1,14 +1,55 @@
 import React from 'react';
-import { Balloon, Headphones, Trophy } from 'lucide-react';
+import { Volume2, Copy, Trophy } from 'lucide-react';
 import { sfx } from '../../utils/audioPlayer';
 import '../../styles/page14-launchers.css';
 
+function SquirrelBadgeIcon({ size = 26 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <ellipse cx="10.5" cy="9" rx="3.2" ry="4.4" transform="rotate(-12 10.5 9)" fill="#FFFFFF" />
+      <ellipse cx="21.5" cy="9" rx="3.2" ry="4.4" transform="rotate(12 21.5 9)" fill="#FFFFFF" />
+      <ellipse cx="16" cy="17.5" rx="10" ry="8.5" fill="#FFFFFF" />
+      <circle cx="12.5" cy="16.2" r="1.6" fill="#B45309" />
+      <circle cx="19.5" cy="16.2" r="1.6" fill="#B45309" />
+      <ellipse cx="16" cy="19.2" rx="1.8" ry="1.2" fill="#92400E" />
+      <path d="M13.5 21.6 Q16 23.6 18.5 21.6" stroke="#92400E" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+    </svg>
+  );
+}
+
+const PAGE14_LAUNCHER_META = {
+  squirrel: {
+    Icon: SquirrelBadgeIcon,
+    titleTr: 'Sincap Harf Avı',
+    titleDe: 'Eichhörnchen-Jagd',
+    actionTr: 'Oyunu başlat',
+    actionDe: 'Spiel starten',
+    sound: 'pop',
+  },
+  makhraj: {
+    Icon: Volume2,
+    titleTr: 'Mahreç & Telaffuz',
+    titleDe: 'Aussprache & Mahradsch',
+    actionTr: 'Atölyeyi başlat',
+    actionDe: 'Werkstatt starten',
+    sound: 'star',
+  },
+  pairs: {
+    Icon: Copy,
+    titleTr: 'Eşini Bul',
+    titleDe: 'Paare finden',
+    actionTr: 'Oyunu başlat',
+    actionDe: 'Spiel starten',
+    sound: 'star',
+  },
+};
+
 function ActivityLauncher({ activity, lang = 'tr', disabled = false, onLaunch }) {
   const de = lang === 'de';
-  const balloon = activity === 'balloon';
-  const title = balloon ? (de ? 'Fliegende Ballons' : 'Balon Patlat') : (de ? 'Hören und finden' : 'Dinle ve bul');
-  const label = `${title}: ${de ? (balloon ? 'Spiel starten' : 'Übung starten') : (balloon ? 'Oyunu başlat' : 'Etkinliği başlat')}`;
-  const Icon = balloon ? Balloon : Headphones;
+  const meta = PAGE14_LAUNCHER_META[activity] || PAGE14_LAUNCHER_META.squirrel;
+  const title = de ? meta.titleDe : meta.titleTr;
+  const label = `${title}: ${de ? meta.actionDe : meta.actionTr}`;
+  const Icon = meta.Icon;
 
   return (
     <button
@@ -22,35 +63,56 @@ function ActivityLauncher({ activity, lang = 'tr', disabled = false, onLaunch })
       onClick={event => {
         event.stopPropagation();
         if (disabled) return;
-        if (balloon) sfx.playPop(); else sfx.playStar();
+        if (meta.sound === 'pop') sfx.playPop(); else sfx.playStar();
         onLaunch?.();
       }}
     >
-      <span className="page14-glass-icon"><Icon size={27} strokeWidth={1.8} aria-hidden="true" /></span>
+      <span className="page14-glass-icon"><Icon size={26} strokeWidth={2} aria-hidden="true" /></span>
       <span className="page14-activity-tooltip" aria-hidden="true">{title}</span>
     </button>
   );
 }
 
-export function PageBalloonLauncher(props) {
-  return <ActivityLauncher {...props} activity="balloon" />;
+export function PageSquirrelLauncher(props) {
+  return <ActivityLauncher {...props} activity="squirrel" />;
 }
 
-export function PageListenLauncher(props) {
-  return <ActivityLauncher {...props} activity="listen" />;
+export function PageMakhrajLauncher(props) {
+  return <ActivityLauncher {...props} activity="makhraj" />;
 }
 
-export default function Page14ActivityLaunchers({ lang = 'tr', pageWidth = 320, disabled = false, onLaunchBalloon, onLaunchListen }) {
+export function PagePairsLauncher(props) {
+  return <ActivityLauncher {...props} activity="pairs" />;
+}
+
+export default function Page14ActivityLaunchers({
+  lang = 'tr',
+  pageWidth = 320,
+  disabled = false,
+  onLaunchSquirrel,
+  onLaunchMakhraj,
+  onLaunchPairs,
+}) {
   const de = lang === 'de';
   // The source page's inner frame starts at x=148 in its 1281px artwork.
   const marginWidth = pageWidth * 148 / 1281;
   const railWidth = marginWidth * .78;
   const sizeFactor = .75;
   return (
-    <div className="page14-activity-launchers" style={{ '--launcher-size-factor': sizeFactor, '--page14-mobile-scale': railWidth / 64, '--page14-mobile-inset': `${(marginWidth - railWidth * sizeFactor) / 2}px` }} role="region" aria-label={de ? 'Seitenaktivitäten' : 'Sayfa etkinlikleri'}>
+    <div
+      className="page14-activity-launchers"
+      style={{
+        '--launcher-size-factor': sizeFactor,
+        '--page14-mobile-scale': railWidth / 64,
+        '--page14-mobile-inset': `${(marginWidth - railWidth * sizeFactor) / 2}px`,
+      }}
+      role="region"
+      aria-label={de ? 'Seitenaktivitäten' : 'Sayfa etkinlikleri'}
+    >
       <div className="page14-controls-glass">
-        <PageBalloonLauncher lang={lang} disabled={disabled} onLaunch={onLaunchBalloon} />
-        <PageListenLauncher lang={lang} disabled={disabled} onLaunch={onLaunchListen} />
+        <PageSquirrelLauncher lang={lang} disabled={disabled} onLaunch={onLaunchSquirrel} />
+        <PageMakhrajLauncher lang={lang} disabled={disabled} onLaunch={onLaunchMakhraj} />
+        <PagePairsLauncher lang={lang} disabled={disabled} onLaunch={onLaunchPairs} />
       </div>
     </div>
   );
@@ -73,7 +135,7 @@ export function Page15ActivityLaunchers({ lang = 'tr', pageWidth = 320, disabled
       style={{
         '--launcher-size-factor': sizeFactor,
         '--page14-mobile-scale': railWidth / 64,
-        '--page14-mobile-inset': `${(marginWidth - railWidth * sizeFactor) / 2}px`
+        '--page14-mobile-inset': `${(marginWidth - railWidth * sizeFactor) / 2}px`,
       }}
       role="region"
       aria-label={de ? 'Seitenaktivitäten' : 'Sayfa etkinlikleri'}
