@@ -161,18 +161,32 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
   }, [preferences.spread, hasActivities, hasPage14Launchers]);
 
   const changeZoom = useCallback((next, x, y) => {
-    if (turning.current) return;
+    if (turning.current || !pageRef.current) return;
     const rect = pageRef.current.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.height <= 0) return;
     zoomAnchor.current = { x, y, fx: (x - rect.left) / rect.width, fy: (y - rect.top) / rect.height };
     zoomRef.current = clamp(next, 0.5, 3); setZoom(zoomRef.current);
   }, []);
-  const zoomCenter = next => { const r = viewportRef.current.getBoundingClientRect(); changeZoom(next, r.left + r.width / 2, r.top + r.height / 2); };
-  const fitWidth = () => zoomCenter(clamp((viewportRef.current.clientWidth - 48) / (pageWidth * visible.length), 0.5, 3));
+  const zoomCenter = next => {
+    if (!viewportRef.current) return;
+    const r = viewportRef.current.getBoundingClientRect();
+    changeZoom(next, r.left + r.width / 2, r.top + r.height / 2);
+  };
+  const fitWidth = () => {
+    if (!viewportRef.current || !pageWidth || !visible.length) return;
+    zoomCenter(clamp((viewportRef.current.clientWidth - 48) / (pageWidth * visible.length), 0.5, 3));
+  };
   useLayoutEffect(() => {
-    const anchor = zoomAnchor.current; if (!anchor) return;
+    const anchor = zoomAnchor.current;
+    if (!anchor || !pageRef.current || !viewportRef.current) {
+      zoomAnchor.current = null;
+      return;
+    }
     const rect = pageRef.current.getBoundingClientRect(), viewport = viewportRef.current;
-    viewport.scrollLeft += rect.left + rect.width * anchor.fx - anchor.x;
-    viewport.scrollTop += rect.top + rect.height * anchor.fy - anchor.y;
+    const dx = rect.left + rect.width * anchor.fx - anchor.x;
+    const dy = rect.top + rect.height * anchor.fy - anchor.y;
+    if (Number.isFinite(dx)) viewport.scrollLeft += dx;
+    if (Number.isFinite(dy)) viewport.scrollTop += dy;
     zoomAnchor.current = null;
   }, [zoom]);
   useEffect(() => {
@@ -241,10 +255,12 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
     if ((e.pointerType === 'mouse' && e.button !== 0) || turning.current) return;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2) {
+      if (!pageRef.current) return;
       const [p1, p2] = [...pointers.current.values()];
       const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
       const midX = (p1.x + p2.x) / 2, midY = (p1.y + p2.y) / 2;
       const rect = pageRef.current.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       pinch.current = {
         dist: Math.max(20, dist),
         zoom: zoomRef.current,
@@ -254,7 +270,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
       if (gesture.current) { gesture.current.moved = true; gesture.current.pinched = true; }
       return;
     }
-    if (pointers.current.size === 1) {
+    if (pointers.current.size === 1 && viewportRef.current) {
       gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, left: viewportRef.current.scrollLeft, top: viewportRef.current.scrollTop, moved: false, pinched: false };
     }
   };
@@ -271,10 +287,12 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
       if (Math.abs(next - zoomRef.current) > 0.001) {
         zoomRef.current = next;
         setZoom(next);
-      } else {
+      } else if (pageRef.current && viewportRef.current) {
         const rect = pageRef.current.getBoundingClientRect(), viewport = viewportRef.current;
-        viewport.scrollLeft += rect.left + rect.width * pinch.current.fx - midX;
-        viewport.scrollTop += rect.top + rect.height * pinch.current.fy - midY;
+        const dx = rect.left + rect.width * pinch.current.fx - midX;
+        const dy = rect.top + rect.height * pinch.current.fy - midY;
+        if (Number.isFinite(dx)) viewport.scrollLeft += dx;
+        if (Number.isFinite(dy)) viewport.scrollTop += dy;
         zoomAnchor.current = null;
       }
       return;
@@ -283,14 +301,21 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (Math.hypot(dx, dy) > 16) {
       g.moved = true;
-      if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.setPointerCapture?.(e.pointerId);
-      if (zoomRef.current > 1) { viewportRef.current.scrollLeft = g.left - dx; viewportRef.current.scrollTop = g.top - dy; }
+      try {
+        if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Ignore stale pointer capture errors on touch devices
+      }
+      if (zoomRef.current > 1 && viewportRef.current) {
+        viewportRef.current.scrollLeft = g.left - dx;
+        viewportRef.current.scrollTop = g.top - dy;
+      }
     }
   };
   const pointerUp = (e, cancelled = false) => {
     pointers.current.delete(e.pointerId);
     if (pointers.current.size < 2) pinch.current = null;
-    if (pointers.current.size === 1) {
+    if (pointers.current.size === 1 && viewportRef.current) {
       const [remId, remPos] = [...pointers.current.entries()][0];
       gesture.current = { id: remId, x: remPos.x, y: remPos.y, left: viewportRef.current.scrollLeft, top: viewportRef.current.scrollTop, moved: true, pinched: true };
       return;
@@ -304,7 +329,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
     {guide&&<ReaderGuide onClose={()=>setGuide(false)} lang={lang}/>}
     <h1 className="sr-only">{de ? 'Interaktives E-Book' : 'İnteraktif e-Kitap'}</h1>
     {panel && <><button className="reader-panel-scrim" onClick={closePanel} aria-label={de ? 'Navigation schließen' : 'Paneli kapat'} /><ReaderSidebar tab={tab} setTab={setTab} pages={pagesData.slice(5)} currentPage={currentPage} reader={reader} onReaderChange={onReaderChange} go={go} close={closePanel} lang={lang} /></>}
-    <div className={`reader-stage ${hasActivities ? 'has-activities' : ''} ${floatingAudio ? 'has-floating-audio' : ''}`} onPointerMove={e => { const rect = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--glass-light-x', `${(e.clientX - rect.left) / rect.width * 100}%`); }}>
+    <div className={`reader-stage ${hasActivities ? 'has-activities' : ''} ${floatingAudio ? 'has-floating-audio' : ''}`} onPointerMove={e => { const rect = e.currentTarget.getBoundingClientRect(); if (rect.width > 0) e.currentTarget.style.setProperty('--glass-light-x', `${(e.clientX - rect.left) / rect.width * 100}%`); }}>
       <div className="reader-top-left">
         <button className="reader-home reader-glass" onClick={() => { stopCurrentAudio(); setPanel(false); setSettings(false); setGardenOpen(true); }} aria-label={de ? 'Startseite und Lernreise öffnen' : 'Elif-Ba Bahçesi ana ekranını aç'}>
           <ElifbaMark className="reader-home-mark" />
@@ -352,6 +377,12 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
                           lang={lang}
                           pageWidth={pageWidth}
                           disabled={Boolean(turn)}
+                          onGoHome={() => {
+                            stopCurrentAudio();
+                            setPanel(false);
+                            setSettings(false);
+                            setGardenOpen(true);
+                          }}
                           onLaunchSquirrel={() => {
                             stopCurrentAudio();
                             setPanel(false);
@@ -381,6 +412,12 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
                           lang={lang}
                           pageWidth={pageWidth}
                           disabled={Boolean(turn)}
+                          onGoHome={() => {
+                            stopCurrentAudio();
+                            setPanel(false);
+                            setSettings(false);
+                            setGardenOpen(true);
+                          }}
                           onLaunchQuiz={() => {
                             stopCurrentAudio();
                             setPanel(false);

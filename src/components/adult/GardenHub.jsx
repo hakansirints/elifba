@@ -7,16 +7,17 @@ import {
   X,
   Gamepad2,
   CheckCircle2,
-  ScrollText,
   ArrowRight,
+  Layers,
 } from 'lucide-react';
 import ReaderDialog from './ReaderDialog';
 import ElifbaMark from '../common/ElifbaMark';
 import RafiMascot from '../common/RafiMascot';
 import ThemePicker from '../common/ThemePicker';
 import { FlagTR, FlagDE } from '../common/CountryFlags';
-import { SectionIcon, SurahIcon, ActivityIcon } from '../common/GardenIcons';
+import { SectionIcon, ActivityIcon } from '../common/GardenIcons';
 import { LETTERS, letterName } from '../../data/alphabetData';
+import { SECTIONS_DATA } from '../../data/curriculumData';
 import { PAGE_ACTIVITIES, activityKey } from '../../data/bookActivities';
 import { playAudioFile, sfx } from '../../utils/audioPlayer';
 
@@ -124,20 +125,13 @@ function buildAllSortedActivities() {
 
 const ALL_ACTIVITIES = buildAllSortedActivities();
 
-const ALL_SURAHS = [
-  { page: 60, iconId: 'fatiha',  tr: 'Fâtiha Suresi',       de: 'Sure Fâtiha' },
-  { page: 61, iconId: 'fil',     tr: 'Fîl Suresi',          de: 'Sure Fîl' },
-  { page: 61, iconId: 'kureys',  tr: 'Kureyş Suresi',       de: 'Sure Quraysch' },
-  { page: 62, iconId: 'maun',    tr: 'Mâûn Suresi',         de: 'Sure Mâ’ûn' },
-  { page: 62, iconId: 'kevser',  tr: 'Kevser Suresi',       de: 'Sure Kewser' },
-  { page: 63, iconId: 'kafirun', tr: 'Kâfirûn Suresi',      de: 'Sure Kâfirûn' },
-  { page: 63, iconId: 'nasr',    tr: 'Nasr Suresi',         de: 'Sure Nasr' },
-  { page: 64, iconId: 'tebbet',  tr: 'Tebbet (Mesed)',      de: 'Sure Tebbet (Mesed)' },
-  { page: 64, iconId: 'ihlas',   tr: 'İhlâs Suresi',        de: 'Sure Ichlâs' },
-  { page: 65, iconId: 'felak',   tr: 'Felak Suresi',        de: 'Sure Felaq' },
-  { page: 65, iconId: 'nas',     tr: 'Nâs Suresi',          de: 'Sure Nâs' },
-  { page: 66, iconId: 'kursi',   tr: 'Âyetü’l-Kürsî',       de: 'Âyetul-Kursî' },
-];
+const SORTED_SECTIONS = SECTIONS_DATA.map(sec => ({
+  ...sec,
+  accent: MAIN_SECTIONS.find(m => m.num === sec.id)?.accent || 'emerald',
+  topics: [...sec.topics].sort((a, b) => a.page - b.page),
+}));
+
+const TOTAL_SUBTOPICS = SORTED_SECTIONS.reduce((sum, s) => sum + s.topics.length, 0);
 
 export default function GardenHub({
   lang = 'tr',
@@ -156,14 +150,19 @@ export default function GardenHub({
   onLangChange,
 }) {
   const de = lang === 'de';
-  const [quickTab, setQuickTab] = useState('activities');
+  const activeSection = MAIN_SECTIONS.find(s => currentPage >= s.startPage && currentPage <= s.endPage)?.num || 1;
+  const [quickTab, setQuickTab] = useState('sections');
+  const [selectedSectionId, setSelectedSectionId] = useState(activeSection);
   const progressPct = Math.max(0, Math.min(100, Math.round(((currentPage - 5) / Math.max(1, totalPages)) * 100)));
   const dailyLetter = useMemo(() => {
     const idx = (new Date().getDate() % Math.min(LETTERS.length, 28));
     return LETTERS[idx] || LETTERS[1] || LETTERS[0];
   }, []);
 
-  const activeSection = MAIN_SECTIONS.find(s => currentPage >= s.startPage && currentPage <= s.endPage)?.num || 1;
+  const visibleSections = useMemo(() => {
+    if (selectedSectionId === 'all') return SORTED_SECTIONS;
+    return SORTED_SECTIONS.filter(s => s.id === selectedSectionId);
+  }, [selectedSectionId]);
 
   const listenDailyLetter = () => {
     if (!dailyLetter?.audio) return;
@@ -314,21 +313,24 @@ export default function GardenHub({
 
             <div className="garden-chapters">
               {MAIN_SECTIONS.map(ch => {
-                const isActive = activeSection === ch.num;
+                const isSelected = quickTab === 'sections' && selectedSectionId === ch.num;
+                const isCurrent = activeSection === ch.num;
                 return (
                   <button
                     key={ch.num}
                     type="button"
-                    className={`garden-chapter-card accent-${ch.accent} ${isActive ? 'is-active' : ''}`}
+                    className={`garden-chapter-card accent-${ch.accent} ${isSelected || isCurrent ? 'is-active' : ''}`}
+                    aria-pressed={isSelected}
                     onClick={() => {
                       sfx.playStar();
-                      onJumpPage?.(ch.page);
+                      setSelectedSectionId(ch.num);
+                      setQuickTab('sections');
                     }}
                   >
                     <div className="garden-chapter-top">
                       <span className="garden-chapter-pages">{de ? ch.pagesDe : ch.pagesTr}</span>
-                      <span className={`garden-chapter-badge ${isActive ? 'is-now' : ''}`}>
-                        {isActive ? (de ? 'Aktuell' : 'Şimdi Burada!') : (de ? 'Öffnen' : 'Keşfet')}
+                      <span className={`garden-chapter-badge ${isSelected ? 'is-now' : ''}`}>
+                        {isSelected ? (de ? 'Ausgewählt' : 'Seçili') : isCurrent ? (de ? 'Aktuell' : 'Şimdi Burada!') : (de ? 'Anzeigen' : 'Alt Başlıklar')}
                       </span>
                     </div>
                     <div className="garden-chapter-body">
@@ -347,7 +349,18 @@ export default function GardenHub({
           </section>
 
           <section className="garden-panel garden-games-panel">
-            <div className="garden-quick-tabs" role="tablist" aria-label={de ? 'Schnellzugriff' : 'Hızlı erişim'}>
+            <div className="garden-quick-tabs" role="tablist" aria-label={de ? 'Bereiche' : 'Sekmeler'}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={quickTab === 'sections'}
+                className={`garden-quick-tab ${quickTab === 'sections' ? 'is-active' : ''}`}
+                onClick={() => setQuickTab('sections')}
+              >
+                <Layers size={15} aria-hidden="true" />
+                <span>{de ? 'Teile' : 'Bölümler'}</span>
+                <span className="garden-tab-count">{TOTAL_SUBTOPICS}</span>
+              </button>
               <button
                 type="button"
                 role="tab"
@@ -356,23 +369,58 @@ export default function GardenHub({
                 onClick={() => setQuickTab('activities')}
               >
                 <Gamepad2 size={15} aria-hidden="true" />
-                <span>{de ? 'Aktivitäten' : 'Hızlı Etkinlikler'}</span>
+                <span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
                 <span className="garden-tab-count">{ALL_ACTIVITIES.length}</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={quickTab === 'surahs'}
-                className={`garden-quick-tab ${quickTab === 'surahs' ? 'is-active' : ''}`}
-                onClick={() => setQuickTab('surahs')}
-              >
-                <ScrollText size={15} aria-hidden="true" />
-                <span>{de ? 'Kurze Suren' : 'Hızlı Sureler'}</span>
-                <span className="garden-tab-count">{ALL_SURAHS.length}</span>
               </button>
             </div>
 
-            {quickTab === 'activities' ? (
+            {quickTab === 'sections' ? (
+              <div className="garden-scroll-list garden-sections-sublist" role="tabpanel" aria-label={de ? 'Unterthemen der Hauptbereiche' : 'Ana bölümlerin alt başlıkları'}>
+                <div className="garden-section-filter-bar">
+                  <span className="garden-section-filter-label">
+                    {selectedSectionId === 'all'
+                      ? (de ? 'Alle 4 Bereiche' : 'Tüm Bölümler (4)')
+                      : (de ? `${selectedSectionId}. Teil ausgewählt` : `${selectedSectionId}. Bölüm Alt Başlıkları`)}
+                  </span>
+                  <button
+                    type="button"
+                    className="garden-show-all-btn"
+                    onClick={() => setSelectedSectionId(prev => (prev === 'all' ? activeSection : 'all'))}
+                  >
+                    {selectedSectionId === 'all'
+                      ? (de ? 'Nur aktuellen Teil' : 'Sadece Aktif Bölüm')
+                      : (de ? 'Alle zeigen' : 'Tümünü Göster')}
+                  </button>
+                </div>
+
+                {visibleSections.map(sec => (
+                  <div key={sec.id} className="garden-sub-section-block">
+                    <div className={`garden-sub-group-head accent-${sec.accent}`}>
+                      <span>{de ? sec.titleDe : sec.titleTr}</span>
+                      <small>{sec.topics.length}</small>
+                    </div>
+                    {sec.topics.map((topic, idx) => (
+                      <button
+                        key={`${sec.id}-${topic.page}-${idx}`}
+                        type="button"
+                        className={`garden-surah-row ${currentPage === topic.page ? 'is-current-topic' : ''}`}
+                        onClick={() => {
+                          sfx.playStar();
+                          onJumpPage?.(topic.page);
+                        }}
+                      >
+                        <span className="garden-surah-icon-wrap"><SectionIcon id={sec.id} /></span>
+                        <span className="garden-surah-name">{de ? topic.nameDe : topic.nameTr}</span>
+                        <span className="garden-surah-meta">
+                          <span className="garden-page-chip">{`S.${topic.page}`}</span>
+                          <ArrowRight size={14} className="garden-surah-arrow" aria-hidden="true" />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ) : (
               <div className="garden-scroll-list garden-quick-games" role="tabpanel" aria-label={de ? 'Alle Aktivitäten nach Seitenzahl' : 'Sayfa sırasına göre tüm etkinlikler'}>
                 {ALL_ACTIVITIES.map(item => {
                   const done = completedIds.includes(activityKey(item.page, item.id));
@@ -398,27 +446,6 @@ export default function GardenHub({
                     </button>
                   );
                 })}
-              </div>
-            ) : (
-              <div className="garden-scroll-list garden-quick-surahs-list" role="tabpanel" aria-label={de ? 'Alle Suren nach Seitenzahl' : 'Sayfa sırasına göre tüm sureler'}>
-                {ALL_SURAHS.map((s, idx) => (
-                  <button
-                    key={`${s.page}-${s.tr}-${idx}`}
-                    type="button"
-                    className="garden-surah-row"
-                    onClick={() => {
-                      sfx.playStar();
-                      onJumpPage?.(s.page);
-                    }}
-                  >
-                    <span className="garden-surah-icon-wrap"><SurahIcon id={s.iconId} /></span>
-                    <span className="garden-surah-name">{de ? s.de : s.tr}</span>
-                    <span className="garden-surah-meta">
-                      <span className="garden-page-chip">{de ? `S.${s.page}` : `S.${s.page}`}</span>
-                      <ArrowRight size={14} className="garden-surah-arrow" aria-hidden="true" />
-                    </span>
-                  </button>
-                ))}
               </div>
             )}
 

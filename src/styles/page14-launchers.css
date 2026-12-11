@@ -64,6 +64,12 @@
   opacity: 1;
 }
 
+.page14-activity-home .page14-glass-icon {
+  color: #ffffff;
+  background: #16805c;
+  box-shadow: 0 4px 0 #0e5a40, 0 6px 14px rgba(22, 128, 92, 0.34);
+}
+
 .page14-activity-squirrel .page14-glass-icon {
   color: #ffffff;
   background: #ea732d;

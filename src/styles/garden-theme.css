@@ -471,6 +471,10 @@ body,
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .garden-hub-nav {
@@ -781,6 +785,9 @@ body,
   display: flex;
   flex-direction: column;
   gap: 11px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .garden-panel-head {
@@ -835,7 +842,170 @@ body,
   background: var(--ch-bg, #e8fbf2);
   color: var(--site-ink);
   text-align: left;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
   transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.garden-chapter-body > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.garden-chapter-body strong,
+.garden-chapter-body span {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Sub-group headings inside Dualar ve Sûreler tab */
+.garden-sub-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  margin-top: 2px;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.garden-sub-group-head.is-prayers,
+.garden-sub-group-head.accent-gold {
+  background: rgba(245, 166, 35, 0.15);
+  color: #9a5b06;
+}
+
+.garden-sub-group-head.is-surahs,
+.garden-sub-group-head.accent-sky {
+  margin-top: 6px;
+  background: rgba(14, 165, 233, 0.14);
+  color: #0369a1;
+}
+
+.garden-sub-group-head.accent-emerald {
+  background: rgba(22, 128, 92, 0.14);
+  color: #166534;
+}
+
+.garden-sub-group-head.accent-plum {
+  margin-top: 6px;
+  background: rgba(147, 51, 234, 0.13);
+  color: #7e22ce;
+}
+
+.reader-theme-dark .garden-sub-group-head.is-prayers,
+.reader-theme-dark .garden-sub-group-head.accent-gold {
+  background: rgba(245, 166, 35, 0.2);
+  color: #fde68a;
+}
+
+.reader-theme-dark .garden-sub-group-head.is-surahs,
+.reader-theme-dark .garden-sub-group-head.accent-sky {
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+}
+
+.reader-theme-dark .garden-sub-group-head.accent-emerald {
+  background: rgba(52, 211, 153, 0.2);
+  color: #a7f3d0;
+}
+
+.reader-theme-dark .garden-sub-group-head.accent-plum {
+  background: rgba(192, 132, 252, 0.2);
+  color: #e9d5ff;
+}
+
+.garden-section-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 4px;
+}
+
+.garden-section-filter-label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--site-muted);
+}
+
+.garden-show-all-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--site-line);
+  background: var(--site-surface);
+  color: var(--site-accent);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.garden-show-all-btn:hover {
+  background: var(--site-tint);
+  border-color: var(--site-accent);
+}
+
+.garden-sub-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.garden-surah-row.is-current-topic {
+  border-color: var(--site-accent);
+  box-shadow: 0 3px 0 rgba(22, 128, 92, 0.22);
+}
+
+.garden-quick-tabs.is-three {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 4px;
+}
+
+.garden-quick-tabs.is-three .garden-quick-tab {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 7px;
+  font-size: 11.5px;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.garden-quick-tabs.is-three .garden-quick-tab svg {
+  flex-shrink: 0;
+}
+
+.garden-quick-tabs.is-three .garden-tab-count {
+  font-size: 10px;
+  padding: 1px 5px;
+}
+
+.book-reader .garden-chapter-card[aria-pressed="true"] {
+  background: var(--ch-bg);
+  border-color: var(--ch-accent);
+  color: var(--site-ink);
+}
+
+.garden-sub-group-head small {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: inherit;
+}
+
+.reader-theme-dark .garden-sub-group-head small {
+  background: rgba(0, 0, 0, 0.28);
 }
 
 .garden-chapter-card.accent-emerald { --ch-bg: #e8fbf2; --ch-accent: #16805c; --ch-border: #86dfb9; }
@@ -1568,7 +1738,7 @@ body,
     font-size: 13.5px;
   }
   .garden-hub-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .garden-hero {
     flex-direction: column;
@@ -1635,7 +1805,16 @@ body,
     justify-content: center;
   }
   .garden-chapters {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .garden-panel {
+    padding: 12px;
+  }
+  .garden-chapter-card {
+    padding: 10px 11px;
+  }
+  .garden-hub-backdrop .reader-dialog {
+    overflow-x: hidden;
   }
   .garden-quick-tab {
     font-size: 12.5px;

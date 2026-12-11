@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, Copy, Trophy } from 'lucide-react';
+import { Home, Volume2, Copy, Trophy } from 'lucide-react';
 import { sfx } from '../../utils/audioPlayer';
 import '../../styles/page14-launchers.css';
 
@@ -18,6 +18,14 @@ function SquirrelBadgeIcon({ size = 26 }) {
 }
 
 const PAGE14_LAUNCHER_META = {
+  home: {
+    Icon: Home,
+    titleTr: 'Anasayfa',
+    titleDe: 'Startseite',
+    actionTr: 'Anasayfaya dön',
+    actionDe: 'Zur Startseite',
+    sound: 'star',
+  },
   squirrel: {
     Icon: SquirrelBadgeIcon,
     titleTr: 'Sincap Harf Avı',
@@ -73,6 +81,10 @@ function ActivityLauncher({ activity, lang = 'tr', disabled = false, onLaunch })
   );
 }
 
+export function PageHomeLauncher(props) {
+  return <ActivityLauncher {...props} activity="home" />;
+}
+
 export function PageSquirrelLauncher(props) {
   return <ActivityLauncher {...props} activity="squirrel" />;
 }
@@ -89,6 +101,7 @@ export default function Page14ActivityLaunchers({
   lang = 'tr',
   pageWidth = 320,
   disabled = false,
+  onGoHome,
   onLaunchSquirrel,
   onLaunchMakhraj,
   onLaunchPairs,
@@ -110,6 +123,7 @@ export default function Page14ActivityLaunchers({
       aria-label={de ? 'Seitenaktivitäten' : 'Sayfa etkinlikleri'}
     >
       <div className="page14-controls-glass">
+        {onGoHome && <PageHomeLauncher lang={lang} disabled={disabled} onLaunch={onGoHome} />}
         <PageSquirrelLauncher lang={lang} disabled={disabled} onLaunch={onLaunchSquirrel} />
         <PageMakhrajLauncher lang={lang} disabled={disabled} onLaunch={onLaunchMakhraj} />
         <PagePairsLauncher lang={lang} disabled={disabled} onLaunch={onLaunchPairs} />
@@ -121,7 +135,7 @@ export default function Page14ActivityLaunchers({
 /**
  * Sayfa 15 Kenar Etkinlik Başlatıcısı (10 Soruluk Harf Testi)
  */
-export function Page15ActivityLaunchers({ lang = 'tr', pageWidth = 320, disabled = false, onLaunchQuiz }) {
+export function Page15ActivityLaunchers({ lang = 'tr', pageWidth = 320, disabled = false, onGoHome, onLaunchQuiz }) {
   const de = lang === 'de';
   const marginWidth = pageWidth * 148 / 1281;
   const railWidth = marginWidth * .78;
@@ -141,6 +155,7 @@ export function Page15ActivityLaunchers({ lang = 'tr', pageWidth = 320, disabled
       aria-label={de ? 'Seitenaktivitäten' : 'Sayfa etkinlikleri'}
     >
       <div className="page14-controls-glass">
+        {onGoHome && <PageHomeLauncher lang={lang} disabled={disabled} onLaunch={onGoHome} />}
         <button
           type="button"
           className="page14-activity-button page15-activity-quiz"
