@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
   Play,
@@ -176,6 +176,8 @@ export default function GardenHub({
   onLangChange,
 }) {
   const de = lang === 'de';
+  const topicsPanelRef = useRef(null);
+  const topicsListRef = useRef(null);
   const activeSection = MAIN_SECTIONS.find(s => currentPage >= s.startPage && currentPage <= s.endPage)?.num || 1;
   const [quickTab, setQuickTab] = useState('sections');
   const [selectedSectionId, setSelectedSectionId] = useState(activeSection);
@@ -350,6 +352,12 @@ export default function GardenHub({
                       sfx.playStar();
                       setSelectedSectionId(ch.num);
                       setQuickTab('sections');
+                      requestAnimationFrame(() => {
+                        if (topicsListRef.current) topicsListRef.current.scrollTop = 0;
+                        if (typeof window !== 'undefined' && window.innerWidth <= 980) {
+                          topicsPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                      });
                     }}
                   >
                     <div className="garden-chapter-top">
@@ -375,7 +383,7 @@ export default function GardenHub({
             </div>
           </section>
 
-          <section className="garden-panel garden-games-panel">
+          <section className="garden-panel garden-games-panel" ref={topicsPanelRef}>
             <div className="garden-quick-tabs" role="tablist" aria-label={de ? 'Bereiche' : 'Sekmeler'}>
               <button
                 type="button"
@@ -402,7 +410,7 @@ export default function GardenHub({
             </div>
 
             {quickTab === 'sections' ? (
-              <div className="garden-scroll-list garden-sections-sublist" role="tabpanel" aria-label={de ? 'Unterthemen der Hauptbereiche' : 'Ana bölümlerin alt başlıkları'}>
+              <div ref={topicsListRef} className="garden-scroll-list garden-sections-sublist" role="tabpanel" aria-label={de ? 'Unterthemen der Hauptbereiche' : 'Ana bölümlerin alt başlıkları'}>
                 <div className="garden-section-filter-bar">
                   <span className="garden-section-filter-label">
                     {selectedSectionId === 'all'
