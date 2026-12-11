@@ -14,6 +14,7 @@ import Page14ActivityLaunchers, { Page15ActivityLaunchers, Page53ActivityLaunche
 import SquirrelWorkshop from './SquirrelWorkshop';
 import Page15QuizWorkshop from './Page15QuizWorkshop';
 import KunutWorkshop from './KunutWorkshop';
+import Page14LiveLesson from './Page14LiveLesson';
 import ElifbaMark from '../common/ElifbaMark';
 import { activitiesForPage, finishActivity } from '../../data/bookActivities';
 import PaperCurl from './PaperCurl';
@@ -44,6 +45,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
   const [squirrelGameOpen, setSquirrelGameOpen] = useState(false);
   const [quiz15Open, setQuiz15Open] = useState(false);
   const [kunut53Mode, setKunut53Mode] = useState(null);
+  const [page14LiveMode, setPage14LiveMode] = useState(true);
   const [gardenOpen, setGardenOpen] = useState(true);
   const pendingLaunchRef = useRef(null);
   const activitiesTrigger=useRef(null);
@@ -201,6 +203,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
   useEffect(() => {
     const viewport = viewportRef.current;
     const wheel = e => {
+      if (e.target?.closest?.('.p14-live-shell')) return;
       e.preventDefault();
       const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.clientHeight : 1);
       changeZoom(zoomRef.current * Math.exp(-clamp(delta, -160, 160) * 0.0025), e.clientX, e.clientY);
@@ -334,11 +337,14 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
     window.setTimeout(() => { if (gesture.current === g) gesture.current = null; }, 0);
   };
   const saved = reader.bookmarks.includes(currentPage);
-  return <section className={`book-reader reader-theme-${preferences.theme} ${panel ? 'has-panel' : ''} ${focus ? 'reader-focus' : ''} ${activitiesOpen&&hasActivities?'has-activity-drawer':''}`} aria-label={de ? 'Interaktives E-Book' : 'İnteraktif e-Kitap'}>
+  const isLivePage14 = currentPage === 14 && !spread && page14LiveMode;
+  return <section className={`book-reader reader-theme-${preferences.theme} ${panel ? 'has-panel' : ''} ${focus ? 'reader-focus' : ''} ${activitiesOpen&&hasActivities?'has-activity-drawer':''} ${isLivePage14 ? 'is-live-lesson' : ''}`} aria-label={de ? 'Interaktives E-Book' : 'İnteraktif e-Kitap'}>
     {guide&&<ReaderGuide onClose={()=>setGuide(false)} lang={lang}/>}
     <h1 className="sr-only">{de ? 'Interaktives E-Book' : 'İnteraktif e-Kitap'}</h1>
     {panel && <><button className="reader-panel-scrim" onClick={closePanel} aria-label={de ? 'Navigation schließen' : 'Paneli kapat'} /><ReaderSidebar tab={tab} setTab={setTab} pages={pagesData.slice(5)} currentPage={currentPage} reader={reader} onReaderChange={onReaderChange} go={go} close={closePanel} lang={lang} /></>}
     <div className={`reader-stage ${hasActivities ? 'has-activities' : ''} ${floatingAudio ? 'has-floating-audio' : ''}`} onPointerMove={e => { const rect = e.currentTarget.getBoundingClientRect(); if (rect.width > 0) e.currentTarget.style.setProperty('--glass-light-x', `${(e.clientX - rect.left) / rect.width * 100}%`); }}>
+      {!isLivePage14 && (
+      <>
       <div className="reader-top-left">
         <button className="reader-home reader-glass" onClick={() => { stopCurrentAudio(); setPanel(false); setSettings(false); setGardenOpen(true); }} aria-label={de ? 'Startseite und Lernreise öffnen' : 'Elif-Ba Bahçesi ana ekranını aç'}>
           <ElifbaMark className="reader-home-mark" />
@@ -370,7 +376,64 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
         <ThemePicker theme={preferences.theme} onChange={theme=>updatePreferences({theme})} lang={lang}/>
         <button className="reader-focus-toggle reader-glass" onClick={() => { setFocus(v => !v); setPanel(false); setSettings(false); }} aria-pressed={focus} aria-label={focus ? (de ? 'Steuerung anzeigen' : 'Kontrolleri göster') : (de ? 'Fokusmodus' : 'Odak modu')}><Focus size={17} /><span>{focus ? (de ? 'Steuerung anzeigen' : 'Kontrolleri göster') : (de ? 'Fokus' : 'Odak')}</span></button>
       </div>
+      </>
+      )}
       <div className="reader-viewport" ref={viewportRef} aria-describedby="reader-help">
+        {isLivePage14 ? (
+          <Page14LiveLesson
+            lang={lang}
+            speed={preferences.speed}
+            completedStars={completedStars}
+            theme={preferences.theme}
+            fullscreen={fullscreen}
+            focus={focus}
+            onLangChange={onLangChange}
+            onThemeChange={theme => updatePreferences({ theme })}
+            onToggleFullscreen={toggleFullscreen}
+            onToggleFocus={() => { setFocus(v => !v); setPanel(false); setSettings(false); }}
+            onOpenGuide={() => setGuide(true)}
+            onSwitchToBook={() => setPage14LiveMode(false)}
+            onGoHome={() => {
+              stopCurrentAudio();
+              setPanel(false);
+              setSettings(false);
+              setGardenOpen(true);
+            }}
+            onLaunchSquirrel={() => {
+              stopCurrentAudio();
+              setPanel(false);
+              setSettings(false);
+              setSquirrelGameOpen(true);
+            }}
+            onLaunchMakhraj={() => {
+              stopCurrentAudio();
+              setPanel(false);
+              setSettings(false);
+              setActivitiesSession('makhraj');
+              setActivitiesPage(14);
+              setActivitiesOpen(true);
+            }}
+            onLaunchPairs={() => {
+              stopCurrentAudio();
+              setPanel(false);
+              setSettings(false);
+              setActivitiesSession('pairs');
+              setActivitiesPage(14);
+              setActivitiesOpen(true);
+            }}
+          />
+        ) : (
+        <>
+        {currentPage === 14 && !spread && !page14LiveMode && (
+          <button
+            type="button"
+            className="p14-live-return-pill"
+            onClick={() => setPage14LiveMode(true)}
+          >
+            <Sparkles size={15} aria-hidden="true" />
+            <span>{de ? 'Interaktive Lektion' : 'Canlı Ders Görünümü'}</span>
+          </button>
+        )}
         <div className={`reader-desk ${hasPage14Launchers ? 'has-page14-launchers' : ''}`} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e => pointerUp(e, false)} onPointerCancel={e => pointerUp(e, true)} onClickCapture={e => { if (gesture.current?.moved) { e.preventDefault(); e.stopPropagation(); } }} style={{ '--page-width': `${pageWidth}px`, '--reader-zoom': zoom, '--page-height': `${pageWidth / ASPECT}px`, '--page-count': visible.length }}>
           <div className={`reader-book ${spread ? 'reader-spread' : ''} ${turn ? 'is-turning' : ''}`} onDragStart={e => e.preventDefault()} style={{ '--page-brightness': preferences.brightness }}>
             {visible.map((p, index) => {
@@ -487,9 +550,12 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
             {turn && <div className={`reader-curl-spread ${spread ? '' : `curl-single curl-${turn.direction}`}`}><PaperCurl from={turn.from} to={turn.to} direction={turn.direction} single={!spread} onComplete={completeTurn} /></div>}
           </div>
         </div>
+        </>
+        )}
       </div>
       <button className="reader-edge reader-edge-prev reader-glass" onClick={() => go(currentPage - step)} disabled={currentPage === 6 || Boolean(turn)} aria-label={de ? 'Vorherige Seite' : 'Önceki sayfa'}><ChevronLeft size={23} /></button>
       <button className="reader-edge reader-edge-next reader-glass" onClick={() => go(currentPage + step)} disabled={currentPage + visible.length > total || Boolean(turn)} aria-label={de ? 'Nächste Seite' : 'Sonraki sayfa'}><ChevronRight size={23} /></button>
+      {!isLivePage14 && (
       <div className="reader-bottom">
         <div className="reader-dock reader-glass" role="toolbar" aria-label={de ? 'Lesewerkzeuge' : 'Okuma araçları'}>
           <button ref={panelTrigger} className="reader-control reader-panel-trigger" onClick={togglePanel} aria-label={de ? 'Inhalt und Buchnavigation' : 'Dizin ve kitap gezinmesi'} aria-expanded={panel} aria-controls="reader-sidebar" data-tip={de ? 'Buchnavigation' : 'Dizin ve kitap gezinmesi'}><PanelLeft size={19} /><span>{de ? 'Inhalt' : 'Dizin'}</span></button>
@@ -532,7 +598,10 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
           <fieldset><legend>{de ? 'Sprache' : 'Dil'}</legend><div className="reader-options"><button type="button" className="reader-lang-btn" onClick={() => onLangChange?.('tr')} aria-pressed={lang === 'tr'}><FlagTR /><span>Türkçe</span></button><button type="button" className="reader-lang-btn" onClick={() => onLangChange?.('de')} aria-pressed={lang === 'de'}><FlagDE /><span>Deutsch</span></button></div></fieldset>
         </div>}
       </div>
+      )}
+      {!isLivePage14 && (
       <p id="reader-help" className="reader-help">{de ? 'Mausrad / Pinch: Zoom · Ziehen: Blättern / Verschieben · 0: ganze Seite' : (compactStage ? 'Yana kaydır: sayfa çevir · İki parmakla: büyüt / küçült' : 'Tekerlek / iki parmak: yakınlaştır · Sürükle: sayfa çevir / gezin · 0: sayfaya sığdır')}</p>
+      )}
       <span className="sr-only" role="status" aria-live="polite">{de ? 'Seite' : 'Sayfa'} {currentPage}{visible.length === 2 ? `–${currentPage + 1}` : ''} / {total}</span>
       {fullscreenError && <p className="reader-notice" role="status">{fullscreenError}<button onClick={() => setFullscreenError('')} aria-label={de ? 'Schließen' : 'Kapat'}><X size={15} /></button></p>}
     </div>
@@ -579,45 +648,39 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
         }}
         className="activity-drawer-backdrop squirrel-modal-backdrop"
       >
-        <header className="activity-drawer-header">
-          <div className="activity-brand">
-            <ElifbaMark />
-            <div>
-              <p className="activity-eyebrow">{de ? 'KLEINE BUCHSTABEN-ENTDECKER' : 'KÜÇÜK HARF KÂŞİFLERİ'}</p>
-              <h2 id="squirrel-workshop-title">{de ? 'Eichhörnchen-Jagd' : 'Sincap Harf Avı'} · {de ? 'Seite 14' : 'Sayfa 14'}</h2>
-            </div>
-          </div>
-          <div className="activity-header-actions">
-            <button
-              className="activity-btn"
-              aria-label={effects ? (de ? 'Spielklänge ausschalten' : 'Etkinlik seslerini kapat') : (de ? 'Spielklänge einschalten' : 'Etkinlik seslerini aç')}
-              aria-pressed={effects}
-              onClick={() => {
-                sfx.enabled = !effects;
-                onEffectsChange?.(!effects);
-              }}
-            >
-              {effects ? <Volume2 size={19} /> : <VolumeX size={19} />}
-            </button>
-            <button
-              className="activity-btn"
-              onClick={() => {
-                stopCurrentAudio();
-                setSquirrelGameOpen(false);
-              }}
-              aria-label={de ? 'Spiel schließen' : 'Oyunu kapat'}
-            >
-              <X size={19} />
-              <span className="activity-close-label">{de ? 'Schließen' : 'Kapat'}</span>
-            </button>
-          </div>
-        </header>
+        <h2 id="squirrel-workshop-title" className="sr-only">{de ? 'Eichhörnchen-Jagd' : 'Sincap Harf Avı'}</h2>
         <div className="activity-drawer-body">
           <SquirrelWorkshop
             key={`squirrel-workshop-page-14`}
             lang={lang}
             speed={preferences.speed}
-            backLabel={de ? 'Zum Buch' : 'Kitaba Dön'}
+            backLabel={de ? 'Zurück' : 'Geri'}
+            headerActions={(
+              <>
+                <button
+                  className="activity-btn"
+                  aria-label={effects ? (de ? 'Spielklänge ausschalten' : 'Etkinlik seslerini kapat') : (de ? 'Spielklänge einschalten' : 'Etkinlik seslerini aç')}
+                  aria-pressed={effects}
+                  onClick={() => {
+                    sfx.enabled = !effects;
+                    onEffectsChange?.(!effects);
+                  }}
+                >
+                  {effects ? <Volume2 size={18} /> : <VolumeX size={18} />}
+                </button>
+                <button
+                  className="activity-btn"
+                  onClick={() => {
+                    stopCurrentAudio();
+                    setSquirrelGameOpen(false);
+                  }}
+                  aria-label={de ? 'Spiel schließen' : 'Oyunu kapat'}
+                >
+                  <X size={18} />
+                  <span className="activity-close-label">{de ? 'Schließen' : 'Kapat'}</span>
+                </button>
+              </>
+            )}
             onBack={() => {
               stopCurrentAudio();
               setSquirrelGameOpen(false);
@@ -644,8 +707,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
           <div className="activity-brand">
             <ElifbaMark />
             <div>
-              <p className="activity-eyebrow">{de ? 'QUNÛT-LERNSTUDIO' : 'KUNÛT EZBER STÜDYOSU'}</p>
-              <h2 id="kunut-workshop-title">{de ? 'Qunût-Bittgebete (1 & 2)' : 'Kunût Duaları (1 & 2)'} · {de ? 'Seite 53' : 'Sayfa 53'}</h2>
+              <h2 id="kunut-workshop-title">{de ? 'Qunût-Bittgebete (1 & 2)' : 'Kunût Duaları (1 & 2)'}</h2>
             </div>
           </div>
           <div className="activity-header-actions">
@@ -679,7 +741,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
             initialMode={kunut53Mode}
             lang={lang}
             speed={preferences.speed}
-            backLabel={de ? 'Zum Buch' : 'Kitaba Dön'}
+            backLabel={de ? 'Zurück' : 'Geri'}
             onBack={() => {
               stopCurrentAudio();
               setKunut53Mode(null);
@@ -701,8 +763,7 @@ export default function BookReader({ pagesData, currentPage = 6, onPageChange, o
           <div className="activity-brand">
             <ElifbaMark />
             <div>
-              <p className="activity-eyebrow">{de ? 'KLEINE BUCHSTABEN-ENTDECKER' : 'KÜÇÜK HARF KÂŞİFLERİ'}</p>
-              <h2 id="quiz-workshop-title">{de ? 'Buchstaben-Quiz' : 'Harf Testi'} · {de ? 'Seite 15' : 'Sayfa 15'}</h2>
+              <h2 id="quiz-workshop-title">{de ? 'Buchstaben-Quiz' : 'Harf Testi'}</h2>
             </div>
           </div>
           <div className="activity-header-actions">

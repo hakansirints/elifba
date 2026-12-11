@@ -235,7 +235,7 @@ function CritterSVG({ critter = 'squirrel', happy = false, blushing = false, cro
   );
 }
 
-export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, backLabel }) {
+export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, backLabel, headerActions = null }) {
   const de = lang === 'de';
   const [stats, setStats] = useState(() => loadStats());
   const [critter, setCritter] = useState('squirrel');
@@ -549,6 +549,11 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
   if (phase === 'done') {
     return (
       <div className="activity-game-frame squirrel-workshop-frame">
+        {headerActions && (
+          <div className="squirrel-topbar is-summary-bar">
+            <div className="squirrel-header-actions">{headerActions}</div>
+          </div>
+        )}
         <div className="squirrel-score-pills is-summary" aria-label={de ? 'Ergebnis' : 'Skor'}>
           {newRecordBanner && (
             <span className="squirrel-stat-pill record">
@@ -593,7 +598,6 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
   const topSlots = roundData.slots.slice(0, 2);
   const bottomSlots = roundData.slots.slice(2, 5);
   const showFlowers = streak >= 3;
-  const showRainbow = streak >= 5;
   const isHintWindow = hintEnabled && phase === 'playing' && remainingMs <= 1500 && remainingMs > 0;
   const difficultyLabel = roundNum >= 11
     ? (de ? 'Usta · Benzer Harfler' : 'Usta · Kardeş Harfler')
@@ -720,33 +724,52 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
               <strong>{stats.bestScore}</strong>
             </span>
           )}
+          {headerActions && <div className="squirrel-header-actions">{headerActions}</div>}
         </div>
       </div>
 
-      {/* Per-round countdown bar */}
+      {/* Pedagogical Remaining-Time Bar (drains smoothly) + Round Progress Pill (fills forward) */}
       <div className="squirrel-timer-wrap">
         <div className="squirrel-timer-meta">
-          <span>
-            ⏳ {de ? 'Rundenzeit' : 'Tur Süresi'} · <strong>{(remainingMs / 1000).toFixed(1)}s</strong>
+          <span className={`squirrel-time-readout ${pct <= 25 ? 'is-low' : pct <= 55 ? 'is-mid' : 'is-high'}`}>
+            <span className="squirrel-time-dot" aria-hidden="true" />
+            <span>{de ? 'Restzeit' : 'Kalan Süre'}:</span>
+            <strong>{(remainingMs / 1000).toFixed(1)}s</strong>
             {roundData.isBonus && (
               <span className="squirrel-bonus-tag">👑 {de ? 'Bonus +2' : 'Altın Bonus +2'}</span>
             )}
           </span>
-          <span className="squirrel-round-badge">
-            {difficultyLabel} · {de ? 'Runde' : 'Tur'} {roundNum} / {TOTAL_ROUNDS}
+          <span className="squirrel-round-pill">
+            <span className="squirrel-round-text">
+              {difficultyLabel} · <strong>{de ? 'Tur' : 'Tur'} {roundNum} / {TOTAL_ROUNDS}</strong>
+            </span>
+            <span className="squirrel-round-mini-track" aria-hidden="true">
+              <span
+                className="squirrel-round-mini-fill"
+                style={{ width: `${Math.round((roundNum / TOTAL_ROUNDS) * 100)}%` }}
+              />
+            </span>
           </span>
         </div>
-        <div className="squirrel-timer-track" aria-hidden="true">
+        <div
+          className="squirrel-timer-track"
+          role="progressbar"
+          aria-label={de ? 'Verbleibende Rundenzeit' : 'Kalan tur süresi'}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(pct)}
+        >
           <div
-            className={`squirrel-timer-fill ${pct < 30 ? 'is-low' : ''} ${roundData.isBonus ? 'is-bonus' : ''}`}
+            className={`squirrel-timer-fill ${pct <= 25 ? 'is-low' : pct <= 55 ? 'is-mid' : 'is-high'} ${roundData.isBonus ? 'is-bonus' : ''}`}
             style={{ width: `${pct}%` }}
-          />
+          >
+            {pct > 4 && <span className="squirrel-timer-tip" aria-hidden="true" />}
+          </div>
         </div>
       </div>
 
-      {/* Sunlit Garden Meadow Table with 5 Burrows + Combo Rainbow & Flowers */}
-      <div className={`squirrel-meadow-arena critter-${critter} ${showRainbow ? 'has-rainbow' : ''}`}>
-        {showRainbow && <div className="squirrel-rainbow" aria-hidden="true" />}
+      {/* Sunlit Garden Meadow Table with 5 Burrows + Combo Flowers */}
+      <div className={`squirrel-meadow-arena critter-${critter}`}>
         <div className="squirrel-sun" aria-hidden="true" />
         <div className="squirrel-hill hill-left" aria-hidden="true" />
         <div className="squirrel-hill hill-right" aria-hidden="true" />

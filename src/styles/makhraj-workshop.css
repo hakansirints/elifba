@@ -1,0 +1,683 @@
+/* ==========================================================================
+   YENİ NESİL MAHREÇ & TELAFFUZ STÜDYOSU (Gerçekçi Çocuk Anatomisi · Liquid Glass)
+   ========================================================================== */
+
+.activity-game-frame.makhraj-workshop-frame {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-rows: none !important;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 2px;
+  box-sizing: border-box;
+}
+
+/* Top Bar */
+.mk-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mk-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mk-heading {
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--site-ink, #14533c);
+  white-space: nowrap;
+}
+
+.mk-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.mk-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mk-size-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(243, 247, 244, 0.94);
+  border: 1.5px solid #d5e4dc;
+}
+
+.mk-size-btn {
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: #14533c;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mk-size-btn:hover:not(:disabled) {
+  background: #e6f7f1;
+}
+
+.mk-size-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.mk-speed-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mk-speed-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #d5e4dc;
+  background: rgba(255, 255, 255, 0.92);
+  color: #14533c;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.book-reader .mk-speed-btn[aria-pressed="true"],
+.book-reader .mk-speed-btn.is-active {
+  background: #16805c !important;
+  border-color: #16805c !important;
+  color: #ffffff !important;
+}
+
+/* Main 2-column Studio Grid */
+.mk-studio-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(290px, 0.95fr);
+  gap: 12px;
+  overflow: hidden;
+}
+
+/* LEFT COLUMN: Anatomy + 1-2-3 Guide + Sibling Compare */
+.mk-left-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.mk-anatomy-card {
+  flex: 1 1 auto;
+  min-height: 230px;
+  display: grid;
+  grid-template-columns: minmax(210px, 275px) minmax(0, 1fr);
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 26px rgba(20, 83, 60, 0.08);
+  align-items: center;
+}
+
+/* Realistic Head Cross-Section Stage */
+.mk-head-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 275px;
+  margin: 0 auto;
+  border-radius: 20px;
+  background: #f8fbf9;
+  border: 1.5px solid #dce9e2;
+  overflow: hidden;
+  box-shadow: inset 0 2px 10px rgba(20, 83, 60, 0.05);
+}
+
+.mk-head-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.mk-head-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Animated Airflow Stream */
+.mk-airflow-path {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 18 18;
+  opacity: 0.72;
+  animation: mk-airflow-move 1.3s linear infinite;
+}
+
+.mk-airflow-path.is-voicing {
+  opacity: 0.98;
+  stroke-width: 13;
+  animation-duration: 0.7s;
+}
+
+@keyframes mk-airflow-move {
+  from { stroke-dashoffset: 36; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* Pulsing Contact Rings */
+.mk-pulse-ring {
+  fill: none;
+  stroke-width: 8;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mk-ring-pulse 1.7s ease-out infinite;
+}
+
+.mk-pulse-ring.ring-2 {
+  animation-delay: 0.55s;
+}
+
+.mk-pulse-ring.is-voicing {
+  animation-duration: 0.9s;
+}
+
+@keyframes mk-ring-pulse {
+  0%   { transform: scale(0.55); opacity: 0.92; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+.mk-head-zone-chip {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--zone-color, #16805c);
+  color: #14533c;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(20, 83, 60, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.mk-head-zone-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--zone-color, #16805c);
+  flex-shrink: 0;
+}
+
+/* Right side of Anatomy Card: 1-2-3 Child Guide */
+.mk-guide-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.mk-guide-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mk-hero-glyph {
+  width: 74px;
+  height: 78px;
+  border-radius: 18px;
+  background: var(--zone-soft, #ecfdf5);
+  border: 2px solid var(--zone-border, #86efac);
+  color: #14533c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 12px;
+  box-sizing: border-box;
+  font-family: 'Amiri Quran', 'Lateef', 'Scheherazade New', 'Amiri', serif;
+  font-size: clamp(28px, calc(var(--mk-ar-size, 26px) + 8px), 38px);
+  line-height: 1;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.mk-guide-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mk-zone-pill {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: 12px;
+  background: var(--zone-color, #16805c);
+  color: #ffffff;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.28;
+}
+
+.mk-traits-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mk-trait-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f3f7f4;
+  border: 1px solid #d5e4dc;
+  color: #35584b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.mk-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 0;
+  background: #16805c;
+  color: #ffffff;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 3px 0 #0e5a40;
+  transition: transform 0.14s ease;
+}
+
+.mk-play-btn:hover {
+  transform: translateY(-1px);
+}
+
+.mk-play-btn.is-speaking {
+  background: #0ea5e9;
+  box-shadow: 0 3px 0 #0284c7;
+}
+
+/* 1-2-3 Steps List */
+.mk-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mk-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  background: #f8fbf9;
+  border: 1px solid #e2eee7;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #214437;
+}
+
+.mk-step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--zone-color, #16805c);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 11.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* Sibling Audio Comparison Bar (Farkı Duy & Karşılaştır) */
+.mk-compare-card {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  border-radius: 18px;
+  background: #fffbeb;
+  border: 1.5px solid #fde68a;
+  flex-wrap: wrap;
+}
+
+.mk-compare-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 13px;
+  font-weight: 800;
+  color: #92400e;
+}
+
+.mk-compare-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mk-compare-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 4px 13px 10px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 1.5px solid #f5d08a;
+  background: #ffffff;
+  color: #14533c;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease;
+}
+
+.mk-compare-btn:hover {
+  transform: translateY(-1px);
+  border-color: #f59e0b;
+}
+
+.book-reader .mk-compare-btn[aria-pressed="true"],
+.book-reader .mk-compare-btn.is-active {
+  background: #16805c !important;
+  border-color: #16805c !important;
+  color: #ffffff !important;
+}
+
+.mk-compare-ar {
+  font-family: 'Amiri Quran', 'Lateef', 'Scheherazade New', 'Amiri', serif;
+  font-size: 22px;
+  line-height: 1;
+  display: inline-block;
+  transform: translateY(-2px);
+}
+
+.mk-compare-zone-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* RIGHT COLUMN: Color-Dotted Letter Palette */
+.mk-right-col {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 26px rgba(20, 83, 60, 0.08);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mk-filter-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.mk-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1.5px solid #dce9e2;
+  background: #f8fbf9;
+  color: #214437;
+  font-family: var(--font-display, 'Baloo 2', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.book-reader .mk-filter-chip[aria-pressed="true"],
+.book-reader .mk-filter-chip.is-active {
+  background: var(--chip-color, #16805c) !important;
+  border-color: var(--chip-color, #16805c) !important;
+  color: #ffffff !important;
+}
+
+.mk-filter-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chip-color, #16805c);
+}
+
+.mk-filter-chip.is-active .mk-filter-dot {
+  background: #ffffff;
+}
+
+.mk-palette-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  color: #527366;
+}
+
+.mk-letters-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: minmax(62px, auto);
+  gap: 7px;
+  padding: 2px;
+  align-content: start;
+}
+
+.mk-letter-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 62px;
+  padding: 2px 4px 12px;
+  box-sizing: border-box;
+  border-radius: 14px;
+  border: 1.5px solid #e2ddd0;
+  background: #fffdf8;
+  color: #14533c;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.mk-letter-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--tile-zone-color, #16805c);
+}
+
+.book-reader .mk-letter-tile[aria-pressed="true"],
+.book-reader .mk-letter-tile.is-active {
+  background: var(--tile-zone-soft, #ecfdf5) !important;
+  border-color: var(--tile-zone-color, #16805c) !important;
+  box-shadow: 0 0 0 2.5px rgba(22, 128, 92, 0.18) !important;
+  color: #14533c !important;
+}
+
+.mk-tile-ar {
+  font-family: 'Amiri Quran', 'Lateef', 'Scheherazade New', 'Amiri', serif;
+  font-size: var(--mk-ar-size, 26px);
+  line-height: 1;
+  display: inline-block;
+  transform: translateY(-2px);
+}
+
+.mk-tile-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tile-zone-color, #16805c);
+}
+
+/* Dark Theme */
+.reader-theme-dark .mk-anatomy-card,
+.reader-theme-dark .mk-right-col {
+  background: rgba(18, 36, 30, 0.92);
+  border-color: rgba(255, 246, 224, 0.14);
+}
+.reader-theme-dark .mk-heading,
+.reader-theme-dark .mk-step-item {
+  color: #ecfdf5;
+}
+.reader-theme-dark .mk-step-item {
+  background: rgba(26, 48, 40, 0.85);
+  border-color: rgba(255, 246, 224, 0.12);
+}
+.reader-theme-dark .mk-letter-tile {
+  background: rgba(26, 48, 40, 0.9);
+  border-color: rgba(255, 246, 224, 0.16);
+  color: #ecfdf5;
+}
+.reader-theme-dark .mk-compare-card {
+  background: rgba(66, 42, 12, 0.45);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+.reader-theme-dark .mk-compare-label {
+  color: #fde68a;
+}
+
+/* Tablet & Mobile Portrait (Stacked Vertical Flow) */
+@media (max-width: 900px) {
+  .activity-game-frame.makhraj-workshop-frame {
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mk-studio-grid {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+  .mk-left-col {
+    flex: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+  .mk-anatomy-card {
+    flex: none;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .mk-head-stage {
+    width: 240px;
+    height: 240px;
+    max-width: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    flex-shrink: 0;
+  }
+  .mk-guide-pane {
+    width: 100%;
+  }
+  .mk-right-col {
+    flex: none;
+    overflow: visible;
+  }
+  .mk-letters-grid {
+    flex: none;
+    overflow: visible;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .mk-heading {
+    display: none;
+  }
+  .mk-head-stage {
+    width: 210px;
+    height: 210px;
+  }
+  .mk-hero-glyph {
+    width: 64px;
+    height: 68px;
+    padding-bottom: 10px;
+  }
+  .mk-play-btn span {
+    display: none;
+  }
+  .mk-letters-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .mk-letter-tile {
+    min-height: 56px;
+  }
+}

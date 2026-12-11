@@ -1,334 +1,52 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Play, Volume2, Check } from 'lucide-react';
+import { ArrowLeft, Ear, Play, Volume2 } from 'lucide-react';
 import { LETTERS } from '../../data/alphabetData.js';
+import {
+  MAKHRAJ_FILTERS,
+  MAKHRAJ_LETTERS,
+  MAKHRAJ_ZONES,
+} from '../../data/makhrajData.js';
 import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
 import { assetUrl } from '../../utils/urls.js';
+import '../../styles/makhraj-workshop.css';
 
-/**
- * Child-friendly Makhraj metadata matching the simplified cartoon cross-section image (506x512).
- * Coordinate space: width 506, height 512.
- * NO Turkish phonetic letter names (no "Elif", "Ba", "Ta") are shown.
- */
-const CHILD_MAKHRAJ_DATA = {
-  1: { // ا - Elif
-    organCategory: 'bogaz',
-    zoneName: { tr: 'Boğaz Dibi (Ses Telleri)', de: 'Tiefe Kehle' },
-    desc: {
-      tr: 'Ses boğazın en dibinden, ses tellerinden engelsiz rahat bir nefes gibi çıkar.',
-      de: 'Der Laut strömt frei aus der tiefen Kehle heraus.',
-    },
-    point: { x: 428, y: 435 },
-    organLabel: { tr: 'Boğaz Dibi', de: 'Tiefe Kehle' },
-  },
-  2: { // ب - Bâ
-    organCategory: 'dudak',
-    zoneName: { tr: 'İki Dudak (Kapanıp Açılma)', de: 'Beide Lippen' },
-    desc: {
-      tr: 'İki dudak birbirine tatlıca yapışır ve aniden açılarak sesi patlatır.',
-      de: 'Beide Lippen schließen sich und öffnen sich mit leichtem Druck.',
-    },
-    point: { x: 75, y: 255 },
-    organLabel: { tr: 'İki Dudak', de: 'Lippen' },
-  },
-  3: { // ت - Tâ
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Ucu & Üst Ön Diş Dipleri', de: 'Zungenspitze & oberer Zahnansatz' },
-    desc: {
-      tr: 'Dilin ucu üstteki ön iki dişin etlerine (diş diplerine) tık diye dokunur.',
-      de: 'Die Zungenspitze tippt an den Ansatz der oberen Schneidezähne.',
-    },
-    point: { x: 125, y: 215 },
-    organLabel: { tr: 'Dil Ucu & Diş Dibi', de: 'Zahnansatz' },
-  },
-  4: { // ث - Sâ (Peltek)
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Ucu & Üst Ön Diş Uçları (Peltek İnce)', de: 'Zungenspitze & Zahnkanten (Peltek)' },
-    desc: {
-      tr: 'Dilinin ucunu ön dişlerinin arasından hafifçe dışarı çıkar ve tatlıca fısılda.',
-      de: 'Die Zungenspitze schaut leicht zwischen den Zähnen hervor (Lispellaut).',
-    },
-    point: { x: 92, y: 245 },
-    organLabel: { tr: 'Peltek (Diş Uçları)', de: 'Zahnkanten' },
-  },
-  5: { // ج - Cîm
-    organCategory: 'damak',
-    zoneName: { tr: 'Dil Ortası & Üst Damak', de: 'Zungenmitte & Gaumen' },
-    desc: {
-      tr: 'Dilinin ortası tavandaki sert damağa kuvvetlice yapışıp ayrılır.',
-      de: 'Die Zungenmitte drückt gegen den oberen Gaumen und löst sich.',
-    },
-    point: { x: 260, y: 220 },
-    organLabel: { tr: 'Dil Ortası & Damak', de: 'Gaumen' },
-  },
-  6: { // ح - Hâ
-    organCategory: 'bogaz',
-    zoneName: { tr: 'Boğaz Ortası (Ferah Nefes)', de: 'Mittlere Kehle' },
-    desc: {
-      tr: 'Boğazının tam ortasından, adeta cama buğu yapar gibi yumuşacık bir nefesle çıkar.',
-      de: 'Sanfter Hauchlaut aus der Mitte der Kehle, wie beim Anhauchen eines Spiegels.',
-    },
-    point: { x: 420, y: 350 },
-    organLabel: { tr: 'Boğaz Ortası', de: 'Mittlere Kehle' },
-  },
-  7: { // خ - Hı (Kalın)
-    organCategory: 'bogaz',
-    zoneName: { tr: 'Boğaz Üstü & Küçük Dil (Hırıltılı Kalın)', de: 'Oberer Rachen (Rau)' },
-    desc: {
-      tr: 'Boğazının en üstünden, küçük dilin arkasından hafif hırıltılı ve tok çıkar.',
-      de: 'Rauer, dunkler Reibelaut aus dem oberen Rachen beim Gaumenzäpfchen.',
-    },
-    point: { x: 405, y: 250 },
-    organLabel: { tr: 'Boğaz Üstü', de: 'Oberer Rachen' },
-  },
-  8: { // د - Dâl
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Ucu & Üst Ön Diş Dipleri', de: 'Zungenspitze & oberer Zahnansatz' },
-    desc: {
-      tr: 'Dil ucu üst diş diplerine vurur; net ve tıkırtılı bir sestir.',
-      de: 'Die Zungenspitze tippt fest gegen den oberen Zahnansatz.',
-    },
-    point: { x: 125, y: 215 },
-    organLabel: { tr: 'Dil Ucu & Diş Dibi', de: 'Zahnansatz' },
-  },
-  9: { // ذ - Zâl (Peltek)
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Ucu & Diş Uçları (Peltek İnce)', de: 'Zungenspitze & Zahnkanten' },
-    desc: {
-      tr: 'Dil ucunu ön dişlerin ucuna hafifçe değdir; arı gibi ama peltek vızıldar.',
-      de: 'Zungenspitze sanft an den Schneidezahnspitzen; stimmhafter Lispellaut.',
-    },
-    point: { x: 92, y: 245 },
-    organLabel: { tr: 'Peltek (Diş Uçları)', de: 'Zahnkanten' },
-  },
-  10: { // ر - Râ
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Sırtı & Üst Diş Eti (Titrek Köprü)', de: 'Zungenrücken & Zahndamm' },
-    desc: {
-      tr: 'Dilinin ucunun arkası üst diş etine pır pır diye titreyerek dokunur.',
-      de: 'Der Zungenrücken vibriert sanft am oberen Zahndamm.',
-    },
-    point: { x: 175, y: 235 },
-    organLabel: { tr: 'Dil Sırtı & Diş Eti', de: 'Zahndamm' },
-  },
-  11: { // ز - Zê
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Ucu & Alt Ön Dişler (Keskin Arı Vızıltısı)', de: 'Zungenspitze & untere Zähne' },
-    desc: {
-      tr: 'Dilinin ucunu alt ön dişlerine yaklaştır; keskin bir arı gibi vızıldat.',
-      de: 'Zungenspitze an den unteren Zähnen; scharfer, summender Laut.',
-    },
-    point: { x: 110, y: 270 },
-    organLabel: { tr: 'Alt Ön Dişler', de: 'Untere Zähne' },
-  },
-  12: { // س - Sîn
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Ucu & Alt Ön Dişler (İnce Islık)', de: 'Zungenspitze & untere Zähne' },
-    desc: {
-      tr: 'Dil ucu alt dişlere yaklaşır; hava incecik ve keskin bir ıslık gibi süzülür.',
-      de: 'Zungenspitze an den unteren Zähnen; zarter, zischender S-Laut.',
-    },
-    point: { x: 110, y: 270 },
-    organLabel: { tr: 'Alt Ön Dişler', de: 'Untere Zähne' },
-  },
-  13: { // ش - Şîn
-    organCategory: 'damak',
-    zoneName: { tr: 'Dil Ortası & Geniş Damak (Rüzgar Yayılışı)', de: 'Zungenmitte & Gaumen' },
-    desc: {
-      tr: 'Dilin ortası damağa doğru yayılır, hava ağzının içine püfür püfür yayılır.',
-      de: 'Zungenmitte breitet sich zum Gaumen aus mit weiter Luftströmung.',
-    },
-    point: { x: 260, y: 220 },
-    organLabel: { tr: 'Dil Ortası & Damak', de: 'Gaumen' },
-  },
-  14: { // ص - Sâd (Kalın)
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Ucu Alt Dişler + Dil Arkası Kalkık (Kalın S)', de: 'Zungenspitze & Gaumenerhebung' },
-    desc: {
-      tr: 'Dil ucu alt dişlere yaslanırken dilin arkası damağa kalkar; ağız içi dolgunlaşır.',
-      de: 'Zungenspitze unten, während sich der Zungenrücken für einen dunklen Klang hebt.',
-    },
-    point: { x: 110, y: 270 },
-    organLabel: { tr: 'Alt Dişler (Kalın S)', de: 'Dunkles S' },
-  },
-  15: { // ض - Dâd (En Özel Harf)
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Yan Kenarları & Üst Azı Dişleri', de: 'Zungenränder & Backenzähne' },
-    desc: {
-      tr: 'Dilinin sağ veya sol yan kenarını üst azı dişlerine yaslayarak uzat.',
-      de: 'Die Zungenränder drücken seitlich an die oberen Backenzähne.',
-    },
-    point: { x: 210, y: 220 },
-    organLabel: { tr: 'Dil Yanı & Azı Dişler', de: 'Backenzähne' },
-  },
-  16: { // ط - Tı (Kalın)
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Ucu & Üst Diş Dipleri (Kalın Tok T)', de: 'Zungenspitze & Zahndamm (Dunkel)' },
-    desc: {
-      tr: 'Dil ucu üst diş diplerine değer, dilin ortası tavana doğru kubbe gibi kabarır.',
-      de: 'Zungenspitze am Zahndamm; die Zunge wölbt sich voll für ein dunkles T.',
-    },
-    point: { x: 125, y: 215 },
-    organLabel: { tr: 'Dil Ucu (Kalın T)', de: 'Dunkles T' },
-  },
-  17: { // ظ - Zı (Kalın Peltek)
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Ucu Diş Uçları (Hem Peltek Hem Kalın)', de: 'Zahnspitzen (Dunkel & Peltek)' },
-    desc: {
-      tr: 'Dil ucunu dişlerin arasına uzat, dilinin arkasını da kaldır; hem peltek hem kalındır.',
-      de: 'Zungenspitze an den Zahnspitzen mit angehobenem Zungenrücken.',
-    },
-    point: { x: 92, y: 245 },
-    organLabel: { tr: 'Kalın Peltek', de: 'Dunkel-Peltek' },
-  },
-  18: { // ع - Ayn
-    organCategory: 'bogaz',
-    zoneName: { tr: 'Boğaz Ortası (Tok Ses)', de: 'Mittlere Kehle' },
-    desc: {
-      tr: 'Boğazının tam ortasındaki kasları tatlıca sıkarak derinden ve tokça söyle.',
-      de: 'Aus der mittleren Kehle mit leichter Muskelverengung.',
-    },
-    point: { x: 420, y: 350 },
-    organLabel: { tr: 'Boğaz Ortası', de: 'Mittlere Kehle' },
-  },
-  19: { // غ - Gayn (Kalın)
-    organCategory: 'bogaz',
-    zoneName: { tr: 'Boğaz Üstü (Kalın ve Yumuşak)', de: 'Oberer Rachen' },
-    desc: {
-      tr: 'Boğazının ağza en yakın üst kısmından, suyla gargara yapar gibi yumuşak ve kalın akar.',
-      de: 'Ein weicher, gurgelnder Laut aus dem oberen Rachenraum.',
-    },
-    point: { x: 405, y: 250 },
-    organLabel: { tr: 'Boğaz Üstü', de: 'Oberer Rachen' },
-  },
-  20: { // ف - Fê
-    organCategory: 'dudak',
-    zoneName: { tr: 'Üst Ön Dişler & Alt Dudak', de: 'Obere Zähne & Unterlippe' },
-    desc: {
-      tr: 'Üst iki ön dişinin ucunu alt dudağının iç tarafına hafifçe dokundur.',
-      de: 'Die oberen Schneidezähne berühren sanft die Unterlippe.',
-    },
-    point: { x: 95, y: 255 },
-    organLabel: { tr: 'Üst Diş & Alt Dudak', de: 'Zähne & Lippe' },
-  },
-  21: { // ق - Kâf (Kalın)
-    organCategory: 'damak',
-    zoneName: { tr: 'Dil Kökü & Küçük Dil (Kalın K)', de: 'Zungenwurzel & Zäpfchen' },
-    desc: {
-      tr: 'Dilinin en arka kökü, küçük dil hizasındaki yumuşak tavana tokmak gibi vurur.',
-      de: 'Hinterste Zungenwurzel schlägt gegen den weichen Gaumen beim Zäpfchen.',
-    },
-    point: { x: 355, y: 235 },
-    organLabel: { tr: 'Dil Kökü & Küçük Dil', de: 'Gaumenzäpfchen' },
-  },
-  22: { // ك - Kef (İnce)
-    organCategory: 'damak',
-    zoneName: { tr: 'Dil Arkası & Ön Damak (İnce K)', de: 'Hintere Zunge & harter Gaumen' },
-    desc: {
-      tr: 'Kâf harfinin birazcık önünde, damağın sert kısmından incecik ve hafif nefesle çıkar.',
-      de: 'Etwas weiter vorn am harten Gaumen; hell und zart.',
-    },
-    point: { x: 295, y: 215 },
-    organLabel: { tr: 'Ön Damak (İnce K)', de: 'Harter Gaumen' },
-  },
-  23: { // ل - Lâm
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Ucu Kenarları & Üst Diş Etleri', de: 'Zungenränder & Zahndamm' },
-    desc: {
-      tr: 'Dilinin ucunun iki yanı üst diş etlerine genişçe dokunup ayrılır.',
-      de: 'Die vorderen Zungenränder berühren breit den oberen Zahndamm.',
-    },
-    point: { x: 160, y: 220 },
-    organLabel: { tr: 'Dil Yanları & Diş Eti', de: 'Zahndamm' },
-  },
-  24: { // م - Mîm
-    organCategory: 'dudak',
-    zoneName: { tr: 'İki Dudak Kapanışı & Geniz (Burun)', de: 'Beide Lippen & Nase' },
-    desc: {
-      tr: 'İki dudak yumuşakça kapanır; sesin tatlı bir kısmı burnundan (genizden) uğuldar.',
-      de: 'Beide Lippen schließen sich; der Ton summt durch die Nase.',
-    },
-    point: { x: 75, y: 255 },
-    organLabel: { tr: 'Dudaklar & Geniz', de: 'Lippen & Nase' },
-  },
-  25: { // ن - Nûn
-    organCategory: 'dil',
-    zoneName: { tr: 'Dil Ucu & Üst Diş Eti + Geniz (Gunne)', de: 'Zungenspitze & Nase' },
-    desc: {
-      tr: 'Dil ucun üst diş etine değer; sesin yarısı burun boşluğundan (genizden) gelir.',
-      de: 'Zungenspitze am Zahndamm; der Laut schwingt durch die Nase.',
-    },
-    point: { x: 145, y: 225 },
-    organLabel: { tr: 'Dil Ucu & Geniz', de: 'Zungenspitze & Nase' },
-  },
-  26: { // و - Vâv
-    organCategory: 'dudak',
-    zoneName: { tr: 'Dudaklar (Öne Yuvarlama)', de: 'Lippenrundung' },
-    desc: {
-      tr: 'Dudaklarını düdük çalar gibi öne doğru yuvarlakça büz.',
-      de: 'Die Lippen trichterförmig nach vorn runden.',
-    },
-    point: { x: 65, y: 255 },
-    organLabel: { tr: 'Yuvarlak Dudak', de: 'Runde Lippen' },
-  },
-  27: { // ه - Hê
-    organCategory: 'bogaz',
-    zoneName: { tr: 'Boğaz Dibi (Göğüsten Derin Nefes)', de: 'Tiefe Kehle' },
-    desc: {
-      tr: 'Boğazın en dibinden, göğsünden gelen rahatlatıcı derin bir oh sesi gibidir.',
-      de: 'Ein sanfter Hauch direkt aus der tiefsten Kehle.',
-    },
-    point: { x: 428, y: 435 },
-    organLabel: { tr: 'Boğaz Dibi', de: 'Tiefe Kehle' },
-  },
-  28: { // لا - Lâmelif
-    organCategory: 'damak',
-    zoneName: { tr: 'Lâm ve Elif Birleşimi', de: 'Lam-Alif Verbindung' },
-    desc: {
-      tr: 'Lâm harfinin dil ucu mahreci ile Elif harfinin boğaz mahrecinin birleşimidir.',
-      de: 'Verbindung der Laute von Lam und Alif.',
-    },
-    point: { x: 160, y: 220 },
-    organLabel: { tr: 'Lâm + Elif', de: 'Lam + Alif' },
-  },
-  29: { // ى - Yâ
-    organCategory: 'damak',
-    zoneName: { tr: 'Dil Ortası & Sert Damak (Akıcı İnce)', de: 'Zungenmitte & Gaumen' },
-    desc: {
-      tr: 'Dilinin ortası tavana doğru yaklaşır; yumuşacık ve akıcı bir y sesi akar.',
-      de: 'Die Zungenmitte nähert sich dem Gaumen wie j in "ja".',
-    },
-    point: { x: 260, y: 220 },
-    organLabel: { tr: 'Dil Ortası & Damak', de: 'Gaumen' },
-  },
-};
+const SIZE_MIN = 20;
+const SIZE_MAX = 34;
+const SIZE_STEP = 2;
+const SIZE_KEY = 'elifba_makhraj_ar_size_v2';
 
-const ORGAN_FILTERS = [
-  { id: 'all', tr: '✨ Hepsi', de: '✨ Alle' },
-  { id: 'dudak', tr: '👄 Dudak', de: '👄 Lippen' },
-  { id: 'dil', tr: '👅 Dil', de: '👅 Zunge' },
-  { id: 'damak', tr: '🏛️ Damak', de: '🏛️ Gaumen' },
-  { id: 'bogaz', tr: '🧣 Boğaz', de: '🧣 Kehle' },
-];
+function loadArSize() {
+  try {
+    const n = Number(window.localStorage?.getItem(SIZE_KEY));
+    if (Number.isFinite(n) && n >= SIZE_MIN && n <= SIZE_MAX) return n;
+  } catch {
+    // Ignore storage errors
+  }
+  return 26;
+}
 
-export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack }) {
+export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, headerActions = null }) {
   const de = lang === 'de';
   const [selectedId, setSelectedId] = useState(1);
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [isSlowMotion, setIsSlowMotion] = useState(false);
   const [isVoicing, setIsVoicing] = useState(false);
+  const [arSize, setArSize] = useState(() => loadArSize());
 
   const audioToken = useRef(0);
   const selectedLetter = LETTERS.find(l => l.id === selectedId) || LETTERS[0];
-  const meta = CHILD_MAKHRAJ_DATA[selectedId] || CHILD_MAKHRAJ_DATA[1];
+  const meta = MAKHRAJ_LETTERS[selectedId] || MAKHRAJ_LETTERS[1];
+  const zoneInfo = MAKHRAJ_ZONES[meta.zone] || MAKHRAJ_ZONES.bogaz;
 
-  const playSound = (slow = false) => {
-    audioToken.current++;
+  const playSound = (letterObj = selectedLetter, slow = isSlowMotion) => {
+    if (!letterObj?.audio) return;
+    audioToken.current += 1;
     const token = audioToken.current;
     setIsVoicing(true);
     const playbackRate = slow ? 0.72 : speed;
 
-    playAudioFile(selectedLetter.audio, {
-      label: selectedLetter.char,
+    playAudioFile(letterObj.audio, {
+      label: letterObj.char,
       speed: playbackRate,
       presentation: 'activity',
       onEnd: () => {
@@ -340,89 +58,142 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack }) {
     });
   };
 
-  const handleSelectLetter = id => {
+  const handleSelectLetter = (id) => {
     stopCurrentAudio();
+    if (id === selectedId) {
+      playSound(selectedLetter, isSlowMotion);
+      return;
+    }
     setSelectedId(id);
     setIsVoicing(false);
   };
 
   useEffect(() => {
-    playSound(isSlowMotion);
+    playSound(selectedLetter, isSlowMotion);
     return () => {
-      audioToken.current++;
+      audioToken.current += 1;
       stopCurrentAudio();
     };
   }, [selectedId, isSlowMotion]);
 
-  // Filter letters based on active organ button
+  const adjustSize = (delta) => {
+    setArSize(prev => {
+      const next = Math.max(SIZE_MIN, Math.min(SIZE_MAX, prev + delta));
+      try { window.localStorage?.setItem(SIZE_KEY, String(next)); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
   const filteredLetters = LETTERS.filter(l => {
     if (selectedFilter === 'all') return true;
-    const itemMeta = CHILD_MAKHRAJ_DATA[l.id];
-    return itemMeta?.organCategory === selectedFilter;
+    const item = MAKHRAJ_LETTERS[l.id];
+    if (selectedFilter === 'geniz') return item?.zone === 'geniz' || Boolean(item?.hasGunne);
+    return item?.zone === selectedFilter;
   });
 
-  const profileImgUrl = assetUrl('assets/images/mahrec-profile.png');
+  const compareLetters = (meta.compareIds || [])
+    .map(cid => LETTERS.find(l => l.id === cid))
+    .filter(Boolean);
+
+  const headImgUrl = assetUrl('assets/images/makhraj-head.jpg');
 
   return (
-    <div className="activity-game-frame makhraj-workshop-frame">
-      {/* Top Header */}
-      <div className="activity-round-meta">
-        <button className="activity-btn" onClick={onBack} aria-label={de ? 'Zurück' : 'Geri'}>
-          <ArrowLeft size={16} />
-          <span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
-        </button>
-        <span className="makhraj-meta-heading">
-          {de ? 'Artikulation & Mundhöhle der Buchstaben' : 'Harflerin Ağız & Boğaz Çıkış Yerleri'}
-        </span>
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px' }}>
+    <div
+      className="activity-game-frame makhraj-workshop-frame"
+      style={{
+        '--mk-ar-size': `${arSize}px`,
+        '--zone-color': zoneInfo.color,
+        '--zone-soft': zoneInfo.softBg,
+        '--zone-border': zoneInfo.border,
+      }}
+    >
+      {/* Top Bar */}
+      <div className="mk-topbar">
+        <div className="mk-topbar-left">
           <button
-            className={`activity-btn ${!isSlowMotion ? 'activity-primary' : ''}`}
-            onClick={() => {
-              setIsSlowMotion(false);
-              playSound(false);
-            }}
-            title={de ? 'Normale Geschwindigkeit' : 'Normal Hız (1.0x)'}
+            type="button"
+            className="activity-btn"
+            onClick={onBack}
+            aria-label={de ? 'Zurück' : 'Geri'}
           >
-            <Volume2 size={16} />
-            <span>1.0x</span>
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
           </button>
-          <button
-            className={`activity-btn ${isSlowMotion ? 'activity-primary' : ''}`}
-            onClick={() => {
-              setIsSlowMotion(true);
-              playSound(true);
-            }}
-            title={de ? 'Verlangsamt' : 'Ağır Çekim (0.75x)'}
-          >
-            <Play size={15} />
-            <span>0.75x</span>
-          </button>
+          <span className="mk-heading">
+            {de ? 'Mahradsch & Aussprache-Studio' : 'Mahreç & Telaffuz Stüdyosu'}
+          </span>
+        </div>
+
+        <div className="mk-topbar-right">
+          <div className="mk-size-group" role="group" aria-label={de ? 'Schriftgröße' : 'Arapça harf boyutu'}>
+            <button
+              type="button"
+              className="mk-size-btn"
+              onClick={() => adjustSize(-SIZE_STEP)}
+              disabled={arSize <= SIZE_MIN}
+              aria-label={de ? 'Verkleinern' : 'Harfleri küçült'}
+            >
+              A−
+            </button>
+            <button
+              type="button"
+              className="mk-size-btn"
+              onClick={() => adjustSize(SIZE_STEP)}
+              disabled={arSize >= SIZE_MAX}
+              aria-label={de ? 'Vergrößern' : 'Harfleri büyüt'}
+            >
+              A+
+            </button>
+          </div>
+
+          <div className="mk-speed-group" role="group" aria-label={de ? 'Geschwindigkeit' : 'Ses hızı'}>
+            <button
+              type="button"
+              className={`mk-speed-btn ${!isSlowMotion ? 'is-active' : ''}`}
+              aria-pressed={!isSlowMotion}
+              onClick={() => {
+                setIsSlowMotion(false);
+                playSound(selectedLetter, false);
+              }}
+            >
+              <Volume2 size={14} aria-hidden="true" />
+              <span>1.0x</span>
+            </button>
+            <button
+              type="button"
+              className={`mk-speed-btn ${isSlowMotion ? 'is-active' : ''}`}
+              aria-pressed={isSlowMotion}
+              onClick={() => {
+                setIsSlowMotion(true);
+                playSound(selectedLetter, true);
+              }}
+            >
+              <Play size={13} aria-hidden="true" />
+              <span>0.75x</span>
+            </button>
+          </div>
+
+          {headerActions && <div className="mk-header-actions">{headerActions}</div>}
         </div>
       </div>
 
-      {/* Main Content Grid: Left Cartoon Diagram & Right Letters Palette */}
-      <div className="makhraj-content-grid">
-        {/* LEFT PANE: Child-friendly cartoon mouth diagram */}
-        <div className="makhraj-visual-card">
-          {/* 1. SIMPLIFIED CARTOON PROFILE STAGE (DISPLAYED AT THE TOP) */}
-          <div className="makhraj-anatomy-stage child-friendly-stage">
-            <div className="cartoon-profile-wrapper">
-              {/* Reference image: child cartoon side-cutaway */}
+      {/* Main Studio Grid */}
+      <div className="mk-studio-grid">
+        {/* LEFT: Realistic Anatomical Head + 1-2-3 Guide + Sibling Compare */}
+        <div className="mk-left-col">
+          <div className="mk-anatomy-card">
+            {/* Realistic Child-Friendly Sagittal Head + Calibrated SVG Overlay */}
+            <div className="mk-head-stage">
               <img
-                src={profileImgUrl}
-                alt="Çocuk dostu ağız ve mahreç profili"
-                className="cartoon-profile-base-img"
+                src={headImgUrl}
+                alt={de ? 'Anatomisches Mund- und Kehlkopfmodell' : 'Çocuk dostu anatomik ağız ve boğaz mahreç kesiti'}
+                className="mk-head-img"
+                draggable="false"
               />
-
-              {/* Interactive SVG overlay matching 506x512 coordinates */}
-              <svg
-                viewBox="0 0 506 512"
-                className="cartoon-profile-overlay"
-                aria-hidden="true"
-              >
+              <svg viewBox="0 0 1000 1000" className="mk-head-svg" aria-hidden="true">
                 <defs>
-                  <filter id="makhraj-child-glow" x="-40%" y="-40%" width="180%" height="180%">
-                    <feGaussianBlur stdDeviation="5" result="blur" />
+                  <filter id="mk-glow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="8" result="blur" />
                     <feMerge>
                       <feMergeNode in="blur" />
                       <feMergeNode in="SourceGraphic" />
@@ -430,119 +201,185 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack }) {
                   </filter>
                 </defs>
 
-                {/* Visible Lower Teeth Row (Alt Dişler) */}
-                <g id="makhraj-lower-teeth" className="cartoon-lower-teeth" opacity="0.95">
-                  <path
-                    d="M 136 248 C 140 240, 160 240, 166 248 C 172 256, 170 270, 165 273 C 158 276, 140 276, 134 270 C 130 264, 132 253, 136 248 Z"
-                    fill="#fbf8ee"
-                    stroke="#5a3825"
-                    strokeWidth="2.8"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M 166 248 C 172 240, 196 240, 204 248 C 212 256, 210 270, 203 273 C 195 276, 174 276, 166 270 Z"
-                    fill="#fbf8ee"
-                    stroke="#5a3825"
-                    strokeWidth="2.8"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M 204 248 C 210 242, 238 242, 246 250 C 254 258, 250 270, 242 273 C 232 276, 212 276, 204 270 Z"
-                    fill="#fbf8ee"
-                    stroke="#5a3825"
-                    strokeWidth="2.8"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M 100 273 C 140 280, 200 280, 250 273"
-                    fill="none"
-                    stroke="#df7b62"
-                    strokeWidth="3.2"
-                    strokeLinecap="round"
-                  />
-                </g>
+                {/* Passive 5-zone color landmarks so the child sees all 5 regions */}
+                {Object.values(MAKHRAJ_ZONES).map(z => (
+                  <g key={z.id} opacity={z.id === meta.zone ? 0 : 0.48}>
+                    <circle cx={z.pin.x} cy={z.pin.y} r="13" fill="#ffffff" />
+                    <circle cx={z.pin.x} cy={z.pin.y} r="8" fill={z.color} />
+                  </g>
+                ))}
 
-                {/* Pulsing Target Point & Concentric Ripples (NO obstructive label text) */}
+                {/* Animated Airflow Stream */}
+                {meta.airflow && (
+                  <path
+                    d={meta.airflow}
+                    className={`mk-airflow-path ${isVoicing ? 'is-voicing' : ''}`}
+                    stroke={zoneInfo.color}
+                  />
+                )}
+
+                {/* Secondary Anatomical Point (e.g. Geniz Gunne or Raised Back Tongue) */}
+                {meta.secondaryPoint && (
+                  <g transform={`translate(${meta.secondaryPoint.x}, ${meta.secondaryPoint.y})`}>
+                    <circle
+                      className={`mk-pulse-ring ${isVoicing ? 'is-voicing' : ''}`}
+                      r="34"
+                      stroke={meta.hasGunne ? MAKHRAJ_ZONES.geniz.color : zoneInfo.color}
+                    />
+                    <circle cx="0" cy="0" r="16" fill="#ffffff" />
+                    <circle
+                      cx="0"
+                      cy="0"
+                      r="10"
+                      fill={meta.hasGunne ? MAKHRAJ_ZONES.geniz.color : zoneInfo.color}
+                    />
+                  </g>
+                )}
+
+                {/* Primary Active Articulation Contact Point */}
                 {meta.point && (
-                  <g
-                    className="cartoon-pulse-target"
-                    transform={`translate(${meta.point.x}, ${meta.point.y})`}
-                  >
-                    {/* Concentric ripple rings */}
-                    <circle className="cartoon-wave wave-1" r="14" />
-                    <circle className="cartoon-wave wave-2" r="26" />
-                    <circle className="cartoon-wave wave-3" r="38" />
-
-                    {/* Central glowing core pin: Emerald Green */}
-                    <circle cx="0" cy="0" r="10" fill="#10b981" filter="url(#makhraj-child-glow)" />
-                    <circle cx="0" cy="0" r="5" fill="#ffffff" />
+                  <g transform={`translate(${meta.point.x}, ${meta.point.y})`}>
+                    <circle
+                      className={`mk-pulse-ring ${isVoicing ? 'is-voicing' : ''}`}
+                      r="42"
+                      stroke={zoneInfo.color}
+                    />
+                    <circle
+                      className={`mk-pulse-ring ring-2 ${isVoicing ? 'is-voicing' : ''}`}
+                      r="42"
+                      stroke={zoneInfo.color}
+                    />
+                    <circle cx="0" cy="0" r="24" fill="#ffffff" filter="url(#mk-glow)" />
+                    <circle cx="0" cy="0" r="16" fill={zoneInfo.color} />
+                    <circle cx="0" cy="0" r="6" fill="#ffffff" />
                   </g>
                 )}
               </svg>
+
+              <div className="mk-head-zone-chip">
+                <span className="mk-head-zone-dot" aria-hidden="true" />
+                <span>{zoneInfo.short[lang]}</span>
+              </div>
+            </div>
+
+            {/* 1-2-3 Child-Friendly Guide */}
+            <div className="mk-guide-pane">
+              <div className="mk-guide-top">
+                <div className="mk-hero-glyph font-quran" lang="ar" dir="rtl">
+                  {selectedLetter.char}
+                </div>
+                <div className="mk-guide-meta">
+                  <span className="mk-zone-pill">{meta.zoneTitle[lang]}</span>
+                  <div className="mk-traits-row">
+                    {(meta.traits?.[lang] || []).map(t => (
+                      <span key={t} className="mk-trait-chip">{t}</span>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className={`mk-play-btn ${isVoicing ? 'is-speaking' : ''}`}
+                  onClick={() => playSound(selectedLetter, isSlowMotion)}
+                  aria-label={de ? 'Laut anhören' : 'Harfin sesini dinle'}
+                >
+                  <Volume2 size={18} aria-hidden="true" />
+                  <span>{de ? 'Hören' : 'Dinle'}</span>
+                </button>
+              </div>
+
+              <ol className="mk-steps-list">
+                {(meta.steps?.[lang] || []).map((stepText, idx) => (
+                  <li key={idx} className="mk-step-item">
+                    <span className="mk-step-num" aria-hidden="true">{idx + 1}</span>
+                    <span>{stepText}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
 
-          {/* 2. EXPLANATION CONTAINER (DISPLAYED UNDER THE MODEL WITH LARGER FONT) */}
-          <div className="makhraj-explanation-bottom">
-            <span className="makhraj-large-char" dir="rtl">
-              {selectedLetter.char}
-            </span>
-            <div className="makhraj-title-group">
-              <span className="makhraj-zone-badge">{meta.zoneName[lang]}</span>
-              <p className="makhraj-desc-text">{meta.desc[lang]}</p>
+          {/* Sibling Audio Comparison Bar */}
+          {compareLetters.length > 1 && (
+            <div className="mk-compare-card" role="region" aria-label={de ? 'Ähnliche Laute vergleichen' : 'Kardeş harfleri karşılaştır'}>
+              <span className="mk-compare-label">
+                <Ear size={16} aria-hidden="true" />
+                <span>{de ? 'Unterschied hören:' : 'Farkı Duy & Karşılaştır:'}</span>
+              </span>
+              <div className="mk-compare-pills" dir="rtl">
+                {compareLetters.map(cl => {
+                  const clMeta = MAKHRAJ_LETTERS[cl.id];
+                  const clZone = MAKHRAJ_ZONES[clMeta?.zone] || zoneInfo;
+                  const active = cl.id === selectedId;
+                  return (
+                    <button
+                      key={cl.id}
+                      type="button"
+                      className={`mk-compare-btn ${active ? 'is-active' : ''}`}
+                      aria-pressed={active}
+                      aria-label={cl.char}
+                      onClick={() => handleSelectLetter(cl.id)}
+                    >
+                      <span className="mk-compare-ar font-quran" lang="ar">{cl.char}</span>
+                      <span
+                        className="mk-compare-zone-dot"
+                        style={{ background: active ? '#ffffff' : clZone.color }}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <button
-              className={`activity-btn makhraj-replay-btn ${isVoicing ? 'is-speaking' : ''}`}
-              onClick={() => playSound(isSlowMotion)}
-              aria-label={de ? 'Laut anhören' : 'Sesi tekrar dinle'}
-            >
-              <Volume2 size={24} />
-            </button>
-          </div>
+          )}
         </div>
 
-        {/* RIGHT PANE: Arabic Letters Palette (NO Turkish names!) */}
-        <div className="makhraj-letters-card">
-          {/* Organ Filter Pills */}
-          <div className="makhraj-organ-filters">
-            {ORGAN_FILTERS.map(f => (
-              <button
-                key={f.id}
-                className={`makhraj-organ-btn ${selectedFilter === f.id ? 'is-active' : ''}`}
-                onClick={() => setSelectedFilter(f.id)}
-              >
-                {f[lang]}
-              </button>
-            ))}
+        {/* RIGHT: Color-Dotted Compact Letter Palette */}
+        <div className="mk-right-col">
+          <div className="mk-filter-bar" role="group" aria-label={de ? 'Nach Bereich filtern' : 'Mahreç bölgesine göre filtrele'}>
+            {MAKHRAJ_FILTERS.map(f => {
+              const active = selectedFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={`mk-filter-chip ${active ? 'is-active' : ''}`}
+                  style={{ '--chip-color': f.color }}
+                  aria-pressed={active}
+                  onClick={() => setSelectedFilter(f.id)}
+                >
+                  <span className="mk-filter-dot" aria-hidden="true" />
+                  <span>{f[lang]}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="makhraj-palette-header">
-            <h4>{de ? 'Buchstabe berühren:' : 'İncelemek için harfe dokun:'}</h4>
-            <small>
-              {de
-                ? `${filteredLetters.length} Buchstaben angezeigt`
-                : `${filteredLetters.length} harf listelendi`}
-            </small>
+          <div className="mk-palette-head">
+            <span>{de ? 'Buchstabe antippen:' : 'İncelemek için harfe dokun:'}</span>
+            <span>{filteredLetters.length} {de ? 'Buchstaben' : 'harf'}</span>
           </div>
 
-          {/* Grid of only Arabic letter glyphs */}
-          <div className="makhraj-alphabet-grid" dir="rtl">
+          <div className="mk-letters-grid" dir="rtl" role="list">
             {filteredLetters.map(l => {
+              const item = MAKHRAJ_LETTERS[l.id] || MAKHRAJ_LETTERS[1];
+              const z = MAKHRAJ_ZONES[item.zone] || MAKHRAJ_ZONES.bogaz;
               const isSelected = l.id === selectedId;
               return (
                 <button
                   key={l.id}
-                  className={`makhraj-letter-cell ${isSelected ? 'is-active' : ''}`}
-                  onClick={() => handleSelectLetter(l.id)}
+                  type="button"
+                  role="listitem"
+                  className={`mk-letter-tile ${isSelected ? 'is-active' : ''}`}
+                  style={{
+                    '--tile-zone-color': z.color,
+                    '--tile-zone-soft': z.softBg,
+                  }}
                   aria-pressed={isSelected}
                   aria-label={l.char}
+                  onClick={() => handleSelectLetter(l.id)}
                 >
-                  <span className="makhraj-cell-char">{l.char}</span>
-                  {isSelected && (
-                    <span className="makhraj-cell-check">
-                      <Check size={12} />
-                    </span>
-                  )}
+                  <span className="mk-tile-dot" aria-hidden="true" />
+                  <span className="mk-tile-ar font-quran" lang="ar">{l.char}</span>
                 </button>
               );
             })}

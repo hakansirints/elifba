@@ -239,20 +239,43 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
   const back=()=>{stopCurrentAudio();setSession(null);};
   const list=activitiesForPage(page),active=list.find(a=>a.id===session);
   const resolvedTarget = typeof targetId === 'number' ? targetId : LETTERS[Math.floor(Math.random() * LETTERS.length)].id;
-  return <ReaderDialog labelledBy="activity-drawer-title" onClose={onClose} className="activity-drawer-backdrop"><header className="activity-drawer-header"><div className="activity-brand"><ElifbaMark/><div><p className="activity-eyebrow">{de?'KLEINE BUCHSTABEN-ENTDECKER':'KÜÇÜK HARF KÂŞİFLERİ'}</p><h2 id="activity-drawer-title">{de?'Elif-Ba · Entdecken':'Elif-Ba · Keşfet'} · {de?'Seite':'Sayfa'} {page}</h2></div></div><div className="activity-header-actions"><button className="activity-btn" aria-label={effects?(de?'Spielklänge ausschalten':'Etkinlik seslerini kapat'):(de?'Spielklänge einschalten':'Etkinlik seslerini aç')} aria-pressed={effects} onClick={()=>{sfx.enabled=!effects;onEffectsChange?.(!effects);}}>{effects?<Volume2 size={19}/>:<VolumeX size={19}/>}</button><button className="activity-btn" onClick={onClose} aria-label={de?'Aktivitäten schließen':'Etkinlik çekmecesini kapat'}><X size={19}/><span className="activity-close-label">{de?'Schließen':'Kapat'}</span></button></div></header>
-    <div className="activity-drawer-body">
-      {session !== 'trace' && session !== 'squirrel' && session !== 'makhraj' && !['train', 'chameleon', 'detective', 'puzzle'].includes(session) && (
-        <div className="activity-session-heading">
+  const hasOwnUnifiedHeader = active && (session === 'makhraj' || session === 'squirrel');
+  const modalActions = (
+    <>
+      <button
+        className="activity-btn"
+        aria-label={effects ? (de ? 'Spielklänge ausschalten' : 'Etkinlik seslerini kapat') : (de ? 'Spielklänge einschalten' : 'Etkinlik seslerini aç')}
+        aria-pressed={effects}
+        onClick={() => { sfx.enabled = !effects; onEffectsChange?.(!effects); }}
+      >
+        {effects ? <Volume2 size={18} /> : <VolumeX size={18} />}
+      </button>
+      <button
+        className="activity-btn"
+        onClick={onClose}
+        aria-label={de ? 'Aktivitäten schließen' : 'Kapat'}
+      >
+        <X size={18} />
+        <span className="activity-close-label">{de ? 'Schließen' : 'Kapat'}</span>
+      </button>
+    </>
+  );
+  return <ReaderDialog labelledBy="activity-drawer-title" onClose={onClose} className="activity-drawer-backdrop">
+    {hasOwnUnifiedHeader ? (
+      <h2 id="activity-drawer-title" className="sr-only">{active[lang]}</h2>
+    ) : (
+      <header className="activity-drawer-header">
+        <div className="activity-brand">
           {active ? (
-            <>
-              <button className="activity-btn" aria-label={de ? 'Aktivitäten' : 'Etkinlikler'} onClick={back}>
-                <ArrowLeft size={17}/><span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
-              </button>
-              <h3>{active[lang]}</h3>
-            </>
+            <button className="activity-btn" aria-label={de ? 'Aktivitäten' : 'Etkinlikler'} onClick={back}>
+              <ArrowLeft size={17} /><span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
+            </button>
           ) : (
-            <span className="activity-invite"><Sparkles size={19}/>{de ? 'Welches Spiel spielen wir?' : 'Hangi oyunu oynayalım?'}</span>
+            <ElifbaMark />
           )}
+          <div>
+            <h2 id="activity-drawer-title">{active ? active[lang] : (de ? 'Aktivitäten & Spiele' : 'Etkinlikler ve Oyunlar')}</h2>
+          </div>
           {active && session === 'recognize' && (
             <label className="activity-letter-picker">
               <span className="sr-only">{de ? 'Übungsbuchstabe' : 'Çalışacağın harf'}</span>
@@ -265,6 +288,14 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
             </label>
           )}
         </div>
+        <div className="activity-header-actions">{modalActions}</div>
+      </header>
+    )}
+    <div className="activity-drawer-body">
+      {!active && (
+        <div className="activity-session-heading">
+          <span className="activity-invite"><Sparkles size={19}/>{de ? 'Welches Spiel spielen wir?' : 'Hangi oyunu oynayalım?'}</span>
+        </div>
       )}
       {active ? (
         session === 'squirrel' ? (
@@ -273,6 +304,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
             lang={lang}
             speed={speed}
             onBack={back}
+            headerActions={modalActions}
             onFinish={result => onFinish(page, session, result)}
           />
         ) : session === 'makhraj' ? (
@@ -281,6 +313,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
             lang={lang}
             speed={speed}
             onBack={back}
+            headerActions={modalActions}
             onFinish={result => onFinish(page, session, result)}
           />
         ) : ['train', 'chameleon', 'detective', 'puzzle'].includes(session) ? (
