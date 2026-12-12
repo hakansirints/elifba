@@ -25,6 +25,7 @@ export const ACTIVE_TOPIC_ROUTES = {
   41: '/ders/lafzatullah',
   42: '/ders/mukattaa',
   43: '/ders/el-takisi',
+  47: '/ders/ezan',
 };
 
 export const TOPIC_SUBTOPICS = {

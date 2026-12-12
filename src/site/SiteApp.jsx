@@ -19,6 +19,7 @@ import LessonSeddePage from './pages/LessonSeddePage.jsx';
 import LessonSeddeWordsPage from './pages/LessonSeddeWordsPage.jsx';
 import LessonTenvinPage from './pages/LessonTenvinPage.jsx';
 import LessonRuleTopicPage from './pages/LessonRuleTopicPage.jsx';
+import LessonEzanPage from './pages/LessonEzanPage.jsx';
 import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
 import SiteDynamicIsland from './components/SiteDynamicIsland.jsx';
 import './styles/site-base.css';
@@ -431,6 +432,19 @@ export default function SiteApp({
         effects={store.effects}
         onGoHome={() => navigate('/')}
         onNavigate={(to) => navigate(to)}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (path === '/ders/ezan') {
+    content = (
+      <LessonEzanPage
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
