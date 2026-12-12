@@ -16,7 +16,7 @@ import {
 import { shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
-import { FETHA_WORD_ROWS } from '../data/siteFethaData.js';
+import { VOWEL_LESSONS } from '../data/siteVowelsData.js';
 import '../styles/site-lesson-mixed.css';
 import '../styles/site-lesson-fetha-words.css';
 
@@ -27,6 +27,7 @@ const SIZE_DEFAULT = 40;
 const SIZE_KEY = 'elifba_site_letters_size_v1';
 const COLS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const THICK_SET = new Set(['خ', 'ص', 'ض', 'ط', 'ظ', 'غ', 'ق']);
+const VOWEL_MARKS = new Set(['َ', 'ِ', 'ُ']);
 
 function loadTileSize() {
   try {
@@ -44,7 +45,7 @@ function renderColoredArabic(text, enabled) {
   const chunks = [];
   for (let i = 0; i < chars.length; i += 1) {
     const base = chars[i];
-    const mark = chars[i + 1] === 'َ' ? 'َ' : '';
+    const mark = VOWEL_MARKS.has(chars[i + 1]) ? chars[i + 1] : '';
     if (mark) i += 1;
     const chunk = base + mark;
     const cls = THICK_SET.has(base)
@@ -66,6 +67,7 @@ function renderColoredArabic(text, enabled) {
 }
 
 export default function LessonFethaWordsPage({
+  vowelKey = 'ustun',
   lang = 'tr',
   speed = 1,
   theme = 'aqua',
@@ -76,13 +78,16 @@ export default function LessonFethaWordsPage({
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const [rows, setRows] = useState(() => FETHA_WORD_ROWS.map((r) => [...r]));
+  const lesson = VOWEL_LESSONS[vowelKey] || VOWEL_LESSONS.ustun;
+  const sourceRows = lesson.wordRows;
+
+  const [rows, setRows] = useState(() => sourceRows.map((r) => [...r]));
   const [viewMode, setViewMode] = useState('row'); // 'row' | 'all'
   const [activeRow, setActiveRow] = useState(0);
   const [thickHighlight, setThickHighlight] = useState(true);
   const [showSplit, setShowSplit] = useState(true);
   const [checkedKeys, setCheckedKeys] = useState(() => new Set());
-  const [activeWord, setActiveWord] = useState(() => FETHA_WORD_ROWS[0][0]);
+  const [activeWord, setActiveWord] = useState(() => sourceRows[0][0]);
   const [speakingKey, setSpeakingKey] = useState(null);
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [arSize, setArSize] = useState(() => loadTileSize());
@@ -179,7 +184,7 @@ export default function LessonFethaWordsPage({
   const handleResetOrder = () => {
     stopAutoPlay();
     stopCurrentAudio();
-    const fresh = FETHA_WORD_ROWS.map((r) => [...r]);
+    const fresh = sourceRows.map((r) => [...r]);
     setRows(fresh);
     setCheckedKeys(new Set());
     setActiveWord(fresh[0][0]);
@@ -229,7 +234,7 @@ export default function LessonFethaWordsPage({
               <Home size={18} aria-hidden="true" />
             </button>
             <div className="sm-titles">
-              <h1>{de ? 'Übungen mit Fetha' : 'Üstün ile Okuma Örnekleri'}</h1>
+              <h1>{de ? lesson.wordsTitleDe : lesson.wordsTitleTr}</h1>
               <span>
                 {de
                   ? '42 Wörter · Erst selbst lesen, dann zum Prüfen antippen'

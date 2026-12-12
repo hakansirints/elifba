@@ -130,23 +130,33 @@ export default function SiteApp({
         onEffectsChange={handleEffectsChange}
       />
     );
-  } else if (path === '/ders/ustun') {
+  } else if (path === '/ders/ustun' || path === '/ders/esre' || path === '/ders/otre') {
+    const vowelKey = path.slice('/ders/'.length);
     content = (
       <LessonFethaPage
+        key={`vowel-${vowelKey}`}
+        vowelKey={vowelKey}
         lang={lang}
         speed={speed}
         theme={theme}
         effects={store.effects}
         onGoHome={() => navigate('/')}
-        onOpenExamples={() => navigate('/ders/ustun/ornekler')}
+        onOpenExamples={() => navigate(`/ders/${vowelKey}/ornekler`)}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
       />
     );
-  } else if (path === '/ders/ustun/ornekler') {
+  } else if (
+    path === '/ders/ustun/ornekler' ||
+    path === '/ders/esre/ornekler' ||
+    path === '/ders/otre/ornekler'
+  ) {
+    const vowelKey = path.split('/')[2];
     content = (
       <LessonFethaWordsPage
+        key={`vowel-words-${vowelKey}`}
+        vowelKey={vowelKey}
         lang={lang}
         speed={speed}
         theme={theme}

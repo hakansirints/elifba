@@ -8,12 +8,7 @@ import {
 } from 'lucide-react';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
-import {
-  FETHA_LETTERS,
-  FETHA_NARRATION,
-  FETHA_CONTRAST_PAIRS,
-  fethaById,
-} from '../data/siteFethaData.js';
+import { VOWEL_LESSONS } from '../data/siteVowelsData.js';
 import '../styles/site-lesson-rules.css';
 import '../styles/site-lesson-fetha.css';
 
@@ -22,12 +17,6 @@ const SIZE_MAX = 54;
 const SIZE_STEP = 4;
 const SIZE_DEFAULT = 40;
 const SIZE_KEY = 'elifba_site_letters_size_v1';
-
-const STEP_META = [
-  { id: 'intro', tr: '1. Üstün Nedir?', de: '1. Was ist Fetha?' },
-  { id: 'contrast', tr: '2. Kalın ↔ İnce', de: '2. Dunkel ↔ Hell' },
-  { id: 'grid', tr: '3. 28 Harfi Oku', de: '3. 28 Buchstaben' },
-];
 
 function loadTileSize() {
   try {
@@ -40,6 +29,7 @@ function loadTileSize() {
 }
 
 export default function LessonFethaPage({
+  vowelKey = 'ustun',
   lang = 'tr',
   speed = 1,
   theme = 'aqua',
@@ -51,15 +41,24 @@ export default function LessonFethaPage({
   onEffectsChange,
 }) {
   const de = lang === 'de';
+  const lesson = VOWEL_LESSONS[vowelKey] || VOWEL_LESSONS.ustun;
+  const letterById = (id) => lesson.letters.find((l) => l.id === id);
+
+  const stepMeta = [
+    { id: 'intro', tr: lesson.step1LabelTr, de: lesson.step1LabelDe },
+    { id: 'contrast', tr: '2. Kalın ↔ İnce', de: '2. Dunkel ↔ Hell' },
+    { id: 'grid', tr: '3. 28 Harfi Oku', de: '3. 28 Buchstaben' },
+  ];
+
   const [step, setStep] = useState(0);
   const [filterKind, setFilterKind] = useState('all'); // 'all' | 'thick' | 'ra' | 'thin'
   const [readIds, setReadIds] = useState(() => new Set());
   const [arSize, setArSize] = useState(() => loadTileSize());
   const [lastPlayed, setLastPlayed] = useState('');
 
-  const sampleThin = fethaById(2); // بَ
-  const sampleThick = fethaById(7); // خَ
-  const sampleRa = fethaById(10); // رَ
+  const sampleThin = letterById(2); // ب
+  const sampleThick = letterById(7); // خ
+  const sampleRa = letterById(10); // ر
 
   const playItem = (item, markRead = false) => {
     if (!item?.audio) return;
@@ -82,8 +81,8 @@ export default function LessonFethaPage({
 
   const playNarration = () => {
     stopCurrentAudio();
-    const audioPath = FETHA_NARRATION[lang] || FETHA_NARRATION.tr;
-    const label = de ? '1. Fetha · Erklärung' : '1. Üstün (Fetha) · Konu Anlatımı';
+    const audioPath = lesson.narration[lang] || lesson.narration.tr;
+    const label = de ? `${lesson.headerDe} · Erklärung` : `${lesson.headerTr} · Konu Anlatımı`;
     setLastPlayed(label);
     playAudioFile(audioPath, {
       label,
@@ -114,11 +113,17 @@ export default function LessonFethaPage({
   };
 
   const goStep = (nextIdx) => {
-    const clamped = Math.max(0, Math.min(STEP_META.length - 1, nextIdx));
+    const clamped = Math.max(0, Math.min(stepMeta.length - 1, nextIdx));
     if (clamped === step) return;
     sfx.playStar();
     setStep(clamped);
   };
+
+  const vowelCards = [
+    { glyph: 'بَ', tr: '1. Üstün', de: '1. Fetha' },
+    { glyph: 'بِ', tr: '2. Esre', de: '2. Kesra' },
+    { glyph: 'بُ', tr: '3. Ötre', de: '3. Damme' },
+  ];
 
   return (
     <div className="sf-shell" style={{ '--sf-ar-size': `${arSize}px` }}>
@@ -136,12 +141,8 @@ export default function LessonFethaPage({
               <Home size={18} aria-hidden="true" />
             </button>
             <div className="sf-titles">
-              <h1>{de ? 'Vokalzeichen · 1. Fetha' : 'Harekeler · 1. Üstün (Fetha)'}</h1>
-              <span>
-                {de
-                  ? 'Der leicht schräge Strich über dem Buchstaben ( َ )'
-                  : 'Harflerin üzerine konulan eğik çizgi ( َ )'}
-              </span>
+              <h1>{de ? lesson.headerDe : lesson.headerTr}</h1>
+              <span>{de ? lesson.subDe : lesson.subTr}</span>
             </div>
           </div>
 
@@ -179,7 +180,7 @@ export default function LessonFethaPage({
         <nav className="sr-stepper" aria-label={de ? 'Lernschritte' : 'Öğrenme adımları'}>
           <div className="sr-stepper-top">
             <span className="sr-step-count">
-              {de ? `Schritt ${step + 1} / ${STEP_META.length}` : `Adım ${step + 1} / ${STEP_META.length}`}
+              {de ? `Schritt ${step + 1} / ${stepMeta.length}` : `Adım ${step + 1} / ${stepMeta.length}`}
             </span>
             <span className="sr-hint-status">
               {lastPlayed
@@ -193,12 +194,12 @@ export default function LessonFethaPage({
           <div className="sr-progress-track">
             <div
               className="sr-progress-fill"
-              style={{ width: `${((step + 1) / STEP_META.length) * 100}%` }}
+              style={{ width: `${((step + 1) / stepMeta.length) * 100}%` }}
             />
           </div>
 
           <div className="sr-pills">
-            {STEP_META.map((item, idx) => {
+            {stepMeta.map((item, idx) => {
               const isActive = idx === step;
               const isDone = idx < step;
               return (
@@ -223,31 +224,27 @@ export default function LessonFethaPage({
             <>
               <div className="sr-stage-head">
                 <span className="sr-eyebrow">
-                  {de ? '1. Schritt · Die Vokalzeichen' : '1. Adım · Harekeler ve Üstün'}
+                  {de ? '1. Schritt · Die Vokalzeichen' : '1. Adım · Harekeler'}
                 </span>
-                <h2>{de ? 'Was ist das Fetha ( َ )?' : 'Üstün (Fetha) Nedir?'}</h2>
-                <p>
-                  {de
-                    ? 'Vokalzeichen helfen beim Lesen der Buchstaben. Es gibt drei Vokalzeichen: Fetha, Kesra und Damme.'
-                    : 'Hareke, harfleri okutmaya yarayan işaretlere denir. Harekeler üç tanedir: Üstün, Esre ve Ötre.'}
-                </p>
+                <h2>{de ? lesson.step1TitleDe : lesson.step1TitleTr}</h2>
+                <p>{de ? lesson.step1LeadDe : lesson.step1LeadTr}</p>
               </div>
 
               <div className="sf-vowels-strip">
-                <div className="sf-vowel-card is-now">
-                  <span className="sf-vowel-glyph font-quran" lang="ar" dir="rtl">بَ</span>
-                  <span className="sf-vowel-name">
-                    {de ? '1. Fetha (Jetzt)' : '1. Üstün (Şimdi)'}
-                  </span>
-                </div>
-                <div className="sf-vowel-card">
-                  <span className="sf-vowel-glyph font-quran" lang="ar" dir="rtl">بِ</span>
-                  <span className="sf-vowel-name">{de ? '2. Kesra' : '2. Esre'}</span>
-                </div>
-                <div className="sf-vowel-card">
-                  <span className="sf-vowel-glyph font-quran" lang="ar" dir="rtl">بُ</span>
-                  <span className="sf-vowel-name">{de ? '3. Damme' : '3. Ötre'}</span>
-                </div>
+                {vowelCards.map((vc, idx) => {
+                  const isNow = idx === lesson.activeVowelIndex;
+                  return (
+                    <div key={vc.tr} className={`sf-vowel-card ${isNow ? 'is-now' : ''}`}>
+                      <span className="sf-vowel-glyph font-quran" lang="ar" dir="rtl">
+                        {vc.glyph}
+                      </span>
+                      <span className="sf-vowel-name">
+                        {de ? vc.de : vc.tr}
+                        {isNow ? (de ? ' (Jetzt)' : ' (Şimdi)') : ''}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
 
               <div className="sf-spotlight">
@@ -258,7 +255,9 @@ export default function LessonFethaPage({
                     aria-label={sampleThin.char}
                     onClick={() => playItem(sampleThin)}
                   >
-                    <span className="sf-sample-tag">↑ {de ? 'Oben' : 'Üstte'}</span>
+                    <span className="sf-sample-tag">
+                      {de ? lesson.posTagDe : lesson.posTagTr}
+                    </span>
                     <span className="sf-sample-ar font-quran" lang="ar" dir="rtl">
                       {sampleThin.char}
                     </span>
@@ -266,16 +265,8 @@ export default function LessonFethaPage({
                 )}
 
                 <div className="sf-spotlight-copy">
-                  <strong>
-                    {de
-                      ? 'Ein leicht schräger Strich über dem Buchstaben'
-                      : 'Harflerin üzerine konulan eğik bir çizgidir'}
-                  </strong>
-                  <p>
-                    {de
-                      ? 'Mit dem Fetha lesen wir die dunklen (roten) Buchstaben mit einem „a“, die hellen Buchstaben mit einem Vokal zwischen „e und a“.'
-                      : 'Üstün, kalın (kırmızı) harfleri “a” sesiyle, ince harfleri ise “e – a” arası bir sesle okutur.'}
-                  </p>
+                  <strong>{de ? lesson.ruleTitleDe : lesson.ruleTitleTr}</strong>
+                  <p>{de ? lesson.ruleDescDe : lesson.ruleDescTr}</p>
                 </div>
 
                 {sampleThick && (
@@ -285,7 +276,9 @@ export default function LessonFethaPage({
                     aria-label={sampleThick.char}
                     onClick={() => playItem(sampleThick)}
                   >
-                    <span className="sf-sample-tag">↑ {de ? 'Oben' : 'Üstte'}</span>
+                    <span className="sf-sample-tag">
+                      {de ? lesson.posTagDe : lesson.posTagTr}
+                    </span>
                     <span className="sf-sample-ar font-quran" lang="ar" dir="rtl">
                       {sampleThick.char}
                     </span>
@@ -301,22 +294,18 @@ export default function LessonFethaPage({
                 <span className="sr-eyebrow is-red">
                   {de ? '2. Schritt · Klangunterschied' : '2. Adım · Ses Farkını Duy'}
                 </span>
-                <h2>
-                  {de
-                    ? 'Hell („e–a“) und Dunkel („a“) vergleichen'
-                    : 'İnce (“e–a”) ile Kalın (“a”) Farkını Dinle'}
-                </h2>
+                <h2>{de ? lesson.contrastTitleDe : lesson.contrastTitleTr}</h2>
                 <p>
                   {de
                     ? 'Tippe in jedem Paar nacheinander auf beide Buchstaben und höre den Unterschied zwischen hell und dunkel.'
-                    : 'Her çiftteki iki harfe sırayla dokun ve ince ile kalın üstün ses farkını kulağınla ayırt et.'}
+                    : 'Her çiftteki iki harfe sırayla dokun ve ince ile kalın ses farkını kulağınla ayırt et.'}
                 </p>
               </div>
 
               <div className="sf-pairs-grid">
-                {FETHA_CONTRAST_PAIRS.map((pair) => {
-                  const thin = fethaById(pair.thinId);
-                  const thick = fethaById(pair.thickId);
+                {lesson.contrastPairs.map((pair) => {
+                  const thin = letterById(pair.thinId);
+                  const thick = letterById(pair.thickId);
                   if (!thin || !thick) return null;
                   return (
                     <div key={pair.id} className="sf-pair-card">
@@ -330,7 +319,7 @@ export default function LessonFethaPage({
                           {thin.char}
                         </span>
                         <span className="sf-pair-lbl">
-                          {de ? 'Hell · e–a' : 'İnce · e–a'}
+                          {de ? lesson.thinChipDe : lesson.thinChipTr}
                         </span>
                       </button>
                       <span className="sf-pair-vs" aria-hidden="true">↔</span>
@@ -344,7 +333,7 @@ export default function LessonFethaPage({
                           {thick.char}
                         </span>
                         <span className="sf-pair-lbl">
-                          {de ? 'Dunkel · a' : 'Kalın · a'}
+                          {de ? lesson.thickChipDe : lesson.thickChipTr}
                         </span>
                       </button>
                     </div>
@@ -365,12 +354,8 @@ export default function LessonFethaPage({
                     {sampleRa.char}
                   </button>
                   <div className="sr-ra-copy">
-                    <strong>{de ? 'Besonderer Buchstabe: رَ' : 'Özel Harf: رَ'}</strong>
-                    <span>
-                      {de
-                        ? 'Mit Fetha wird رَ dunkel („a“) ausgesprochen.'
-                        : 'Üstün harekesi aldığında kalın (“a”) sesle okunur.'}
-                    </span>
+                    <strong>{de ? lesson.raTitleDe : lesson.raTitleTr}</strong>
+                    <span>{de ? lesson.raDescDe : lesson.raDescTr}</span>
                   </div>
                 </div>
               )}
@@ -381,13 +366,9 @@ export default function LessonFethaPage({
             <>
               <div className="sf-grid-head">
                 <div>
-                  <h2>
-                    {de
-                      ? 'Alle 28 Buchstaben mit Fetha ( َ )'
-                      : '28 Harfi Üstün ( َ ) ile Dinle ve Oku'}
-                  </h2>
+                  <h2>{de ? lesson.gridTitleDe : lesson.gridTitleTr}</h2>
                   <p>
-                    {readIds.size} / {FETHA_LETTERS.length}{' '}
+                    {readIds.size} / {lesson.letters.length}{' '}
                     {de ? 'gelesen · Von rechts nach links tippen' : 'okundu · Sağdan sola sırayla dokun'}
                   </p>
                 </div>
@@ -396,7 +377,7 @@ export default function LessonFethaPage({
                   {[
                     ['all', de ? 'Alle (28)' : 'Tümü (28)'],
                     ['thick', de ? 'Dunkel (7)' : 'Kalın (7)'],
-                    ['ra', 'رَ (1)'],
+                    ['ra', lesson.raFilterLabel],
                     ['thin', de ? 'Hell (20)' : 'İnce (20)'],
                   ].map(([k, lbl]) => (
                     <button
@@ -413,7 +394,7 @@ export default function LessonFethaPage({
               </div>
 
               <div className="sf-grid" dir="rtl" role="list">
-                {FETHA_LETTERS.map((item) => {
+                {lesson.letters.map((item) => {
                   const matches = filterKind === 'all' || item.kind === filterKind;
                   const done = readIds.has(item.id);
                   const cls = ['sf-tile', 'font-quran'];
@@ -458,7 +439,7 @@ export default function LessonFethaPage({
           </button>
 
           <div className="sr-dots" aria-hidden="true">
-            {STEP_META.map((item, idx) => (
+            {stepMeta.map((item, idx) => (
               <span
                 key={item.id}
                 className={`sr-dot ${idx === step ? 'is-active' : idx < step ? 'is-done' : ''}`}
@@ -466,7 +447,7 @@ export default function LessonFethaPage({
             ))}
           </div>
 
-          {step < STEP_META.length - 1 ? (
+          {step < stepMeta.length - 1 ? (
             <button
               type="button"
               className="sr-nav-btn sr-nav-next"
@@ -488,7 +469,7 @@ export default function LessonFethaPage({
               <span>
                 {onOpenExamples
                   ? de
-                    ? 'Übungen mit Fetha'
+                    ? lesson.wordsTitleDe
                     : 'Okuma Örneklerine Geç'
                   : de
                     ? 'Fertig'

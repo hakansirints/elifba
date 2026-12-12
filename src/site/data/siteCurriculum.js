@@ -10,6 +10,8 @@ export const ACTIVE_TOPIC_ROUTES = {
   14: '/ders/kuran-harfleri',
   17: '/ders/harf-bicimleri',
   18: '/ders/ustun',
+  20: '/ders/esre',
+  22: '/ders/otre',
 };
 
 export const TOPIC_SUBTOPICS = {
@@ -56,6 +58,38 @@ export const TOPIC_SUBTOPICS = {
       nameTr: 'Üstün ile Okuma Örnekleri',
       nameDe: 'Übungen mit Fetha',
       route: '/ders/ustun/ornekler',
+      active: true,
+    },
+  ],
+  20: [
+    {
+      id: 'esre-harfler',
+      nameTr: 'Esre (Kesra) ve Harfler',
+      nameDe: 'Kesra & Buchstaben',
+      route: '/ders/esre',
+      active: true,
+    },
+    {
+      id: 'esre-ornekler',
+      nameTr: 'Esre ile Okuma Örnekleri',
+      nameDe: 'Übungen mit Kesra',
+      route: '/ders/esre/ornekler',
+      active: true,
+    },
+  ],
+  22: [
+    {
+      id: 'otre-harfler',
+      nameTr: 'Ötre (Damme) ve Harfler',
+      nameDe: 'Damme & Buchstaben',
+      route: '/ders/otre',
+      active: true,
+    },
+    {
+      id: 'otre-ornekler',
+      nameTr: 'Ötre ile Okuma Örnekleri',
+      nameDe: 'Übungen mit Damme',
+      route: '/ders/otre/ornekler',
       active: true,
     },
   ],
