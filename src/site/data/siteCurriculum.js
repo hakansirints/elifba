@@ -1,0 +1,234 @@
+import { SECTIONS_DATA } from '../../data/curriculumData.js';
+import { PAGE_ACTIVITIES } from '../../data/bookActivities.js';
+
+/**
+ * Ana web sitesi müfredat ve yayın durumu yapılandırması.
+ * Her ders içerik sayfası hazır oldukça ACTIVE_TOPIC_ROUTES içine eklenir.
+ * E-kitap sayfalarına kesinlikle bağlantı verilmez.
+ */
+export const ACTIVE_TOPIC_ROUTES = {
+  14: '/ders/kuran-harfleri',
+  17: '/ders/harf-bicimleri',
+  18: '/ders/ustun',
+};
+
+export const TOPIC_SUBTOPICS = {
+  14: [
+    {
+      id: 'kuran-harfleri-tablo',
+      nameTr: 'Kur’an Harfleri Tablosu',
+      nameDe: 'Alphabet-Tabelle',
+      route: '/ders/kuran-harfleri',
+      active: true,
+    },
+    {
+      id: 'kuran-harfleri-kurallar',
+      nameTr: 'Harf Kuralları (5 Adım)',
+      nameDe: 'Buchstabenregeln (5 Schritte)',
+      route: '/ders/kuran-harfleri/kurallar',
+      active: true,
+    },
+    {
+      id: 'kuran-harfleri-karisik',
+      nameTr: 'Karışık Okuma',
+      nameDe: 'Gemischtes Lesen',
+      route: '/ders/kuran-harfleri/karisik',
+      active: true,
+    },
+    {
+      id: 'kuran-harfleri-bicimler',
+      nameTr: 'Harflerin Kelime İçindeki Biçimleri',
+      nameDe: 'Buchstabenformen im Wort',
+      route: '/ders/harf-bicimleri',
+      active: true,
+    },
+  ],
+  18: [
+    {
+      id: 'ustun-harfler',
+      nameTr: 'Üstün (Fetha) ve Harfler',
+      nameDe: 'Fetha & Buchstaben',
+      route: '/ders/ustun',
+      active: true,
+    },
+    {
+      id: 'ustun-ornekler',
+      nameTr: 'Üstün ile Okuma Örnekleri',
+      nameDe: 'Übungen mit Fetha',
+      route: null,
+      active: false,
+    },
+  ],
+};
+
+export const SITE_MAIN_SECTIONS = [
+  {
+    id: 1,
+    accent: 'emerald',
+    labelTr: '1. Bölüm',
+    labelDe: '1. Teil',
+    titleTr: 'Elifba ve Kur’an Harfleri',
+    titleDe: 'Elifba & Koranbuchstaben',
+    subTr: 'Harfler, harekeler, cezm ve şedde',
+    subDe: 'Buchstaben, Vokale, Dschezm & Schedde',
+  },
+  {
+    id: 2,
+    accent: 'gold',
+    labelTr: '2. Bölüm',
+    labelDe: '2. Teil',
+    titleTr: 'Namaz Duaları ve Tesbihât',
+    titleDe: 'Namaz-Bittgebete & Tesbihât',
+    subTr: 'Sübhâneke, Tahiyyât, Salli-Bârik, Kunût',
+    subDe: 'Subhâneke, Tahiyyât, Salli-Bârik & Qunût',
+  },
+  {
+    id: 3,
+    accent: 'sky',
+    labelTr: '3. Bölüm',
+    labelDe: '3. Teil',
+    titleTr: 'Kısa Namaz Sureleri',
+    titleDe: 'Kurze Gebetssuren',
+    subTr: 'Fâtiha, İhlâs, Felak, Nâs ve Âyetü’l-Kürsî',
+    subDe: 'Fâtiha, Ichlâs, Felaq, Nâs & Âyetul-Kursî',
+  },
+  {
+    id: 4,
+    accent: 'plum',
+    labelTr: '4. Bölüm',
+    labelDe: '4. Teil',
+    titleTr: 'Temel Dini Bilgiler (32 Farz)',
+    titleDe: 'Religiöses Grundwissen (32 Farz)',
+    subTr: 'İslam, iman, abdest ve namazın farzları',
+    subDe: 'Säulen des Islam, Wudû & Gebetspflichten',
+  },
+];
+
+// Alt konu olarak ust basliga tasinan sayfalar ana listede tekrarlanmaz.
+const MERGED_SUBTOPIC_PAGES = new Set([17]);
+
+export const SITE_SECTIONS = SECTIONS_DATA.map((sec) => {
+  const meta = SITE_MAIN_SECTIONS.find((m) => m.id === sec.id);
+  const sortedTopics = [...sec.topics]
+    .filter((topic) => !MERGED_SUBTOPIC_PAGES.has(topic.page))
+    .sort((a, b) => a.page - b.page)
+    .map((topic, index) => {
+      const route = ACTIVE_TOPIC_ROUTES[topic.page] || null;
+      const subtopics = TOPIC_SUBTOPICS[topic.page] || null;
+      return {
+        id: `sec-${sec.id}-topic-${index + 1}`,
+        lessonNumber: index + 1,
+        nameTr: topic.nameTr,
+        nameDe: topic.nameDe,
+        route,
+        subtopics,
+        active: Boolean(route || subtopics?.some((st) => st.active)),
+      };
+    });
+
+  return {
+    id: sec.id,
+    accent: meta?.accent || 'emerald',
+    titleTr: sec.titleTr,
+    titleDe: sec.titleDe,
+    topics: sortedTopics,
+  };
+});
+
+export const TOTAL_SITE_TOPICS = SITE_SECTIONS.reduce((sum, s) => sum + s.topics.length, 0);
+export const ACTIVE_SITE_TOPICS = SITE_SECTIONS.reduce(
+  (sum, s) => sum + s.topics.filter((t) => t.active).length,
+  0
+);
+
+const ACTIVITY_ACCENTS = {
+  squirrel: 'coral',
+  makhraj: 'sky',
+  recognize: 'gold',
+  listen: 'emerald',
+  pairs: 'gold',
+  trace: 'emerald',
+  quiz: 'gold',
+  similar: 'coral',
+  grid: 'sky',
+  train: 'sky',
+  chameleon: 'coral',
+  detective: 'gold',
+  puzzle: 'emerald',
+};
+
+function buildPlannedActivities() {
+  const pages = Object.keys(PAGE_ACTIVITIES)
+    .map(Number)
+    .sort((a, b) => a - b);
+
+  const items = [];
+  for (const page of pages) {
+    if (page === 15) {
+      items.push({
+        key: 'quiz-letters',
+        id: 'quiz',
+        tr: 'Harf Testi (10 Soru)',
+        de: 'Buchstaben-Quiz (10 Fragen)',
+        hint: {
+          tr: '10 soruluk renkli harf yarışması!',
+          de: 'Buntes Buchstaben-Quiz mit 10 Fragen!',
+        },
+        accent: ACTIVITY_ACCENTS.quiz,
+        active: false,
+      });
+    }
+    for (const act of PAGE_ACTIVITIES[page]) {
+      items.push({
+        key: `act-${page}-${act.id}`,
+        id: act.id,
+        tr: act.tr,
+        de: act.de,
+        hint: act.hint,
+        accent: ACTIVITY_ACCENTS[act.id] || 'emerald',
+        active: false,
+      });
+    }
+  }
+  items.push(
+    {
+      key: 'kunut-ladder',
+      id: 'kunut_ladder',
+      tr: 'Kunût · Yankı Merdiveni',
+      de: 'Qunût · Echo-Treppe',
+      hint: {
+        tr: 'Türkçe okunuşla basamak basamak dinle ve tekrarla!',
+        de: 'Schritt für Schritt hören und nachsprechen!',
+      },
+      accent: 'emerald',
+      active: false,
+    },
+    {
+      key: 'kunut-train',
+      id: 'kunut_train',
+      tr: 'Kunût · Dua Treni',
+      de: 'Qunût · Bittgebet-Zug',
+      hint: {
+        tr: 'Karışık Türkçe kelimeleri doğru sırayla vagonlara diz!',
+        de: 'Ordne die Wörter in der richtigen Reihenfolge!',
+      },
+      accent: 'sky',
+      active: false,
+    },
+    {
+      key: 'kunut-eraser',
+      id: 'kunut_eraser',
+      tr: 'Kunût · Sihirli Silgi',
+      de: 'Qunût · Zauberradierer',
+      hint: {
+        tr: 'Kelimeleri kademeli gizleyerek ezberini test et!',
+        de: 'Wörter schrittweise verdecken und auswendig üben!',
+      },
+      accent: 'plum',
+      active: false,
+    }
+  );
+  return items;
+}
+
+export const SITE_ACTIVITIES = buildPlannedActivities();

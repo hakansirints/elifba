@@ -11,10 +11,10 @@ import {
   Layers,
 } from 'lucide-react';
 import ReaderDialog from './ReaderDialog';
-import ElifbaMark from '../common/ElifbaMark';
-import RafiMascot from '../common/RafiMascot';
-import SiteSettingsMenu from '../common/SiteSettingsMenu';
-import { SectionIcon, ActivityIcon } from '../common/GardenIcons';
+import ElifbaMark from '../../components/common/ElifbaMark';
+import RafiMascot from '../../components/common/RafiMascot';
+import SiteSettingsMenu from '../../components/common/SiteSettingsMenu';
+import { SectionIcon, ActivityIcon } from '../../components/common/GardenIcons';
 import { LETTERS, letterName } from '../../data/alphabetData';
 import { SECTIONS_DATA } from '../../data/curriculumData';
 import { PAGE_ACTIVITIES, activityKey } from '../../data/bookActivities';

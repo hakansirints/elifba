@@ -6,7 +6,7 @@ import AllLettersBoard from './AllLettersBoard';
 import PositionWorkshop from './PositionWorkshop';
 import SquirrelWorkshop from './SquirrelWorkshop';
 import MakhrajWorkshop from './MakhrajWorkshop';
-import ElifbaMark from '../common/ElifbaMark';
+import ElifbaMark from '../../components/common/ElifbaMark';
 import {CardConfetti,Feedback,Glyph} from './ActivityPrimitives';
 import { activitiesForPage, activityKey, createPairs, MEMORY_LEVELS } from '../../data/bookActivities';
 import { LETTERS, letterName } from '../../data/alphabetData';

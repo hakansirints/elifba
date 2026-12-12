@@ -10,8 +10,8 @@ import {
 } from 'lucide-react';
 import { LETTERS, letterName } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
-import SiteSettingsMenu from '../common/SiteSettingsMenu.jsx';
-import '../../styles/page14-live.css';
+import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
+import '../styles/page14-live.css';
 
 const SIZE_MIN = 26;
 const SIZE_MAX = 54;

@@ -8,7 +8,7 @@ import {
 } from '../../data/makhrajData.js';
 import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
 import { assetUrl } from '../../utils/urls.js';
-import '../../styles/makhraj-workshop.css';
+import '../styles/makhraj-workshop.css';
 
 const SIZE_MIN = 20;
 const SIZE_MAX = 34;

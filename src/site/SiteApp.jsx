@@ -1,0 +1,193 @@
+import React, { useEffect, useRef } from 'react';
+import { normalizeTheme } from '../utils/themes.js';
+import { navigate } from '../utils/navigation.js';
+import { routeUrl } from '../utils/urls.js';
+import { stopCurrentAudio } from '../utils/audioPlayer.js';
+import MediaStatus from '../components/common/MediaStatus.jsx';
+import Link from '../components/common/Link.jsx';
+import HomePage from './pages/HomePage.jsx';
+import LessonLettersPage from './pages/LessonLettersPage.jsx';
+import LessonLetterRulesPage from './pages/LessonLetterRulesPage.jsx';
+import LessonMixedReadingPage from './pages/LessonMixedReadingPage.jsx';
+import LessonPositionsPage from './pages/LessonPositionsPage.jsx';
+import LessonFethaPage from './pages/LessonFethaPage.jsx';
+import './styles/site-base.css';
+
+export default function SiteApp({
+  path,
+  store,
+  setStore,
+  storageError,
+}) {
+  const contentRef = useRef(null);
+  const lang = store.lang;
+  const de = lang === 'de';
+  const theme = normalizeTheme(store.theme);
+  const speed = store.reader?.preferences?.speed || 1;
+
+  useEffect(() => {
+    stopCurrentAudio();
+    window.speechSynthesis?.cancel();
+    contentRef.current?.focus({ preventScroll: true });
+  }, [path]);
+
+  const handleLangChange = (nextLang) =>
+    setStore((s) => ({ ...s, lang: nextLang }));
+
+  const handleThemeChange = (nextTheme) =>
+    setStore((s) => ({
+      ...s,
+      theme: normalizeTheme(nextTheme),
+      reader: {
+        ...s.reader,
+        preferences: { ...s.reader.preferences, theme: normalizeTheme(nextTheme) },
+      },
+    }));
+
+  const handleEffectsChange = (effects) =>
+    setStore((s) => ({ ...s, effects }));
+
+  const handleSpeedChange = (nextSpeed) =>
+    setStore((s) => ({
+      ...s,
+      reader: {
+        ...s.reader,
+        preferences: { ...s.reader.preferences, speed: nextSpeed },
+      },
+    }));
+
+  let content;
+  if (path === '/') {
+    content = (
+      <HomePage
+        lang={lang}
+        theme={theme}
+        effects={store.effects}
+        speed={speed}
+        onNavigate={(to) => navigate(to)}
+        ebookHref={routeUrl('/e-kitap')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (path === '/ders/kuran-harfleri') {
+    content = (
+      <LessonLettersPage
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onOpenRules={() => navigate('/ders/kuran-harfleri/kurallar')}
+        onOpenMixed={() => navigate('/ders/kuran-harfleri/karisik')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (path === '/ders/kuran-harfleri/kurallar') {
+    content = (
+      <LessonLetterRulesPage
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onOpenLettersTable={() => navigate('/ders/kuran-harfleri')}
+        onOpenMixed={() => navigate('/ders/kuran-harfleri/karisik')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (path === '/ders/kuran-harfleri/karisik') {
+    content = (
+      <LessonMixedReadingPage
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onOpenLettersTable={() => navigate('/ders/kuran-harfleri')}
+        onOpenRules={() => navigate('/ders/kuran-harfleri/kurallar')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (path === '/ders/harf-bicimleri') {
+    content = (
+      <LessonPositionsPage
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (path === '/ders/ustun') {
+    content = (
+      <LessonFethaPage
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else {
+    content = (
+      <div className="site-not-found">
+        <h1>{de ? 'Seite nicht gefunden' : 'Sayfa bulunamadı'}</h1>
+        <p>
+          {de
+            ? 'Diese Lektion ist noch nicht verfügbar oder die Adresse ist ungültig.'
+            : 'Aradığın sayfa henüz hazırlanmamış veya adres geçersiz.'}
+        </p>
+        <Link to="/" className="site-btn-primary">
+          {de ? 'Zur Startseite' : 'Anasayfaya Dön'}
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="site-app">
+      <a
+        className="site-skip-link"
+        href="#site-main-content"
+        onClick={(e) => {
+          e.preventDefault();
+          contentRef.current?.focus();
+        }}
+      >
+        {de ? 'Zum Inhalt' : 'İçeriğe geç'}
+      </a>
+
+      {storageError && (
+        <p className="site-storage-warning" role="alert">
+          {de
+            ? 'Dein Browser konnte die Daten nicht speichern.'
+            : 'Tarayıcın tercihlerini kaydedemedi.'}
+        </p>
+      )}
+
+      <main id="site-main-content" ref={contentRef} tabIndex={-1}>
+        {content}
+      </main>
+
+      <MediaStatus
+        lang={lang}
+        theme={theme}
+        onSpeedChange={handleSpeedChange}
+      />
+    </div>
+  );
+}

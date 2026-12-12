@@ -4,7 +4,7 @@ import { KUNUT_DUAS, getDuaWords } from '../../data/kunutData.js';
 import { shuffle } from '../../data/alphabetData.js';
 import { assetUrl } from '../../utils/urls.js';
 import { stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
-import '../../styles/kunut-workshop.css';
+import '../styles/kunut-workshop.css';
 
 const MODES = [
   { id: 'ladder', Icon: Layers, tr: 'Yankı Merdiveni', de: 'Echo-Treppe' },

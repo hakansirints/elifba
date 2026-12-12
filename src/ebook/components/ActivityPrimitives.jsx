@@ -1,6 +1,6 @@
 import React, {useEffect,useRef} from 'react';
 import {ArrowRight,RotateCcw,Star} from 'lucide-react';
-import RafiMascot from '../common/RafiMascot';
+import RafiMascot from '../../components/common/RafiMascot';
 
 export const CONFETTI_PIECES = [
   { x: 0, y: -26, rot: 45, color: '#f59e0b', delay: 0 },

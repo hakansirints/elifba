@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, Check, X, RotateCcw, Trophy, Star, Volume2, Sparkles, HelpCircle } from 'lucide-react';
-import RafiMascot from '../common/RafiMascot';
+import RafiMascot from '../../components/common/RafiMascot';
 import { sfx } from '../../utils/audioPlayer';
 import { QUIZ_15_QUESTIONS } from '../../data/page15Quiz';
 

@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  BookOpen,
   CircleHelp,
   Focus,
   Maximize2,
   Minimize2,
   Moon,
+  RotateCcw,
   Settings,
   Sun,
   Volume2,
@@ -13,6 +15,7 @@ import {
 } from 'lucide-react';
 import { FlagDE, FlagTR } from './CountryFlags.jsx';
 import { sfx } from '../../utils/audioPlayer.js';
+import { THEMES, isDarkTheme } from '../../utils/themes.js';
 import '../../styles/site-settings-menu.css';
 
 export default function SiteSettingsMenu({
@@ -21,12 +24,14 @@ export default function SiteSettingsMenu({
   effects = true,
   fullscreen = false,
   focus = false,
+  fontSize = null,
   onLangChange,
   onThemeChange,
   onEffectsChange,
   onToggleFullscreen,
   onToggleFocus,
   onOpenGuide,
+  ebookHref,
 }) {
   const de = lang === 'de';
   const [open, setOpen] = useState(false);
@@ -43,7 +48,7 @@ export default function SiteSettingsMenu({
     const rect = btnRef.current.getBoundingClientRect();
     const popW = 258;
     const left = Math.max(12, Math.min(rect.right - popW, vw - popW - 12));
-    const top = Math.min(rect.bottom + 8, window.innerHeight - 320);
+    const top = Math.min(rect.bottom + 8, window.innerHeight - 460);
     return { mobile: false, top: Math.max(12, top), left };
   };
 
@@ -91,7 +96,7 @@ export default function SiteSettingsMenu({
       )}
       <div
         ref={popRef}
-        className={`site-settings-popover ${coords?.mobile ? 'is-mobile' : ''} ${theme === 'dark' ? 'is-dark' : ''}`}
+        className={`site-settings-popover ${coords?.mobile ? 'is-mobile' : ''} ${isDarkTheme(theme) ? 'is-dark' : ''}`}
         style={coords && !coords.mobile ? { top: `${coords.top}px`, left: `${coords.left}px` } : undefined}
         role="menu"
         aria-label={de ? 'Einstellungen' : 'Ayarlar menüsü'}
@@ -123,26 +128,96 @@ export default function SiteSettingsMenu({
         )}
 
         {onThemeChange && (
+          <>
+            <div className="ssm-section">
+              <span className="ssm-label">{de ? 'Tag-Farben' : 'Gündüz Temaları'}</span>
+              <div className="ssm-theme-grid">
+                {THEMES.filter((t) => !t.isDark).map((t) => {
+                  const active = theme === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`ssm-chip ssm-theme-chip ${active ? 'is-active' : ''}`}
+                      aria-pressed={active}
+                      onClick={() => onThemeChange(t.id)}
+                    >
+                      <span
+                        className="ssm-swatch"
+                        style={{ background: t.swatch }}
+                        aria-hidden="true"
+                      />
+                      <span>{de ? t.de : t.tr}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="ssm-section">
+              <span className="ssm-label">{de ? 'Nacht-Farben' : 'Gece Temaları'}</span>
+              <div className="ssm-theme-grid">
+                {THEMES.filter((t) => t.isDark).map((t) => {
+                  const active = theme === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className={`ssm-chip ssm-theme-chip ${active ? 'is-active' : ''}`}
+                      aria-pressed={active}
+                      onClick={() => onThemeChange(t.id)}
+                    >
+                      <span
+                        className="ssm-swatch"
+                        style={{ background: t.swatch }}
+                        aria-hidden="true"
+                      />
+                      <span>{de ? t.de : t.tr}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        )}
+
+        {fontSize && (
           <div className="ssm-section">
-            <span className="ssm-label">{de ? 'Design' : 'Tema'}</span>
-            <div className="ssm-row">
+            <span className="ssm-label">
+              {fontSize.label || (de ? 'Schriftgröße' : 'Yazı Boyutu')}
+            </span>
+            <div className={fontSize.onReset ? 'ssm-row ssm-row-font' : 'ssm-row'}>
               <button
                 type="button"
-                className={`ssm-chip ${theme !== 'dark' ? 'is-active' : ''}`}
-                aria-pressed={theme !== 'dark'}
-                onClick={() => onThemeChange('aqua')}
+                className="ssm-chip"
+                onClick={fontSize.onDecrease}
+                disabled={fontSize.canDecrease === false}
+                aria-label={de ? 'Verkleinern' : 'Yazıyı küçült'}
+                title={de ? 'Verkleinern' : 'Yazıyı küçült'}
               >
-                <Sun size={15} aria-hidden="true" />
-                <span>{de ? 'Tag' : 'Gündüz'}</span>
+                <span>A−</span>
               </button>
+              {fontSize.onReset && (
+                <button
+                  type="button"
+                  className="ssm-chip ssm-chip-icon"
+                  onClick={fontSize.onReset}
+                  disabled={fontSize.canReset === false}
+                  aria-label={de ? 'Standardgröße' : 'Varsayılan boyuta dön'}
+                  title={de ? 'Standardgröße' : 'Varsayılan boyuta dön'}
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
-                className={`ssm-chip ${theme === 'dark' ? 'is-active' : ''}`}
-                aria-pressed={theme === 'dark'}
-                onClick={() => onThemeChange('dark')}
+                className="ssm-chip"
+                onClick={fontSize.onIncrease}
+                disabled={fontSize.canIncrease === false}
+                aria-label={de ? 'Vergrößern' : 'Yazıyı büyüt'}
+                title={de ? 'Vergrößern' : 'Yazıyı büyüt'}
               >
-                <Moon size={15} aria-hidden="true" />
-                <span>{de ? 'Nacht' : 'Gece'}</span>
+                <span>A+</span>
               </button>
             </div>
           </div>
@@ -221,6 +296,25 @@ export default function SiteSettingsMenu({
               <span>{de ? 'Hilfe & Anleitung' : 'Yardım & Kılavuz'}</span>
             </span>
           </button>
+        )}
+
+        {ebookHref && (
+          <>
+            <div className="ssm-divider" />
+            <a
+              href={ebookHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              role="menuitem"
+              className="ssm-item"
+              onClick={() => setOpen(false)}
+            >
+              <span className="ssm-item-left">
+                <BookOpen size={16} aria-hidden="true" />
+                <span>{de ? 'Zur E-Buch-Ansicht' : 'E-Kitap Sürümüne Geç'}</span>
+              </span>
+            </a>
+          </>
         )}
       </div>
     </>,

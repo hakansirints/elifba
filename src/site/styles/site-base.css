@@ -1,0 +1,253 @@
+/* ==========================================================================
+   ELIF-BA WEB SITESI — TEMEL STIL VE TEMA DEGISKENLERI (E-kitaptan bagimsiz)
+   ========================================================================== */
+
+:root {
+  --site-lg-surface: rgba(255, 255, 255, 0.62);
+  --site-lg-card: rgba(255, 255, 255, 0.78);
+  --site-lg-strong: rgba(255, 253, 247, 0.88);
+  --site-lg-rim: rgba(255, 255, 255, 0.92);
+  --site-lg-rim-soft: rgba(255, 255, 255, 0.72);
+  --site-lg-inner-top: rgba(255, 255, 255, 0.92);
+  --site-lg-shadow: rgba(20, 83, 60, 0.12);
+  --site-lg-blur: blur(22px) saturate(175%);
+  --site-lg-blur-soft: blur(16px) saturate(165%);
+}
+
+:root[data-scheme="dark"] {
+  --site-lg-surface: rgba(22, 34, 34, 0.68);
+  --site-lg-card: rgba(28, 42, 42, 0.76);
+  --site-lg-strong: rgba(19, 30, 30, 0.88);
+  --site-lg-rim: rgba(255, 246, 224, 0.2);
+  --site-lg-rim-soft: rgba(255, 246, 224, 0.13);
+  --site-lg-inner-top: rgba(255, 248, 232, 0.14);
+  --site-lg-shadow: rgba(0, 0, 0, 0.46);
+  --site-lg-blur: blur(24px) saturate(165%);
+  --site-lg-blur-soft: blur(16px) saturate(155%);
+}
+
+:root[data-theme="midnight"] {
+  --site-lg-surface: rgba(21, 34, 56, 0.72);
+  --site-lg-card: rgba(29, 49, 80, 0.76);
+  --site-lg-strong: rgba(16, 26, 44, 0.9);
+}
+
+:root[data-theme="candle"] {
+  --site-lg-surface: rgba(38, 30, 24, 0.74);
+  --site-lg-card: rgba(53, 41, 32, 0.78);
+  --site-lg-strong: rgba(28, 22, 17, 0.9);
+}
+
+:root[data-theme="plum-dark"] {
+  --site-lg-surface: rgba(33, 26, 51, 0.74);
+  --site-lg-card: rgba(45, 35, 70, 0.78);
+  --site-lg-strong: rgba(24, 19, 38, 0.9);
+}
+
+.site-app {
+  min-height: 100dvh;
+  font-family: var(--font-body, 'Nunito', system-ui, sans-serif);
+  color: var(--site-ink, #14533c);
+  background:
+    radial-gradient(640px circle at 10% 8%, rgba(52, 211, 153, 0.22), transparent 62%),
+    radial-gradient(580px circle at 90% 10%, rgba(245, 166, 35, 0.2), transparent 60%),
+    radial-gradient(620px circle at 24% 92%, rgba(56, 189, 248, 0.16), transparent 62%),
+    radial-gradient(560px circle at 84% 88%, rgba(192, 132, 252, 0.14), transparent 60%),
+    linear-gradient(135deg, #fff9e8 0%, #ecfbf4 50%, #fff5dc 100%);
+  box-sizing: border-box;
+}
+
+:root[data-theme="sky"] .site-app {
+  background:
+    radial-gradient(640px circle at 10% 8%, rgba(14, 165, 233, 0.24), transparent 62%),
+    radial-gradient(580px circle at 90% 10%, rgba(250, 204, 21, 0.18), transparent 60%),
+    radial-gradient(620px circle at 24% 92%, rgba(56, 189, 248, 0.2), transparent 62%),
+    radial-gradient(560px circle at 84% 88%, rgba(99, 102, 241, 0.14), transparent 60%),
+    linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #f5fbff 100%);
+}
+
+:root[data-theme="rose"] .site-app {
+  background:
+    radial-gradient(640px circle at 10% 8%, rgba(244, 114, 182, 0.22), transparent 62%),
+    radial-gradient(580px circle at 90% 10%, rgba(251, 191, 36, 0.18), transparent 60%),
+    radial-gradient(620px circle at 24% 92%, rgba(251, 113, 133, 0.16), transparent 62%),
+    radial-gradient(560px circle at 84% 88%, rgba(192, 132, 252, 0.14), transparent 60%),
+    linear-gradient(135deg, #fff5f7 0%, #fce7f3 50%, #fff7ed 100%);
+}
+
+:root[data-theme="lavender"] .site-app {
+  background:
+    radial-gradient(640px circle at 10% 8%, rgba(167, 139, 250, 0.24), transparent 62%),
+    radial-gradient(580px circle at 90% 10%, rgba(251, 191, 36, 0.16), transparent 60%),
+    radial-gradient(620px circle at 24% 92%, rgba(56, 189, 248, 0.16), transparent 62%),
+    radial-gradient(560px circle at 84% 88%, rgba(244, 114, 182, 0.14), transparent 60%),
+    linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #fdf4ff 100%);
+}
+
+:root[data-theme="dark"] .site-app {
+  background:
+    radial-gradient(640px circle at 12% 10%, rgba(34, 168, 123, 0.22), transparent 60%),
+    radial-gradient(560px circle at 88% 12%, rgba(245, 166, 35, 0.14), transparent 58%),
+    radial-gradient(580px circle at 22% 90%, rgba(56, 189, 248, 0.12), transparent 60%),
+    radial-gradient(520px circle at 86% 86%, rgba(192, 132, 252, 0.12), transparent 58%),
+    linear-gradient(135deg, #0c1713 0%, #11221c 50%, #0e1a16 100%);
+}
+
+:root[data-theme="midnight"] .site-app {
+  background:
+    radial-gradient(640px circle at 12% 10%, rgba(56, 189, 248, 0.22), transparent 60%),
+    radial-gradient(560px circle at 88% 12%, rgba(251, 191, 36, 0.14), transparent 58%),
+    radial-gradient(580px circle at 24% 90%, rgba(99, 102, 241, 0.18), transparent 60%),
+    radial-gradient(520px circle at 86% 86%, rgba(14, 165, 233, 0.14), transparent 58%),
+    linear-gradient(135deg, #09101f 0%, #0f1b33 50%, #0b1426 100%);
+}
+
+:root[data-theme="candle"] .site-app {
+  background:
+    radial-gradient(640px circle at 14% 10%, rgba(245, 158, 11, 0.2), transparent 60%),
+    radial-gradient(560px circle at 88% 12%, rgba(234, 88, 12, 0.14), transparent 58%),
+    radial-gradient(580px circle at 22% 90%, rgba(251, 191, 36, 0.12), transparent 60%),
+    radial-gradient(520px circle at 86% 86%, rgba(180, 83, 9, 0.14), transparent 58%),
+    linear-gradient(135deg, #140f0b 0%, #1f1711 50%, #17120e 100%);
+}
+
+:root[data-theme="plum-dark"] .site-app {
+  background:
+    radial-gradient(640px circle at 12% 10%, rgba(167, 139, 250, 0.22), transparent 60%),
+    radial-gradient(560px circle at 88% 12%, rgba(244, 114, 182, 0.14), transparent 58%),
+    radial-gradient(580px circle at 22% 90%, rgba(139, 92, 246, 0.16), transparent 60%),
+    radial-gradient(520px circle at 86% 86%, rgba(251, 191, 36, 0.1), transparent 58%),
+    linear-gradient(135deg, #100c1a 0%, #1b142c 50%, #130f1e 100%);
+}
+
+.site-app h1,
+.site-app h2,
+.site-app h3 {
+  font-family: var(--font-display, 'Baloo 2', 'Nunito', sans-serif);
+}
+
+.site-app main:focus {
+  outline: none;
+}
+
+.site-skip-link {
+  position: fixed;
+  left: 16px;
+  top: -80px;
+  z-index: 100;
+  background: var(--site-surface, #ffffff);
+  color: var(--site-ink, #14533c);
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px var(--site-lg-shadow);
+}
+
+.site-skip-link:focus {
+  top: 16px;
+}
+
+.site-storage-warning {
+  background: #fff0cd;
+  color: #634713;
+  padding: 12px 16px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.site-not-found {
+  max-width: 560px;
+  margin: 12vh auto;
+  padding: 40px 28px;
+  border-radius: 28px;
+  text-align: center;
+  background: var(--site-lg-card);
+  border: 1.5px solid var(--site-lg-rim);
+  box-shadow: 0 18px 42px var(--site-lg-shadow);
+  backdrop-filter: var(--site-lg-blur);
+  -webkit-backdrop-filter: var(--site-lg-blur);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.site-not-found h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+}
+
+.site-not-found p {
+  margin: 0;
+  color: var(--site-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.site-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--site-accent, #16805c);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: 0 4px 0 var(--site-accent-dark, #0e5a40);
+  transition: transform 0.14s ease, filter 0.14s ease;
+  cursor: pointer;
+}
+
+.site-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+/* Site audio toast (bottom centered pill) */
+.site-app .media-status {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: #14533c;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(14, 58, 42, 0.28);
+  font-size: 12px;
+  font-weight: 700;
+  max-width: calc(100% - 24px);
+}
+
+.site-app .media-status > span {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-app .media-status button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}

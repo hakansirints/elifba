@@ -3,7 +3,7 @@ import { ArrowLeft, Volume2 } from 'lucide-react';
 import { LETTERS, SHAPE_GROUPS, letterName, shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import { Finish, Glyph } from './ActivityPrimitives.jsx';
-import '../../styles/squirrel-game.css';
+import '../styles/squirrel-game.css';
 
 const TOTAL_ROUNDS = 15;
 const STATS_STORAGE_KEY = 'elifba_squirrel_stats_v1';

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Home, Volume2, Copy, Trophy, Layers, Puzzle, Cloud } from 'lucide-react';
 import { sfx } from '../../utils/audioPlayer';
-import '../../styles/page14-launchers.css';
+import '../styles/page14-launchers.css';
 
 function SquirrelBadgeIcon({ size = 26 }) {
   return (
