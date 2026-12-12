@@ -405,23 +405,15 @@ export default function HomePage({
             <div
               className="site-scroll-list"
               role="tabpanel"
-              aria-label={de ? 'Geplante Aktivitäten' : 'Planlanan etkinlikler'}
+              aria-label={de ? 'Aktivitäten und Spiele' : 'Etkinlikler ve oyunlar'}
             >
-              <div className="site-activities-notice" role="status">
-                <Clock size={16} aria-hidden="true" />
-                <span>
-                  {de
-                    ? 'Aktivitäten und Spiele werden nach Abschluss der Lerninhalte freigeschaltet.'
-                    : 'Etkinlikler ve oyunlar, ders içerikleri tamamlandıktan sonra adım adım aktif edilecektir.'}
-                </span>
-              </div>
-
               {SITE_ACTIVITIES.map((item) => (
                 <button
                   key={item.key}
                   type="button"
-                  disabled
-                  className="site-activity-tile"
+                  disabled={!item.active}
+                  className={`site-activity-tile ${item.active ? 'is-ready' : ''}`}
+                  onClick={() => handleOpenTopic(item)}
                 >
                   <span className="site-activity-icon">
                     <ActivityIcon id={item.id} />
@@ -430,9 +422,8 @@ export default function HomePage({
                     <strong>{de ? item.de : item.tr}</strong>
                     <small>{item.hint[lang]}</small>
                   </span>
-                  <span className="site-badge-soon">
-                    <Clock size={11} aria-hidden="true" />
-                    <span>{de ? 'Bald' : 'Yakında'}</span>
+                  <span className="site-topic-meta">
+                    <ArrowRight size={15} aria-hidden="true" />
                   </span>
                 </button>
               ))}

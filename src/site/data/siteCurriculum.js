@@ -378,7 +378,8 @@ function buildPlannedActivities() {
           de: 'Buntes Buchstaben-Quiz mit 10 Fragen!',
         },
         accent: ACTIVITY_ACCENTS.quiz,
-        active: false,
+        route: '/etkinlik/harf-testi',
+        active: true,
       });
     }
     for (const act of PAGE_ACTIVITIES[page]) {
@@ -389,7 +390,8 @@ function buildPlannedActivities() {
         de: act.de,
         hint: act.hint,
         accent: ACTIVITY_ACCENTS[act.id] || 'emerald',
-        active: false,
+        route: `/etkinlik/${page}/${act.id}`,
+        active: true,
       });
     }
   }
@@ -404,7 +406,8 @@ function buildPlannedActivities() {
         de: 'Schritt für Schritt hören und nachsprechen!',
       },
       accent: 'emerald',
-      active: false,
+      route: '/etkinlik/kunut/ladder',
+      active: true,
     },
     {
       key: 'kunut-train',
@@ -416,7 +419,8 @@ function buildPlannedActivities() {
         de: 'Ordne die Wörter in der richtigen Reihenfolge!',
       },
       accent: 'sky',
-      active: false,
+      route: '/etkinlik/kunut/train',
+      active: true,
     },
     {
       key: 'kunut-eraser',
@@ -428,7 +432,8 @@ function buildPlannedActivities() {
         de: 'Wörter schrittweise verdecken und auswendig üben!',
       },
       accent: 'plum',
-      active: false,
+      route: '/etkinlik/kunut/eraser',
+      active: true,
     }
   );
   return items;

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { isDarkTheme, normalizeTheme } from '../utils/themes.js';
 import { navigate } from '../utils/navigation.js';
 import { routeUrl } from '../utils/urls.js';
@@ -23,6 +23,8 @@ import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
 import SiteDynamicIsland from './components/SiteDynamicIsland.jsx';
 import './styles/site-base.css';
 import './styles/site-minimal-scroll.css';
+
+const SiteActivityPage = lazy(() => import('./pages/SiteActivityPage.jsx'));
 
 const EXTRA_TOPIC_ROUTE_MAP = {
   '/ders/yuvarlak-te': 'yuvarlak-te',
@@ -433,6 +435,22 @@ export default function SiteApp({
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
       />
+    );
+  } else if (path.startsWith('/etkinlik/')) {
+    const activityRoute = path.slice('/etkinlik/'.length);
+    content = (
+      <Suspense fallback={<div className="site-not-found"><p>{de ? 'Laden...' : 'Yükleniyor...'}</p></div>}>
+        <SiteActivityPage
+          key={`act-${activityRoute}`}
+          activityRoute={activityRoute}
+          lang={lang}
+          speed={speed}
+          effects={store.effects}
+          progress={store.bookActivities || {}}
+          onEffectsChange={handleEffectsChange}
+          onGoHome={() => navigate('/')}
+        />
+      </Suspense>
     );
   } else {
     content = (
