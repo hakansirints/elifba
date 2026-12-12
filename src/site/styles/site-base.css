@@ -319,3 +319,10 @@
     padding: 6px 10px;
   }
 }
+
+/* Authentic normal weight for all Quranic Arabic text (prevent faux-bold) */
+.site-app .font-quran,
+.site-app [lang="ar"] {
+  font-weight: 400 !important;
+  font-synthesis-weight: none;
+}
