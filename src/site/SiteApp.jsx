@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { normalizeTheme } from '../utils/themes.js';
+import React, { useEffect, useRef, useState } from 'react';
+import { isDarkTheme, normalizeTheme } from '../utils/themes.js';
 import { navigate } from '../utils/navigation.js';
 import { routeUrl } from '../utils/urls.js';
 import { stopCurrentAudio } from '../utils/audioPlayer.js';
@@ -19,6 +19,7 @@ import LessonSeddePage from './pages/LessonSeddePage.jsx';
 import LessonSeddeWordsPage from './pages/LessonSeddeWordsPage.jsx';
 import LessonTenvinPage from './pages/LessonTenvinPage.jsx';
 import LessonRuleTopicPage from './pages/LessonRuleTopicPage.jsx';
+import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
 import './styles/site-base.css';
 import './styles/site-minimal-scroll.css';
 
@@ -43,6 +44,7 @@ export default function SiteApp({
   storageError,
 }) {
   const contentRef = useRef(null);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const lang = store.lang;
   const de = lang === 'de';
   const theme = normalizeTheme(store.theme);
@@ -53,6 +55,122 @@ export default function SiteApp({
     window.speechSynthesis?.cancel();
     contentRef.current?.focus({ preventScroll: true });
   }, [path]);
+
+  // Global keyboard shortcuts (active outside text inputs)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.ctrlKey || e.metaKey) return;
+      const tag = e.target?.tagName?.toLowerCase();
+      const inInput = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
+
+      if (e.key === 'Escape') {
+        if (shortcutsOpen) {
+          setShortcutsOpen(false);
+          return;
+        }
+        if (inInput) {
+          e.target.blur();
+          return;
+        }
+        stopCurrentAudio();
+        window.speechSynthesis?.cancel();
+        return;
+      }
+
+      if (inInput) return;
+
+      if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+        e.preventDefault();
+        setShortcutsOpen((v) => !v);
+        return;
+      }
+
+      if (shortcutsOpen) return;
+
+      if (e.key === '/') {
+        const searchEl = document.querySelector('[data-site-search="true"]');
+        if (searchEl) {
+          e.preventDefault();
+          searchEl.focus();
+        }
+        return;
+      }
+
+      if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        const sel = e.key === 'ArrowLeft' ? '.sr-nav-prev:not(:disabled)' : '.sr-nav-next:not(:disabled)';
+        const btn = document.querySelector(sel);
+        if (btn) {
+          e.preventDefault();
+          btn.click();
+        }
+        return;
+      }
+
+      if (e.altKey) return;
+
+      const lower = e.key.toLowerCase();
+      if (lower === 'h' && path !== '/') {
+        e.preventDefault();
+        navigate('/');
+        return;
+      }
+      if (lower === 't') {
+        e.preventDefault();
+        const nextTheme = isDarkTheme(theme) ? 'aqua' : 'dark';
+        setStore((s) => ({
+          ...s,
+          theme: nextTheme,
+          reader: { ...s.reader, preferences: { ...s.reader.preferences, theme: nextTheme } },
+        }));
+        return;
+      }
+      if (lower === 'k') {
+        const btn = document.querySelector('.sr-narrate-btn');
+        if (btn) {
+          e.preventDefault();
+          btn.click();
+        }
+        return;
+      }
+      if (lower === 'v') {
+        const btn = document.querySelector('.sm-mode-btn:not(.is-active)');
+        if (btn) {
+          e.preventDefault();
+          btn.click();
+        }
+        return;
+      }
+      if (lower === 's') {
+        const btn = Array.from(document.querySelectorAll('.sm-tool-actions .sm-tool-btn')).find((b) =>
+          /karıştır|mischen/i.test(b.textContent || '')
+        );
+        if (btn) {
+          e.preventDefault();
+          btn.click();
+        }
+        return;
+      }
+      if (e.key === ' ' && tag !== 'button' && tag !== 'a') {
+        const btn = document.querySelector('.sm-play-row-btn');
+        if (btn) {
+          e.preventDefault();
+          btn.click();
+        }
+        return;
+      }
+      if (/^[1-9]$/.test(e.key)) {
+        const jumps = document.querySelectorAll('.sm-jump-btn');
+        const idx = Number(e.key) - 1;
+        if (jumps[idx]) {
+          e.preventDefault();
+          jumps[idx].click();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [path, shortcutsOpen, theme, setStore]);
 
   const handleLangChange = (nextLang) =>
     setStore((s) => ({ ...s, lang: nextLang }));
@@ -89,6 +207,7 @@ export default function SiteApp({
         speed={speed}
         onNavigate={(to) => navigate(to)}
         ebookHref={routeUrl('/ekitap')}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -347,6 +466,12 @@ export default function SiteApp({
         lang={lang}
         theme={theme}
         onSpeedChange={handleSpeedChange}
+      />
+
+      <SiteShortcutsHelp
+        open={shortcutsOpen}
+        lang={lang}
+        onClose={() => setShortcutsOpen(false)}
       />
     </div>
   );

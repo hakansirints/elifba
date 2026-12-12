@@ -285,6 +285,7 @@ export const SITE_SECTIONS = SECTIONS_DATA.map((sec) => {
       const override = PARENT_TOPIC_OVERRIDES[topic.page];
       return {
         id: `sec-${sec.id}-topic-${index + 1}`,
+        page: topic.page,
         lessonNumber: index + 1,
         nameTr: override?.nameTr || topic.nameTr,
         nameDe: override?.nameDe || topic.nameDe,

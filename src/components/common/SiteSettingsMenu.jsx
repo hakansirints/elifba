@@ -4,6 +4,7 @@ import {
   BookOpen,
   CircleHelp,
   Focus,
+  Keyboard,
   Maximize2,
   Minimize2,
   Moon,
@@ -31,6 +32,7 @@ export default function SiteSettingsMenu({
   onToggleFullscreen,
   onToggleFocus,
   onOpenGuide,
+  onOpenShortcuts,
   ebookHref,
 }) {
   const de = lang === 'de';
@@ -294,6 +296,23 @@ export default function SiteSettingsMenu({
             <span className="ssm-item-left">
               <CircleHelp size={16} aria-hidden="true" />
               <span>{de ? 'Hilfe & Anleitung' : 'Yardım & Kılavuz'}</span>
+            </span>
+          </button>
+        )}
+
+        {onOpenShortcuts && (
+          <button
+            type="button"
+            role="menuitem"
+            className="ssm-item"
+            onClick={() => {
+              setOpen(false);
+              onOpenShortcuts();
+            }}
+          >
+            <span className="ssm-item-left">
+              <Keyboard size={16} aria-hidden="true" />
+              <span>{de ? 'Tastenkürzel (?)' : 'Klavye Kısayolları (?)'}</span>
             </span>
           </button>
         )}

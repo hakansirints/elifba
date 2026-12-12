@@ -326,3 +326,121 @@
   font-weight: 400 !important;
   font-synthesis-weight: none;
 }
+
+/* Global Keyboard Shortcuts Modal (?) */
+.site-shortcuts-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(8, 16, 14, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.site-shortcuts-modal {
+  width: min(620px, 100%);
+  max-height: 86dvh;
+  overflow-y: auto;
+  padding: 18px 20px;
+  border-radius: 22px;
+  background: var(--site-surface);
+  border: 1.5px solid rgba(var(--site-accent-rgb), 0.3);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.32);
+  color: var(--site-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.site-shortcuts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--site-line);
+}
+
+.site-shortcuts-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--site-accent);
+}
+
+.site-shortcuts-title h2 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--site-ink);
+}
+
+.site-shortcuts-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--site-line);
+  background: transparent;
+  color: var(--site-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.site-shortcuts-close:hover {
+  border-color: var(--site-accent);
+  color: var(--site-accent);
+}
+
+.site-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.site-shortcuts-group h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--site-accent);
+}
+
+.site-shortcuts-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.site-shortcuts-group li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--site-muted);
+}
+
+.site-shortcuts-group kbd {
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(var(--site-accent-rgb), 0.12);
+  border: 1px solid rgba(var(--site-accent-rgb), 0.28);
+  color: var(--site-ink);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .site-shortcuts-grid {
+    grid-template-columns: 1fr;
+  }
+}
