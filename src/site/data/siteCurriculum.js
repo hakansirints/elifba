@@ -60,8 +60,6 @@ export const TOPIC_SUBTOPICS = {
       route: '/ders/ustun/ornekler',
       active: true,
     },
-  ],
-  20: [
     {
       id: 'esre-harfler',
       nameTr: 'Esre (Kesra) ve Harfler',
@@ -76,8 +74,6 @@ export const TOPIC_SUBTOPICS = {
       route: '/ders/esre/ornekler',
       active: true,
     },
-  ],
-  22: [
     {
       id: 'otre-harfler',
       nameTr: 'Ötre (Damme) ve Harfler',
@@ -139,7 +135,14 @@ export const SITE_MAIN_SECTIONS = [
 ];
 
 // Alt konu olarak ust basliga tasinan sayfalar ana listede tekrarlanmaz.
-const MERGED_SUBTOPIC_PAGES = new Set([17]);
+const MERGED_SUBTOPIC_PAGES = new Set([17, 20, 22]);
+
+const PARENT_TOPIC_OVERRIDES = {
+  18: {
+    nameTr: 'Harekeler (Üstün, Esre, Ötre)',
+    nameDe: 'Vokalzeichen (Fetha, Kesra, Damme)',
+  },
+};
 
 export const SITE_SECTIONS = SECTIONS_DATA.map((sec) => {
   const meta = SITE_MAIN_SECTIONS.find((m) => m.id === sec.id);
@@ -149,11 +152,12 @@ export const SITE_SECTIONS = SECTIONS_DATA.map((sec) => {
     .map((topic, index) => {
       const route = ACTIVE_TOPIC_ROUTES[topic.page] || null;
       const subtopics = TOPIC_SUBTOPICS[topic.page] || null;
+      const override = PARENT_TOPIC_OVERRIDES[topic.page];
       return {
         id: `sec-${sec.id}-topic-${index + 1}`,
         lessonNumber: index + 1,
-        nameTr: topic.nameTr,
-        nameDe: topic.nameDe,
+        nameTr: override?.nameTr || topic.nameTr,
+        nameDe: override?.nameDe || topic.nameDe,
         route,
         subtopics,
         active: Boolean(route || subtopics?.some((st) => st.active)),
