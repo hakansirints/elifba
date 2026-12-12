@@ -161,25 +161,6 @@
   color: var(--site-accent);
 }
 
-/* Med syllable highlight inside words */
-.smed-hl-thin {
-  color: var(--site-accent, #16805c);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
-
-.smed-hl-thick {
-  color: #dc2626;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
-
-:root[data-scheme="dark"] .smed-hl-thick {
-  color: #f87171;
-}
-
 /* Step 3 Toolbar inside Stage */
 .smed-practice-bar {
   display: flex;

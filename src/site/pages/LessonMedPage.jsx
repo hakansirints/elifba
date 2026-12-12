@@ -5,7 +5,6 @@ import {
   Check,
   Grid2x2,
   Home,
-  Palette,
   RotateCcw,
   Rows3,
   Shuffle,
@@ -28,7 +27,6 @@ const SIZE_STEP = 4;
 const SIZE_DEFAULT = 40;
 const SIZE_KEY = 'elifba_site_letters_size_v1';
 const COLS = ['A', 'B', 'C', 'D', 'E', 'F'];
-const THICK_BASE = new Set(['خ', 'ص', 'ض', 'ط', 'ظ', 'غ', 'ق', 'ر']);
 
 function loadTileSize() {
   try {
@@ -38,55 +36,6 @@ function loadTileSize() {
     // Ignore storage errors
   }
   return SIZE_DEFAULT;
-}
-
-function renderMedWord(item, highlight) {
-  if (!highlight) return item.word;
-  const hasSpaces = item.word.includes(' ');
-  // For multi-word phrases (like مَا قَامَ) or single words, render each syllable cleanly
-  if (hasSpaces) {
-    // Keep original spaces by splitting syllables that start a new word
-    const words = item.word.split(' ');
-    let sylCursor = 0;
-    return words.map((w, wIdx) => {
-      let acc = '';
-      const spans = [];
-      while (sylCursor < item.syl.length && acc.length < w.length) {
-        const s = item.syl[sylCursor];
-        const isMed = item.medIdx.includes(sylCursor);
-        const firstChar = Array.from(s)[0];
-        const isThick = THICK_BASE.has(firstChar);
-        spans.push(
-          isMed ? (
-            <span key={sylCursor} className={isThick ? 'smed-hl-thick' : 'smed-hl-thin'}>
-              {s}
-            </span>
-          ) : (
-            <React.Fragment key={sylCursor}>{s}</React.Fragment>
-          )
-        );
-        acc += s;
-        sylCursor += 1;
-      }
-      return (
-        <React.Fragment key={wIdx}>
-          {wIdx > 0 ? ' ' : ''}
-          {spans}
-        </React.Fragment>
-      );
-    });
-  }
-
-  return item.syl.map((s, idx) => {
-    if (!item.medIdx.includes(idx)) return <React.Fragment key={idx}>{s}</React.Fragment>;
-    const firstChar = Array.from(s)[0];
-    const isThick = THICK_BASE.has(firstChar);
-    return (
-      <span key={idx} className={isThick ? 'smed-hl-thick' : 'smed-hl-thin'}>
-        {s}
-      </span>
-    );
-  });
 }
 
 export default function LessonMedPage({
@@ -118,7 +67,6 @@ export default function LessonMedPage({
   const [rows, setRows] = useState(() => lesson.rows.map((r) => [...r]));
   const [viewMode, setViewMode] = useState('row'); // 'row' | 'all'
   const [activeRow, setActiveRow] = useState(0);
-  const [medHighlight, setMedHighlight] = useState(true);
   const [readKeys, setReadKeys] = useState(() => new Set());
   const [activeWord, setActiveWord] = useState(() => lesson.rows[0][0]);
   const [speakingKey, setSpeakingKey] = useState(null);
@@ -489,7 +437,7 @@ export default function LessonMedPage({
                         lang="ar"
                         onClick={() => playSample(it)}
                       >
-                        {renderMedWord(it, true)}
+                        {it.word}
                       </button>
                     ))}
                   </div>
@@ -508,7 +456,7 @@ export default function LessonMedPage({
                         lang="ar"
                         onClick={() => playSample(it)}
                       >
-                        {renderMedWord(it, true)}
+                        {it.word}
                       </button>
                     ))}
                   </div>
@@ -554,24 +502,6 @@ export default function LessonMedPage({
                 </div>
 
                 <div className="sm-tool-actions">
-                  <button
-                    type="button"
-                    className={`sm-tool-btn ${medHighlight ? 'is-on' : ''}`}
-                    aria-pressed={medHighlight}
-                    onClick={() => setMedHighlight((v) => !v)}
-                  >
-                    <Palette size={14} aria-hidden="true" />
-                    <span>
-                      {medHighlight
-                        ? de
-                          ? 'Medd-Hilfe: An'
-                          : 'Med Vurgusu: Açık'
-                        : de
-                          ? 'Medd-Hilfe: Aus'
-                          : 'Med Vurgusu: Kapalı'}
-                    </span>
-                  </button>
-
                   <button type="button" className="sm-tool-btn" onClick={handleShuffle}>
                     <Shuffle size={14} aria-hidden="true" />
                     <span>{de ? 'Mischen' : 'Karıştır'}</span>
@@ -673,7 +603,7 @@ export default function LessonMedPage({
                             </span>
                           )}
                           <span className="sfw-word-ar font-quran" lang="ar">
-                            {renderMedWord(item, medHighlight)}
+                            {item.word}
                           </span>
                         </button>
                       );
@@ -732,7 +662,7 @@ export default function LessonMedPage({
                             aria-label={item.word}
                             onClick={() => playCell(r, c, item)}
                           >
-                            <span lang="ar">{renderMedWord(item, medHighlight)}</span>
+                            <span lang="ar">{item.word}</span>
                           </button>
                         );
                       })}

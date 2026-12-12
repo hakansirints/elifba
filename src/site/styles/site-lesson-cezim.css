@@ -1,0 +1,218 @@
+/* ==========================================================================
+   ELIF-BA WEB SITESI — CEZIM (TUTAR) · SAYFA 28 & 29
+   E-kitaptan tamamen bagimsiz, Gunesli Bahce + Liquid Glass tasarim dili.
+   ========================================================================== */
+
+.scez-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 18px 16px;
+  border-radius: 22px;
+  background: var(--site-lg-card);
+  border: 1.5px solid var(--site-lg-rim-soft);
+  flex-wrap: wrap;
+}
+
+.scez-sign-card {
+  width: 112px;
+  padding: 12px 10px;
+  border-radius: 18px;
+  background: var(--site-tint);
+  border: 1.5px solid rgba(22, 128, 92, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.scez-sign-glyph {
+  font-size: calc(var(--sf-ar-size, 40px) * 1.35);
+  line-height: 1.3;
+  color: var(--site-accent);
+  font-weight: 700;
+}
+
+.scez-sign-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--site-accent);
+}
+
+.scez-trio-demo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.scez-trio-btn {
+  padding: 14px 10px;
+  border-radius: 18px;
+  border: 1.5px solid var(--site-lg-rim-soft);
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.scez-trio-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--site-accent);
+}
+
+.scez-trio-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--site-accent);
+  background: var(--site-tint);
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.scez-trio-ar {
+  font-size: calc(var(--sf-ar-size, 40px) * 1.05);
+  line-height: 1.5;
+  font-weight: 700;
+}
+
+.scez-compare-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scez-compare-btn {
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--site-lg-rim-soft);
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  font-size: calc(var(--sf-ar-size, 40px) * 0.85);
+  line-height: 1.5;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.scez-compare-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--site-accent);
+}
+
+.smed-group-box.is-thick .scez-compare-btn:hover {
+  border-color: #dc2626;
+}
+
+/* Page 28: 4-card row grid for trios */
+.scez-trio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.scez-trio-card {
+  position: relative;
+  min-height: 92px;
+  padding: 16px 14px;
+  border-radius: 20px;
+  border: 1.5px solid var(--site-lg-rim-soft);
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.scez-trio-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--site-accent);
+}
+
+.scez-trio-card.is-done {
+  background: rgba(22, 128, 92, 0.08);
+  border-color: rgba(22, 128, 92, 0.36);
+}
+
+.scez-trio-card.is-speaking {
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 3px var(--site-tint);
+}
+
+.scez-trio-card.is-placeholder {
+  background: rgba(15, 44, 35, 0.04);
+  border-style: dashed;
+  color: var(--site-muted);
+  cursor: default;
+}
+
+:root[data-scheme="dark"] .scez-trio-card.is-placeholder {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.scez-trio-card.is-placeholder:hover {
+  transform: none;
+  border-color: var(--site-lg-rim-soft);
+}
+
+.scez-trio-text {
+  font-size: calc(var(--sf-ar-size, 40px) * 0.85);
+  line-height: 1.5;
+  font-weight: 700;
+  word-spacing: 0.32em;
+}
+
+.scez-table-trio {
+  font-size: calc(var(--sf-ar-size, 40px) * 0.62) !important;
+  word-spacing: 0.22em;
+}
+
+.scez-table-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1.5px dashed var(--site-lg-rim-soft);
+  background: rgba(15, 44, 35, 0.04);
+  color: var(--site-muted);
+  font-size: 13px;
+  font-weight: 800;
+  min-height: 46px;
+}
+
+:root[data-scheme="dark"] .scez-table-placeholder {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.scez-bd-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--site-muted);
+}
+
+.scez-level-pill {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--site-tint);
+  color: var(--site-accent);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+@media (max-width: 720px) {
+  .scez-trio-demo,
+  .scez-trio-grid {
+    grid-template-columns: 1fr;
+  }
+}

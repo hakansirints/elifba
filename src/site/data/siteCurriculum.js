@@ -13,6 +13,7 @@ export const ACTIVE_TOPIC_ROUTES = {
   20: '/ders/esre',
   22: '/ders/otre',
   24: '/ders/med/elif',
+  28: '/ders/cezim',
 };
 
 export const TOPIC_SUBTOPICS = {
@@ -117,6 +118,22 @@ export const TOPIC_SUBTOPICS = {
       nameTr: 'Med ile Okuma Örnekleri',
       nameDe: 'Übungen mit Medd',
       route: '/ders/med/ornekler',
+      active: true,
+    },
+  ],
+  28: [
+    {
+      id: 'cezim-tutar',
+      nameTr: 'Cezim (Tutar)',
+      nameDe: 'Das Dschezm-Zeichen',
+      route: '/ders/cezim',
+      active: true,
+    },
+    {
+      id: 'cezim-ornekler',
+      nameTr: 'Cezim ile Okuma Örnekleri',
+      nameDe: 'Übungen mit Dschezm',
+      route: '/ders/cezim/ornekler',
       active: true,
     },
   ],
