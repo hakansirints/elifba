@@ -103,32 +103,6 @@ export default function SiteSettingsMenu({
         role="menu"
         aria-label={de ? 'Einstellungen' : 'Ayarlar menüsü'}
       >
-        {onLangChange && (
-          <div className="ssm-section">
-            <span className="ssm-label">{de ? 'Sprache' : 'Dil'}</span>
-            <div className="ssm-row">
-              <button
-                type="button"
-                className={`ssm-chip ${lang === 'tr' ? 'is-active' : ''}`}
-                aria-pressed={lang === 'tr'}
-                onClick={() => onLangChange('tr')}
-              >
-                <FlagTR circle size={16} />
-                <span>Türkçe</span>
-              </button>
-              <button
-                type="button"
-                className={`ssm-chip ${lang === 'de' ? 'is-active' : ''}`}
-                aria-pressed={lang === 'de'}
-                onClick={() => onLangChange('de')}
-              >
-                <FlagDE circle size={16} />
-                <span>Deutsch</span>
-              </button>
-            </div>
-          </div>
-        )}
-
         {onThemeChange && (
           <>
             <div className="ssm-section">
@@ -342,6 +316,31 @@ export default function SiteSettingsMenu({
 
   return (
     <div className="site-settings-wrap">
+      {onLangChange && (
+        <div className="ssm-lang-bar" role="group" aria-label={de ? 'Sprache' : 'Dil seçimi'}>
+          <button
+            type="button"
+            className={`ssm-lang-btn ${lang === 'tr' ? 'is-active' : ''}`}
+            aria-pressed={lang === 'tr'}
+            onClick={() => onLangChange('tr')}
+            title="Türkçe"
+          >
+            <FlagTR circle size={15} />
+            <span>TR</span>
+          </button>
+          <button
+            type="button"
+            className={`ssm-lang-btn ${lang === 'de' ? 'is-active' : ''}`}
+            aria-pressed={lang === 'de'}
+            onClick={() => onLangChange('de')}
+            title="Deutsch"
+          >
+            <FlagDE circle size={15} />
+            <span>DE</span>
+          </button>
+        </div>
+      )}
+
       <button
         ref={btnRef}
         type="button"
