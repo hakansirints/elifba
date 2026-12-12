@@ -17,6 +17,7 @@ import LessonCezimPage from './pages/LessonCezimPage.jsx';
 import LessonCezimWordsPage from './pages/LessonCezimWordsPage.jsx';
 import LessonSeddePage from './pages/LessonSeddePage.jsx';
 import LessonSeddeWordsPage from './pages/LessonSeddeWordsPage.jsx';
+import LessonTenvinPage from './pages/LessonTenvinPage.jsx';
 import './styles/site-base.css';
 
 export default function SiteApp({
@@ -242,6 +243,27 @@ export default function SiteApp({
         theme={theme}
         effects={store.effects}
         onGoHome={() => navigate('/')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (
+    path === '/ders/tenvin/ustun' ||
+    path === '/ders/tenvin/esre' ||
+    path === '/ders/tenvin/otre'
+  ) {
+    const tenvinKey = path.slice('/ders/tenvin/'.length);
+    content = (
+      <LessonTenvinPage
+        key={`tenvin-${tenvinKey}`}
+        tenvinKey={tenvinKey}
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onNavigate={(to) => navigate(to)}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}

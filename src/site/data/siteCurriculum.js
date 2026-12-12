@@ -15,6 +15,7 @@ export const ACTIVE_TOPIC_ROUTES = {
   24: '/ders/med/elif',
   28: '/ders/cezim',
   30: '/ders/sedde',
+  32: '/ders/tenvin/ustun',
 };
 
 export const TOPIC_SUBTOPICS = {
@@ -151,6 +152,29 @@ export const TOPIC_SUBTOPICS = {
       nameTr: 'Şedde ile Okuma Örnekleri',
       nameDe: 'Übungen mit Schedde',
       route: '/ders/sedde/ornekler',
+      active: true,
+    },
+  ],
+  32: [
+    {
+      id: 'tenvin-ustun',
+      nameTr: '1. İki Üstün ( ً )',
+      nameDe: '1. Doppel-Fetha ( ً )',
+      route: '/ders/tenvin/ustun',
+      active: true,
+    },
+    {
+      id: 'tenvin-esre',
+      nameTr: '2. İki Esre ( ٍ )',
+      nameDe: '2. Doppel-Kesra ( ٍ )',
+      route: '/ders/tenvin/esre',
+      active: true,
+    },
+    {
+      id: 'tenvin-otre',
+      nameTr: '3. İki Ötre ( ٌ )',
+      nameDe: '3. Doppel-Damme ( ٌ )',
+      route: '/ders/tenvin/otre',
       active: true,
     },
   ],
