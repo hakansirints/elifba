@@ -1,11 +1,11 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { normalizeTheme, isDarkTheme } from './utils/themes.js';
-import { useRoute } from './utils/navigation.js';
+import { navigate, useRoute } from './utils/navigation.js';
 import { emptyStore, readStore, STORE_KEY } from './utils/learningStore.js';
 import { sfx } from './utils/audioPlayer.js';
 import SiteApp from './site/SiteApp.jsx';
 
-// E-kitap tamamen izole ve lazy-loaded olarak tutulur.
+// E-kitap tamamen izole ve lazy-loaded olarak tutulur (/ekitap).
 // Site tamamlandiginda src/ebook klasoru ve asagidaki isEbookRoute dali kaldirilabilir.
 const EbookApp = lazy(() => import('./ebook/EbookApp.jsx'));
 
@@ -25,6 +25,14 @@ export default function App() {
   const lang = store.lang;
   const de = lang === 'de';
   const theme = normalizeTheme(store.theme);
+
+  // Eski tarayici / mobil yer imlerinden gelen /e-kitap* adreslerini yeni anasayfaya yonlendir.
+  const isLegacyEbookUrl = /^\/e-kitap(\/|$)/.test(path);
+  useEffect(() => {
+    if (isLegacyEbookUrl) {
+      navigate('/', { replace: true });
+    }
+  }, [isLegacyEbookUrl]);
 
   useEffect(() => {
     try {
@@ -47,7 +55,7 @@ export default function App() {
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   }, [theme]);
 
-  const isEbookRoute = /^\/e-?kitap(\/|$)/.test(path);
+  const isEbookRoute = /^\/ekitap(\/|$)/.test(path);
 
   if (isEbookRoute) {
     return (
@@ -70,7 +78,7 @@ export default function App() {
 
   return (
     <SiteApp
-      path={path}
+      path={isLegacyEbookUrl ? '/' : path}
       store={store}
       setStore={setStore}
       storageError={storageError}

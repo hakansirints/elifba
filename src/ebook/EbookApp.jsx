@@ -35,14 +35,14 @@ export default function EbookApp({
     audioState.presentation !== 'activity' &&
     (audioState.presentation !== 'quiet' || audioState.status === 'error');
 
-  const match = path.match(/^\/e-?kitap\/sayfa\/(\d+)$/);
-  const entry = path === '/e-kitap' || path === '/ekitap';
+  const match = path.match(/^\/ekitap\/sayfa\/(\d+)$/);
+  const entry = path === '/ekitap';
   const currentPage = entry ? Math.max(6, store.reader.page) : match ? Number(match[1]) : 6;
   const known = entry || Boolean(match && currentPage >= 6 && currentPage <= 74);
 
   useEffect(() => {
     if (!entry) return;
-    navigate(`/e-kitap/sayfa/${currentPage}`, { replace: true });
+    navigate(`/ekitap/sayfa/${currentPage}`, { replace: true });
   }, [entry, currentPage]);
 
   useEffect(() => {
@@ -94,7 +94,7 @@ export default function EbookApp({
     content = (
       <div className="page-shell empty-panel">
         <h1>{de ? 'Seite nicht gefunden' : 'Sayfa bulunamadı'}</h1>
-        <Link to="/e-kitap" className="button button-primary">
+        <Link to="/ekitap" className="button button-primary">
           {de ? 'Zum Buch' : 'Kitaba dön'}
         </Link>
       </div>
@@ -124,7 +124,7 @@ export default function EbookApp({
       <BookReader
         pagesData={pages}
         currentPage={currentPage}
-        onPageChange={(n) => navigate(`/e-kitap/sayfa/${n}`)}
+        onPageChange={(n) => navigate(`/ekitap/sayfa/${n}`)}
         onOpenVideo={openVideo}
         lang={lang}
         reader={store.reader}
@@ -177,7 +177,7 @@ export default function EbookApp({
           onClose={() => setVideo(null)}
           onJumpToPage={(n) => {
             setVideo(null);
-            navigate(`/e-kitap/sayfa/${n}`);
+            navigate(`/ekitap/sayfa/${n}`);
           }}
         />
       )}

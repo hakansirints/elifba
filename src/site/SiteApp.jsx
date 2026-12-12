@@ -66,7 +66,7 @@ export default function SiteApp({
         effects={store.effects}
         speed={speed}
         onNavigate={(to) => navigate(to)}
-        ebookHref={routeUrl('/e-kitap')}
+        ebookHref={routeUrl('/ekitap')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
