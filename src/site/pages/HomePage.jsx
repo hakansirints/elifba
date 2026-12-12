@@ -320,9 +320,6 @@ export default function HomePage({
                               {de ? topic.nameDe : topic.nameTr}
                             </span>
                             <span className="site-topic-meta">
-                              <span className="site-badge-ready">
-                                {topic.subtopics.length} {de ? 'Seiten' : 'Alt Konu'}
-                              </span>
                               <ChevronDown
                                 size={16}
                                 className={`site-chevron ${isExpanded ? 'is-open' : ''}`}
@@ -354,12 +351,7 @@ export default function HomePage({
                                   </span>
                                   <span className="site-topic-meta">
                                     {sub.active ? (
-                                      <>
-                                        <span className="site-badge-ready">
-                                          {de ? 'Aktiv' : 'Açık'}
-                                        </span>
-                                        <ArrowRight size={14} aria-hidden="true" />
-                                      </>
+                                      <ArrowRight size={14} aria-hidden="true" />
                                     ) : (
                                       <span className="site-badge-soon">
                                         <Clock size={11} aria-hidden="true" />
@@ -393,12 +385,7 @@ export default function HomePage({
                         </span>
                         <span className="site-topic-meta">
                           {topic.active ? (
-                            <>
-                              <span className="site-badge-ready">
-                                {de ? 'Aktiv' : 'Açık'}
-                              </span>
-                              <ArrowRight size={15} aria-hidden="true" />
-                            </>
+                            <ArrowRight size={15} aria-hidden="true" />
                           ) : (
                             <span className="site-badge-soon">
                               <Clock size={11} aria-hidden="true" />

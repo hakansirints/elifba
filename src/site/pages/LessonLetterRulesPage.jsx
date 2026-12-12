@@ -100,7 +100,7 @@ export default function LessonLetterRulesPage({
     stopCurrentAudio();
     const audioPath = PAGE15_NARRATION[lang] || PAGE15_NARRATION.tr;
     const label = de
-      ? 'Kur’an-Buchstaben · Erklärung (Seite 15)'
+      ? 'Kur’an-Buchstaben · Erklärung'
       : 'Kur’an Harfleri · Konu Anlatımı';
     setLastPlayed(label);
     playAudioFile(audioPath, {
