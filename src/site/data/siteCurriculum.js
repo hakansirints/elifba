@@ -12,6 +12,7 @@ export const ACTIVE_TOPIC_ROUTES = {
   18: '/ders/ustun',
   20: '/ders/esre',
   22: '/ders/otre',
+  24: '/ders/med/elif',
 };
 
 export const TOPIC_SUBTOPICS = {
@@ -86,6 +87,36 @@ export const TOPIC_SUBTOPICS = {
       nameTr: 'Ötre ile Okuma Örnekleri',
       nameDe: 'Übungen mit Damme',
       route: '/ders/otre/ornekler',
+      active: true,
+    },
+  ],
+  24: [
+    {
+      id: 'med-elif',
+      nameTr: '1. Harekesiz ا',
+      nameDe: '1. Dehnungs-ا',
+      route: '/ders/med/elif',
+      active: true,
+    },
+    {
+      id: 'med-ye',
+      nameTr: '2. Harekesiz ى',
+      nameDe: '2. Dehnungs-ى',
+      route: '/ders/med/ye',
+      active: true,
+    },
+    {
+      id: 'med-vav',
+      nameTr: '3. Harekesiz و',
+      nameDe: '3. Dehnungs-و',
+      route: '/ders/med/vav',
+      active: true,
+    },
+    {
+      id: 'med-ornekler',
+      nameTr: 'Med ile Okuma Örnekleri',
+      nameDe: 'Übungen mit Medd',
+      route: '/ders/med/ornekler',
       active: true,
     },
   ],

@@ -12,6 +12,7 @@ import LessonMixedReadingPage from './pages/LessonMixedReadingPage.jsx';
 import LessonPositionsPage from './pages/LessonPositionsPage.jsx';
 import LessonFethaPage from './pages/LessonFethaPage.jsx';
 import LessonFethaWordsPage from './pages/LessonFethaWordsPage.jsx';
+import LessonMedPage from './pages/LessonMedPage.jsx';
 import './styles/site-base.css';
 
 export default function SiteApp({
@@ -157,6 +158,27 @@ export default function SiteApp({
       <LessonFethaWordsPage
         key={`vowel-words-${vowelKey}`}
         vowelKey={vowelKey}
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (
+    path === '/ders/med/elif' ||
+    path === '/ders/med/ye' ||
+    path === '/ders/med/vav' ||
+    path === '/ders/med/ornekler'
+  ) {
+    const medKey = path.slice('/ders/med/'.length);
+    content = (
+      <LessonMedPage
+        key={`med-${medKey}`}
+        medKey={medKey}
         lang={lang}
         speed={speed}
         theme={theme}
