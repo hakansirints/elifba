@@ -317,28 +317,15 @@ export default function SiteSettingsMenu({
   return (
     <div className="site-settings-wrap">
       {onLangChange && (
-        <div className="ssm-lang-bar" role="group" aria-label={de ? 'Sprache' : 'Dil seçimi'}>
-          <button
-            type="button"
-            className={`ssm-lang-btn ${lang === 'tr' ? 'is-active' : ''}`}
-            aria-pressed={lang === 'tr'}
-            onClick={() => onLangChange('tr')}
-            title="Türkçe"
-          >
-            <FlagTR circle size={15} />
-            <span>TR</span>
-          </button>
-          <button
-            type="button"
-            className={`ssm-lang-btn ${lang === 'de' ? 'is-active' : ''}`}
-            aria-pressed={lang === 'de'}
-            onClick={() => onLangChange('de')}
-            title="Deutsch"
-          >
-            <FlagDE circle size={15} />
-            <span>DE</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          className="ssm-lang-toggle"
+          onClick={() => onLangChange(de ? 'tr' : 'de')}
+          aria-label={de ? 'Auf Türkisch wechseln' : 'Almanca diline geç'}
+          title={de ? 'Türkçe’ye geç' : 'Auf Deutsch wechseln'}
+        >
+          {de ? <FlagDE circle size={20} /> : <FlagTR circle size={20} />}
+        </button>
       )}
 
       <button
