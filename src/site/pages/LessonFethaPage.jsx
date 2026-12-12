@@ -45,6 +45,7 @@ export default function LessonFethaPage({
   theme = 'aqua',
   effects = true,
   onGoHome,
+  onOpenExamples,
   onLangChange,
   onThemeChange,
   onEffectsChange,
@@ -480,11 +481,20 @@ export default function LessonFethaPage({
               className="sr-nav-btn sr-nav-next"
               onClick={() => {
                 sfx.playStar();
-                onGoHome?.();
+                if (onOpenExamples) onOpenExamples();
+                else onGoHome?.();
               }}
             >
-              <Check size={15} aria-hidden="true" />
-              <span>{de ? 'Fertig' : 'Dersi Bitir'}</span>
+              <span>
+                {onOpenExamples
+                  ? de
+                    ? 'Übungen mit Fetha'
+                    : 'Okuma Örneklerine Geç'
+                  : de
+                    ? 'Fertig'
+                    : 'Dersi Bitir'}
+              </span>
+              <ArrowRight size={15} aria-hidden="true" />
             </button>
           )}
         </div>

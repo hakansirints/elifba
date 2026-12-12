@@ -11,6 +11,7 @@ import LessonLetterRulesPage from './pages/LessonLetterRulesPage.jsx';
 import LessonMixedReadingPage from './pages/LessonMixedReadingPage.jsx';
 import LessonPositionsPage from './pages/LessonPositionsPage.jsx';
 import LessonFethaPage from './pages/LessonFethaPage.jsx';
+import LessonFethaWordsPage from './pages/LessonFethaWordsPage.jsx';
 import './styles/site-base.css';
 
 export default function SiteApp({
@@ -132,6 +133,20 @@ export default function SiteApp({
   } else if (path === '/ders/ustun') {
     content = (
       <LessonFethaPage
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onOpenExamples={() => navigate('/ders/ustun/ornekler')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (path === '/ders/ustun/ornekler') {
+    content = (
+      <LessonFethaWordsPage
         lang={lang}
         speed={speed}
         theme={theme}

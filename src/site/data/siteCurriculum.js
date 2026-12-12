@@ -55,8 +55,8 @@ export const TOPIC_SUBTOPICS = {
       id: 'ustun-ornekler',
       nameTr: 'Üstün ile Okuma Örnekleri',
       nameDe: 'Übungen mit Fetha',
-      route: null,
-      active: false,
+      route: '/ders/ustun/ornekler',
+      active: true,
     },
   ],
 };

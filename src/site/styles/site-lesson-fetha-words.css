@@ -1,0 +1,170 @@
+/* ==========================================================================
+   ELIF-BA WEB SITESI — USTUN ILE OKUMA ORNEKLERI · SAYFA 19 (42 KELIME)
+   E-kitaptan tamamen bagimsiz, Gunesli Bahce + Liquid Glass tasarim dili.
+   ========================================================================== */
+
+.sfw-breakdown-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: var(--site-lg-surface);
+  border: 1.5px solid var(--site-lg-rim);
+  flex-shrink: 0;
+}
+
+.sfw-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.sfw-breakdown-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 15px;
+  background: var(--site-lg-card);
+  border: 1px solid var(--site-lg-rim-soft);
+  flex-wrap: wrap;
+}
+
+.sfw-breakdown-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--site-muted);
+}
+
+.sfw-breakdown-parts {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sfw-part-chip {
+  padding: 2px 11px;
+  border-radius: 11px;
+  background: var(--site-lg-strong);
+  border: 1px solid var(--site-lg-rim-soft);
+  font-size: calc(var(--sm-ar-size, 40px) * 0.78);
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--site-ink);
+}
+
+.sfw-part-result {
+  padding: 2px 14px;
+  border-radius: 11px;
+  background: var(--site-tint);
+  border: 1.5px solid rgba(22, 128, 92, 0.34);
+  font-size: calc(var(--sm-ar-size, 40px) * 0.82);
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--site-ink);
+}
+
+.sfw-part-op {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--site-muted);
+}
+
+/* Row Mode: 3x2 Big Word Cards */
+.sfw-word-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sfw-word-card {
+  position: relative;
+  min-height: 116px;
+  padding: 18px 12px;
+  border-radius: 22px;
+  border: 2px solid var(--site-lg-rim-soft);
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(20, 83, 60, 0.08);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.sfw-word-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--site-accent);
+}
+
+.sfw-word-card.is-done {
+  border-color: rgba(22, 128, 92, 0.5);
+  background: var(--site-tint);
+}
+
+.sfw-word-card.is-speaking {
+  transform: scale(1.04);
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 3px rgba(22, 128, 92, 0.25);
+}
+
+.sfw-word-ar {
+  font-size: calc(var(--sm-ar-size, 40px) * 1.15);
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--site-ink);
+}
+
+.sfw-table-cell {
+  min-height: 58px;
+  padding: 4px 6px;
+  border-radius: 14px;
+  border: 1.5px solid var(--site-lg-rim-soft);
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  font-size: calc(var(--sm-ar-size, 40px) * 0.78);
+  line-height: 1.45;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.sfw-table-cell:hover {
+  transform: translateY(-1px);
+  border-color: var(--site-accent);
+}
+
+.sfw-table-cell.is-done {
+  border-color: rgba(22, 128, 92, 0.45);
+  background: var(--site-tint);
+}
+
+.sfw-table-cell.is-speaking {
+  transform: scale(1.05);
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 2px rgba(22, 128, 92, 0.25);
+}
+
+@media (max-width: 720px) {
+  .sfw-word-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .sfw-word-card {
+    min-height: 92px;
+  }
+
+  .sfw-table-cell {
+    min-height: 48px;
+    font-size: calc(var(--sm-ar-size, 40px) * 0.65);
+  }
+}
