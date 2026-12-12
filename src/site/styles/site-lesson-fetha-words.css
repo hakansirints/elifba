@@ -119,6 +119,9 @@
   line-height: 1.45;
   font-weight: 700;
   color: var(--site-ink);
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .sfw-table-cell {
@@ -133,6 +136,8 @@
   font-weight: 700;
   display: grid;
   place-items: center;
+  text-align: center;
+  overflow-wrap: anywhere;
   cursor: pointer;
   transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
 }

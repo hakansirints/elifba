@@ -276,3 +276,46 @@
   background: rgba(var(--site-accent-rgb), 0.2);
   color: var(--site-ink);
 }
+
+/* Global Overflow & Wrapping Guards (Desktop + Mobile Portrait/Landscape) */
+.site-app .sf-header,
+.site-app .sm-header,
+.site-app .sr-header,
+.site-app .sl-header,
+.site-app .sp-header {
+  flex-wrap: wrap;
+}
+
+.site-app .sf-titles,
+.site-app .sm-titles,
+.site-app .sr-titles,
+.site-app .sl-titles,
+.site-app .sp-titles {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.site-app .sf-titles h1,
+.site-app .sm-titles h1,
+.site-app .sr-titles h1,
+.site-app .sl-titles h1,
+.site-app .sp-titles h1,
+.site-app .site-topic-name,
+.site-app .site-hero-copy h1 {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .site-app .sr-narrate-btn span {
+    display: none;
+  }
+
+  .site-app .sr-narrate-btn {
+    padding: 8px 10px;
+  }
+
+  .site-app .site-stat-pill {
+    font-size: 11.5px;
+    padding: 6px 10px;
+  }
+}

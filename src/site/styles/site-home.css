@@ -17,7 +17,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 10px 14px;
   padding: 10px 16px;
   border-radius: 22px;
   background: var(--site-lg-surface);
@@ -167,7 +168,7 @@
   font-weight: 800;
   font-size: 13.5px;
   cursor: pointer;
-  white-space: nowrap;
+  text-align: center;
   box-shadow: 0 6px 18px var(--site-cta-shadow);
   transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
 }

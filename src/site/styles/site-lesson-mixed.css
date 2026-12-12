@@ -446,6 +446,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
 }
 
 .sm-table-head,
@@ -548,7 +551,7 @@
   background: rgba(22, 42, 35, 0.45);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 620px) {
   .sm-shell {
     height: 100dvh;
     overflow: hidden;
@@ -601,6 +604,7 @@
   .sm-table-row {
     grid-template-columns: 22px repeat(6, minmax(0, 1fr));
     gap: 5px;
+    min-width: 420px;
   }
 
   .sm-cell {

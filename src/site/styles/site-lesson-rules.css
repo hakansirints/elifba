@@ -896,7 +896,7 @@
   transform: translateY(-1px);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 620px) {
   .sr-shell {
     height: 100dvh;
     overflow: hidden;

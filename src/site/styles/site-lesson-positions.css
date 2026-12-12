@@ -642,7 +642,7 @@
   background: rgba(22, 42, 35, 0.45);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 620px) {
   .sp-shell {
     height: 100dvh;
     overflow: hidden;
