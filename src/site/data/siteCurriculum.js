@@ -26,6 +26,7 @@ export const ACTIVE_TOPIC_ROUTES = {
   42: '/ders/mukattaa',
   43: '/ders/el-takisi',
   47: '/ders/ezan',
+  49: '/ders/ezan-duasi-amentu',
 };
 
 export const TOPIC_SUBTOPICS = {
@@ -272,6 +273,14 @@ const PARENT_TOPIC_OVERRIDES = {
   18: {
     nameTr: 'Harekeler (Üstün, Esre, Ötre)',
     nameDe: 'Vokalzeichen (Fetha, Kesra, Damme)',
+  },
+  47: {
+    nameTr: 'Ezan ve Kâmet',
+    nameDe: 'Der Gebetsruf (Ezan & Kâmet)',
+  },
+  49: {
+    nameTr: 'Ezan Duası ve Âmentü',
+    nameDe: 'Ezan-Bittgebet & Âmentu',
   },
 };
 

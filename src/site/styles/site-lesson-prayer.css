@@ -1,0 +1,265 @@
+/* ==========================================================================
+   2. BÖLÜM — NAMAZ DUALARI (Ezan Duası & Âmentü ve ortak dua bileşenleri)
+   ========================================================================== */
+
+.spr-view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--site-lg-strong);
+  border: 1px solid var(--site-lg-rim-soft);
+}
+
+.spr-view-btn {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--site-muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.spr-view-btn.is-active {
+  background: var(--site-accent);
+  color: #ffffff;
+}
+
+.spr-progress-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(var(--site-accent-rgb), 0.13);
+  color: var(--site-accent);
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* 2-Column Phrase Grid */
+.spr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.spr-card {
+  position: relative;
+  padding: 12px 14px;
+  border-radius: 17px;
+  background: var(--site-lg-strong);
+  border: 1.5px solid var(--site-lg-rim-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  color: var(--site-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.spr-card:hover {
+  border-color: var(--site-accent);
+  transform: translateY(-1px);
+}
+
+.spr-card.is-span2 {
+  grid-column: 1 / -1;
+}
+
+.spr-card.is-highlighted {
+  border-color: var(--site-accent);
+  background: rgba(var(--site-accent-rgb), 0.08);
+  box-shadow: 0 6px 18px rgba(var(--site-accent-rgb), 0.14);
+}
+
+.spr-card.is-revealed {
+  border-color: rgba(var(--site-accent-rgb), 0.48);
+  background: var(--site-tint);
+}
+
+.spr-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.spr-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: rgba(var(--site-accent-rgb), 0.13);
+  color: var(--site-accent);
+  font-size: 11.5px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.spr-read {
+  flex: 1;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--site-accent);
+  line-height: 1.38;
+  transition: filter 0.18s ease, opacity 0.18s ease;
+}
+
+.spr-ar {
+  font-size: calc(var(--sf-ar-size, 40px) * 0.72);
+  line-height: 1.6;
+  color: var(--site-ink);
+  text-align: right;
+  direction: rtl;
+  padding: 2px 0;
+  transition: filter 0.18s ease, opacity 0.18s ease;
+}
+
+.spr-meaning {
+  font-size: 12.2px;
+  font-weight: 600;
+  color: var(--site-muted);
+  line-height: 1.42;
+  padding-top: 5px;
+  border-top: 1px dashed var(--site-lg-rim-soft);
+  transition: filter 0.18s ease, opacity 0.18s ease;
+}
+
+.spr-card.is-ezber-hidden .spr-read,
+.spr-card.is-ezber-hidden .spr-ar {
+  filter: blur(7px);
+  opacity: 0.32;
+  user-select: none;
+}
+
+.spr-reveal-hint {
+  position: absolute;
+  top: 9px;
+  right: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(var(--site-accent-rgb), 0.14);
+  color: var(--site-accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+/* Full Text View */
+.spr-full {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spr-full-box {
+  padding: 14px 18px;
+  border-radius: 17px;
+  background: var(--site-lg-strong);
+  border: 1.5px solid var(--site-lg-rim-soft);
+}
+
+.spr-full-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--site-accent);
+  margin-bottom: 6px;
+}
+
+.spr-full-read {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--site-ink);
+  line-height: 1.65;
+}
+
+.spr-full-ar {
+  font-size: calc(var(--sf-ar-size, 40px) * 0.84);
+  line-height: 1.95;
+  text-align: center;
+  direction: rtl;
+  color: var(--site-ink);
+}
+
+.spr-rosette {
+  color: var(--site-accent);
+  font-size: 0.62em;
+  margin: 0 7px;
+}
+
+.spr-full-meaning {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--site-muted);
+  line-height: 1.62;
+}
+
+/* 6 Articles of Faith Strip */
+.spr-pillars {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: rgba(var(--site-accent-rgb), 0.06);
+  border: 1px solid rgba(var(--site-accent-rgb), 0.22);
+  flex-wrap: wrap;
+}
+
+.spr-pillars-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--site-accent);
+  white-space: nowrap;
+}
+
+.spr-pillars-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.spr-pillar-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--site-accent-rgb), 0.28);
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.spr-pillar-chip:hover,
+.spr-pillar-chip.is-active {
+  background: var(--site-accent);
+  color: #ffffff;
+  border-color: var(--site-accent);
+}
+
+@media (max-width: 760px) {
+  .spr-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .spr-ar {
+    font-size: calc(var(--sf-ar-size, 40px) * 0.64);
+  }
+
+  .spr-full-ar {
+    font-size: calc(var(--sf-ar-size, 40px) * 0.72);
+  }
+}

@@ -255,7 +255,7 @@ export default function LessonEzanPage({
                       {line.span2 ? (
                         <>
                           <div className="sez-span2-left">
-                            <span className="sez-repeat">{line.repeat}</span>
+                            <span className="sez-repeat">{de ? line.repeatDe : line.repeatTr}</span>
                             <div className="sez-card-text">
                               {showRead && (
                                 <span className={`sez-read ${memMode ? 'sez-blur' : ''}`}>
@@ -274,7 +274,7 @@ export default function LessonEzanPage({
                       ) : (
                         <>
                           <div className="sez-card-top">
-                            <span className="sez-repeat">{line.repeat}</span>
+                            <span className="sez-repeat">{de ? line.repeatDe : line.repeatTr}</span>
                             <span className="sez-ar font-quran" lang="ar">
                               {line.ar}
                             </span>

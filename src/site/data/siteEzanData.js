@@ -12,7 +12,8 @@ export const EZAN_AUDIO = {
 export const EZAN_LINES = [
   {
     id: 'ez-1',
-    repeat: '4×',
+    repeatTr: '4 defa',
+    repeatDe: '4 Mal',
     ar: 'اَللّٰهُ اَكْبَرُ اَللّٰهُ اَكْبَرُ',
     readTr: 'Allâhu ekber',
     readDe: 'Allâhu ekber',
@@ -21,7 +22,8 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-2',
-    repeat: '2×',
+    repeatTr: '2 defa',
+    repeatDe: '2 Mal',
     ar: 'اَشْهَدُ اَنْ لَآ اِلٰهَ اِلَّا اللّٰهُ',
     readTr: 'Eşhedu en lâ ilâhe illallâh',
     readDe: 'Eschhedu en lâ ilâhe illallâh',
@@ -30,7 +32,8 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-3',
-    repeat: '2×',
+    repeatTr: '2 defa',
+    repeatDe: '2 Mal',
     ar: 'اَشْهَدُ اَنَّ مُحَمَّدًا رَسُولُ اللّٰهِ',
     readTr: 'Eşhedu enne Muhammeden Rasûlullâh',
     readDe: 'Eschhedu enne muhammeden rasulullâh',
@@ -39,7 +42,8 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-4',
-    repeat: '2×',
+    repeatTr: '2 defa',
+    repeatDe: '2 Mal',
     ar: 'حَىَّ عَلَى الصَّلَاةِ',
     readTr: 'Hayye ala s-salâh',
     readDe: 'Hayye ala s-salâh',
@@ -48,7 +52,8 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-5',
-    repeat: '2×',
+    repeatTr: '2 defa',
+    repeatDe: '2 Mal',
     ar: 'حَىَّ عَلَى الْفَلَاحِ',
     readTr: 'Hayye ale l-felâh',
     readDe: 'Hayye ale l-felâh',
@@ -57,7 +62,8 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-6',
-    repeat: '2×',
+    repeatTr: '2 defa',
+    repeatDe: '2 Mal',
     ar: 'اَللّٰهُ اَكْبَرُ اَللّٰهُ اَكْبَرُ',
     readTr: 'Allâhu ekber',
     readDe: 'Allâhu ekber',
@@ -66,7 +72,8 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-7',
-    repeat: '1×',
+    repeatTr: '1 defa',
+    repeatDe: '1 Mal',
     ar: 'لَآ اِلٰهَ اِلَّا اللّٰهُ',
     readTr: 'Lâ ilâhe illallâh',
     readDe: 'Lâ ilâhe illallâh',
@@ -78,8 +85,8 @@ export const EZAN_LINES = [
 
 export const EZAN_EXTRAS = {
   sabah: {
-    tagTr: 'Sabah Ezanı · +2 Defa',
-    tagDe: 'Morgengebet · +2×',
+    tagTr: 'Sabah Ezanı · +2 defa',
+    tagDe: 'Morgengebet · +2 Mal',
     introTr: 'Sabah ezanında “Hayye ale l-felâh”tan sonra 2 defa eklenir:',
     introDe: 'Beim Morgengebet wird nach „Hayye ale l-felâh“ 2-mal hinzugefügt:',
     ar: 'اَلصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ',
@@ -89,8 +96,8 @@ export const EZAN_EXTRAS = {
     meanDe: 'Das Gebet ist besser als der Schlaf.',
   },
   kamet: {
-    tagTr: 'Kâmet (Farz Namaz Öncesi) · +2 Defa',
-    tagDe: 'Kâmet (Iqama) · +2×',
+    tagTr: 'Kâmet (Farz Namaz Öncesi) · +2 defa',
+    tagDe: 'Kâmet (Iqama) · +2 Mal',
     introTr: 'Farz namazlardan önce “Hayye ale l-felâh”tan sonra 2 defa eklenir:',
     introDe: 'Vor den Pflicht-Teilen der Ritualgebete wird nach „Hayye ale l-felâh“ 2-mal hinzugefügt:',
     ar: 'قَدْ قَامَتِ الصَّلَاةُ',
