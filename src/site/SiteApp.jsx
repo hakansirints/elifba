@@ -20,6 +20,7 @@ import LessonSeddeWordsPage from './pages/LessonSeddeWordsPage.jsx';
 import LessonTenvinPage from './pages/LessonTenvinPage.jsx';
 import LessonRuleTopicPage from './pages/LessonRuleTopicPage.jsx';
 import './styles/site-base.css';
+import './styles/site-minimal-scroll.css';
 
 const EXTRA_TOPIC_ROUTE_MAP = {
   '/ders/yuvarlak-te': 'yuvarlak-te',
