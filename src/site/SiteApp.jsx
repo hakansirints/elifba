@@ -20,6 +20,7 @@ import LessonSeddeWordsPage from './pages/LessonSeddeWordsPage.jsx';
 import LessonTenvinPage from './pages/LessonTenvinPage.jsx';
 import LessonRuleTopicPage from './pages/LessonRuleTopicPage.jsx';
 import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
+import SiteDynamicIsland from './components/SiteDynamicIsland.jsx';
 import './styles/site-base.css';
 import './styles/site-minimal-scroll.css';
 
@@ -45,6 +46,7 @@ export default function SiteApp({
 }) {
   const contentRef = useRef(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [islandOpen, setIslandOpen] = useState(false);
   const lang = store.lang;
   const de = lang === 'de';
   const theme = normalizeTheme(store.theme);
@@ -53,17 +55,28 @@ export default function SiteApp({
   useEffect(() => {
     stopCurrentAudio();
     window.speechSynthesis?.cancel();
+    setIslandOpen(false);
     contentRef.current?.focus({ preventScroll: true });
   }, [path]);
 
   // Global keyboard shortcuts (active outside text inputs)
   useEffect(() => {
     const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShortcutsOpen(false);
+        setIslandOpen((v) => !v);
+        return;
+      }
       if (e.ctrlKey || e.metaKey) return;
       const tag = e.target?.tagName?.toLowerCase();
       const inInput = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
 
       if (e.key === 'Escape') {
+        if (islandOpen) {
+          setIslandOpen(false);
+          return;
+        }
         if (shortcutsOpen) {
           setShortcutsOpen(false);
           return;
@@ -77,7 +90,7 @@ export default function SiteApp({
         return;
       }
 
-      if (inInput) return;
+      if (inInput || islandOpen) return;
 
       if (e.key === '?' || (e.shiftKey && e.key === '/')) {
         e.preventDefault();
@@ -170,7 +183,7 @@ export default function SiteApp({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [path, shortcutsOpen, theme, setStore]);
+  }, [path, shortcutsOpen, islandOpen, theme, setStore]);
 
   const handleLangChange = (nextLang) =>
     setStore((s) => ({ ...s, lang: nextLang }));
@@ -438,7 +451,7 @@ export default function SiteApp({
   }
 
   return (
-    <div className="site-app">
+    <div className={`site-app ${path !== '/' ? 'has-island' : ''}`}>
       <a
         className="site-skip-link"
         href="#site-main-content"
@@ -472,6 +485,14 @@ export default function SiteApp({
         open={shortcutsOpen}
         lang={lang}
         onClose={() => setShortcutsOpen(false)}
+      />
+
+      <SiteDynamicIsland
+        path={path}
+        lang={lang}
+        open={islandOpen}
+        onOpenChange={setIslandOpen}
+        onNavigate={(to) => navigate(to)}
       />
     </div>
   );

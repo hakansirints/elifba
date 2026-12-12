@@ -6,6 +6,7 @@ const SHORTCUT_GROUPS = [
     titleTr: 'Genel Gezinme',
     titleDe: 'Allgemein',
     items: [
+      { keys: 'Ctrl + K', tr: 'Hızlı ders değiştirici (Dinamik Ada)', de: 'Schnellwechsel zwischen Lektionen' },
       { keys: 'H', tr: 'Anasayfaya dön', de: 'Zur Startseite' },
       { keys: 'Esc', tr: 'Sesi durdur / pencereyi kapat', de: 'Audio stoppen / schließen' },
       { keys: '/', tr: 'Anasayfada ders ara', de: 'Lektion suchen' },

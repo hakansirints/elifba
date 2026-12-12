@@ -310,6 +310,40 @@ export const ACTIVE_SITE_TOPICS = SITE_SECTIONS.reduce(
   0
 );
 
+export const SITE_ACTIVE_LESSONS = SITE_SECTIONS.flatMap((sec) =>
+  sec.topics.flatMap((topic) => {
+    if (Array.isArray(topic.subtopics) && topic.subtopics.length > 0) {
+      return topic.subtopics
+        .filter((st) => st.active && st.route)
+        .map((st) => ({
+          id: st.id,
+          route: st.route,
+          nameTr: st.nameTr,
+          nameDe: st.nameDe,
+          groupTr: topic.nameTr,
+          groupDe: topic.nameDe,
+          sectionId: sec.id,
+          page: topic.page,
+        }));
+    }
+    if (topic.active && topic.route) {
+      return [
+        {
+          id: topic.id,
+          route: topic.route,
+          nameTr: topic.nameTr,
+          nameDe: topic.nameDe,
+          groupTr: sec.titleTr,
+          groupDe: sec.titleDe,
+          sectionId: sec.id,
+          page: topic.page,
+        },
+      ];
+    }
+    return [];
+  })
+);
+
 const ACTIVITY_ACCENTS = {
   squirrel: 'coral',
   makhraj: 'sky',
