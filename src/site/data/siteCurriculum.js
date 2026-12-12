@@ -16,6 +16,15 @@ export const ACTIVE_TOPIC_ROUTES = {
   28: '/ders/cezim',
   30: '/ders/sedde',
   32: '/ders/tenvin/ustun',
+  34: '/ders/yuvarlak-te',
+  35: '/ders/ceker',
+  36: '/ders/uzatan-harfler',
+  37: '/ders/hemze',
+  38: '/ders/uzun-he',
+  40: '/ders/med-isareti',
+  41: '/ders/lafzatullah',
+  42: '/ders/mukattaa',
+  43: '/ders/el-takisi',
 };
 
 export const TOPIC_SUBTOPICS = {
@@ -175,6 +184,38 @@ export const TOPIC_SUBTOPICS = {
       nameTr: '3. İki Ötre ( ٌ )',
       nameDe: '3. Doppel-Damme ( ٌ )',
       route: '/ders/tenvin/otre',
+      active: true,
+    },
+  ],
+  38: [
+    {
+      id: 'uzun-he-kural',
+      nameTr: 'Uzun He (Zamîr) Kuralı',
+      nameDe: 'Langes He · Regel',
+      route: '/ders/uzun-he',
+      active: true,
+    },
+    {
+      id: 'uzun-he-ornekler',
+      nameTr: 'Uzun He · Okuma Örnekleri',
+      nameDe: 'Langes He · Übungen',
+      route: '/ders/uzun-he/ornekler',
+      active: true,
+    },
+  ],
+  43: [
+    {
+      id: 'el-takisi-kural',
+      nameTr: 'El-Takısı (Şemsî & Kamerî)',
+      nameDe: 'El-Artikel (Sonnen- & Mondbuchstaben)',
+      route: '/ders/el-takisi',
+      active: true,
+    },
+    {
+      id: 'el-takisi-ornekler',
+      nameTr: 'Bölüm Finali · Okuma Örnekleri',
+      nameDe: 'Teil 1 Abschluss · Leseübungen',
+      route: '/ders/el-takisi/ornekler',
       active: true,
     },
   ],

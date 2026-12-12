@@ -18,7 +18,22 @@ import LessonCezimWordsPage from './pages/LessonCezimWordsPage.jsx';
 import LessonSeddePage from './pages/LessonSeddePage.jsx';
 import LessonSeddeWordsPage from './pages/LessonSeddeWordsPage.jsx';
 import LessonTenvinPage from './pages/LessonTenvinPage.jsx';
+import LessonRuleTopicPage from './pages/LessonRuleTopicPage.jsx';
 import './styles/site-base.css';
+
+const EXTRA_TOPIC_ROUTE_MAP = {
+  '/ders/yuvarlak-te': 'yuvarlak-te',
+  '/ders/ceker': 'ceker',
+  '/ders/uzatan-harfler': 'uzatan-harfler',
+  '/ders/hemze': 'hemze',
+  '/ders/uzun-he': 'uzun-he',
+  '/ders/uzun-he/ornekler': 'uzun-he-ornekler',
+  '/ders/med-isareti': 'med-isareti',
+  '/ders/lafzatullah': 'lafzatullah',
+  '/ders/mukattaa': 'mukattaa',
+  '/ders/el-takisi': 'el-takisi',
+  '/ders/el-takisi/ornekler': 'el-takisi-ornekler',
+};
 
 export default function SiteApp({
   path,
@@ -258,6 +273,23 @@ export default function SiteApp({
       <LessonTenvinPage
         key={`tenvin-${tenvinKey}`}
         tenvinKey={tenvinKey}
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onNavigate={(to) => navigate(to)}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (EXTRA_TOPIC_ROUTE_MAP[path]) {
+    const topicKey = EXTRA_TOPIC_ROUTE_MAP[path];
+    content = (
+      <LessonRuleTopicPage
+        key={`topic-${topicKey}`}
+        topicKey={topicKey}
         lang={lang}
         speed={speed}
         theme={theme}
