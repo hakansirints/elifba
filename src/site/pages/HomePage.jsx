@@ -114,71 +114,12 @@ export default function HomePage({
         </div>
       </header>
 
-      {/* Minimalist Hero Banner */}
-      <section className="site-hero">
-        <div className="site-hero-left">
-          <div className="site-hero-mascot" aria-hidden="true">
-            <RafiMascot state="idle" />
-          </div>
-
-          <div className="site-hero-copy">
-            <h1>
-              {de
-                ? 'Welchen Buchstaben lernen wir heute?'
-                : 'Bugün hangi dersi öğrenelim?'}
-            </h1>
-            <p>
-              {de
-                ? 'Höre die Koranbuchstaben und lerne Schritt für Schritt.'
-                : 'Kur’an harflerini sesli dinle, adım adım öğrenmeye başla.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="site-hero-right">
-          {firstActiveTopic && (
-            <button
-              type="button"
-              className="site-btn-theme"
-              onClick={() => handleOpenTopic(firstActiveTopic)}
-            >
-              <Play size={15} fill="currentColor" aria-hidden="true" />
-              <span>
-                {de
-                  ? `Starten: ${firstActiveTopic.nameDe}`
-                  : `Başla: ${firstActiveTopic.nameTr}`}
-              </span>
-            </button>
-          )}
-
-          {dailyLetter && (
-            <button
-              type="button"
-              className="site-daily-card"
-              onClick={listenDailyLetter}
-              aria-label={de ? 'Buchstabe des Tages anhören' : 'Günün harfini dinle'}
-              title={de ? 'Buchstabe des Tages anhören' : 'Günün harfini dinle'}
-            >
-              <span className="site-daily-meta">
-                <span className="site-daily-label">
-                  {de ? 'BUCHSTABE DES TAGES' : 'GÜNÜN HARFİ'}
-                </span>
-                <span className="site-daily-listen">
-                  <Volume2 size={13} aria-hidden="true" />
-                  <span>{de ? 'Hören' : 'Dinle'}</span>
-                </span>
-              </span>
-              <span className="site-daily-glyph font-quran" lang="ar" dir="rtl">
-                {dailyLetter.char}
-              </span>
-            </button>
-          )}
-        </div>
-      </section>
-
-      {/* Two-Column Grid: 4 Sections + Topics / Activities */}
+      {/* Two-Column Equal-Height Grid: 4 Sections + Mini Hero | Topics / Activities */}
       <div className="site-home-grid">
-        <section className="site-panel" aria-label={de ? 'Lernstationen' : 'Öğrenme Durakları'}>
+        <section
+          className="site-panel site-panel-chapters"
+          aria-label={de ? 'Lernstationen' : 'Öğrenme Durakları'}
+        >
           <div className="site-panel-head">
             <h2>{de ? 'Lernstationen' : 'Öğrenme Durakları'}</h2>
             <span className="site-progress-chip">
@@ -233,9 +174,62 @@ export default function HomePage({
               );
             })}
           </div>
+
+          {/* Integrated Compact Hero + Daily Letter inside Left Panel */}
+          <div className="site-hero-mini">
+            <div className="site-hero-mini-left">
+              <div className="site-hero-mascot" aria-hidden="true">
+                <RafiMascot state="idle" />
+              </div>
+              <div className="site-hero-copy">
+                <h1>
+                  {de
+                    ? 'Welchen Buchstaben lernen wir heute?'
+                    : 'Bugün hangi dersi öğrenelim?'}
+                </h1>
+                {firstActiveTopic && (
+                  <button
+                    type="button"
+                    className="site-btn-theme"
+                    onClick={() => handleOpenTopic(firstActiveTopic)}
+                  >
+                    <Play size={14} fill="currentColor" aria-hidden="true" />
+                    <span>
+                      {de
+                        ? `Starten: ${firstActiveTopic.nameDe}`
+                        : `Başla: ${firstActiveTopic.nameTr}`}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {dailyLetter && (
+              <button
+                type="button"
+                className="site-daily-card"
+                onClick={listenDailyLetter}
+                aria-label={de ? 'Buchstabe des Tages anhören' : 'Günün harfini dinle'}
+                title={de ? 'Buchstabe des Tages anhören' : 'Günün harfini dinle'}
+              >
+                <span className="site-daily-meta">
+                  <span className="site-daily-label">
+                    {de ? 'TAGESZEICHEN' : 'GÜNÜN HARFİ'}
+                  </span>
+                  <span className="site-daily-listen">
+                    <Volume2 size={13} aria-hidden="true" />
+                    <span>{de ? 'Hören' : 'Dinle'}</span>
+                  </span>
+                </span>
+                <span className="site-daily-glyph font-quran" lang="ar" dir="rtl">
+                  {dailyLetter.char}
+                </span>
+              </button>
+            )}
+          </div>
         </section>
 
-        <section className="site-panel" ref={topicsPanelRef}>
+        <section className="site-panel site-panel-list" ref={topicsPanelRef}>
           <div className="site-tabs" role="tablist" aria-label={de ? 'Bereiche' : 'Sekmeler'}>
             <button
               type="button"
