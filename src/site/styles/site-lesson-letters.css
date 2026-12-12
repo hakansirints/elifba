@@ -122,7 +122,7 @@
 
 .sl-legend-pill.is-active {
   border-color: var(--site-accent);
-  box-shadow: 0 0 0 2px rgba(22, 128, 92, 0.18);
+  box-shadow: 0 0 0 2px rgba(var(--site-accent-rgb), 0.18);
 }
 
 .sl-legend-pill.is-thick.is-active {
@@ -195,7 +195,7 @@
 .sl-tile.is-selected {
   border-color: var(--site-accent);
   background: var(--site-tint);
-  box-shadow: 0 0 0 2px rgba(22, 128, 92, 0.18), 0 6px 16px rgba(22, 128, 92, 0.16);
+  box-shadow: 0 0 0 2px rgba(var(--site-accent-rgb), 0.18), 0 6px 16px rgba(var(--site-accent-rgb), 0.16);
 }
 
 .sl-tile.is-thick .sl-tile-ar {
@@ -225,7 +225,7 @@
 }
 
 .sl-tile.is-filter-match {
-  box-shadow: 0 0 0 2px rgba(22, 128, 92, 0.26), 0 8px 18px rgba(20, 83, 60, 0.16);
+  box-shadow: 0 0 0 2px rgba(var(--site-accent-rgb), 0.26), 0 8px 18px rgba(20, 83, 60, 0.16);
 }
 
 .sl-tile-ar {

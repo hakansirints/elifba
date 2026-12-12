@@ -112,7 +112,7 @@ export default function HomePage({
         </div>
       </header>
 
-      {/* Hero Banner */}
+      {/* Minimalist Hero Banner */}
       <section className="site-hero">
         <div className="site-hero-left">
           <div className="site-hero-mascot" aria-hidden="true">
@@ -120,57 +120,58 @@ export default function HomePage({
           </div>
 
           <div className="site-hero-copy">
-            <span className="site-hero-eyebrow">
-              {de ? 'WILLKOMMEN, KLEINER ENTDECKER!' : 'HOŞ GELDİN KÜÇÜK KÂŞİF!'}
-            </span>
             <h1>
               {de
-                ? 'Hallo! Welchen Buchstaben lernen wir heute?'
-                : 'Merhaba! Bugün hangi dersi öğrenelim?'}
+                ? 'Welchen Buchstaben lernen wir heute?'
+                : 'Bugün hangi dersi öğrenelim?'}
             </h1>
             <p>
               {de
-                ? 'Höre die Koranbuchstaben, entdecke ihre Aussprache und lerne Schritt für Schritt.'
-                : 'Kur’an harflerini sesli dinle, okunuşlarını keşfet ve adım adım öğrenmeye başla!'}
+                ? 'Höre die Koranbuchstaben und lerne Schritt für Schritt.'
+                : 'Kur’an harflerini sesli dinle, adım adım öğrenmeye başla.'}
             </p>
-
-            {firstActiveTopic && (
-              <div className="site-hero-cta">
-                <button
-                  type="button"
-                  className="site-btn-gold"
-                  onClick={() => handleOpenTopic(firstActiveTopic)}
-                >
-                  <Play size={16} fill="currentColor" aria-hidden="true" />
-                  <span>
-                    {de
-                      ? `Starten: ${firstActiveTopic.nameDe}`
-                      : `Başla: ${firstActiveTopic.nameTr}`}
-                  </span>
-                </button>
-              </div>
-            )}
           </div>
         </div>
 
-        {dailyLetter && (
-          <div className="site-daily-card">
-            <span className="site-daily-label">
-              {de ? 'BUCHSTABE DES TAGES' : 'GÜNÜN HARFİ'}
-            </span>
-            <span className="site-daily-glyph font-quran" lang="ar" dir="rtl">
-              {dailyLetter.char}
-            </span>
+        <div className="site-hero-right">
+          {firstActiveTopic && (
             <button
               type="button"
-              className="site-daily-listen"
-              onClick={listenDailyLetter}
+              className="site-btn-theme"
+              onClick={() => handleOpenTopic(firstActiveTopic)}
             >
-              <Volume2 size={14} aria-hidden="true" />
-              <span>{de ? 'Hören' : 'Dinle'}</span>
+              <Play size={15} fill="currentColor" aria-hidden="true" />
+              <span>
+                {de
+                  ? `Starten: ${firstActiveTopic.nameDe}`
+                  : `Başla: ${firstActiveTopic.nameTr}`}
+              </span>
             </button>
-          </div>
-        )}
+          )}
+
+          {dailyLetter && (
+            <button
+              type="button"
+              className="site-daily-card"
+              onClick={listenDailyLetter}
+              aria-label={de ? 'Buchstabe des Tages anhören' : 'Günün harfini dinle'}
+              title={de ? 'Buchstabe des Tages anhören' : 'Günün harfini dinle'}
+            >
+              <span className="site-daily-meta">
+                <span className="site-daily-label">
+                  {de ? 'BUCHSTABE DES TAGES' : 'GÜNÜN HARFİ'}
+                </span>
+                <span className="site-daily-listen">
+                  <Volume2 size={13} aria-hidden="true" />
+                  <span>{de ? 'Hören' : 'Dinle'}</span>
+                </span>
+              </span>
+              <span className="site-daily-glyph font-quran" lang="ar" dir="rtl">
+                {dailyLetter.char}
+              </span>
+            </button>
+          )}
+        </div>
       </section>
 
       {/* Two-Column Grid: 4 Sections + Topics / Activities */}

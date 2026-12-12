@@ -35,8 +35,8 @@
 }
 
 .ssed-fbox-beat1 {
-  border-color: rgba(22, 128, 92, 0.36) !important;
-  background: rgba(22, 128, 92, 0.06) !important;
+  border-color: rgba(var(--site-accent-rgb), 0.36) !important;
+  background: rgba(var(--site-accent-rgb), 0.06) !important;
 }
 
 .ssed-fbox-beat1 .smed-fbox-lbl {
@@ -80,8 +80,8 @@
 }
 
 .ssed-cmp-btn.is-cezim {
-  border-color: rgba(22, 128, 92, 0.32);
-  background: rgba(22, 128, 92, 0.05);
+  border-color: rgba(var(--site-accent-rgb), 0.32);
+  background: rgba(var(--site-accent-rgb), 0.05);
 }
 
 .ssed-cmp-btn.is-sedde {

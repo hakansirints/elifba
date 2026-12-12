@@ -189,7 +189,7 @@
   background: var(--site-accent) !important;
   border-color: var(--site-accent-dark) !important;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px rgba(22, 128, 92, 0.28);
+  box-shadow: 0 4px 12px rgba(var(--site-accent-rgb), 0.28);
 }
 
 /* Studio Active Letter Bar */
@@ -316,8 +316,8 @@
 }
 
 .sp-pos-card.is-ini {
-  border-color: rgba(22, 128, 92, 0.42);
-  background: rgba(22, 128, 92, 0.06);
+  border-color: rgba(var(--site-accent-rgb), 0.42);
+  background: rgba(var(--site-accent-rgb), 0.06);
 }
 
 .sp-pos-card.is-med {
@@ -525,7 +525,7 @@
   transform: translateY(-2px);
 }
 
-.sp-lab-part-card.is-ini { border-color: rgba(22, 128, 92, 0.45); }
+.sp-lab-part-card.is-ini { border-color: rgba(var(--site-accent-rgb), 0.45); }
 .sp-lab-part-card.is-med { border-color: rgba(37, 99, 235, 0.45); }
 .sp-lab-part-card.is-fin { border-color: rgba(217, 119, 6, 0.48); }
 

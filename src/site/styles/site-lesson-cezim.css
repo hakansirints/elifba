@@ -20,7 +20,7 @@
   padding: 12px 10px;
   border-radius: 18px;
   background: var(--site-tint);
-  border: 1.5px solid rgba(22, 128, 92, 0.32);
+  border: 1.5px solid rgba(var(--site-accent-rgb), 0.32);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -141,8 +141,8 @@
 }
 
 .scez-trio-card.is-done {
-  background: rgba(22, 128, 92, 0.08);
-  border-color: rgba(22, 128, 92, 0.36);
+  background: rgba(var(--site-accent-rgb), 0.08);
+  border-color: rgba(var(--site-accent-rgb), 0.36);
 }
 
 .scez-trio-card.is-speaking {

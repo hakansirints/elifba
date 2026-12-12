@@ -26,8 +26,8 @@
 }
 
 .stop-card.is-green {
-  border-color: rgba(22, 128, 92, 0.32);
-  background: rgba(22, 128, 92, 0.05);
+  border-color: rgba(var(--site-accent-rgb), 0.32);
+  background: rgba(var(--site-accent-rgb), 0.05);
 }
 
 .stop-card.is-red {

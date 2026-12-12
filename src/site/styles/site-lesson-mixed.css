@@ -169,7 +169,7 @@
 
 .sm-tool-btn.is-on {
   background: var(--site-tint);
-  border-color: rgba(22, 128, 92, 0.34);
+  border-color: rgba(var(--site-accent-rgb), 0.34);
   color: var(--site-accent);
 }
 
@@ -318,14 +318,14 @@
 }
 
 .sm-card.is-done {
-  border-color: rgba(22, 128, 92, 0.5);
+  border-color: rgba(var(--site-accent-rgb), 0.5);
   background: var(--site-tint);
 }
 
 .sm-card.is-speaking {
   transform: scale(1.05);
   border-color: var(--site-accent);
-  box-shadow: 0 0 0 3px rgba(22, 128, 92, 0.25);
+  box-shadow: 0 0 0 3px rgba(var(--site-accent-rgb), 0.25);
 }
 
 .sm-col-tag {
@@ -432,7 +432,7 @@
 .sm-jump-btn.is-done {
   background: var(--site-tint);
   color: var(--site-accent);
-  border-color: rgba(22, 128, 92, 0.32);
+  border-color: rgba(var(--site-accent-rgb), 0.32);
 }
 
 .sm-jump-btn.is-active {
@@ -490,14 +490,14 @@
 }
 
 .sm-cell.is-done {
-  border-color: rgba(22, 128, 92, 0.45);
+  border-color: rgba(var(--site-accent-rgb), 0.45);
   background: var(--site-tint);
 }
 
 .sm-cell.is-speaking {
   transform: scale(1.06);
   border-color: var(--site-accent);
-  box-shadow: 0 0 0 2px rgba(22, 128, 92, 0.25);
+  box-shadow: 0 0 0 2px rgba(var(--site-accent-rgb), 0.25);
 }
 
 /* Planned Activities Bar */

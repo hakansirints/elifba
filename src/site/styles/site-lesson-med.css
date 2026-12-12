@@ -97,8 +97,8 @@
 .smed-group-box {
   padding: 16px;
   border-radius: 22px;
-  border: 1.5px solid rgba(22, 128, 92, 0.28);
-  background: rgba(22, 128, 92, 0.05);
+  border: 1.5px solid rgba(var(--site-accent-rgb), 0.28);
+  background: rgba(var(--site-accent-rgb), 0.05);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -172,7 +172,7 @@
 
 .smed-part-med {
   background: var(--site-tint) !important;
-  border-color: rgba(22, 128, 92, 0.36) !important;
+  border-color: rgba(var(--site-accent-rgb), 0.36) !important;
 }
 
 @media (max-width: 720px) {

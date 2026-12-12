@@ -222,9 +222,10 @@
   gap: 12px;
   padding: 10px 16px;
   border-radius: 14px;
-  background: #14533c;
+  background: var(--site-accent-dark, #14533c);
   color: #fff;
-  box-shadow: 0 8px 24px rgba(14, 58, 42, 0.28);
+  border: 1px solid rgba(var(--site-accent-rgb), 0.35);
+  box-shadow: 0 8px 24px var(--site-lg-shadow);
   font-size: 12px;
   font-weight: 700;
   max-width: calc(100% - 24px);
@@ -250,4 +251,28 @@
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* High-contrast ink on bright dark-mode accent surfaces */
+:root[data-scheme="dark"] .sf-home-btn,
+:root[data-scheme="dark"] .sr-nav-next,
+:root[data-scheme="dark"] .sr-pill.is-active,
+:root[data-scheme="dark"] .sm-mode-btn.is-active,
+:root[data-scheme="dark"] .sm-jump-btn.is-active,
+:root[data-scheme="dark"] .sm-row-pill,
+:root[data-scheme="dark"] .smed-fresult,
+:root[data-scheme="dark"] .site-tab.is-active,
+:root[data-scheme="dark"] .site-btn-primary {
+  color: var(--site-cta-ink, #0f172a);
+}
+
+:root[data-scheme="dark"] .site-app .media-status {
+  background: var(--site-surface);
+  color: var(--site-ink);
+  border: 1.5px solid rgba(var(--site-accent-rgb), 0.4);
+}
+
+:root[data-scheme="dark"] .site-app .media-status button {
+  background: rgba(var(--site-accent-rgb), 0.2);
+  color: var(--site-ink);
 }
