@@ -14,6 +14,7 @@ export const ACTIVE_TOPIC_ROUTES = {
   22: '/ders/otre',
   24: '/ders/med/elif',
   28: '/ders/cezim',
+  30: '/ders/sedde',
 };
 
 export const TOPIC_SUBTOPICS = {
@@ -134,6 +135,22 @@ export const TOPIC_SUBTOPICS = {
       nameTr: 'Cezim ile Okuma Örnekleri',
       nameDe: 'Übungen mit Dschezm',
       route: '/ders/cezim/ornekler',
+      active: true,
+    },
+  ],
+  30: [
+    {
+      id: 'sedde-kural',
+      nameTr: 'Şedde (Çift Okuma)',
+      nameDe: 'Das Schedde (Verdoppelung)',
+      route: '/ders/sedde',
+      active: true,
+    },
+    {
+      id: 'sedde-ornekler',
+      nameTr: 'Şedde ile Okuma Örnekleri',
+      nameDe: 'Übungen mit Schedde',
+      route: '/ders/sedde/ornekler',
       active: true,
     },
   ],

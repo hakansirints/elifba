@@ -15,6 +15,8 @@ import LessonFethaWordsPage from './pages/LessonFethaWordsPage.jsx';
 import LessonMedPage from './pages/LessonMedPage.jsx';
 import LessonCezimPage from './pages/LessonCezimPage.jsx';
 import LessonCezimWordsPage from './pages/LessonCezimWordsPage.jsx';
+import LessonSeddePage from './pages/LessonSeddePage.jsx';
+import LessonSeddeWordsPage from './pages/LessonSeddeWordsPage.jsx';
 import './styles/site-base.css';
 
 export default function SiteApp({
@@ -208,6 +210,33 @@ export default function SiteApp({
   } else if (path === '/ders/cezim/ornekler') {
     content = (
       <LessonCezimWordsPage
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (path === '/ders/sedde') {
+    content = (
+      <LessonSeddePage
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onOpenExamples={() => navigate('/ders/sedde/ornekler')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (path === '/ders/sedde/ornekler') {
+    content = (
+      <LessonSeddeWordsPage
         lang={lang}
         speed={speed}
         theme={theme}
