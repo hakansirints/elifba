@@ -1,3 +1,4 @@
+import { useActivitySession, ActivityHelp } from './ActivitySession.jsx';
 import React, { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Layers, RotateCcw, Sparkles, Star, Timer, Trophy, Volume2, X } from 'lucide-react';
 import ReaderDialog from './ReaderDialog';
@@ -81,18 +82,21 @@ function recordBestTime(count, timeInSecs) {
 }
 
 function Pairs({page,lang,speed=1,onFinish}) {
-  const de=lang==='de',[pairCount,setPairCount]=useState(6),[state,dispatch]=useReducer(memoryReducer,null,()=>newMemoryGame(createPairs(page)));
+  const { options, clock, paused, replay } = useActivitySession();
+  const de = lang === 'de';
+  const [pairCount, setPairCount] = useState(options.pairs ?? 6);
+  const [state, dispatch] = useReducer(memoryReducer, null, () => newMemoryGame(createPairs(page, Math.random, pairCount)));
   const [intro,setIntro]=useState('reveal'); // 'reveal' | 'closing' | 'ready'
   const [roundId,setRoundId]=useState(0);
   const [confettiKeys,setConfettiKeys]=useState([]);
   const [seconds,setSeconds]=useState(0);
-  const [bestTimes, setBestTimes] = useState(() => loadBestTimes(6));
+  const [bestTimes, setBestTimes] = useState(() => loadBestTimes(pairCount));
   const previousMatches=useRef(0),finished=useRef(false),rootRef=useRef(null),replayRef=useRef(null);
   const done=state.feedback==='complete',matchedPairs=state.matched.length/2;
 
   useEffect(() => {
     let interval = null;
-    if (intro === 'ready' && !done) {
+    if (intro === 'ready' && !done && !paused) {
       interval = setInterval(() => {
         setSeconds(s => s + 1);
       }, 1000);
@@ -100,7 +104,7 @@ function Pairs({page,lang,speed=1,onFinish}) {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [intro, done]);
+  }, [intro, done, paused]);
 
   // Saygı ve sükûnet ile: Kartlar açılır, harfler incelenir ("Bismillah"), ardından sakince kapanır.
   useEffect(() => {
@@ -108,32 +112,32 @@ function Pairs({page,lang,speed=1,onFinish}) {
     setIntro('reveal');
 
     // 1. Harfleri tanıma ve aklında tutma aşaması (2300ms)
-    const tClose = setTimeout(() => {
+    const tClose = clock.after(() => {
       setIntro('closing');
       sfx.playFlip();
 
       // 2. Kartların kapanışı ve oyuna başlama
-      tReady = setTimeout(() => {
+      tReady = clock.after(() => {
         setIntro('ready');
       }, 450);
     }, 2300);
 
     return () => {
-      clearTimeout(tClose);
-      if (tReady) clearTimeout(tReady);
+      clock.cancel(tClose);
+      if (tReady) clock.cancel(tReady);
     };
   }, [roundId]);
 
   useEffect(()=>{
     if(state.feedback!=='mismatch')return;
-    const timer=setTimeout(()=>dispatch({type:'conceal'}),1100);return()=>clearTimeout(timer);
+    const timer=clock.after(()=>dispatch({type:'conceal'}),1100);return()=>clock.cancel(timer);
   },[state.feedback]);
   useEffect(()=>{
     if(state.matched.length<=previousMatches.current)return;
     const newlyMatched = state.matched.slice(previousMatches.current);
     previousMatches.current=state.matched.length;
     setConfettiKeys(newlyMatched);
-    const confTimer = setTimeout(()=>setConfettiKeys([]),800);
+    const confTimer = clock.after(()=>setConfettiKeys([]),800);
     if(done){
       sfx.playSuccess();
       if(!finished.current){
@@ -148,9 +152,10 @@ function Pairs({page,lang,speed=1,onFinish}) {
       sfx.playStar();
       rootRef.current?.querySelector('.memory-card:not(:disabled)')?.focus({preventScroll:true});
     }
-    return ()=>clearTimeout(confTimer);
+    return ()=>clock.cancel(confTimer);
   },[state.matched,done,pairCount,seconds]);
   const restart=count=>{
+    replay?.();
     previousMatches.current=0;
     finished.current=false;
     setConfettiKeys([]);
@@ -174,7 +179,7 @@ function Pairs({page,lang,speed=1,onFinish}) {
   const isCardOpen = c => intro==='reveal' || state.open.includes(c.key) || state.matched.includes(c.key);
   return <div className="memory-game activity-game-frame" ref={rootRef}>
     <div className="memory-toolbar">
-      <div className="memory-level-group" role="group" aria-label={de ? 'Anzahl der Paare' : 'Çift sayısı'}>
+      {!options.pairs && <div className="memory-level-group" role="group" aria-label={de ? 'Anzahl der Paare' : 'Çift sayısı'}>
         <span className="memory-level-label">{de ? 'Paare:' : 'Çift sayısı:'}</span>
         <div className="memory-level-pills">
           {MEMORY_LEVELS.map(n => (
@@ -191,7 +196,7 @@ function Pairs({page,lang,speed=1,onFinish}) {
             </button>
           ))}
         </div>
-      </div>
+      </div>}
       <div className="memory-stats">
         <span className="memory-meter"><Star size={16} fill="currentColor"/>{matchedPairs} / {pairCount} <span className="memory-turns">· {state.turns} {de?'Versuche':'deneme'}</span></span>
         <span className="activity-timer-badge" aria-label={de?`Zeit: ${formatTimer(seconds)}`:`Süre: ${formatTimer(seconds)}`}><Timer size={14}/><span>{formatTimer(seconds)}</span></span>
@@ -252,6 +257,8 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
   const list=activitiesForPage(page),active=list.find(a=>a.id===session);
   const hasOwnUnifiedHeader = active && (session === 'makhraj' || session === 'squirrel');
   const modalActions = (
+    <>
+    <ActivityHelp />
     <button
       className="activity-btn"
       onClick={onClose}
@@ -260,6 +267,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
       <X size={18} />
       <span className="activity-close-label">{de ? 'Schließen' : 'Kapat'}</span>
     </button>
+    </>
   );
   return <ReaderDialog labelledBy="activity-drawer-title" onClose={onClose} className="activity-drawer-backdrop">
     {hasOwnUnifiedHeader ? (

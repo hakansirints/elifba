@@ -1,5 +1,8 @@
-import React, { useEffect } from 'react';
-import { stopCurrentAudio } from '../../utils/audioPlayer.js';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { getAudioSnapshot, stopCurrentAudio, toggleCurrentAudio } from '../../utils/audioPlayer.js';
+import { createActivityClock } from '../../utils/activityClock.js';
+import { ActivitySession } from '../../ebook/components/ActivitySession.jsx';
+import ActivityGuide from '../components/ActivityGuide.jsx';
 import { isDarkTheme } from '../../utils/themes.js';
 import ActivityDrawer from '../../ebook/components/ActivityDrawer.jsx';
 import Page15QuizWorkshop from '../../ebook/components/Page15QuizWorkshop.jsx';
@@ -9,9 +12,13 @@ import '../../ebook/styles/page15-quiz.css';
 import '../../ebook/styles/squirrel-game.css';
 import '../../ebook/styles/kunut-workshop.css';
 import '../styles/site-activity-host.css';
+import '../styles/site-activity-layout.css';
 
 export default function SiteActivityPage({
   activityRoute,
+  activity,
+  onStart,
+  onModeChange,
   lang = 'tr',
   speed = 1,
   theme = 'aqua',
@@ -24,12 +31,64 @@ export default function SiteActivityPage({
   const de = lang === 'de';
   const dark = isDarkTheme(theme);
   const hostClass = `site-activity-host book-reader${dark ? ' reader-theme-dark' : ''}`;
+  const [options, setOptions] = useState(null);
+  const [paused, setPaused] = useState(false);
+  const [clock] = useState(createActivityClock);
+  const started = useRef(false);
+  const resumeAudio = useRef(false);
+  const start = settings => {
+    if (started.current) return;
+    started.current = true;
+    setOptions(settings);
+    onStart();
+  };
+  const help = useCallback(() => {
+    clock.pause();
+    if (getAudioSnapshot()?.status === 'playing') {
+      resumeAudio.current = true;
+      toggleCurrentAudio();
+    }
+    setPaused(true);
+  }, [clock]);
+  const resume = () => {
+    if (resumeAudio.current && getAudioSnapshot()?.status === 'paused') toggleCurrentAudio();
+    resumeAudio.current = false;
+    clock.resume();
+    setPaused(false);
+  };
 
   useEffect(() => {
     return () => {
+      clock.clear();
       stopCurrentAudio();
     };
-  }, []);
+  }, [clock]);
+
+  useEffect(() => {
+    if (!options || activity?.id !== 'squirrel') return;
+    const orientation = window.matchMedia('(orientation: landscape)');
+    orientation.addEventListener('change', help);
+    return () => orientation.removeEventListener('change', help);
+  }, [activity, options, help]);
+
+  if (!activity) return <button className="activity-btn" onClick={onGoHome}>{de ? 'Zurück' : 'Geri'}</button>;
+  if (!options) return (
+    <div className={`${hostClass} game-intro`}>
+      <ActivityGuide activity={activity} lang={lang} onStart={start} onClose={onGoHome} />
+    </div>
+  );
+  return (
+    <ActivitySession.Provider value={{ options, de, clock, paused, help, replay: onStart }}>
+      <Workshop {...{ activityRoute, hostClass, lang, speed, effects, progress, onFinish, onEffectsChange, onGoHome, onModeChange }} />
+      {paused && <div className={`${hostClass} game-help-layer`}>
+        <ActivityGuide activity={activity} lang={lang} paused onStart={resume} onClose={onGoHome} />
+      </div>}
+    </ActivitySession.Provider>
+  );
+}
+
+function Workshop({ activityRoute, hostClass, lang, speed, effects, progress, onFinish, onEffectsChange, onGoHome, onModeChange }) {
+  const finish = useCallback((page, id, result) => onFinish?.(page, id, result), [onFinish]);
 
   // /etkinlik/harf-testi
   if (activityRoute === 'harf-testi') {
@@ -56,6 +115,7 @@ export default function SiteActivityPage({
         <div className="site-activity-card-shell">
           <KunutWorkshop
             initialMode={mode}
+            onModeChange={onModeChange}
             lang={lang}
             speed={speed}
             closeMode
@@ -83,7 +143,7 @@ export default function SiteActivityPage({
         progress={progress}
         effects={effects}
         onEffectsChange={onEffectsChange}
-        onFinish={(p, id, res) => onFinish?.(p, id, res)}
+        onFinish={finish}
         onClose={onGoHome}
       />
     </div>

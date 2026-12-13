@@ -1,3 +1,4 @@
+import { useActivitySession } from './ActivitySession.jsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Volume2 } from 'lucide-react';
 import { LETTERS, SHAPE_GROUPS, letterName, shuffle } from '../../data/alphabetData.js';
@@ -8,13 +9,13 @@ import '../styles/squirrel-game.css';
 const TOTAL_ROUNDS = 15;
 const STATS_STORAGE_KEY = 'elifba_squirrel_stats_v1';
 
-const SPEED_MODES = [
+export const SPEED_MODES = [
   { id: 'easy', ms: 6500, emoji: '🐢', tr: 'Kolay', de: 'Leicht' },
   { id: 'medium', ms: 4500, emoji: '⚡', tr: 'Orta', de: 'Mittel' },
   { id: 'fast', ms: 3000, emoji: '🚀', tr: 'Hızlı', de: 'Schnell' },
 ];
 
-const CRITTERS = [
+export const CRITTERS = [
   { id: 'squirrel', emoji: '🐿️', tr: 'Sincap', de: 'Eichhörnchen', unlockAt: 0 },
   { id: 'beaver', emoji: '🦫', tr: 'Kunduz', de: 'Biber', unlockAt: 0 },
   { id: 'rabbit', emoji: '🐰', tr: 'Tavşan', de: 'Hase', unlockAt: 10 },
@@ -32,7 +33,7 @@ const CONFETTI_BURST = [
   { x: 34, y: 18, color: '#ec4899' },
 ];
 
-function loadStats() {
+export function loadStats() {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
       return { totalCaught: 0, bestScore: 0, bestStreak: 0 };
@@ -237,9 +238,10 @@ function CritterSVG({ critter = 'squirrel', happy = false, blushing = false, cro
 
 export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, backLabel, headerActions = null }) {
   const de = lang === 'de';
+  const { options, clock, replay } = useActivitySession();
   const [stats, setStats] = useState(() => loadStats());
-  const [critter, setCritter] = useState('squirrel');
-  const [speedId, setSpeedId] = useState('medium');
+  const [critter, setCritter] = useState(options.critter ?? 'squirrel');
+  const [speedId, setSpeedId] = useState(options.speedId ?? 'medium');
   const [hintEnabled, setHintEnabled] = useState(true);
   const [roundNum, setRoundNum] = useState(1);
   const [roundData, setRoundData] = useState(() => createSmartRound(1, null, false));
@@ -255,7 +257,7 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
   const [newRecordBanner, setNewRecordBanner] = useState(false);
   const [unlockNotice, setUnlockNotice] = useState('');
   const [feedbackMsg, setFeedbackMsg] = useState('');
-  const [remainingMs, setRemainingMs] = useState(() => SPEED_MODES[1].ms);
+  const [remainingMs, setRemainingMs] = useState(() => SPEED_MODES.find(s => s.id === speedId).ms);
 
   const speedConfig = SPEED_MODES.find(s => s.id === speedId) || SPEED_MODES[1];
   const speedMsRef = useRef(speedConfig.ms);
@@ -279,17 +281,19 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
   statsRef.current = stats;
 
   const audioTokenRef = useRef(0);
-  const timerStartRef = useRef(performance.now());
+  const timerStartRef = useRef(clock.now());
   const rafRef = useRef(null);
   const nextTimerRef = useRef(null);
   const shakeTimerRef = useRef(null);
   const submittedRef = useRef(false);
+  const finishRef = useRef(onFinish);
+  finishRef.current = onFinish;
 
   const playTargetAudio = useCallback((letter) => {
     if (!letter) return;
     audioTokenRef.current += 1;
     const token = audioTokenRef.current;
-    setTimeout(() => {
+    clock.after(() => {
       if (audioTokenRef.current === token) {
         playAudioFile(letter.audio, {
           label: letter.char,
@@ -320,7 +324,7 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
       sfx.playSuccess();
       if (!submittedRef.current) {
         submittedRef.current = true;
-        onFinish?.({
+        finishRef.current?.({
           correct: caughtRef.current,
           total: Math.max(caughtRef.current + wrongRef.current, TOTAL_ROUNDS),
         });
@@ -329,7 +333,7 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
     }
 
     setPhase('transition');
-    nextTimerRef.current = setTimeout(() => {
+    nextTimerRef.current = clock.after(() => {
       const nextRoundNum = roundNumRef.current + 1;
       const triggerBonus = nextStreakVal > 0 && nextStreakVal % 3 === 0;
       const next = createSmartRound(nextRoundNum, prevTargetId, triggerBonus);
@@ -346,22 +350,22 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
           : ''
       );
       setRemainingMs(speedMsRef.current);
-      timerStartRef.current = performance.now();
+      timerStartRef.current = clock.now();
       setPhase('playing');
       playTargetAudio(next.target);
     }, 260);
-  }, [onFinish, playTargetAudio, de]);
+  }, [playTargetAudio, de]);
 
   // Play initial target sound on mount & cleanup on unmount
   useEffect(() => {
-    timerStartRef.current = performance.now();
+    timerStartRef.current = clock.now();
     playTargetAudio(roundDataRef.current.target);
     return () => {
       audioTokenRef.current += 1;
       stopCurrentAudio();
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (nextTimerRef.current) clearTimeout(nextTimerRef.current);
-      if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+      if (nextTimerRef.current) clock.cancel(nextTimerRef.current);
+      if (shakeTimerRef.current) clock.cancel(shakeTimerRef.current);
     };
   }, [playTargetAudio]);
 
@@ -369,12 +373,12 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
   useEffect(() => {
     if (phase !== 'playing') return;
 
-    timerStartRef.current = performance.now();
+    timerStartRef.current = clock.now();
     const duration = speedMsRef.current;
     setRemainingMs(duration);
 
-    const step = (now) => {
-      const elapsed = now - timerStartRef.current;
+    const step = () => {
+      const elapsed = clock.now() - timerStartRef.current;
       const left = Math.max(0, duration - elapsed);
       setRemainingMs(left);
 
@@ -392,7 +396,7 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
             ? `Zeit um! Gesucht war „${letterName(target, lang)} (${target.char})“. Nächste Runde...`
             : `Süre doldu! Doğru harf: "${letterName(target, lang)} (${target.char})". Yeni tur geliyor...`
         );
-        nextTimerRef.current = setTimeout(() => {
+        nextTimerRef.current = clock.after(() => {
           advanceToNextRound(target.id, 0);
         }, 1250);
         return;
@@ -474,7 +478,7 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
             ? `Super! Du hast „${letterName(target, lang)} (${target.char})“ gefangen!`
             : `Harika! "${letterName(target, lang)} (${target.char})" harfini yakaladın!`)
       );
-      nextTimerRef.current = setTimeout(() => {
+      nextTimerRef.current = clock.after(() => {
         advanceToNextRound(target.id, nextStreak);
       }, 880);
     } else {
@@ -490,7 +494,7 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
           ? `Das war „${letterName(letter, lang)}“. Höre noch einmal zu!`
           : `Bu "${letterName(letter, lang)}" harfi! Tekrar dinleyip doğru yuvayı seç.`
       );
-      shakeTimerRef.current = setTimeout(() => {
+      shakeTimerRef.current = clock.after(() => {
         setShakingSlotId(curr => (curr === letter.id ? null : curr));
         setHiddenSlotIds(prev => (prev.includes(letter.id) ? prev : [...prev, letter.id]));
       }, 320);
@@ -514,9 +518,10 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
   };
 
   const restart = () => {
+    replay?.();
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    if (nextTimerRef.current) clearTimeout(nextTimerRef.current);
-    if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
+    if (nextTimerRef.current) clock.cancel(nextTimerRef.current);
+    if (shakeTimerRef.current) clock.cancel(shakeTimerRef.current);
     const fresh = createSmartRound(1, null, false);
     submittedRef.current = false;
     setRoundNum(1);
@@ -804,7 +809,7 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
         </p>
 
         <div className="squirrel-mode-controls">
-          <div className="squirrel-chip-group" role="group" aria-label={de ? 'Figur wählen' : 'Karakter seç'}>
+          {!options.critter && <div className="squirrel-chip-group" role="group" aria-label={de ? 'Figur wählen' : 'Karakter seç'}>
             {CRITTERS.map(c => {
               const locked = stats.totalCaught < c.unlockAt;
               return (
@@ -821,7 +826,7 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
                 </button>
               );
             })}
-          </div>
+          </div>}
 
           <div className="squirrel-chip-group" role="group" aria-label={de ? 'Einstellungen' : 'Ayarlar'}>
             <button
@@ -833,7 +838,7 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
             >
               👀 {de ? 'Tipp' : 'İpucu'}
             </button>
-            {SPEED_MODES.map(m => (
+            {!options.speedId && SPEED_MODES.map(m => (
               <button
                 key={m.id}
                 type="button"

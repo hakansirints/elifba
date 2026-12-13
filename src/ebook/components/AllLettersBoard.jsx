@@ -1,3 +1,4 @@
+import { useActivitySession } from './ActivitySession.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, RotateCcw, Sparkles, Star, Timer, Trophy, Volume2 } from 'lucide-react';
 import { LETTERS, letterName } from '../../data/alphabetData';
@@ -22,9 +23,10 @@ function shuffleList(list) {
 
 export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFinish }) {
   const de = lang === 'de';
-  const [stage, setStage] = useState(1); // 1 = sequential cards with random targets, 2 = mixed & dynamic shuffling
+  const { options, paused, clock, replay } = useActivitySession();
+  const [stage, setStage] = useState(options.stage ?? 1); // 1 = sequential cards with random targets, 2 = mixed & dynamic shuffling
   const [stageComplete, setStageComplete] = useState(false);
-  const [cards, setCards] = useState(() => LETTERS);
+  const [cards, setCards] = useState(() => stage === 2 ? shuffleList(LETTERS) : LETTERS);
   const [foundIds, setFoundIds] = useState(() => new Set());
   const [target, setTarget] = useState(() => LETTERS[Math.floor(Math.random() * LETTERS.length)]);
   const [confettiCardId, setConfettiCardId] = useState(null);
@@ -41,12 +43,12 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
   const prevRectsRef = useRef(null);
 
   const clearTimers = () => {
-    if (autoTimer.current) { clearTimeout(autoTimer.current); autoTimer.current = null; }
+    if (autoTimer.current) { clock.cancel(autoTimer.current); autoTimer.current = null; }
   };
 
   useEffect(() => {
     let interval = null;
-    if (!stageComplete) {
+    if (!stageComplete && !paused) {
       interval = setInterval(() => {
         setSeconds(s => s + 1);
       }, 1000);
@@ -54,7 +56,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [stageComplete]);
+  }, [stageComplete, paused]);
 
   useEffect(() => {
     return () => {
@@ -128,7 +130,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
       });
     }
 
-    const timer = setTimeout(() => {
+    const timer = clock.after(() => {
       cardsToMove.forEach(({ el }) => {
         el.style.transform = '';
         el.style.transition = '';
@@ -139,7 +141,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
 
     return () => {
       if (rafId && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(rafId);
-      clearTimeout(timer);
+      clock.cancel(timer);
     };
   }, [cards]);
 
@@ -187,13 +189,18 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
     setRoundKey(k => k + 1);
   };
 
+  const playAgain = () => {
+    replay?.();
+    startStage1();
+  };
+
   // Auto-play sound 0.5s after target changes
   useEffect(() => {
     if (stageComplete || !target) return;
     setHeard(false);
     setWrongId(null);
     clearTimers();
-    autoTimer.current = setTimeout(() => {
+    autoTimer.current = clock.after(() => {
       listen();
     }, 500);
     return () => clearTimers();
@@ -215,7 +222,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
       setFoundIds(nextFound);
 
       // Dismiss confetti after 650ms
-      setTimeout(() => {
+      clock.after(() => {
         setConfettiCardId(cid => (cid === l.id ? null : cid));
       }, 650);
 
@@ -250,7 +257,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
       // Wrong answer!
       setWrongId(l.id);
       sfx.playMismatch();
-      setTimeout(() => setWrongId(null), 500);
+      clock.after(() => setWrongId(null), 500);
     }
   };
 
@@ -291,7 +298,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
             className={stage === 1 ? 'active' : ''}
             onClick={startStage1}
           >
-            1. {de ? 'Sıralı Harfler' : 'Sıralı Harfler'}
+            1. {de ? 'Geordnet' : 'Sıralı Harfler'}
           </button>
           <button
             role="tab"
@@ -299,7 +306,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
             className={stage === 2 ? 'active' : ''}
             onClick={startStage2}
           >
-            2. {de ? 'Karışık & Dinamik' : 'Karışık & Dinamik'}
+            2. {de ? 'Gemischt' : 'Karışık & Dinamik'}
           </button>
         </div>
 
@@ -314,7 +321,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
           <span className="all-letters-counter">
             {progressCount} / 29
           </span>
-          <button className="activity-btn" onClick={stage === 1 ? startStage1 : startStage2} aria-label={de ? 'Neu starten' : 'Yeniden başlat'}>
+          <button className="activity-btn" onClick={() => { replay?.(); stage === 1 ? startStage1() : startStage2(); }} aria-label={de ? 'Neu starten' : 'Yeniden başlat'}>
             <RotateCcw size={15} />
             <span>{de ? 'Yeniden' : 'Yeniden'}</span>
           </button>
@@ -338,7 +345,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
           </h3>
           {!stageComplete && (
             <button className="activity-btn activity-primary all-letters-listen-btn" onClick={listen}>
-              <Volume2 size={18} />{de ? 'Dinle' : 'Dinle'}
+              <Volume2 size={18} />{de ? 'Anhören' : 'Dinle'}
             </button>
           )}
           {audioError && <p className="activity-audio-error" role="alert">{de ? 'Bitte erneut anhören.' : 'Ses açılamadı, yeniden dokun.'}</p>}
@@ -371,7 +378,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
                     <Sparkles size={16} />{de ? '2. Stufe starten (Gemischt)' : '2. Aşamaya Geç (Karışık Mod) 🚀'}
                   </button>
                 ) : (
-                  <button className="activity-btn activity-primary" onClick={startStage1} style={{ minHeight: 42, padding: '0 20px', fontSize: 14 }}>
+                  <button className="activity-btn activity-primary" onClick={playAgain} style={{ minHeight: 42, padding: '0 20px', fontSize: 14 }}>
                     <RotateCcw size={16} />{de ? 'Baştan Oyna' : 'Baştan Oyna 🔄'}
                   </button>
                 )}
@@ -428,7 +435,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
               {de ? 'Weiter zu Stufe 2' : '2. Aşamaya Geç'}<ArrowRight size={17} />
             </button>
           ) : (
-            <button className="activity-btn activity-primary" onClick={startStage1}>
+            <button className="activity-btn activity-primary" onClick={playAgain}>
               <RotateCcw size={16} />{de ? 'Erneut spielen' : 'Yeniden Oyna'}
             </button>
           )

@@ -1,3 +1,4 @@
+import { useActivitySession, ActivityHelp } from './ActivitySession.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, CheckCircle2, Cloud, Layers, Link2, Puzzle, RotateCcw, Sparkles, Square, Star, Volume2, X } from 'lucide-react';
 import { KUNUT_DUAS, getDuaWords } from '../../data/kunutData.js';
@@ -12,7 +13,7 @@ const MODES = [
   { id: 'eraser', Icon: Cloud, tr: 'Sihirli Silgi', de: 'Zauberradierer' },
 ];
 
-const FADE_LEVELS = [
+export const FADE_LEVELS = [
   { id: 0, ratio: 0, tr: '1. Hepsi Açık', de: '1. Alle sichtbar' },
   { id: 1, ratio: 0.3, tr: '2. %30 Gizli', de: '2. 30% verdeckt' },
   { id: 2, ratio: 0.65, tr: '3. %65 Gizli', de: '3. 65% verdeckt' },
@@ -37,6 +38,7 @@ function loadArabicSize() {
 
 export default function KunutWorkshop({
   initialMode = 'ladder',
+  onModeChange,
   lang = 'tr',
   speed = 1,
   onBack,
@@ -45,8 +47,10 @@ export default function KunutWorkshop({
   closeMode = false,
 }) {
   const de = lang === 'de';
+  const { options, paused, clock, replay } = useActivitySession();
+  const [eraserDone, setEraserDone] = useState(false);
   const [mode, setMode] = useState(initialMode);
-  const [duaId, setDuaId] = useState('kunut1');
+  const [duaId, setDuaId] = useState(options.dua ?? 'kunut1');
   const [showArabic, setShowArabic] = useState(false);
   const [arabicSize, setArabicSize] = useState(() => loadArabicSize());
 
@@ -69,7 +73,7 @@ export default function KunutWorkshop({
 
   // Mode 1: Yankı Merdiveni state
   const [repeatCounts, setRepeatCounts] = useState({});
-  const [activeStepId, setActiveStepId] = useState('k1-1');
+  const [activeStepId, setActiveStepId] = useState(() => KUNUT_DUAS[duaId].steps[0].id);
   const [chainOpen, setChainOpen] = useState(false);
 
   // Mode 2: Dua Treni state (fixed-length slot array supports both tap-in-order AND drag-to-any-wagon!)
@@ -85,7 +89,7 @@ export default function KunutWorkshop({
   const wagonElsRef = useRef([]);
 
   // Mode 3: Sihirli Silgi state
-  const [fadeLevel, setFadeLevel] = useState(1);
+  const [fadeLevel, setFadeLevel] = useState(options.fade ?? 1);
   const [fadeSeed, setFadeSeed] = useState(0);
   const [peekingIds, setPeekingIds] = useState([]);
   const [peekCount, setPeekCount] = useState(0);
@@ -95,19 +99,31 @@ export default function KunutWorkshop({
   const activeStep = dua.steps.find(s => s.id === activeStepId) || dua.steps[0];
 
   const clearTimers = () => {
-    for (const id of timersRef.current) clearTimeout(id);
+    for (const id of timersRef.current) clock.cancel(id);
     timersRef.current = [];
   };
 
+  const isPaused = useRef(false);
+  const segmentId = useRef(0);
   const stopRecitation = useCallback(() => {
+    segmentId.current += 1;
     stopAtRef.current = null;
     onSegmentCompleteRef.current = null;
     setPlayingKey(null);
     if (mediaRef.current) {
+      mediaRef.current.onloadedmetadata = null;
       mediaRef.current.pause();
     }
     stopCurrentAudio();
   }, []);
+
+  useEffect(() => {
+    isPaused.current = paused;
+    const audio = mediaRef.current;
+    if (!audio || stopAtRef.current === null) return;
+    if (paused) audio.pause();
+    else if (audio.readyState >= 1) audio.play().catch(stopRecitation);
+  }, [paused, stopRecitation]);
 
   /**
    * Plays an exact [startSec, endSec] segment from the authentic site recording
@@ -116,6 +132,7 @@ export default function KunutWorkshop({
    */
   const playAuthenticSegment = useCallback((mediaPath, startSec, endSec, key, onComplete = null) => {
     stopCurrentAudio();
+    const token = ++segmentId.current;
     const resolvedSrc = assetUrl(mediaPath);
     let el = mediaRef.current;
     if (!el) {
@@ -129,6 +146,7 @@ export default function KunutWorkshop({
     setPlayingKey(key);
 
     const finishSegment = () => {
+      if (token !== segmentId.current || stopAtRef.current === null) return;
       stopAtRef.current = null;
       setPlayingKey(null);
       const cb = onSegmentCompleteRef.current;
@@ -137,17 +155,19 @@ export default function KunutWorkshop({
     };
 
     const startPlayback = () => {
+      if (token !== segmentId.current) return;
       try {
         el.currentTime = startSec;
       } catch {
         // Ignore seek error before metadata
       }
       el.playbackRate = playbackRateRef.current;
-      el.play().catch(() => {
-        finishSegment();
+      if (!isPaused.current) el.play().catch(() => {
+        if (token === segmentId.current && !isPaused.current) stopRecitation();
       });
     };
 
+    el.onerror = stopRecitation;
     el.ontimeupdate = () => {
       if (stopAtRef.current !== null && el.currentTime >= stopAtRef.current) {
         el.pause();
@@ -174,7 +194,7 @@ export default function KunutWorkshop({
         startPlayback();
       };
     }
-  }, []);
+  }, [stopRecitation]);
 
   const handleSpeedSelect = (rate) => {
     setPlaybackRate(rate);
@@ -208,7 +228,10 @@ export default function KunutWorkshop({
   }, [dua, trainStepIdx]);
 
   const handleSelectDua = (nextDuaId) => {
+    if (nextDuaId === duaId) return;
+    clearTimers();
     stopRecitation();
+    setEraserDone(false);
     setDuaId(nextDuaId);
     setActiveStepId(KUNUT_DUAS[nextDuaId].steps[0].id);
     setChainOpen(false);
@@ -235,10 +258,11 @@ export default function KunutWorkshop({
       stopRecitation();
       return;
     }
-    playAuthenticSegment(dua.recitationMedia, step.startSec, step.endSec, step.id);
-    setRepeatCounts(prev => {
-      const next = Math.min(3, (prev[step.id] || 0) + 1);
-      return { ...prev, [step.id]: next };
+    playAuthenticSegment(dua.recitationMedia, step.startSec, step.endSec, step.id, () => {
+      if (repeatCounts[step.id] >= 3) return;
+      const counts = { ...repeatCounts, [step.id]: (repeatCounts[step.id] || 0) + 1 };
+      setRepeatCounts(counts);
+      if (closeMode && dua.steps.every(s => counts[s.id] >= 3)) onFinish?.({});
     });
   };
 
@@ -288,7 +312,7 @@ export default function KunutWorkshop({
           currentTrainStep.endSec,
           `train-${currentTrainStep.id}`,
           () => {
-            const t = setTimeout(() => {
+            const t = clock.after(() => {
               if (trainStepIdx + 1 < dua.steps.length) {
                 setTrainStepIdx(i => i + 1);
               } else {
@@ -308,7 +332,7 @@ export default function KunutWorkshop({
       setTrainErrors(e => e + 1);
       setTrainWrongIdx(tile.id);
       setTrainMsg(de ? 'Fast! Probiere einen anderen Waggon.' : 'Yaklaştın! Doğru vagonu veya sıradaki kelimeyi dene.');
-      const t = setTimeout(() => setTrainWrongIdx(null), 420);
+      const t = clock.after(() => setTrainWrongIdx(null), 420);
       timersRef.current.push(t);
     }
   };
@@ -387,7 +411,7 @@ export default function KunutWorkshop({
     if (peekingIds.includes(word.id)) return;
     setPeekingIds(prev => [...prev, word.id]);
     setPeekCount(c => c + 1);
-    const t = setTimeout(() => {
+    const t = clock.after(() => {
       setPeekingIds(prev => prev.filter(id => id !== word.id));
     }, 2400);
     timersRef.current.push(t);
@@ -419,7 +443,9 @@ export default function KunutWorkshop({
                 className={`kunut-mode-tab ${active ? 'is-active' : ''}`}
                 onClick={() => {
                   stopRecitation();
-                  setMode(m.id);
+                  if (active) return;
+                  if (onModeChange) onModeChange(m.id);
+                  else setMode(m.id);
                 }}
               >
                 <Icon size={15} aria-hidden="true" />
@@ -463,6 +489,7 @@ export default function KunutWorkshop({
               </button>
             </div>
           )}
+          <ActivityHelp />
           {closeMode && (
             <button
               type="button"
@@ -601,6 +628,7 @@ export default function KunutWorkshop({
                   type="button"
                   className="activity-btn activity-primary"
                   onClick={() => {
+                    replay?.();
                     setTrainStepIdx(0);
                     setTrainDone(false);
                     setTrainErrors(0);
@@ -811,6 +839,14 @@ export default function KunutWorkshop({
             })}
           </div>
 
+          {closeMode && (
+            <div className="game-study">
+              <button type="button" className="activity-btn activity-primary" disabled={eraserDone}
+                onClick={() => { stopRecitation(); setEraserDone(true); onFinish?.({}); }}>
+                {eraserDone ? (de ? '✓ Fertig' : '✓ Tamamlandı') : (de ? 'Runde beenden' : 'Turu bitir')}
+              </button>
+            </div>
+          )}
           <div className="kunut-eraser-footer">
             <span>
               💡 {de

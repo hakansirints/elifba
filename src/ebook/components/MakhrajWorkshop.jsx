@@ -25,8 +25,10 @@ function loadArSize() {
   return 26;
 }
 
-export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, headerActions = null }) {
+export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, headerActions = null }) {
   const de = lang === 'de';
+  const [studied, setStudied] = useState(() => new Set());
+  const [completed, setCompleted] = useState(false);
   const [selectedId, setSelectedId] = useState(1);
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [isSlowMotion, setIsSlowMotion] = useState(false);
@@ -42,6 +44,7 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, header
     if (!letterObj?.audio) return;
     audioToken.current += 1;
     const token = audioToken.current;
+    if (!studied.has(letterObj.id)) setStudied(prev => new Set(prev).add(letterObj.id));
     setIsVoicing(true);
     const playbackRate = slow ? 0.72 : speed;
 
@@ -126,6 +129,15 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, header
           </span>
         </div>
 
+        {onFinish && !onBack && (
+          <div className="game-study">
+            <span>{studied.size} / {LETTERS.length} {de ? 'Karten' : 'kart'}</span>
+            <button type="button" className="activity-btn activity-primary" disabled={completed || !studied.size}
+              onClick={() => { setCompleted(true); onFinish({}); }}>
+              {completed ? (de ? '✓ Fertig' : '✓ Tamamlandı') : (de ? 'Übung beenden' : 'Çalışmayı bitir')}
+            </button>
+          </div>
+        )}
         <div className="mk-topbar-right">
           <div className="mk-size-group" role="group" aria-label={de ? 'Schriftgröße' : 'Arapça harf boyutu'}>
             <button

@@ -1,3 +1,4 @@
+import { useActivitySession, ActivityHelp } from './ActivitySession.jsx';
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, Check, X, RotateCcw, Trophy, Star, Volume2, Sparkles, HelpCircle } from 'lucide-react';
 import RafiMascot from '../../components/common/RafiMascot';
@@ -8,6 +9,7 @@ export { QUIZ_15_QUESTIONS };
 
 export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, backLabel, closeMode = false }) {
   const de = lang === 'de';
+  const { replay } = useActivitySession();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [score, setScore] = useState(0);
@@ -54,6 +56,7 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
   };
 
   const handleReplay = () => {
+    replay?.();
     setCurrentIndex(0);
     setSelectedOption(null);
     setScore(0);
@@ -174,6 +177,7 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
           </span>
         </div>
 
+        <ActivityHelp />
         {closeMode && (
           <button
             type="button"

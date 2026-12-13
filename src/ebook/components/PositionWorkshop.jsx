@@ -1,3 +1,4 @@
+import { useActivitySession } from './ActivitySession.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, CheckCircle2, RotateCcw, Sparkles, Star, Timer, Trophy, Volume2 } from 'lucide-react';
 import { CardConfetti, Feedback, Glyph } from './ActivityPrimitives';
@@ -124,6 +125,7 @@ function TrainLocomotive({ isDeparting }) {
 
 export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onBack, onFinish }) {
   const de = lang === 'de';
+  const { clock, paused, replay } = useActivitySession();
 
   const [questions, setQuestions] = useState(() => {
     if (mode === 'train') return createTrainQuestions(Math.random, 6);
@@ -162,7 +164,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
   // Live timer
   useEffect(() => {
     let interval = null;
-    if (!done) {
+    if (!done && !paused) {
       interval = setInterval(() => {
         setSeconds(s => s + 1);
       }, 1000);
@@ -170,16 +172,16 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [done]);
+  }, [done, paused]);
 
   // Delayed audio on question load (0.5s delay)
   useEffect(() => {
     if (done || !currentQ) return;
-    clearTimeout(audioTimer.current);
+    clock.cancel(audioTimer.current);
 
     const letter = currentQ.letter || currentQ.baseLetter;
     if (letter?.audio) {
-      audioTimer.current = setTimeout(() => {
+      audioTimer.current = clock.after(() => {
         playAudioFile(letter.audio, {
           label: de ? letter.nameDe : letter.nameTr,
           speed,
@@ -189,7 +191,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
     }
 
     return () => {
-      clearTimeout(audioTimer.current);
+      clock.cancel(audioTimer.current);
       stopCurrentAudio();
     };
   }, [index, done, mode, de, speed]);
@@ -197,18 +199,19 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
   // Clean up timers on unmount
   useEffect(() => {
     return () => {
-      clearTimeout(wrongTimerRef.current);
-      clearTimeout(advanceTimerRef.current);
-      clearTimeout(audioTimer.current);
+      clock.cancel(wrongTimerRef.current);
+      clock.cancel(advanceTimerRef.current);
+      clock.cancel(audioTimer.current);
       stopCurrentAudio();
     };
   }, []);
 
   const handleRestart = () => {
+    replay?.();
     stopCurrentAudio();
-    clearTimeout(audioTimer.current);
-    clearTimeout(wrongTimerRef.current);
-    clearTimeout(advanceTimerRef.current);
+    clock.cancel(audioTimer.current);
+    clock.cancel(wrongTimerRef.current);
+    clock.cancel(advanceTimerRef.current);
     finishReported.current = false;
     setIndex(0);
     setSelectedCorrect(null);
@@ -261,11 +264,11 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
       // If Train mode: Barrier opens immediately (via isOpen={isResolved}),
       // then train departs to the right after the barrier is fully raised!
       if (mode === 'train') {
-        clearTimeout(advanceTimerRef.current);
-        advanceTimerRef.current = setTimeout(() => {
+        clock.cancel(advanceTimerRef.current);
+        advanceTimerRef.current = clock.after(() => {
           setTrainDeparting(true);
           // After departing animation (1.25s), advance to next question
-          advanceTimerRef.current = setTimeout(() => {
+          advanceTimerRef.current = clock.after(() => {
             handleAutoAdvance();
           }, 1250);
         }, 700);
@@ -280,8 +283,8 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
         sfx.playTryAgain();
       } catch (e) {}
 
-      clearTimeout(wrongTimerRef.current);
-      wrongTimerRef.current = setTimeout(() => {
+      clock.cancel(wrongTimerRef.current);
+      wrongTimerRef.current = clock.after(() => {
         setWrongOption(null);
       }, 1000);
     }
@@ -297,7 +300,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
       setFirstTry(true);
       setTrainDeparting(false);
       setTrainArriving(true);
-      setTimeout(() => setTrainArriving(false), 950);
+      clock.after(() => setTrainArriving(false), 950);
     } else {
       setDone(true);
       sfx.playSuccess();
@@ -309,10 +312,10 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
   };
 
   const handleNextClick = () => {
-    clearTimeout(advanceTimerRef.current);
+    clock.cancel(advanceTimerRef.current);
     if (mode === 'train' && !trainDeparting) {
       setTrainDeparting(true);
-      setTimeout(() => {
+      clock.after(() => {
         handleAutoAdvance();
       }, 900);
     } else {
@@ -747,6 +750,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                   className="activity-btn"
                   onClick={playLetterAudio}
                   style={{ marginLeft: 'auto', padding: '6px 12px' }}
+                  aria-label={de ? 'Buchstaben anhören' : 'Harfi dinle'}
                 >
                   <Volume2 size={16} />
                 </button>
