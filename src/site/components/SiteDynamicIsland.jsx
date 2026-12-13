@@ -567,30 +567,30 @@ export default function SiteDynamicIsland({
               onClick={() => setSheet('search')}
               title={de ? 'Alle Lektionen (Ctrl+K)' : 'Tüm Dersler (Ctrl+K)'}
             >
-              {isLesson ? (
-                <>
-                  <span className="sdi-counter">
-                    {trail?.siblings?.length
-                      ? `${trail.siblingIndex + 1}/${trail.siblings.length}`
-                      : `${curIdx + 1}/${SITE_ACTIVE_LESSONS.length}`}
-                  </span>
-                  <span className="sdi-current-name">
-                    {de ? current.nameDe : current.nameTr}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Search size={13} aria-hidden="true" />
-                  <span className="sdi-current-name">
-                    {de ? 'Lektion suchen' : 'Ders Ara'}
-                  </span>
-                </>
-              )}
-              {activeSheet === 'search' ? (
-                <ChevronDown size={14} aria-hidden="true" />
-              ) : (
-                <ChevronUp size={14} aria-hidden="true" />
-              )}
+              <span className="sdi-center-main">
+                {isLesson ? (
+                  <>
+                    <span className="sdi-counter">
+                      {trail?.siblings?.length
+                        ? `${trail.siblingIndex + 1}/${trail.siblings.length}`
+                        : `${curIdx + 1}/${SITE_ACTIVE_LESSONS.length}`}
+                    </span>
+                    <span className="sdi-current-name">
+                      {de ? current.nameDe : current.nameTr}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Search size={13} aria-hidden="true" />
+                    <span className="sdi-current-name">
+                      {de ? 'Lektion suchen' : 'Ders Ara'}
+                    </span>
+                  </>
+                )}
+              </span>
+              <span className="sdi-chevron-ring" aria-hidden="true">
+                <ChevronUp size={13} strokeWidth={2.6} />
+              </span>
             </button>
 
             {isLesson && (
