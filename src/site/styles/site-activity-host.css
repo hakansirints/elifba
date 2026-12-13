@@ -1,6 +1,6 @@
 /* ==========================================================================
-   ETKİNLİK HOST KATMANI — Site temalarını, masaüstü kart çerçevesini ve
-   Diyanet Arapça yazı tipini (normal ağırlık) tüm etkinliklere uygular
+   ETKİNLİK HOST KATMANI — Tüm etkinlikleri sitemizin Liquid Glass tasarım
+   diline, 8 gündüz/gece renk temasına ve normal Diyanet Arapça fontuna bağlar
    ========================================================================== */
 
 .site-activity-host {
@@ -8,31 +8,31 @@
   min-height: 100dvh;
   width: 100%;
   box-sizing: border-box;
-  /* E-kitap dışı bağımsız sitede etkinliklerin ihtiyaç duyduğu tüm tema değişkenleri */
+  /* Site tema değişkenlerini tüm etkinlik bileşenlerine eksiksiz köprüle */
   --reader-ink: var(--site-ink, #14533c);
   --reader-muted: var(--site-muted, #506f62);
   --reader-heading: var(--site-ink, #14533c);
-  --reader-line: var(--site-line, #d7e5df);
-  --reader-selected: var(--site-tint, #e6f7f1);
-  --activity-surface: var(--site-lg-strong, #f9fdfb);
-  --activity-card: var(--site-surface, #ffffff);
+  --reader-line: rgba(var(--site-accent-rgb), 0.22);
+  --reader-selected: rgba(var(--site-accent-rgb), 0.14);
+  --activity-surface: var(--site-lg-surface, rgba(246, 252, 249, 0.72));
+  --activity-card: var(--site-lg-strong, rgba(249, 253, 251, 0.94));
   --bg: var(--site-bg, #f8fcfb);
-  --surface: var(--site-surface, #ffffff);
-  --panel: var(--site-lg-strong, #f9fdfb);
+  --surface: var(--site-lg-strong, #ffffff);
+  --panel: var(--site-lg-surface, rgba(246, 252, 249, 0.72));
   --ink: var(--site-ink, #14533c);
   --muted: var(--site-muted, #506f62);
-  --line: var(--site-line, #d7e5df);
-  --play-sky: #e7f5ff;
-  --play-berry: #f6edf6;
-  --play-sun: #fff4d9;
-  --play-good: #e6f4d8;
-  --play-pop: #9b6512;
-  --play-green: #83ca42;
-  --play-green-edge: #548c2b;
-  --play-green-ink: #203e16;
+  --line: rgba(var(--site-accent-rgb), 0.2);
+  --play-sky: rgba(var(--site-accent-rgb), 0.12);
+  --play-berry: rgba(var(--site-accent-rgb), 0.1);
+  --play-sun: rgba(var(--site-accent-rgb), 0.08);
+  --play-good: rgba(22, 163, 74, 0.14);
+  --play-pop: var(--site-accent, #16805c);
+  --play-green: var(--site-accent, #16805c);
+  --play-green-edge: var(--site-accent-dark, #0e5a40);
+  --play-green-ink: var(--site-cta-ink, #ffffff);
   --play-select: var(--site-accent, #16805c);
-  --memory-back: var(--site-tint, #e7f5ff);
-  --memory-edge: var(--site-accent, #78b9de);
+  --memory-back: var(--site-tint, #e6f7f1);
+  --memory-edge: rgba(var(--site-accent-rgb), 0.42);
 }
 
 :root[data-scheme="dark"] .site-activity-host,
@@ -40,30 +40,32 @@
   --reader-ink: var(--site-ink, #f3e8d2);
   --reader-muted: var(--site-muted, #a9bfb5);
   --reader-heading: var(--site-ink, #f3e8d2);
-  --reader-line: var(--site-line, rgba(243, 232, 210, 0.2));
-  --reader-selected: var(--site-tint, #233d35);
-  --activity-surface: var(--site-lg-strong, #131e1e);
-  --activity-card: var(--site-surface, #1a2d27);
+  --reader-line: rgba(var(--site-accent-rgb), 0.28);
+  --reader-selected: rgba(var(--site-accent-rgb), 0.2);
+  --activity-surface: var(--site-lg-surface, rgba(22, 34, 34, 0.72));
+  --activity-card: var(--site-lg-strong, rgba(19, 30, 30, 0.9));
   --bg: var(--site-bg, #111e1a);
-  --surface: var(--site-surface, #1a2d27);
-  --panel: var(--site-lg-strong, #131e1e);
+  --surface: var(--site-lg-strong, #1a2d27);
+  --panel: var(--site-lg-surface, rgba(22, 34, 34, 0.72));
   --ink: var(--site-ink, #f3e8d2);
   --muted: var(--site-muted, #a9bfb5);
-  --line: var(--site-line, rgba(243, 232, 210, 0.2));
-  --play-sky: rgba(56, 189, 248, 0.16);
-  --play-berry: rgba(192, 132, 252, 0.16);
-  --play-sun: rgba(245, 166, 35, 0.18);
-  --play-good: rgba(34, 168, 123, 0.22);
-  --play-pop: #fbbf24;
-  --play-green: #22a87b;
-  --play-green-edge: #147555;
-  --play-green-ink: #072219;
+  --line: rgba(var(--site-accent-rgb), 0.26);
+  --play-sky: rgba(var(--site-accent-rgb), 0.2);
+  --play-berry: rgba(var(--site-accent-rgb), 0.16);
+  --play-sun: rgba(var(--site-accent-rgb), 0.14);
+  --play-good: rgba(34, 197, 94, 0.22);
+  --play-pop: var(--site-accent, #22a87b);
+  --play-green: var(--site-accent, #22a87b);
+  --play-green-edge: var(--site-accent-dark, #147555);
+  --play-green-ink: var(--site-cta-ink, #072219);
   --play-select: var(--site-accent, #22a87b);
   --memory-back: var(--site-tint, #233d35);
-  --memory-edge: var(--site-accent, #22a87b);
+  --memory-edge: rgba(var(--site-accent-rgb), 0.48);
 }
 
-/* Masaüstünde Harf Testi ve Kunût atölyeleri için ortalı opak kart çerçevesi */
+/* --------------------------------------------------------------------------
+   1. LIQUID GLASS DIŞ KART ÇERÇEVESİ (Drawer + Framed Harf Testi & Kunût)
+   -------------------------------------------------------------------------- */
 .site-activity-host.is-framed {
   display: flex;
   align-items: center;
@@ -73,12 +75,16 @@
 
 .site-activity-card-shell {
   width: min(1100px, 100%);
-  background: var(--activity-surface);
-  color: var(--reader-ink);
-  border: 1.5px solid var(--reader-line);
+  background: var(--site-lg-surface);
+  backdrop-filter: var(--site-lg-blur);
+  -webkit-backdrop-filter: var(--site-lg-blur);
+  color: var(--site-ink);
+  border: 1.5px solid var(--site-lg-rim);
   border-radius: 26px;
   padding: 20px 24px;
-  box-shadow: 0 18px 46px var(--site-lg-shadow, rgba(20, 83, 60, 0.14));
+  box-shadow:
+    0 22px 54px var(--site-lg-shadow),
+    inset 0 1px 0 var(--site-lg-inner-top);
   box-sizing: border-box;
 }
 
@@ -93,41 +99,134 @@
   padding: 0;
 }
 
-/* ActivityDrawer tabanlı etkinlikler */
 .site-activity-host .reader-dialog-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
   padding: 16px 16px 76px;
+  background: rgba(var(--site-accent-rgb), 0.14);
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+}
+
+:root[data-scheme="dark"] .site-activity-host .reader-dialog-backdrop {
+  background: rgba(5, 10, 14, 0.58);
 }
 
 .site-activity-host .activity-drawer-backdrop .reader-dialog {
   height: min(680px, calc(100dvh - 96px));
-  background: var(--activity-surface);
-  color: var(--reader-ink);
-  border: 1.5px solid var(--reader-line);
+  background: var(--site-lg-surface);
+  backdrop-filter: var(--site-lg-blur);
+  -webkit-backdrop-filter: var(--site-lg-blur);
+  color: var(--site-ink);
+  border: 1.5px solid var(--site-lg-rim);
+  box-shadow:
+    0 24px 60px var(--site-lg-shadow),
+    inset 0 1px 0 var(--site-lg-inner-top);
 }
 
-/* Tüm etkinliklerde Arapça harf ve kelimeler: sitedeki Diyanet Kur'an fontu + normal ağırlık (400) */
-.site-activity-host .activity-glyph,
-.site-activity-host .detective-glyph,
-.site-activity-host .kahoot-tile-arabic,
-.site-activity-host .arabic-font,
-.site-activity-host .font-quran,
-.site-activity-host .activity-trace-guide,
-.site-activity-host .kunut-step-ar,
-.site-activity-host .kunut-train-arabic,
-.site-activity-host .kunut-eraser-ar,
-.site-activity-host .mk-hero-glyph,
-.site-activity-host [lang="ar"] {
-  font-family: var(--font-arabic, 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif) !important;
-  font-weight: 400 !important;
-  font-synthesis-weight: none;
-  font-feature-settings: "cv01" on, "cv02" on;
+.site-activity-host .activity-drawer-header,
+.site-activity-host .mk-topbar {
+  background: var(--site-lg-card);
+  border-bottom: 1.5px solid var(--site-lg-rim-soft);
 }
 
-.site-activity-host .kahoot-tile-arabic {
-  line-height: 1.35;
+/* --------------------------------------------------------------------------
+   2. ORTAK LIQUID GLASS BUTONLAR VE İÇ KARTLAR
+   -------------------------------------------------------------------------- */
+.site-activity-host .activity-btn {
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  border: 1.5px solid var(--site-lg-rim-soft);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05), inset 0 1px 0 var(--site-lg-inner-top);
+}
+
+.site-activity-host .activity-btn:hover:not(:disabled) {
+  border-color: var(--site-accent);
+  background: rgba(var(--site-accent-rgb), 0.1);
+}
+
+.site-activity-host .activity-btn.activity-primary {
+  background: var(--site-cta-bg, var(--site-accent));
+  color: var(--site-cta-ink, #ffffff);
+  border-color: transparent;
+  box-shadow: 0 6px 16px var(--site-cta-shadow, rgba(var(--site-accent-rgb), 0.28));
+}
+
+.site-activity-host .activity-card,
+.site-activity-host .activity-letter,
+.site-activity-host .activity-feedback,
+.site-activity-host .memory-front,
+.site-activity-host .position-option-card {
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  border-color: var(--site-lg-rim-soft);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05), inset 0 1px 0 var(--site-lg-inner-top);
+}
+
+.site-activity-host .activity-card:hover,
+.site-activity-host .activity-letter:hover:not(:disabled),
+.site-activity-host .position-option-card:hover:not(:disabled) {
+  border-color: var(--site-accent);
+}
+
+.site-activity-host .memory-back {
+  background: var(--site-tint);
+  border-color: rgba(var(--site-accent-rgb), 0.36);
+}
+
+.site-activity-host .activity-timer-badge,
+.site-activity-host .memory-best-badge,
+.site-activity-host .all-letters-counter {
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  border: 1.5px solid var(--site-lg-rim-soft);
+}
+
+/* --------------------------------------------------------------------------
+   3. MAHREÇ & TELAFFUZ STÜDYOSU — LIQUID GLASS + TEMA UYUMU
+   -------------------------------------------------------------------------- */
+.site-activity-host .mk-visual-pane,
+.site-activity-host .mk-guide-pane,
+.site-activity-host .mk-grid-pane,
+.site-activity-host .mk-compare-card {
+  background: var(--site-lg-card);
+  backdrop-filter: var(--site-lg-blur-soft);
+  -webkit-backdrop-filter: var(--site-lg-blur-soft);
+  border: 1.5px solid var(--site-lg-rim-soft);
+  box-shadow: inset 0 1px 0 var(--site-lg-inner-top);
+}
+
+.site-activity-host .mk-letter-btn,
+.site-activity-host .mk-step-item,
+.site-activity-host .mk-trait-chip,
+.site-activity-host .mk-head-zone-chip,
+.site-activity-host .mk-compare-btn {
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  border-color: var(--site-lg-rim-soft);
+}
+
+.site-activity-host .mk-letter-btn:hover,
+.site-activity-host .mk-letter-btn.is-active,
+.site-activity-host .mk-compare-btn:hover {
+  border-color: var(--site-accent);
+  background: rgba(var(--site-accent-rgb), 0.14);
+}
+
+.site-activity-host .mk-compare-btn.is-active,
+.site-activity-host .mk-speed-btn.is-active,
+.site-activity-host .mk-play-btn {
+  background: var(--site-cta-bg, var(--site-accent));
+  color: var(--site-cta-ink, #ffffff);
+  border-color: transparent;
+  box-shadow: 0 5px 14px var(--site-cta-shadow, rgba(var(--site-accent-rgb), 0.26));
+}
+
+.site-activity-host .mk-hero-glyph {
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  border-color: rgba(var(--site-accent-rgb), 0.35);
 }
 
 /* Mahreç üst bilgi satırı: başlık tek satır, Dinle düğmesi alçaltılmış olarak altında */
@@ -168,7 +267,131 @@
   margin-left: auto;
 }
 
-/* Eşini Bul: Çift sayısı 6 / 8 / 10 seçme butonları */
+/* --------------------------------------------------------------------------
+   4. KUNÛT ATÖLYESİ — LIQUID GLASS + 8 TEMA UYUMU
+   -------------------------------------------------------------------------- */
+.site-activity-host .kunut-mode-tabs,
+.site-activity-host .kunut-speed-group,
+.site-activity-host .kunut-ar-size-group,
+.site-activity-host .kunut-fade-levels {
+  background: var(--site-lg-card);
+  border: 1.5px solid var(--site-lg-rim-soft);
+}
+
+.site-activity-host .kunut-mode-tab,
+.site-activity-host .kunut-pill,
+.site-activity-host .kunut-speed-btn,
+.site-activity-host .kunut-fade-btn,
+.site-activity-host .kunut-arabic-toggle,
+.site-activity-host .kunut-ar-size-btn {
+  color: var(--site-ink);
+  border-color: var(--site-lg-rim-soft);
+}
+
+.site-activity-host .kunut-mode-tab.is-active,
+.site-activity-host .kunut-pill.is-active,
+.site-activity-host .kunut-speed-btn.is-active,
+.site-activity-host .kunut-fade-btn.is-active,
+.site-activity-host .kunut-arabic-toggle.is-on,
+.site-activity-host .kunut-arabic-toggle[aria-pressed="true"],
+.site-activity-host .kunut-repeat-btn,
+.site-activity-host .kunut-mini-speak-btn,
+.site-activity-host .kunut-listen-all-btn,
+.site-activity-host .kunut-chain-btn {
+  background: var(--site-cta-bg, var(--site-accent)) !important;
+  color: var(--site-cta-ink, #ffffff) !important;
+  border-color: transparent !important;
+  box-shadow: 0 5px 14px var(--site-cta-shadow, rgba(var(--site-accent-rgb), 0.24));
+}
+
+.site-activity-host .kunut-step-card,
+.site-activity-host .kunut-ladder-footer,
+.site-activity-host .kunut-train-prompt,
+.site-activity-host .kunut-word-bank,
+.site-activity-host .kunut-eraser-board,
+.site-activity-host .kunut-eraser-line,
+.site-activity-host .kunut-word-tile,
+.site-activity-host .kunut-wagon-slot {
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  border-color: var(--site-lg-rim-soft);
+}
+
+.site-activity-host .kunut-step-card.is-selected,
+.site-activity-host .kunut-step-card:hover,
+.site-activity-host .kunut-word-tile:hover {
+  border-color: var(--site-accent);
+  background: rgba(var(--site-accent-rgb), 0.09);
+}
+
+.site-activity-host .kunut-step-num,
+.site-activity-host .kunut-eraser-line-num,
+.site-activity-host .kunut-train-step-pill {
+  background: rgba(var(--site-accent-rgb), 0.14);
+  color: var(--site-accent);
+}
+
+.site-activity-host .kunut-step-meaning,
+.site-activity-host .kunut-train-meaning,
+.site-activity-host .kunut-progress-note {
+  color: var(--site-muted);
+}
+
+/* --------------------------------------------------------------------------
+   5. HARF TESTİ (10 SORU) — LIQUID GLASS + TEMA UYUMU
+   -------------------------------------------------------------------------- */
+.site-activity-host .kahoot-hud-btn,
+.site-activity-host .kahoot-progress-pill,
+.site-activity-host .kahoot-score-hud,
+.site-activity-host .kahoot-finish-card {
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  border: 1.5px solid var(--site-lg-rim-soft);
+  box-shadow: inset 0 1px 0 var(--site-lg-inner-top);
+}
+
+.site-activity-host .kahoot-question-banner {
+  background: var(--site-cta-bg, var(--site-accent));
+  color: var(--site-cta-ink, #ffffff);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 28px var(--site-cta-shadow, rgba(var(--site-accent-rgb), 0.28));
+}
+
+.site-activity-host .kahoot-question-banner .kahoot-q-badge {
+  color: var(--site-cta-ink, #ffffff);
+  opacity: 0.85;
+}
+
+.site-activity-host .kahoot-question-banner .kahoot-q-text {
+  color: var(--site-cta-ink, #ffffff);
+}
+
+.site-activity-host .kahoot-btn-primary {
+  background: var(--site-cta-bg, var(--site-accent));
+  color: var(--site-cta-ink, #ffffff);
+  border-color: transparent;
+}
+
+.site-activity-host .kahoot-btn-secondary {
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  border: 1.5px solid var(--site-lg-rim-soft);
+}
+
+/* --------------------------------------------------------------------------
+   6. BÜTÜN HARFLER, SİNCAP & EŞİNİ BUL — LIQUID GLASS DETAYLAR
+   -------------------------------------------------------------------------- */
+.site-activity-host .all-letters-tile {
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  border-color: var(--site-lg-rim-soft);
+}
+
+.site-activity-host .all-letters-tile:hover:not(:disabled) {
+  border-color: var(--site-accent);
+  background: rgba(var(--site-accent-rgb), 0.12);
+}
+
 .memory-level-group {
   display: inline-flex;
   align-items: center;
@@ -178,7 +401,7 @@
 .memory-level-label {
   font-size: 13px;
   font-weight: 700;
-  color: var(--reader-ink);
+  color: var(--site-ink);
   white-space: nowrap;
 }
 
@@ -188,8 +411,8 @@
   gap: 4px;
   padding: 3px;
   border-radius: 12px;
-  background: var(--activity-card);
-  border: 1.5px solid var(--reader-line);
+  background: var(--site-lg-strong);
+  border: 1.5px solid var(--site-lg-rim-soft);
 }
 
 .memory-level-btn {
@@ -199,7 +422,7 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: var(--reader-muted);
+  color: var(--site-muted);
   font: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -208,13 +431,36 @@
 }
 
 .memory-level-btn:hover {
-  color: var(--reader-ink);
-  background: var(--reader-selected);
+  color: var(--site-ink);
+  background: rgba(var(--site-accent-rgb), 0.12);
 }
 
 .memory-level-btn.is-active {
-  background: var(--site-accent, #16805c);
-  color: #ffffff;
+  background: var(--site-cta-bg, var(--site-accent));
+  color: var(--site-cta-ink, #ffffff);
+}
+
+/* --------------------------------------------------------------------------
+   7. TÜM ETKİNLİKLERDE DİYANET ARAPÇA FONTU (NORMAL AĞIRLIK 400)
+   -------------------------------------------------------------------------- */
+.site-activity-host .activity-glyph,
+.site-activity-host .kahoot-tile-arabic,
+.site-activity-host .arabic-font,
+.site-activity-host .font-quran,
+.site-activity-host .activity-trace-guide,
+.site-activity-host .kunut-step-ar,
+.site-activity-host .kunut-train-arabic,
+.site-activity-host .kunut-eraser-ar,
+.site-activity-host .mk-hero-glyph,
+.site-activity-host [lang="ar"] {
+  font-family: var(--font-arabic, 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif) !important;
+  font-weight: 400 !important;
+  font-synthesis-weight: none;
+  font-feature-settings: "cv01" on, "cv02" on;
+}
+
+.site-activity-host .kahoot-tile-arabic {
+  line-height: 1.35;
 }
 
 @media (max-width: 720px) {
