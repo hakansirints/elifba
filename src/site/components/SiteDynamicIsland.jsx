@@ -58,6 +58,7 @@ export default function SiteDynamicIsland({
   const [activeSheet, setActiveSheet] = useState(null); // null | 'search' | 'games' | 'settings'
   const [confirmReset, setConfirmReset] = useState(null);
   const [celebration, setCelebration] = useState(null);
+  const [scrollDimmed, setScrollDimmed] = useState(false);
   const siteProgress = useSiteProgress();
 
   // Sync external Ctrl+K open prop with 'search' sheet
@@ -104,7 +105,28 @@ export default function SiteDynamicIsland({
     setCelebration(null);
     setActiveSheet(null);
     setConfirmReset(null);
+    setScrollDimmed(false);
   }, [path]);
+
+  // Mobile Smart Scroll-Fade (Safari-style): dim to translucent glass on scroll down, wake on scroll up
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    if (window.matchMedia && window.matchMedia('(hover: hover)').matches) return undefined;
+    let lastY = window.scrollY || 0;
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      if (y <= 28) {
+        setScrollDimmed(false);
+      } else if (y - lastY > 12) {
+        setScrollDimmed(true);
+      } else if (lastY - y > 8) {
+        setScrollDimmed(false);
+      }
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (activeSheet === 'search') {
@@ -522,7 +544,10 @@ export default function SiteDynamicIsland({
 
         {/* Apple Liquid Glass Morphing Pill */}
         {showDock && (
-          <div className="sdi-pill">
+          <div
+            className={`sdi-pill ${scrollDimmed && !activeSheet ? 'is-scroll-dimmed' : ''}`}
+            onTouchStart={() => setScrollDimmed(false)}
+          >
             <button
               type="button"
               className="sdi-btn"
