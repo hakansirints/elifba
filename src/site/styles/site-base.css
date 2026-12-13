@@ -3,15 +3,39 @@
    ========================================================================== */
 
 :root {
-  --site-lg-surface: rgba(255, 255, 255, 0.62);
-  --site-lg-card: rgba(255, 255, 255, 0.78);
-  --site-lg-strong: rgba(255, 253, 247, 0.88);
+  --site-lg-surface: rgba(246, 252, 249, 0.72);
+  --site-lg-card: rgba(251, 254, 252, 0.84);
+  --site-lg-strong: rgba(249, 253, 251, 0.94);
   --site-lg-rim: rgba(255, 255, 255, 0.92);
-  --site-lg-rim-soft: rgba(255, 255, 255, 0.72);
+  --site-lg-rim-soft: rgba(22, 128, 92, 0.14);
   --site-lg-inner-top: rgba(255, 255, 255, 0.92);
-  --site-lg-shadow: rgba(20, 83, 60, 0.12);
+  --site-lg-shadow: rgba(20, 83, 60, 0.11);
   --site-lg-blur: blur(22px) saturate(175%);
   --site-lg-blur-soft: blur(16px) saturate(165%);
+}
+
+:root[data-theme="sky"] {
+  --site-lg-surface: rgba(240, 249, 255, 0.72);
+  --site-lg-card: rgba(247, 252, 255, 0.85);
+  --site-lg-strong: rgba(244, 250, 255, 0.95);
+  --site-lg-rim-soft: rgba(2, 132, 199, 0.15);
+  --site-lg-shadow: rgba(15, 61, 94, 0.11);
+}
+
+:root[data-theme="rose"] {
+  --site-lg-surface: rgba(255, 245, 248, 0.72);
+  --site-lg-card: rgba(255, 250, 252, 0.85);
+  --site-lg-strong: rgba(255, 248, 251, 0.95);
+  --site-lg-rim-soft: rgba(217, 70, 122, 0.15);
+  --site-lg-shadow: rgba(100, 27, 57, 0.11);
+}
+
+:root[data-theme="lavender"] {
+  --site-lg-surface: rgba(247, 243, 255, 0.72);
+  --site-lg-card: rgba(251, 249, 255, 0.85);
+  --site-lg-strong: rgba(250, 247, 255, 0.95);
+  --site-lg-rim-soft: rgba(124, 58, 237, 0.15);
+  --site-lg-shadow: rgba(59, 29, 106, 0.11);
 }
 
 :root[data-scheme="dark"] {
