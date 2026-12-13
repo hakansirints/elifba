@@ -80,8 +80,8 @@
   -webkit-backdrop-filter: var(--site-lg-blur);
   color: var(--site-ink);
   border: 1.5px solid var(--site-lg-rim);
-  border-radius: 26px;
-  padding: 20px 24px;
+  border-radius: 24px;
+  padding: 14px 18px;
   box-shadow:
     0 22px 54px var(--site-lg-shadow),
     inset 0 1px 0 var(--site-lg-inner-top);
@@ -114,7 +114,8 @@
 }
 
 .site-activity-host .activity-drawer-backdrop .reader-dialog {
-  height: min(680px, calc(100dvh - 96px));
+  height: min(640px, calc(100dvh - 86px));
+  max-height: calc(100dvh - 86px);
   background: var(--site-lg-surface);
   backdrop-filter: var(--site-lg-blur);
   -webkit-backdrop-filter: var(--site-lg-blur);
@@ -129,6 +130,23 @@
 .site-activity-host .mk-topbar {
   background: var(--site-lg-card);
   border-bottom: 1.5px solid var(--site-lg-rim-soft);
+  min-height: 54px;
+  padding: 8px 16px;
+}
+
+.site-activity-host .activity-drawer-body {
+  padding: 10px 16px;
+  gap: 8px;
+}
+
+.site-activity-host .activity-game-frame {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 9px;
+}
+
+.site-activity-host .activity-feedback {
+  padding: 9px 14px;
+  gap: 10px;
 }
 
 /* --------------------------------------------------------------------------
@@ -466,11 +484,194 @@
 @media (max-width: 720px) {
   .site-activity-host.is-framed {
     align-items: flex-start;
-    padding: 10px 10px 78px;
+    padding: 8px 8px 74px;
   }
 
   .site-activity-card-shell {
+    border-radius: 18px;
+    padding: 10px 10px 14px;
+  }
+
+  .site-activity-host .reader-dialog-backdrop {
+    padding: 8px 8px 70px;
+  }
+
+  .site-activity-host .activity-drawer-backdrop .reader-dialog {
+    height: calc(100dvh - 78px);
+    max-height: calc(100dvh - 78px);
     border-radius: 20px;
-    padding: 12px 12px 16px;
+  }
+
+  .site-activity-host .activity-drawer-body {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  /* Eşini Bul — Mobil Dikey Düzeltme */
+  .site-activity-host .memory-game.activity-game-frame {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .site-activity-host .memory-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .site-activity-host .memory-level-label {
+    font-size: 12px;
+  }
+
+  .site-activity-host .memory-level-btn {
+    min-width: 28px;
+    height: 26px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+
+  .site-activity-host .activity-pairs {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+
+  .site-activity-host .activity-pairs.pairs-8 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+
+  .site-activity-host .activity-pairs.pairs-10 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+  }
+
+  .site-activity-host .memory-card {
+    width: 100%;
+    height: 100%;
+    min-height: 58px;
+  }
+
+  .site-activity-host .memory-back > svg {
+    width: clamp(28px, 8vw, 44px);
+    height: clamp(28px, 8vw, 44px);
+  }
+
+  .site-activity-host .memory-front .activity-glyph {
+    font-size: clamp(26px, 7.5vw, 38px);
+  }
+}
+
+/* Eşini Bul & Etkinlikler — Mobil Yatay (Landscape) Düzeltme */
+@media (orientation: landscape) and (max-height: 540px) {
+  .site-activity-host .reader-dialog-backdrop {
+    padding: 6px 8px 60px;
+  }
+
+  .site-activity-host .activity-drawer-backdrop .reader-dialog {
+    height: calc(100dvh - 66px);
+    max-height: calc(100dvh - 66px);
+    border-radius: 18px;
+  }
+
+  .site-activity-host .activity-drawer-header {
+    min-height: 42px;
+    padding: 4px 12px;
+  }
+
+  .site-activity-host .activity-drawer-body {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .site-activity-host .memory-game.activity-game-frame {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 6px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .site-activity-host .memory-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .site-activity-host .memory-level-label {
+    font-size: 11.5px;
+  }
+
+  .site-activity-host .memory-level-btn {
+    min-width: 26px;
+    height: 24px;
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+
+  .site-activity-host .activity-pairs {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding-bottom: 0;
+  }
+
+  .site-activity-host .activity-pairs.pairs-8 {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-activity-host .activity-pairs.pairs-10 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+  }
+
+  .site-activity-host .memory-card {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .site-activity-host .memory-back > svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .site-activity-host .memory-front .activity-glyph {
+    font-size: clamp(22px, 5vh, 32px);
+  }
+
+  .site-activity-host .activity-feedback {
+    padding: 5px 10px;
+    gap: 8px;
+  }
+
+  .site-activity-host .activity-feedback .activity-buddy {
+    width: 26px;
+    height: 28px;
+  }
+
+  .site-activity-host .feedback-copy strong {
+    font-size: 13px;
+  }
+
+  .site-activity-host .feedback-copy p {
+    font-size: 11px;
+    margin-top: 1px;
   }
 }
