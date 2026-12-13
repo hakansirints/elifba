@@ -684,10 +684,12 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
     <div className="activity-game-frame squirrel-workshop-frame">
       {/* Top HUD */}
       <div className="activity-round-meta squirrel-top-meta">
-        <button type="button" className="activity-btn" onClick={onBack} aria-label={de ? 'Zurück' : 'Geri'}>
-          <ArrowLeft size={16} />
-          <span>{backLabel || (de ? 'Aktivitäten' : 'Etkinlikler')}</span>
-        </button>
+        {onBack && (
+          <button type="button" className="activity-btn" onClick={onBack} aria-label={de ? 'Zurück' : 'Geri'}>
+            <ArrowLeft size={16} />
+            <span>{backLabel || (de ? 'Aktivitäten' : 'Etkinlikler')}</span>
+          </button>
+        )}
 
         <button
           type="button"

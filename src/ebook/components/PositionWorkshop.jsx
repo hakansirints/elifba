@@ -446,9 +446,11 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
             <button className="activity-btn activity-primary" onClick={handleRestart}>
               <RotateCcw size={17} /> {de ? 'Nochmal spielen' : 'Yeniden Oyna'}
             </button>
-            <button className="activity-btn" onClick={onBack}>
-              <ArrowLeft size={17} /> {de ? 'Zu den Aktivitäten' : 'Etkinlikler'}
-            </button>
+            {onBack && (
+              <button className="activity-btn" onClick={onBack}>
+                <ArrowLeft size={17} /> {de ? 'Zu den Aktivitäten' : 'Etkinlikler'}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -460,10 +462,12 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
       {/* Top Toolbar */}
       <div className="all-letters-top-bar">
         <div className="all-letters-top-left">
-          <button className="activity-btn" onClick={onBack} aria-label={de ? 'Zurück' : 'Geri'}>
-            <ArrowLeft size={17} />
-            <span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
-          </button>
+          {onBack && (
+            <button className="activity-btn" onClick={onBack} aria-label={de ? 'Zurück' : 'Geri'}>
+              <ArrowLeft size={17} />
+              <span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
+            </button>
+          )}
           <h3 className="all-letters-title">
             {mode === 'train' && (de ? 'Buchstaben-Zug' : 'Harf Treni')}
             {mode === 'chameleon' && (de ? 'Buchstaben-Chamäleon' : 'Harf Bukalemunu')}

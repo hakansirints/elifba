@@ -110,15 +110,17 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, header
       {/* Top Bar */}
       <div className="mk-topbar">
         <div className="mk-topbar-left">
-          <button
-            type="button"
-            className="activity-btn"
-            onClick={onBack}
-            aria-label={de ? 'Zurück' : 'Geri'}
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
-          </button>
+          {onBack && (
+            <button
+              type="button"
+              className="activity-btn"
+              onClick={onBack}
+              aria-label={de ? 'Zurück' : 'Geri'}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
+            </button>
+          )}
           <span className="mk-heading">
             {de ? 'Mahradsch & Aussprache-Studio' : 'Mahreç & Telaffuz Stüdyosu'}
           </span>

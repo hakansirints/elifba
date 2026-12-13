@@ -275,10 +275,12 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
       {/* Merged top bar: Back, Title, Stage Tabs, Stars/Count, Restart */}
       <div className="all-letters-top-bar">
         <div className="all-letters-top-left">
-          <button className="activity-btn" onClick={onBack} aria-label={de ? 'Aktivitäten' : 'Etkinlikler'}>
-            <ArrowLeft size={17} />
-            <span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
-          </button>
+          {onBack && (
+            <button className="activity-btn" onClick={onBack} aria-label={de ? 'Aktivitäten' : 'Etkinlikler'}>
+              <ArrowLeft size={17} />
+              <span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
+            </button>
+          )}
           <h3 className="all-letters-title">{de ? 'Alle Buchstaben' : 'Bütün Harfler'}</h3>
         </div>
 

@@ -168,6 +168,55 @@
   margin-left: auto;
 }
 
+/* Eşini Bul: Çift sayısı 6 / 8 / 10 seçme butonları */
+.memory-level-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.memory-level-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--reader-ink);
+  white-space: nowrap;
+}
+
+.memory-level-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--activity-card);
+  border: 1.5px solid var(--reader-line);
+}
+
+.memory-level-btn {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--reader-muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.memory-level-btn:hover {
+  color: var(--reader-ink);
+  background: var(--reader-selected);
+}
+
+.memory-level-btn.is-active {
+  background: var(--site-accent, #16805c);
+  color: #ffffff;
+}
+
 @media (max-width: 720px) {
   .site-activity-host.is-framed {
     align-items: flex-start;

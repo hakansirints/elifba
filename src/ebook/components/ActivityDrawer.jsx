@@ -174,11 +174,24 @@ function Pairs({page,lang,speed=1,onFinish}) {
   const isCardOpen = c => intro==='reveal' || state.open.includes(c.key) || state.matched.includes(c.key);
   return <div className="memory-game activity-game-frame" ref={rootRef}>
     <div className="memory-toolbar">
-      <label>{de?'Paare':'Çift sayısı'}
-        <select aria-label={de?'Anzahl der Paare':'Çift sayısı'} value={pairCount} onChange={e=>restart(Number(e.target.value))}>
-          {MEMORY_LEVELS.map(n=><option key={n} value={n}>{n} {de?'Paare':'çift'}</option>)}
-        </select>
-      </label>
+      <div className="memory-level-group" role="group" aria-label={de ? 'Anzahl der Paare' : 'Çift sayısı'}>
+        <span className="memory-level-label">{de ? 'Paare:' : 'Çift sayısı:'}</span>
+        <div className="memory-level-pills">
+          {MEMORY_LEVELS.map(n => (
+            <button
+              key={n}
+              type="button"
+              className={`memory-level-btn ${pairCount === n ? 'is-active' : ''}`}
+              aria-pressed={pairCount === n}
+              onClick={() => {
+                if (pairCount !== n) restart(n);
+              }}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+      </div>
       <div className="memory-stats">
         <span className="memory-meter"><Star size={16} fill="currentColor"/>{matchedPairs} / {pairCount} <span className="memory-turns">· {state.turns} {de?'Versuche':'deneme'}</span></span>
         <span className="activity-timer-badge" aria-label={de?`Zeit: ${formatTimer(seconds)}`:`Süre: ${formatTimer(seconds)}`}><Timer size={14}/><span>{formatTimer(seconds)}</span></span>
@@ -232,7 +245,7 @@ function Pairs({page,lang,speed=1,onFinish}) {
     </Feedback>
   </div>;
 }
-export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClose,effects=true,onEffectsChange,initialSession=null,initialPage=null}) {
+export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClose,effects=true,onEffectsChange,initialSession=null,initialPage=null,hideBack=false}) {
   const de=lang==='de',[page,setPage]=useState(initialPage||pages[0]),[session,setSession]=useState(initialSession),[run,setRun]=useState(0),[targetId,setTargetId]=useState('random');
   useEffect(()=>()=>stopCurrentAudio(),[]);
   const back=()=>{stopCurrentAudio();setSession(null);};
@@ -254,13 +267,13 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
     ) : (
       <header className="activity-drawer-header">
         <div className="activity-brand">
-          {active ? (
+          {active && !hideBack ? (
             <button className="activity-btn" aria-label={de ? 'Aktivitäten' : 'Etkinlikler'} onClick={back}>
               <ArrowLeft size={17} /><span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
             </button>
-          ) : (
+          ) : !active ? (
             <ElifbaMark />
-          )}
+          ) : null}
           <div>
             <h2 id="activity-drawer-title">{active ? active[lang] : (de ? 'Aktivitäten & Spiele' : 'Etkinlikler ve Oyunlar')}</h2>
           </div>
@@ -280,7 +293,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
             key={`squirrel-${page}-${run}`}
             lang={lang}
             speed={speed}
-            onBack={back}
+            onBack={hideBack ? null : back}
             headerActions={modalActions}
             onFinish={result => onFinish(page, session, result)}
           />
@@ -289,7 +302,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
             key={`makhraj-${page}-${run}`}
             lang={lang}
             speed={speed}
-            onBack={back}
+            onBack={hideBack ? null : back}
             headerActions={modalActions}
             onFinish={result => onFinish(page, session, result)}
           />
@@ -300,11 +313,11 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
             page={page}
             lang={lang}
             speed={speed}
-            onBack={back}
+            onBack={hideBack ? null : back}
             onFinish={result => onFinish(page, session, result)}
           />
         ) : session === 'trace' ? (
-          <AllLettersBoard key={`all-${page}-${run}`} lang={lang} speed={speed} onBack={back} onFinish={result => onFinish(page, session, result)} />
+          <AllLettersBoard key={`all-${page}-${run}`} lang={lang} speed={speed} onBack={hideBack ? null : back} onFinish={result => onFinish(page, session, result)} />
         ) : (
           <Pairs key={`${page}-${run}`} page={page} lang={lang} speed={speed} onFinish={result => onFinish(page, session, result)} />
         )

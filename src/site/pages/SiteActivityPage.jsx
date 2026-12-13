@@ -77,6 +77,7 @@ export default function SiteActivityPage({
         pages={[pageNum]}
         initialPage={pageNum}
         initialSession={actId || null}
+        hideBack
         lang={lang}
         speed={speed}
         progress={progress}
