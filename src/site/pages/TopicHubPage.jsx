@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Circle, Home, Play, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Circle, Gamepad2, Home, Play, RotateCcw } from 'lucide-react';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
+import { ActivityIcon } from '../../components/common/GardenIcons.jsx';
 import { sfx } from '../../utils/audioPlayer.js';
+import { getTopicActivities } from '../data/siteCurriculum.js';
 import {
+  getActivityEntry,
   getLessonStatus,
   getTopicProgressSummary,
   resetTopicProgress,
@@ -31,6 +34,7 @@ export default function TopicHubPage({
   const [confirmReset, setConfirmReset] = useState(false);
 
   const subtopics = topic?.subtopics || [];
+  const topicActivities = getTopicActivities(topic);
   const summary = getTopicProgressSummary(topic, progress);
   const nextSub = subtopics.find(st => getLessonStatus(st.route, progress) !== 'done') || subtopics[0];
 
@@ -212,6 +216,41 @@ export default function TopicHubPage({
             })}
           </div>
         </section>
+
+        {topicActivities.length > 0 && (
+          <section className="sth-stage sth-activities-stage">
+            <div className="sth-act-head">
+              <Gamepad2 size={17} aria-hidden="true" />
+              <h2>{de ? 'Passende Aktivitäten zu diesem Thema' : 'Bu Konuyu Pekiştiren Etkinlikler'}</h2>
+            </div>
+            <div className="sth-act-grid">
+              {topicActivities.map((act) => {
+                const entry = getActivityEntry(act.key, progress);
+                const isDone = entry.status === 'done';
+                return (
+                  <button
+                    key={act.key}
+                    type="button"
+                    className={`sth-act-card ${isDone ? 'is-done' : ''}`}
+                    onClick={() => {
+                      sfx.playStar();
+                      onNavigate(act.route);
+                    }}
+                  >
+                    <ActivityIcon id={act.id} />
+                    <span className="sth-act-meta">
+                      <strong>{de ? act.de : act.tr}</strong>
+                      <small>{act.hint?.[lang] || ''}</small>
+                    </span>
+                    <span className="sth-act-go">
+                      {isDone ? <Check size={15} aria-hidden="true" /> : <ArrowRight size={15} aria-hidden="true" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

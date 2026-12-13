@@ -6,7 +6,14 @@ import {
   getLessonStatus,
   getActivityEntry,
 } from '../src/site/utils/siteProgress.js';
-import { findLessonTrail, findNextResumeLesson, findTopicByHubSlug } from '../src/site/data/siteCurriculum.js';
+import {
+  findLessonTrail,
+  findNextResumeLesson,
+  findTopicByHubSlug,
+  getLessonActivities,
+  getNextStepForLesson,
+  getTopicActivities,
+} from '../src/site/data/siteCurriculum.js';
 
 test('normalizeSiteProgress sanitizes malformed entries and preserves valid lesson and activity records', () => {
   const normalized = normalizeSiteProgress({
@@ -93,4 +100,23 @@ test('findNextResumeLesson picks first unfinished lesson when progress exists', 
   });
   assert.equal(resumed.mode, 'resume');
   assert.equal(resumed.lesson.route, '/ders/kuran-harfleri/karisik');
+});
+
+test('getNextStepForLesson advances seamlessly without premature home exit and maps lesson activities', () => {
+  const afterMixed = getNextStepForLesson('/ders/kuran-harfleri/karisik');
+  assert.equal(afterMixed.route, '/ders/harf-bicimleri');
+  assert.equal(afterMixed.isNextTopic, false);
+
+  const afterFethaWords = getNextStepForLesson('/ders/ustun/ornekler');
+  assert.equal(afterFethaWords.route, '/ders/esre');
+  assert.equal(afterFethaWords.isNextTopic, false);
+
+  const afterOtreWords = getNextStepForLesson('/ders/otre/ornekler');
+  assert.equal(afterOtreWords.route, '/konu/med');
+  assert.equal(afterOtreWords.isNextTopic, true);
+
+  assert.equal(getLessonActivities('/ders/kuran-harfleri/kurallar')[0].key, 'quiz-letters');
+  assert.equal(getLessonActivities('/ders/kuran-harfleri/karisik')[0].key, 'act-14-squirrel');
+  const alfabeHub = findTopicByHubSlug('kuran-harfleri');
+  assert.equal(getTopicActivities(alfabeHub.topic).length, 7);
 });

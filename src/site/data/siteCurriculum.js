@@ -699,3 +699,66 @@ export function findNextResumeLesson(sectionId, progress) {
     total: lessons.length,
   };
 }
+
+/**
+ * Merkezi Ders -> Etkinlik eşleştirme tablosu.
+ * Yeni bir etkinlik eklendiğinde sadece ilgili ders rotasına anahtarını eklemek yeterlidir;
+ * hem ders alt barında hem de Alt Konu Merkezi sayfasında otomatik görünür.
+ */
+export const LESSON_ACTIVITIES = {
+  '/ders/kuran-harfleri': ['act-14-makhraj', 'act-14-trace', 'act-14-pairs'],
+  '/ders/kuran-harfleri/kurallar': ['quiz-letters'],
+  '/ders/kuran-harfleri/karisik': ['act-14-squirrel'],
+  '/ders/harf-bicimleri': ['act-17-train', 'act-17-chameleon'],
+  '/ders/kunut-1': ['kunut-ladder', 'kunut-train', 'kunut-eraser'],
+  '/ders/kunut-2': ['kunut-ladder', 'kunut-train', 'kunut-eraser'],
+};
+
+const ACTIVITY_BY_KEY = new Map(SITE_ACTIVITIES.map((a) => [a.key, a]));
+
+export function getLessonActivities(route) {
+  const keys = LESSON_ACTIVITIES[route];
+  if (!Array.isArray(keys) || !keys.length) return [];
+  return keys.map((k) => ACTIVITY_BY_KEY.get(k)).filter(Boolean);
+}
+
+export function getTopicActivities(topic) {
+  if (!topic) return [];
+  const routes = Array.isArray(topic.subtopics) && topic.subtopics.length > 0
+    ? topic.subtopics.map((st) => st.route).filter(Boolean)
+    : topic.route ? [topic.route] : [];
+  const seen = new Set();
+  const list = [];
+  for (const r of routes) {
+    for (const act of getLessonActivities(r)) {
+      if (!seen.has(act.key)) {
+        seen.add(act.key);
+        list.push(act);
+      }
+    }
+  }
+  return list;
+}
+
+export function getNextStepForLesson(route) {
+  const trail = findLessonTrail(route);
+  if (!trail) return null;
+  if (trail.scope === 'topic' && trail.siblings && trail.siblingIndex >= 0 && trail.siblingIndex < trail.siblings.length - 1) {
+    const nextSub = trail.siblings[trail.siblingIndex + 1];
+    return {
+      route: nextSub.route,
+      labelTr: nextSub.nameTr,
+      labelDe: nextSub.nameDe,
+      isNextTopic: false,
+    };
+  }
+  if (trail.nextTopicRoute) {
+    return {
+      route: trail.nextTopicRoute,
+      labelTr: trail.nextTopicNameTr || 'Sonraki Konu',
+      labelDe: trail.nextTopicNameDe || 'Nächstes Thema',
+      isNextTopic: true,
+    };
+  }
+  return null;
+}

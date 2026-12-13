@@ -41,6 +41,8 @@ export default function LessonMixedReadingPage({
   theme = 'aqua',
   effects = true,
   onGoHome,
+  onNext,
+  nextLabel,
   onOpenLettersTable,
   onOpenRules,
   onLangChange,
@@ -438,11 +440,21 @@ export default function LessonMixedReadingPage({
                     onClick={() => {
                       stopAutoPlay();
                       sfx.playStar();
-                      onGoHome?.();
+                      if (onNext) onNext();
+                      else onGoHome?.();
                     }}
                   >
-                    <Check size={15} aria-hidden="true" />
-                    <span>{de ? 'Fertig' : 'Dersi Bitir'}</span>
+                    {onNext ? (
+                      <>
+                        <span>{nextLabel || (de ? 'Nächste Lektion' : 'Sonraki Ders')}</span>
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        <Check size={15} aria-hidden="true" />
+                        <span>{de ? 'Fertig' : 'Dersi Bitir'}</span>
+                      </>
+                    )}
                   </button>
                 )}
               </div>

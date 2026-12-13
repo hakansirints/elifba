@@ -28,7 +28,14 @@ import TopicHubPage from './pages/TopicHubPage.jsx';
 import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
 import SiteDynamicIsland from './components/SiteDynamicIsland.jsx';
 import SiteLessonTrail from './components/SiteLessonTrail.jsx';
-import { SITE_ACTIVITIES, SITE_SECTIONS, findLessonTrail, findTopicByHubSlug } from './data/siteCurriculum.js';
+import SiteLessonActivityBridge from './components/SiteLessonActivityBridge.jsx';
+import {
+  SITE_ACTIVITIES,
+  SITE_SECTIONS,
+  findLessonTrail,
+  findTopicByHubSlug,
+  getNextStepForLesson,
+} from './data/siteCurriculum.js';
 import {
   markActivityCompleted,
   markActivityPlayed,
@@ -388,6 +395,7 @@ export default function SiteApp({
       />
     );
   } else if (path === '/ders/kuran-harfleri/karisik') {
+    const nextStep = getNextStepForLesson(path);
     content = (
       <LessonMixedReadingPage
         lang={lang}
@@ -395,6 +403,8 @@ export default function SiteApp({
         theme={theme}
         effects={store.effects}
         onGoHome={() => navigate('/')}
+        onNext={nextStep ? () => navigate(nextStep.route) : undefined}
+        nextLabel={nextStep ? (de ? nextStep.labelDe : nextStep.labelTr) : undefined}
         onOpenLettersTable={() => navigate('/ders/kuran-harfleri')}
         onOpenRules={() => navigate('/ders/kuran-harfleri/kurallar')}
         onLangChange={handleLangChange}
@@ -438,6 +448,7 @@ export default function SiteApp({
     path === '/ders/otre/ornekler'
   ) {
     const vowelKey = path.split('/')[2];
+    const nextStep = getNextStepForLesson(path);
     content = (
       <LessonFethaWordsPage
         key={`vowel-words-${vowelKey}`}
@@ -447,6 +458,8 @@ export default function SiteApp({
         theme={theme}
         effects={store.effects}
         onGoHome={() => navigate('/')}
+        onNext={nextStep ? () => navigate(nextStep.route) : undefined}
+        nextLabel={nextStep ? (de ? nextStep.labelDe : nextStep.labelTr) : undefined}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -742,6 +755,14 @@ export default function SiteApp({
 
       {hasLessonTrail && (
         <SiteLessonTrail
+          path={path}
+          lang={lang}
+          onNavigate={(to) => navigate(to)}
+        />
+      )}
+
+      {path.startsWith('/ders/') && (
+        <SiteLessonActivityBridge
           path={path}
           lang={lang}
           onNavigate={(to) => navigate(to)}

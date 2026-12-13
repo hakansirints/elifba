@@ -73,6 +73,8 @@ export default function LessonFethaWordsPage({
   theme = 'aqua',
   effects = true,
   onGoHome,
+  onNext,
+  nextLabel,
   onLangChange,
   onThemeChange,
   onEffectsChange,
@@ -511,11 +513,21 @@ export default function LessonFethaWordsPage({
                     onClick={() => {
                       stopAutoPlay();
                       sfx.playStar();
-                      onGoHome?.();
+                      if (onNext) onNext();
+                      else onGoHome?.();
                     }}
                   >
-                    <Check size={15} aria-hidden="true" />
-                    <span>{de ? 'Fertig' : 'Dersi Bitir'}</span>
+                    {onNext ? (
+                      <>
+                        <span>{nextLabel || (de ? 'Nächste Lektion' : 'Sonraki Ders')}</span>
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        <Check size={15} aria-hidden="true" />
+                        <span>{de ? 'Fertig' : 'Dersi Bitir'}</span>
+                      </>
+                    )}
                   </button>
                 )}
               </div>
