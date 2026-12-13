@@ -57,12 +57,18 @@ export default function LessonEzanAmentuPage({
   const phraseSegments = PRAYER_VIDEO_SEGMENTS[current.id] || null;
   const videoSegments = useMemo(() => {
     if (!phraseSegments) return [];
-    return phraseSegments.map((pair, idx) => ({
-      key: `phrase-${idx + 1}`,
-      label: de ? `${idx + 1}. Abschnitt` : `${idx + 1}. Bölüm`,
-      startSec: pair[0],
-      endSec: pair[1],
-    }));
+    return phraseSegments
+      .map((pair, idx) =>
+        pair
+          ? {
+              key: `phrase-${idx + 1}`,
+              label: de ? `${idx + 1}. Abschnitt` : `${idx + 1}. Bölüm`,
+              startSec: pair[0],
+              endSec: pair[1],
+            }
+          : null
+      )
+      .filter(Boolean);
   }, [phraseSegments, de]);
 
   useEffect(() => {
@@ -131,7 +137,13 @@ export default function LessonEzanAmentuPage({
           setPlayingIdx(null);
           return;
         }
-        const range = phraseSegments?.[idx] || null;
+        const hasSegmentMap = Array.isArray(phraseSegments);
+        const range = hasSegmentMap ? phraseSegments[idx] : undefined;
+        if (hasSegmentMap && range === null) {
+          stopMediaSegment();
+          setPlayingIdx(null);
+          return;
+        }
         setVideoOpen(false);
         setPlayingClipKey(null);
         setPlayingIdx(idx);
