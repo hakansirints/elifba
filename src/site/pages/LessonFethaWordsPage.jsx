@@ -293,6 +293,8 @@ export default function LessonFethaWordsPage({
             </button>
           </div>
 
+          <details className="sfw-tools">
+            <summary>{de ? 'Optionen' : 'Seçenekler'}</summary>
           <div className="sm-tool-actions">
             <button
               type="button"
@@ -345,6 +347,7 @@ export default function LessonFethaWordsPage({
               <RotateCcw size={14} aria-hidden="true" />
             </button>
           </div>
+          </details>
         </section>
 
         {/* Progress + Live Word Breakdown */}

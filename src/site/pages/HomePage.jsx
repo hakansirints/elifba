@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, ChevronLeft, ChevronRight, Clock, ExternalLink, Gamepad2, GraduationCap,
   LibraryBig, Play, RefreshCw, Search, Sun, Volume2 } from 'lucide-react';
 import ElifbaMark from '../../components/common/ElifbaMark.jsx';
@@ -31,27 +31,28 @@ const banners = {
        de: ['32 Pflichten', 'Entdecke die Grundlagen des Glaubens.'] },
 };
 
-function HomeReading({ de }) {
-  const [reading, setReading] = useState(readingOnEntry);
-  useEffect(() => rememberReading(reading), [reading]);
+function HomeReading({ de, readingRef }) {
+  const lang = de ? 'de' : 'tr';
+  const [reading, setReading] = useState(() => readingOnEntry(lang));
+  useEffect(() => rememberReading(reading, lang), [reading, lang]);
   const label = reading.type === 'verse'
     ? (de ? 'Koranvers' : 'Ayet meali')
     : (de ? 'Hadith' : 'Hadis-i şerif');
   const next = de ? 'Nächster Vers oder Hadith' : 'Başka bir ayet veya hadis';
   return (
-    <figure className="gp-reading">
+    <figure className="gp-reading" ref={readingRef} tabIndex={-1}>
       <div aria-live="polite" aria-atomic="true">
         <div className="gp-label">
           {label}{reading.excerpt && <span>{de ? 'Auszug' : 'Alıntı'}</span>}
         </div>
-        <blockquote>{de ? '„' + reading.de + '“' : '“' + reading.tr + '”'}</blockquote>
+        <blockquote>{de ? '„' + reading.text + '“' : '“' + reading.text + '”'}</blockquote>
         <a href={reading.url} target="_blank" rel="noopener noreferrer"
           title={de ? 'Quelle in neuem Tab öffnen' : 'Kaynağı yeni sekmede aç'}>
-          {de ? reading.source.de : reading.source.tr} <ExternalLink size={13} aria-hidden="true" />
+          Diyanet · {reading.source} <ExternalLink size={13} aria-hidden="true" />
         </a>
       </div>
       <button className="gp-next-reading" aria-label={next} title={next}
-        onClick={() => setReading(current => nextReading(current.url))}>
+        onClick={() => setReading(current => nextReading(current.url, lang))}>
         <RefreshCw size={16} aria-hidden="true" />
       </button>
     </figure>
@@ -77,7 +78,7 @@ function TopicBranch({ topic, de, showAll, open, onToggle, onStart }) {
   const soon = <span className="gp-soon"><Clock size={15} />{de ? 'Bald' : 'Yakında'}</span>;
   return (
     <li>
-      <button className="gp-row" disabled={!topic.active}
+      <button className="gp-row" data-lesson={hasChildren ? undefined : topic.route} disabled={!topic.active}
         aria-expanded={hasChildren ? open : undefined}
         aria-controls={hasChildren ? branchId : undefined}
         onClick={() => hasChildren ? onToggle() : onStart(topic)}>
@@ -96,7 +97,7 @@ function TopicBranch({ topic, de, showAll, open, onToggle, onStart }) {
         <ol id={branchId} className="gp-branch" hidden={!open}>
           {topic.subtopics.map(child => (
             <li key={child.id}>
-              <button className="gp-row" disabled={!child.active} onClick={() => onStart(child)}>
+              <button className="gp-row" data-lesson={child.route} disabled={!child.active} onClick={() => onStart(child)}>
                 <Play size={12} fill="currentColor" />
                 <span>{de ? child.nameDe : child.nameTr}</span>
                 {child.active ? <ArrowRight size={16} /> : soon}
@@ -127,11 +128,29 @@ export default function HomePage({
   initialQuickTab = 'sections',
   initialSectionId = 1,
   initialExpandedTopicId,
+  returnRoute,
   initialActivityKey,
   ...settings
 }) {
   const de = lang === 'de';
   const route = useRoute();
+  const chapterRef = useRef(null);
+  const topicsRef = useRef(null);
+  const readingRef = useRef(null);
+  const compact = () => window.matchMedia('(max-width: 720px), (max-height: 520px) and (orientation: landscape)').matches;
+  const reveal = (node, block = 'start') => {
+    node?.focus({ preventScroll: true });
+    node?.scrollIntoView({ block, behavior: 'instant' });
+  };
+  useEffect(() => {
+    if (!returnRoute || !compact()) return;
+    const frame = requestAnimationFrame(() => {
+      const row = Array.from(topicsRef.current?.querySelectorAll('[data-lesson]') || [])
+        .find(node => node.dataset.lesson === returnRoute);
+      if (row) reveal(row, 'center');
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [returnRoute]);
   const params = new URLSearchParams(route.split('?')[1]);
   const linkedChapter = chapters.find(item => item.id === Number(params.get('bolum')));
   const chapter = linkedChapter ?? chapters.find(item => item.id === initialSectionId) ?? chapters[0];
@@ -163,6 +182,7 @@ export default function HomePage({
     onNavigate(item.route);
   };
   const select = item => {
+    if (compact()) requestAnimationFrame(() => reveal(topicsRef.current));
     navigate('/?bolum=' + item.id, { replace: true });
     goToPage(0);
     setAll(false);
@@ -232,8 +252,11 @@ export default function HomePage({
               ) : (
                 <span className="gp-start gp-upcoming"><Clock size={17} />{de ? 'Bald verfügbar' : 'Yakında'}</span>
               )}
+              <button className="gp-mobile-link" onClick={() => reveal(readingRef.current)}>
+                {de ? 'Vers / Hadith und Buchstabe' : 'Ayet / hadis ve günün harfi'} ↓
+              </button>
             </div>
-            <HomeReading de={de} />
+            <HomeReading readingRef={readingRef} key={lang} de={de} />
           </section>
           <button className="gp-daily" disabled={!letter.audio}
             onClick={() => playAudioFile(letter.audio, {
@@ -264,7 +287,7 @@ export default function HomePage({
           </section>
         ) : (
           <div className="gp-catalog">
-            <section>
+            <section ref={chapterRef} tabIndex={-1}>
               <div className="gp-head">
                 <h2>{de ? 'Lernstationen' : 'Öğrenme Durakları'}</h2>
               </div>
@@ -279,12 +302,15 @@ export default function HomePage({
                 ))}
               </div>
             </section>
-            <section>
+            <section ref={topicsRef} tabIndex={-1}>
               <div className="gp-head">
                 <h2>{term ? (de ? 'Suchergebnisse' : 'Sonuçlar')
                   : showAll ? (de ? 'Alle Lektionen' : 'Tüm Dersler') : (de ? chapter.labelDe : chapter.labelTr)}
                   {' '}<small aria-live="polite">{visible.length} {de ? (visible.length === 1 ? 'Thema' : 'Themen') : 'konu'}</small>
                 </h2>
+                <button className="gp-mobile-link gp-up" onClick={() => reveal(chapterRef.current)}>
+                  ↑ {de ? 'Kapitel' : 'Bölüm değiştir'}
+                </button>
                 <Pager page={currentPage} pages={pages} onChange={goToPage} de={de} />
                 <button className="gp-all" onClick={() => { setAll(!showAll); setQuery(''); goToPage(0); }}>
                   <LibraryBig size={16} />

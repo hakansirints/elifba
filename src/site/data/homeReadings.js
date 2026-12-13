@@ -1,82 +1,112 @@
-// The references point to the full verse or narration. Short extracts are marked in the UI.
-function verse(tr, de, surah, reference, path, excerpt = false) {
-  return {
-    type: 'verse', tr, de, excerpt,
-    source: { tr: surah[0] + ' ' + reference, de: surah[1] + ' ' + reference },
-    url: 'https://kuran.diyanet.gov.tr/' + path,
-  };
-}
+// Each entry quotes the linked Diyanet publication in its original language.
+// The two editions rotate independently so switching languages never invents a translation.
+const publishers = new Set([
+  'kuran.diyanet.gov.tr', 'hadislerleislam.diyanet.gov.tr', 'www.diyanet.gov.tr',
+  'dijital.diyanet.gov.tr', 'webdosya.diyanet.gov.tr', 'dinhizmetleri.diyanet.gov.tr',
+]);
 
-function hadith(tr, de, number, excerpt = false, collection = 'bukhari') {
-  const bukhari = collection === 'bukhari';
-  return {
-    type: 'hadith', tr, de, excerpt,
-    source: {
-      tr: (bukhari ? 'Buhârî' : 'Müslim') + ', ' + number,
-      de: (bukhari ? 'Al-Buchārī' : 'Muslim') + ', ' + number,
-    },
-    url: 'https://sunnah.com/' + collection + ':' + number,
-  };
-}
-
-export const HOME_READINGS = [
-  verse('Yaratan rabbinin adıyla oku!', 'Lies im Namen deines Herrn, der erschaffen hat!',
-    ['Alak', 'Al-ʿAlaq'], '96/1', 'tefsir/Alak-suresi/6107/1-5-ayet-tefsiri'),
-  hadith('Sizin en hayırlınız, Kur’an’ı öğrenen ve öğretendir.',
-    'Die Besten unter euch sind diejenigen, die den Koran lernen und lehren.', 5027),
-  verse('Demek ki zorlukla beraber bir kolaylık vardır.', 'Mit der Schwierigkeit kommt auch Erleichterung.',
-    ['İnşirâh', 'Asch-Scharh'], '94/5', 'tefsir/İnşirâh-suresi/6095/5-8-ayet-tefsiri'),
-  hadith('Her iyilik bir sadakadır.', 'Jede gute Tat ist eine Spende.', 6021),
-  verse('Kim zerre miktarı hayır yapmışsa onu (karşılığını) görür.',
-    'Wer auch nur das Gewicht eines Stäubchens Gutes tut, wird es sehen.',
-    ['Zilzâl', 'Az-Zalzala'], '99/7', 'tefsir/Zilzâl-suresi/6145/7-8-ayet-tefsiri'),
-  hadith('Kolaylaştırın, zorlaştırmayın. Müjdeleyin, nefret ettirmeyin.',
-    'Macht es leicht und nicht schwer. Überbringt frohe Botschaft und schreckt niemanden ab.', 69),
-  verse('Rabbim! İlmimi arttır', 'Mein Herr, mehre mein Wissen!',
-    ['Tâhâ', 'Tā-Hā'], '20/114', 'tefsir/Tâhâ-suresi/2461/113-114-ayet-tefsiri', true),
-  hadith('Merhamet etmeyene merhamet edilmez.', 'Wer kein Erbarmen zeigt, dem wird kein Erbarmen zuteil.', 6013),
-  verse('İyiliğin karşılığı, yalnız iyiliktir.', 'Gutes wird mit Gutem belohnt.',
-    ['Rahmân', 'Ar-Rahmān'], '55/60', 'mushaf/kuran-tefsir-1/rahman-suresi-55/ayet-60/diyanet-isleri-baskanligi-meali-1'),
-  hadith('Güzel söz de sadakadır.', 'Auch ein gutes Wort ist eine Spende.', 2989, true),
-  verse('Rabbinin lutuflarını şükranla an.', 'Sprich voller Dankbarkeit von den Gaben deines Herrn.',
-    ['Duhâ', 'Ad-Duhā'], '93/11', 'tefsir/Duhâ-suresi/6088/9-11-ayet-tefsiri'),
-  hadith('Güçlü kişi, güreşte rakibini yenen değil, öfkelendiğinde kendine hâkim olandır.',
-    'Stark ist nicht, wer im Ringen siegt, sondern wer sich im Zorn beherrscht.', 6114),
-  verse('Bizi dosdoğru yola ilet.', 'Führe uns den geraden Weg.',
-    ['Fâtiha', 'Al-Fātiha'], '1/6', 'tefsir/Fâtiha-suresi/6/6-ayet-tefsiri'),
-  hadith('Sizden biriniz kendisi için istediğini kardeşi için de istemedikçe tam iman etmiş olmaz.',
-    'Euer Glaube ist erst vollkommen, wenn ihr für euren Bruder wünscht, was ihr für euch selbst wünscht.', 13),
-  verse('Artık siz beni anın ki ben de sizi anayım. Bana şükredin, bana nankörlük etmeyin!',
-    'Gedenkt Meiner, so gedenke Ich eurer. Seid Mir dankbar und nicht undankbar!',
-    ['Bakara', 'Al-Baqara'], '2/152', 'mushaf/kuran-tefsir-1/Bakara-Sûresi-2/ayet-146/kuran-yolu-meali-5'),
-  hadith('Kardeşini güler yüzle karşılamak bile olsa hiçbir iyiliği küçük görme.',
-    'Unterschätze keine gute Tat, selbst wenn du deinem Bruder nur mit einem Lächeln begegnest.', 2626, false, 'muslim'),
-];
-
-// Reading and saving are separate so a StrictMode render never advances the sequence twice.
-const key = 'elifba.homeReading.v1';
-let lastInMemory;
-
-export function nextReading(previous) {
-  const index = HOME_READINGS.findIndex(item => item.url === previous);
-  return HOME_READINGS[(index + 1) % HOME_READINGS.length];
-}
-
-export function readingOnEntry() {
-  let previous = lastInMemory;
-  try {
-    previous = window.localStorage.getItem(key) || previous;
-  } catch {
-    // In restricted browsers, continue within this page session.
+function reading(type, text, source, url, excerpt = false) {
+  const link = new URL(url);
+  if (link.protocol !== 'https:' || !publishers.has(link.host) || link.username || link.password) {
+    throw new Error('Diyanet kaynağı gerekli: ' + url);
   }
-  return nextReading(previous);
+  return Object.freeze({ type, text, source, url, excerpt });
 }
 
-export function rememberReading(item) {
-  lastInMemory = item.url;
+export const HOME_READINGS = Object.freeze([
+  reading('verse', 'Yaratan rabbinin adıyla oku!', 'Alak 96/1',
+    'https://kuran.diyanet.gov.tr/tefsir/Alak-suresi/6107/1-5-ayet-tefsiri'),
+  reading('hadith', 'Sizin en hayırlınız Kur’an’ı öğrenen ve öğretendir.', 'Buhârî, Fezâilü’l-Kur’an, 21',
+    'https://www.diyanet.gov.tr/tr-Tr/Kurumsal/Detay/38761'),
+  reading('verse', 'Demek ki zorlukla beraber bir kolaylık vardır.', 'İnşirâh 94/5',
+    'https://kuran.diyanet.gov.tr/tefsir/İnşirâh-suresi/6095/5-8-ayet-tefsiri'),
+  reading('hadith', 'Her iyilik bir sadakadır.', 'Tirmizî, Birr ve Sıla, 45',
+    'https://webdosya.diyanet.gov.tr/ramazan/UserFiles/00000000-0000-0000-0000-000000000000/2025/2/26/6531ae6d-dad6-4ff7-909e-7403ffb35646.pdf#page=15', true),
+  reading('verse', 'Kim zerre miktarı hayır yapmışsa onu (karşılığını) görür.', 'Zilzâl 99/7',
+    'https://kuran.diyanet.gov.tr/tefsir/Zilzâl-suresi/6145/7-8-ayet-tefsiri'),
+  reading('hadith', 'Kolaylaştırın, zorlaştırmayın; sevdirin, nefret ettirmeyin.', 'Hadislerle İslâm, 2/561',
+    'https://hadislerleislam.diyanet.gov.tr/sayfa.php?CILT=2&SAYFA=561'),
+  reading('verse', 'Rabbim! İlmimi arttır', 'Tâhâ 20/114',
+    'https://kuran.diyanet.gov.tr/tefsir/Tâhâ-suresi/2461/113-114-ayet-tefsiri', true),
+  reading('hadith', 'İnsanlara merhamet etmeyene Allah da merhamet etmez.', 'Buhârî, Tevhîd, 2',
+    'https://hadislerleislam.diyanet.gov.tr/sayfa.php?CILT=3&SAYFA=87'),
+  reading('verse', 'İyiliğin karşılığı, yalnız iyiliktir.', 'Rahmân 55/60',
+    'https://kuran.diyanet.gov.tr/mushaf/kuran-meal-2/rahman-suresi-55/ayet-60/diyanet-isleri-baskanligi-meali-1'),
+  reading('hadith', 'Güzel söz sadakadır.', 'Buhârî, Sulh, 11',
+    'https://webdosya.diyanet.gov.tr/ramazan/UserFiles/00000000-0000-0000-0000-000000000000/2025/2/20/c1a73eca-af82-453f-9c6e-98d2515d2ec1.pdf#page=86', true),
+  reading('verse', 'Rabbinin lutuflarını şükranla an.', 'Duhâ 93/11',
+    'https://kuran.diyanet.gov.tr/tefsir/Duhâ-suresi/6088/9-11-ayet-tefsiri'),
+  reading('hadith', 'Kuvvetli kişi güreşte rakibini yenen değil, öfkelendiğinde nefsine hâkim olandır.', 'Buhârî, Edeb, 76',
+    'https://dijital.diyanet.gov.tr/File/Download?id=6132&path=6132_1.pdf#page=160'),
+  reading('verse', 'Bizi dosdoğru yola ilet.', 'Fâtiha 1/6',
+    'https://kuran.diyanet.gov.tr/tefsir/Fâtiha-suresi/6/6-ayet-tefsiri'),
+  reading('hadith', 'Hiçbiriniz kendisi için istediğini kardeşi için de istemedikçe hakkıyla iman etmiş sayılmaz.', 'Buhârî, Îmân, 7',
+    'https://hadislerleislam.diyanet.gov.tr/sayfa.php?CILT=3&SAYFA=80'),
+  reading('verse', 'Artık siz beni anın ki ben de sizi anayım. Bana şükredin, bana nankörlük etmeyin!', 'Bakara 2/152',
+    'https://kuran.diyanet.gov.tr/kuran?ayet=152&mode=tefsir&sure=2'),
+  reading('hadith', 'Din kardeşini güler yüzle karşılamak gibi (tabii) bir iyiliği bile sakın küçük görme!', 'Müslim, Birr, 144',
+    'https://webdosya.diyanet.gov.tr/ramazan/UserFiles/00000000-0000-0000-0000-000000000000/2025/2/20/c1a73eca-af82-453f-9c6e-98d2515d2ec1.pdf#page=123'),
+]);
+
+export const GERMAN_READINGS = Object.freeze([
+  reading('verse', 'Lies im Namen deines Herrn, der erschaffen hat!', 'Al-ʿAlaq 96/1',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Almanca.pdf#page=49'),
+  reading('hadith', 'Die Besten unter euch sind diejenigen, die den heiligen Koran lernen und ihn lehren.', 'Tirmizî, Fedâilü’l-Kur’ân, 15',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/2021%20Y%C4%B1l%C4%B1%20Almanca%20Hutbeler.pdf#page=27'),
+  reading('verse', 'Wahrlich, nach der Erschwernis kommt die Erleichterung.', 'Asch-Scharh 94/5',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Nach%20Jeder%20Schwierigkeit%20Gibt%20Es%20Eine%20Erleichterung.pdf#page=1'),
+  reading('hadith', 'Reinheit ist die Hälfte des Glaubens.', 'Freitagspredigten 2019, S. 34',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/2019%20Almanca%20Hutbeler.pdf#page=34'),
+  reading('verse', 'Wer Gutes (auch nur) im Gewicht eines Stäubchens getan hat, wird es sehen.', 'Az-Zalzala 99/7',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/2021%20Y%C4%B1l%C4%B1%20Almanca%20Hutbeler.pdf#page=44'),
+  reading('hadith', 'Erleichtert es; erschwert es nicht. Überbringt frohe Nachrichten; erzeugt keinen Hass!', 'Buhârî, İlim, 11',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Lasst%20uns%20ein%20Familiennest%20errichten.pdf#page=1'),
+  reading('verse', 'Wisset, dass im Gedenken Allahs die Herzen Ruhe finden.', 'Ar-Raʿd 13/28',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Almanca%202025.pdf#page=43', true),
+  reading('hadith', 'Erbarmt euch derer auf Erden, damit sich die im Himmel auch euch erbarmen.', 'Freitagspredigten 2021, S. 25',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/2021%20Y%C4%B1l%C4%B1%20Almanca%20Hutbeler.pdf#page=25', true),
+  reading('verse', 'Allah liebt diejenigen, die Gutes tun.', 'Al-Baqara 2/195',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Ein%20Muslim%20Verrichtet%20Seine%20Arbeit%20Zuverl%C3%A4ssig%20und%20Sch%C3%B6n.pdf#page=1', true),
+  reading('hadith', 'Der Beste von euch ist derjenige, der seine Familie am besten behandelt.', 'Freitagspredigt, 17.05.2024',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Almanca.pdf#page=21', true),
+  reading('verse', 'Leite uns auf den geraden Weg.', 'Al-Fātiha 1/6',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Die%20Sure%20F%C3%A2tiha%20Der%20Vorspruch%20Des%20Korans.pdf#page=1'),
+  reading('hadith', 'Wer an Allah und den Jüngsten Tag glaubt, sollte entweder Gutes sagen oder schweigen.', 'Freitagspredigt, 22.03.2024',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Ramadan%20Und%20Jenseits-Bewusstsein.pdf#page=1', true),
+  reading('verse', 'So gedenkt Meiner, damit Ich eurer gedenke, und danket Mir und verleugnet Mich nicht.', 'Al-Baqara 2/152',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Dank%20sei%20Dir%2C%20oh%20Schakur%21.pdf#page=1'),
+  reading('hadith', 'Keiner von euch wird reifen Glaubens sein, solange er für seinen Bruder nicht das wünscht, was er auch für sich selbst wünscht.', 'Freitagspredigt, 28.04.2023',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Almanca%202023.pdf#page=18'),
+  reading('verse', 'Wahrlich, Allah ist mit den Geduldigen.', 'Al-Baqara 2/153',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Almanca%202025.pdf#page=13', true),
+  reading('hadith', 'Wer sich auf den Weg macht, um Wissen zu erlangen, dem wird Allah den Weg ins Paradies erleichtern.', 'Tirmizî, İlim, 19',
+    'https://dinhizmetleri.diyanet.gov.tr/Documents/Allah%20Erleichtert%20Dem%20Wissen-Suchenden%20Den%20Weg%20Ins%20Paradies.pdf#page=1', true),
+]);
+
+const memory = {};
+const key = lang => 'elifba.homeReading.v1' + (lang === 'de' ? '.de' : '');
+
+export function nextReading(previous, lang = 'tr') {
+  const list = lang === 'de' ? GERMAN_READINGS : HOME_READINGS;
+  const index = list.findIndex(item => item.url === previous);
+  return list[(index + 1) % list.length];
+}
+
+export function readingOnEntry(lang = 'tr') {
+  let previous = memory[lang];
   try {
-    window.localStorage.setItem(key, item.url);
+    previous = window.localStorage.getItem(key(lang)) || previous;
   } catch {
-    // The rest of the lesson app works without persistent storage.
+    // Continue within this session when persistent storage is blocked.
+  }
+  return nextReading(previous, lang);
+}
+
+export function rememberReading(item, lang = 'tr') {
+  memory[lang] = item.url;
+  try {
+    window.localStorage.setItem(key(lang), item.url);
+  } catch {
+    // The in-memory cursor remains usable.
   }
 }

@@ -230,164 +230,266 @@
   }
 }
 
-/* --------------------------------------------------------------------------
-   3. MOBIL YATAY (Landscape, yukseklik <= 520px) — SIDE-RAIL COCKPIT
-   Sol tarafta 62px dikey kontrol rayi + sagda tam yukseklik ders sahnesi!
-   -------------------------------------------------------------------------- */
+/* Space for the fixed lesson switcher, including phones with a home indicator. */
+.site-app.has-island :is(.sf-shell,.sm-shell,.sr-shell,.sl-shell,.sp-shell) {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
+.site-app .sdi-wrap { bottom: calc(10px + env(safe-area-inset-bottom)); }
+.site-app .sr-footer-nav { position: static; }
+.site-app .sfw-table-cell,
+.site-app :is(.sfw-table-cell,.sfw-word-card) [lang=ar] {
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+  white-space: normal;
+}
+.site-app .sfw-table-cell { line-height: 1.6; padding-block: 7px; }
+.site-app .sm-table-wrap { min-width: 0; }
+.site-app .sm-mode-switch { min-width: 0; max-width: 100%; }
+.site-app .sm-mode-btn { min-width: 0; white-space: normal; }
+.site-app .sm-mode-btn svg { flex: none; }
+.site-app .sm-jump-list { flex-wrap: wrap; }
+.site-app .sfw-tools summary {
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 6px;
+  color: var(--site-accent);
+}
+.site-app .sfw-tools[open] .sm-tool-actions { margin-top: 5px; }
+.reading-continuation { display: none; }
+@media (min-width: 900px) and (min-height: 620px) {
+  .site-app .sl-grid {
+    grid-template-rows: repeat(5, minmax(64px, 1fr));
+    gap: 8px;
+    padding: 10px;
+  }
+  .site-app .sl-tile { height: 100%; min-height: 0; padding-block: 4px; }
+  .site-app .reading-continuation {
+    display: block;
+    position: fixed;
+    right: 3%;
+    bottom: 12px;
+    padding: 9px 16px;
+    color: var(--site-ink);
+    background: var(--site-tint);
+    border: 1px solid var(--site-accent);
+    border-radius: 22px;
+    font-weight: 800;
+  }
+}
+@media (min-width: 900px) and (min-height: 620px) and (max-height: 820px) {
+  .site-app .sl-next-step-copy span { display: none; }
+  .site-app .sl-next-step-bar { padding: 6px 12px; }
+  .site-app .sr-stage { gap: 7px; padding: 7px 14px; }
+  .site-app .spr-grid { gap: 7px; }
+  .site-app .spr-card { padding: 7px 11px; gap: 3px; }
+  .site-app .sez-sub-strip { padding-block: 5px; }
+}
+
+/* Narrow tables keep the original RTL groups, without a second scroll axis.
+   Intrinsic minimum width gives a long unbreakable word its own line. */
+@media (max-width: 760px) {
+  .site-app .sm-table-head { display: none; }
+  .site-app .sm-table-row {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    align-items: stretch;
+    gap: 7px;
+    counter-reset: column;
+  }
+  .site-app .sm-table-row .sm-row-num {
+    flex: 0 0 100%;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--site-tint);
+  }
+  .site-app .sm-table-row > button {
+    flex: 1 0 calc(50% - 4px);
+    min-width: min-content;
+    position: relative;
+    padding: 12px 9px 7px;
+    counter-increment: column;
+  }
+  .site-app .sm-table-row > .sm-cell { flex-basis: calc(33.333% - 5px); }
+  .site-app .sm-table-row > .stop-span-2,
+  .site-app .sm-table-row > button[aria-label*=" "] { flex-basis: 100%; }
+  .site-app .sm-table-row > button::before {
+    content: counter(column, upper-alpha);
+    position: absolute;
+    top: 3px;
+    right: 7px;
+    font: 700 10px var(--font-body);
+    color: var(--site-muted);
+  }
+  .site-app .sm-table-wrap { overflow: visible; }
+  .site-app .sm-table-row > button.is-speaking { transform: none; }
+}
+@media (max-width: 720px) {
+  .site-app :is(.sr-shell,.sf-shell,.sl-shell,.sp-shell,.sm-shell) { min-width: 0; }
+  .site-app :is(.sp-head-right,.sm-head-right,.sf-head-right,.sr-head-right,.sl-head-right) {
+    flex-wrap: wrap; min-width: 0; max-width: 100%;
+  }
+  .site-app .sl-step-tabs { width: 100%; min-width: 0; border-radius: 18px; }
+  .site-app .sl-step-tab { min-width: 0; white-space: normal; padding: 6px; flex: 1; }
+  .site-app .sp-studio-top { flex-direction: column; align-items: stretch; gap: 10px; }
+  .site-app .sp-studio-lead { width: 100%; }
+  .site-app .sp-step-btns { width: 100%; }
+  .site-app .sp-nav-btn { flex: 1; justify-content: center; }
+  .site-app .sp-sound-badge { flex: none; }
+  .site-app .sm-toolbar, .site-app .smed-practice-bar { padding: 6px; gap: 5px; flex-wrap: wrap; }
+  .site-app .sm-mode-switch { width: 100%; }
+  .site-app .sm-mode-btn { flex: 1; justify-content: center; padding: 5px 4px; font-size: 12px; }
+  .site-app .sm-progress-left { min-width: 120px; }
+  .site-app .sfw-tools { width: 100%; }
+  .site-app .sfw-breakdown-wrap { padding: 8px; gap: 4px; }
+  .site-app .sfw-progress-top { gap: 4px; }
+  .site-app .sfw-breakdown-box { gap: 4px; padding: 5px; }
+  .site-app .sfw-breakdown-parts { gap: 4px; justify-content: center; }
+  .site-app :is(.sfw-part-chip,.sfw-part-result) { padding-inline: 5px; }
+  .site-app .sm-row-nav { justify-content: center; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
+  .site-app .sm-row-nav .sm-jump-list { order: -1; width: 100%; justify-content: center; gap: 5px; }
+  .site-app .sm-nav-btn { padding: 7px; flex: 1; justify-content: center; }
+  .site-app .sm-row-head { flex-wrap: wrap; gap: 6px; }
+  .site-app .sm-play-row-btn { padding: 8px 10px; }
+  .site-app .sr-pills { flex-wrap: wrap; overflow: visible; counter-reset: step; }
+  .site-app .sr-pill { counter-increment: step; min-height: 34px; min-width: 34px; justify-content: center; white-space: normal; max-width: 100%; }
+  .site-app .sr-pill:not(.is-active)::before { content: counter(step); }
+  .site-app .sr-pill:not(.is-active) span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .site-app .scez-hero { gap: 8px; }
+  .site-app .scez-hero :is(.scez-sign-card,.ssed-sign-card) {
+    min-height: 0; min-width: 0; padding: 5px 12px; flex-direction: row; gap: 12px;
+  }
+  .site-app .scez-hero .smed-formula {
+    display: grid; width: 100%; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 5px;
+  }
+  .site-app .scez-hero .smed-fbox { width: 100%; min-width: 0; padding: 6px; }
+  .site-app .scez-hero .smed-formula > :nth-child(n+4) { grid-column: 1 / -1; justify-self: center; }
+  .site-app .scez-hero .smed-fresult { padding: 7px 16px; }
+  .site-app .smed-fbox-lbl { white-space: normal; }
+}
+/* Short landscape screens keep the lesson controls separate from the scrolling content. */
 @media (max-height: 520px) and (orientation: landscape) {
-  .sf-shell,
-  .sm-shell,
-  .sr-shell,
-  .sl-shell,
-  .sp-shell {
+  .site-app.has-island :is(.sf-shell,.sm-shell,.sr-shell,.sl-shell,.sp-shell) {
     height: 100dvh;
-    overflow: hidden;
-    padding: 6px 8px;
-  }
-
-  .sf-container,
-  .sm-container,
-  .sr-container,
-  .sl-container,
-  .sp-container {
-    height: 100%;
     min-height: 0;
-    display: grid;
-    grid-template-columns: 64px minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    column-gap: 8px;
-    row-gap: 6px;
+    padding: 6px max(8px,env(safe-area-inset-right)) calc(54px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
   }
-
-  /* Sol Dikey Kontrol Rayi (Header) */
-  .sf-header,
-  .sm-header,
-  .sr-header,
-  .sl-header,
-  .sp-header {
-    grid-column: 1;
-    grid-row: 1 / -1;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 6px;
-    border-radius: 18px;
-    gap: 8px;
+  .site-app :is(.sf-container,.sm-container,.sr-container,.sl-container,.sp-container) {
+    height: 100%; min-height: 0; gap: 6px; position: relative; display: flex;
+    flex-direction: column; padding-left: 60px;
   }
-
-  .sf-head-left,
-  .sm-head-left,
-  .sr-head-left,
-  .sl-head-left,
-  .sp-head-left,
-  .sf-head-right,
-  .sm-head-right,
-  .sr-head-right,
-  .sl-head-right,
-  .sp-head-right {
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .sf-titles,
-  .sm-titles,
-  .sr-titles,
-  .sl-titles,
-  .sp-titles {
-    display: none;
-  }
-
-  .sr-narrate-btn span,
-  .site-settings-trigger span {
-    display: none;
-  }
-
-  .sr-narrate-btn {
-    padding: 8px;
-    border-radius: 12px;
-  }
-
-  /* Sag Ust: Kompakt Stepper / Toolbar */
-  .sf-container > .sr-stepper,
-  .sr-container > .sr-stepper,
-  .sm-container > .sm-toolbar,
-  .sl-container > .sl-filters,
-  .sp-container > .sp-mode-bar {
-    grid-column: 2;
-    grid-row: 1;
-    padding: 5px 10px;
-    border-radius: 13px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-
-  .sr-stepper-top,
-  .sr-progress-track {
-    display: none;
-  }
-
-  .sr-pill {
-    padding: 4px 9px;
-    font-size: 11px;
-  }
-
-  /* Sag Orta: Tam Yukseklik Ic-Kaydirmali Sahne */
-  .sf-container > .sr-stage,
-  .sr-container > .sr-stage,
-  .sm-container > .sm-stage,
-  .sl-container > .sl-stage,
-  .sp-container > .sp-stage {
-    grid-column: 2;
-    grid-row: 2;
-    min-height: 0;
+  .site-app :is(.sf-header,.sm-header,.sr-header,.sl-header,.sp-header) {
+    position: absolute; inset: 0 auto 0 0; width: 54px;
+    flex-direction: column; flex-wrap: nowrap; justify-content: space-between;
+    align-items: center; padding: 6px; border-radius: 17px; gap: 5px;
     overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 10px 12px;
-    gap: 8px;
-    border-radius: 18px;
   }
-
-  /* Practice-only (Stepper olmayan) sayfalarda sahne 1. satirdan baslasin */
-  .sf-container > .sr-stage:nth-child(2) {
-    grid-row: 1 / 3;
+  .site-app :is(.sf-head-left,.sm-head-left,.sr-head-left,.sl-head-left,.sp-head-left,
+     .sf-head-right,.sm-head-right,.sr-head-right,.sl-head-right,.sp-head-right),
+  .site-app.has-island .site-settings-wrap {
+    display: flex; flex: none; flex-direction: column; flex-wrap: nowrap;
+    align-items: center; width: auto; gap: 5px; min-width: 0;
   }
-
-  /* Yatayda 3x2 Kompakt Kartlar */
-  .sfw-word-grid,
-  .sm-row-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 8px;
+  .site-app :is(.sf-titles,.sm-titles,.sr-titles,.sl-titles,.sp-titles,
+    .sr-narrate-btn span,.sez-play-primary span,.site-settings-btn span,.sr-nav-btn span) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   }
-
-  .sfw-word-card,
-  .sm-card {
-    min-height: 68px;
-    padding: 8px 6px;
-    border-radius: 14px;
+  .site-app.has-island :is(.sr-narrate-btn,.sez-play-primary,.site-settings-btn,.ssm-lang-toggle) {
+    display: inline-flex; width: 38px; min-width: 0; height: 38px; padding: 0; justify-content: center;
   }
-
-  .sfw-word-ar {
-    font-size: calc(var(--sm-ar-size, 40px) * 0.85);
+  .site-app :is(.sr-stage,.sm-stage,.sl-grid) {
+    min-height: 0; flex: 1; overflow-y: auto; padding: 8px 10px; gap: 7px;
   }
-
-  .sfw-breakdown-box {
-    padding: 4px 10px;
+  .site-app .sl-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .site-app .sl-tile { min-height: 76px; padding: 6px 3px; }
+  .site-app .sl-next-step-copy { display: none; }
+  .site-app .sl-next-step-bar { justify-content: center; padding: 3px; }
+  .site-app .sl-next-step-btn { padding: 7px 12px; }
+  .site-app .sl-legend-row { gap: 4px; }
+  .site-app :is(.sr-stepper,.sm-toolbar,.sm-progress-bar-wrap,.sr-footer-nav) {
+    padding: 5px 8px; gap: 6px; flex-direction: row; flex: none;
   }
-
-  /* Sag Alt: Ince Gezinme Bari */
-  .sf-container > .sr-footer-nav,
-  .sr-container > .sr-footer-nav {
-    grid-column: 2;
-    grid-row: 3;
-    padding: 5px 10px;
-    border-radius: 13px;
+  .site-app .sr-stepper-top { display: none; }
+  .site-app .sr-pills { flex-wrap: wrap; }
+  .site-app .sr-pill { padding: 4px 8px; font-size: 11px; }
+  .site-app .sr-nav-btn { padding: 6px 12px; min-height: 32px; }
+  .site-app .sm-mode-switch { width: auto; }
+  .site-app .sfw-tools { width: auto; }
+  .site-app .sfw-tools[open] { flex-basis: 100%; }
+  .site-app .sfw-breakdown-wrap { padding: 4px 8px; gap: 6px; flex-direction: row; align-items: center; }
+  .site-app .sfw-breakdown-box { gap: 6px; padding: 2px; flex: 1; }
+  .site-app .sfw-progress-top { flex-basis: 25%; }
+  .site-app .sfw-breakdown-parts { gap: 4px; justify-content: center; }
+  .site-app .sfw-breakdown-wrap :is(.sm-status-msg,.sfw-breakdown-label) { display: none; }
+  .site-app :is(.sfw-part-chip,.sfw-part-result) { padding: 0 4px; }
+  .site-app :is(.sfw-word-grid,.sm-row-grid,.stop-phrase-grid) {
+    grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 7px;
   }
+  .site-app :is(.sfw-word-card,.sm-card) { min-height: 68px; padding: 5px; }
+  .site-app .sm-table-wrap { flex: none; overflow: visible; }
+  .site-app .sm-table-row > button { flex-basis: calc(33.333% - 5px); }
+  .site-app .sfw-table-cell { padding-block: 4px; }
+  /* Tabs have variable lengths. Keep them in the main column rather than in the rail. */
+  .site-app :is(.sp-container,.sf-container:has(.sez-pills)) { padding-left: 0; }
+  .site-app :is(.sp-header,.sf-header:has(.sez-pills)) {
+    position: static; flex: none; flex-direction: row; width: 100%; overflow: visible;
+  }
+  .site-app .sp-head-right, .site-app .sf-header:has(.sez-pills) .sf-head-right,
+  .site-app :is(.sp-header,.sf-header:has(.sez-pills)) .site-settings-wrap { flex-direction: row; }
+  .site-app .sp-head-right { flex: 1; justify-content: space-between; }
+  .site-app .sp-container { overflow-y: auto; }
+  .site-app .sp-panel { flex: none; padding: 9px; }
+  .site-app .sp-pos-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .site-app .sp-header .sl-step-tabs { width: auto; }
+  .site-app .sp-header .sl-step-tab { flex: auto; }
+  .site-app .sf-header .sez-pills { flex-wrap: wrap; min-width: 0; }
+  .site-app .sf-header .sez-pill { padding: 5px 7px; white-space: normal; }
+  .site-app :is(.sm-container,.sr-container,.sf-container,.sl-container) {
+    overflow-y: auto;
+  }
+  .site-app :is(.sm-stage,.sr-stage,.sl-grid) { min-height: 110px; }
+}
 
-  .sr-nav-btn {
-    padding: 6px 12px;
-    font-size: 11.5px;
+/* The activity dialog already provides a back action and a title. */
+.site-app .position-workshop:has(.train-game-container) .all-letters-top-left { display: none; }
+.site-app .position-workshop:has(.train-game-container) .all-letters-top-bar { justify-content: flex-end; }
+.site-app .train-track-wrap { width: 100% !important; margin-inline: 0 !important; }
+.site-app .position-workshop:has(.train-game-container) .position-workspace { flex: 1 0 auto; }
+.site-app:has(.train-game-container) .media-status > span { white-space: normal; }
+.site-app:has(.train-game-container) .media-status button { padding-inline: 6px; }
+.site-app .train-track-scene { container-type: inline-size; }
+.site-app .train-wagon-car { width: min(19cqw,114px); }
+.site-app .train-locomotive { width: min(22cqw,122px); }
+.site-app .railway-barrier { width: min(8cqw,50px); }
+.site-app .train-coupler-chain { width: min(1.5cqw,14px); }
+.site-app .wagon-roof-tag { padding-inline: 3px; }
+.site-app:has(.train-game-container) .media-status { bottom: 6px; z-index: 9999; }
+.site-app:has(.media-status) .activity-drawer-backdrop:has(.train-game-container) .reader-dialog {
+  height: min(620px, calc(100dvh - 92px)); margin-bottom: 78px;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .site-app .position-workshop:has(.train-game-container) { overflow-y: auto; }
+  .site-app .position-workshop:has(.train-game-container) .position-workspace { flex: none; height: auto; }
+  .site-app .wagon-cargo-bed { height: 54px; }
+  .site-app .train-game-container {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+    gap: 4px 12px;
+  }
+  .site-app .train-game-container .position-options-grid {
+    grid-area: 1 / 2 / 3;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 6px;
+  }
+  .site-app .train-game-container .train-instruction { gap: 2px; }
+  .site-app .train-game-container .train-instruction-text { line-height: 1.15; }
+  .site-app .position-workshop:has(.train-game-container) { gap: 3px; }
+  .site-app:has(.train-game-container) .media-status { padding-block: 4px; }
+  .site-app:has(.media-status) .activity-drawer-backdrop:has(.train-game-container) .reader-dialog {
+    height: calc(100dvh - 65px); margin-bottom: 52px;
   }
 }

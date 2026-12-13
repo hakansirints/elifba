@@ -128,6 +128,7 @@ export default function SiteApp({
   const contentRef = useRef(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [islandOpen, setIslandOpen] = useState(false);
+  const lastLesson = useRef(null);
   const [homeContext, setHomeContext] = useState(() => findRouteContext(path) || loadLastHomeContext());
   const lang = store.lang;
   const de = lang === 'de';
@@ -141,6 +142,7 @@ export default function SiteApp({
     contentRef.current?.focus({ preventScroll: true });
     const ctx = findRouteContext(path);
     if (ctx) {
+      lastLesson.current = ctx.topicId ? path : null;
       setHomeContext(ctx);
       try {
         window.sessionStorage?.setItem(LAST_SECTION_KEY, JSON.stringify(ctx));
@@ -311,6 +313,7 @@ export default function SiteApp({
         speed={speed}
         initialQuickTab={homeContext.quickTab}
         initialSectionId={homeContext.sectionId}
+        returnRoute={lastLesson.current}
         initialExpandedTopicId={homeContext.topicId}
         initialActivityKey={homeContext.activityKey}
         onNavigate={(to) => navigate(to)}
@@ -660,6 +663,8 @@ export default function SiteApp({
         {content}
       </main>
 
+      {path.startsWith('/ders/') && <ReadingContinuation key={path} root={contentRef} de={de} />}
+
       <MediaStatus
         lang={lang}
         theme={theme}
@@ -680,5 +685,47 @@ export default function SiteApp({
         onNavigate={(to) => navigate(to)}
       />
     </div>
+  );
+}
+
+// Indicate remaining prayer cards only when the desktop reading panel actually scrolls.
+function ReadingContinuation({ root, de }) {
+  const [remaining, setRemaining] = useState(0);
+  const next = useRef(null);
+  useEffect(() => {
+    const panel = root.current?.querySelector('.sr-stage:has(.spr-grid)');
+    if (!panel) return;
+    const update = () => {
+      const bottom = panel.getBoundingClientRect().bottom;
+      const hidden = [...panel.querySelectorAll('.spr-card')].filter(card =>
+        card.getBoundingClientRect().bottom > bottom + 1);
+      next.current = hidden[0];
+      setRemaining(hidden.length);
+    };
+    const observer = new ResizeObserver(update);
+    const observeCards = () => {
+      observer.disconnect();
+      observer.observe(panel);
+      panel.querySelectorAll('.spr-grid').forEach(grid => observer.observe(grid));
+      update();
+    };
+    observeCards();
+    const changes = new MutationObserver(observeCards);
+    changes.observe(panel, { childList: true, subtree: true });
+    panel.addEventListener('scroll', update);
+    return () => {
+      observer.disconnect();
+      changes.disconnect();
+      panel.removeEventListener('scroll', update);
+    };
+  }, [root]);
+  if (!remaining) return null;
+  return (
+    <button className="reading-continuation" onClick={() => {
+      next.current?.focus({ preventScroll: true });
+      next.current?.scrollIntoView({ block: 'start' });
+    }}>
+      {de ? 'Weiter' : 'Devamı'} ({remaining}) ↓
+    </button>
   );
 }
