@@ -29,6 +29,7 @@ import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
 import SiteDynamicIsland from './components/SiteDynamicIsland.jsx';
 import SiteLessonTrail from './components/SiteLessonTrail.jsx';
 import SiteLessonActivityBridge from './components/SiteLessonActivityBridge.jsx';
+import SiteFeedbackModal, { OPEN_FEEDBACK_EVENT } from './components/SiteFeedbackModal.jsx';
 import {
   SITE_ACTIVITIES,
   SITE_SECTIONS,
@@ -147,6 +148,7 @@ export default function SiteApp({
   const contentRef = useRef(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [islandOpen, setIslandOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const lastLesson = useRef(null);
   const prevPathRef = useRef(path);
   const [homeContext, setHomeContext] = useState(() => findRouteContext(path) || loadLastHomeContext());
@@ -154,6 +156,12 @@ export default function SiteApp({
   const de = lang === 'de';
   const theme = normalizeTheme(store.theme);
   const speed = store.reader?.preferences?.speed || 1;
+
+  useEffect(() => {
+    const onOpenFeedback = () => setFeedbackOpen(true);
+    window.addEventListener(OPEN_FEEDBACK_EVENT, onOpenFeedback);
+    return () => window.removeEventListener(OPEN_FEEDBACK_EVENT, onOpenFeedback);
+  }, []);
 
   useEffect(() => {
     stopCurrentAudio();
@@ -799,6 +807,14 @@ export default function SiteApp({
         open={islandOpen}
         onOpenChange={setIslandOpen}
         onNavigate={(to) => navigate(to)}
+      />
+
+      <SiteFeedbackModal
+        open={feedbackOpen}
+        path={path}
+        lang={lang}
+        theme={theme}
+        onClose={() => setFeedbackOpen(false)}
       />
     </div>
   );

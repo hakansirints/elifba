@@ -6,6 +6,7 @@ import {
   Focus,
   Keyboard,
   Maximize2,
+  MessageSquarePlus,
   Minimize2,
   Moon,
   RotateCcw,
@@ -23,6 +24,7 @@ import {
   resetLessonProgress,
   useSiteProgress,
 } from '../../site/utils/siteProgress.js';
+import { openSiteFeedback } from '../../site/components/SiteFeedbackModal.jsx';
 import '../../styles/site-settings-menu.css';
 
 export default function SiteSettingsMenu({
@@ -307,6 +309,21 @@ export default function SiteSettingsMenu({
 
         {showProgressReset && (
           <>
+            <div className="ssm-divider" />
+            <button
+              type="button"
+              role="menuitem"
+              className="ssm-item"
+              onClick={() => {
+                setOpen(false);
+                openSiteFeedback();
+              }}
+            >
+              <span className="ssm-item-left">
+                <MessageSquarePlus size={16} aria-hidden="true" />
+                <span>{de ? 'Feedback & Fehler melden' : 'Görüş & Hata Bildir'}</span>
+              </span>
+            </button>
             <div className="ssm-divider" />
             <div className="ssm-section">
               <span className="ssm-label">{de ? 'Fortschritt & Zurücksetzen' : 'İlerleme & Sıfırlama'}</span>

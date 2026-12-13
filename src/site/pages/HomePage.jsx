@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock, ExternalLink, Gamepad2, GraduationCap,
-  LibraryBig, Play, RefreshCw, RotateCcw, Search, Sun, Volume2 } from 'lucide-react';
+  LibraryBig, MessageSquarePlus, Play, RefreshCw, RotateCcw, Search, Sun, Volume2 } from 'lucide-react';
 import ElifbaMark from '../../components/common/ElifbaMark.jsx';
+import { openSiteFeedback } from '../components/SiteFeedbackModal.jsx';
 import { nextReading, readingOnEntry, rememberReading } from '../data/homeReadings.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import { SectionIcon, ActivityIcon } from '../../components/common/GardenIcons.jsx';
@@ -304,7 +305,18 @@ export default function HomePage({
               <Gamepad2 />{de ? 'Aktivitäten' : 'Etkinlikler'}
             </button>
           </nav>
-          <SiteSettingsMenu {...settings} lang={lang} ebookHref={ebookHref} />
+          <div className="gp-bar-right">
+            <button
+              type="button"
+              className="gp-feedback-btn"
+              onClick={openSiteFeedback}
+              title={de ? 'Feedback & Fehler melden' : 'Görüş ve hata bildir'}
+            >
+              <MessageSquarePlus size={15} aria-hidden="true" />
+              <span>{de ? 'Feedback' : 'Görüş / Hata'}</span>
+            </button>
+            <SiteSettingsMenu {...settings} lang={lang} ebookHref={ebookHref} />
+          </div>
         </div>
       </header>
 
