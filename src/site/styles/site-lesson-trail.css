@@ -77,7 +77,8 @@
   justify-content: space-between;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 2px 4px;
+  padding: 5px 6px;
+  margin: -3px 0;
   gap: 6px;
 }
 
@@ -94,6 +95,11 @@
   width: 22px;
   height: 22px;
   font-size: 10px;
+}
+
+.slt-dots-row.is-dense .slt-dot-item.is-active .slt-dot-circle {
+  box-shadow: 0 0 0 3px rgba(var(--site-accent-rgb), 0.22);
+  transform: scale(1.05);
 }
 
 .slt-dot-item {
