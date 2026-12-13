@@ -1,0 +1,316 @@
+/* ==========================================================================
+   MODERN VIDEO OYNATICI MODALI (Model B — Ayet-Senkronlu Tiyatro, Sifir Kaydirma)
+   ========================================================================== */
+
+.svp-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  padding: 14px;
+  background: rgba(7, 18, 26, 0.62);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.svp-modal {
+  width: min(880px, 100%);
+  max-height: calc(100dvh - 28px);
+  background: rgba(13, 26, 36, 0.96);
+  color: #f8fafc;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.svp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  flex-shrink: 0;
+}
+
+.svp-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 800;
+  min-width: 0;
+}
+
+.svp-title span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.svp-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease;
+}
+
+.svp-close:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+/* Video Stage — Always fits inside viewport with ZERO scrolling */
+.svp-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  background: #0a1219;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.svp-video {
+  width: 100%;
+  height: 100%;
+  max-height: min(62dvh, 500px);
+  object-fit: contain;
+  display: block;
+}
+
+.svp-play-overlay {
+  position: absolute;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: rgba(var(--site-accent-rgb), 0.92);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  transition: transform 0.14s ease;
+}
+
+.svp-play-overlay:hover {
+  transform: scale(1.07);
+}
+
+/* Sleek Controls */
+.svp-controls {
+  padding: 10px 14px 11px;
+  background: rgba(9, 18, 26, 0.98);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.svp-seek-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.svp-time {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+}
+
+.svp-seek-track {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.svp-seek-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--site-accent);
+  transition: width 0.12s linear;
+}
+
+.svp-btn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.svp-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.svp-cbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.svp-cbtn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.svp-cbtn.is-primary,
+.svp-cbtn.is-on {
+  background: var(--site-accent);
+  border-color: var(--site-accent);
+  color: #fff;
+}
+
+.svp-icon-only {
+  padding: 6px 8px;
+}
+
+/* Synced Ayah / Section Jump Strip */
+.svp-seg-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.svp-seg-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.svp-seg-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.07);
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.svp-seg-chip:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.svp-seg-chip.is-active {
+  background: var(--site-accent);
+  border-color: var(--site-accent);
+  color: #fff;
+}
+
+/* Mobile Portrait */
+@media (max-width: 600px) {
+  .svp-backdrop {
+    padding: 8px;
+  }
+  .svp-modal {
+    max-height: calc(100dvh - 16px);
+    border-radius: 18px;
+  }
+  .svp-header {
+    padding: 8px 11px;
+  }
+  .svp-close span {
+    display: none;
+  }
+  .svp-controls {
+    padding: 8px 11px;
+    gap: 6px;
+  }
+  .svp-cbtn {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+  .svp-cbtn.is-primary span {
+    display: none;
+  }
+  .svp-seg-strip {
+    padding: 7px 11px 8px;
+  }
+}
+
+/* Mobile Landscape — Ultra-Compact Zero-Scroll Theater */
+@media (max-height: 520px) and (orientation: landscape) {
+  .svp-backdrop {
+    padding: 5px;
+  }
+  .svp-modal {
+    width: min(100%, 96vw);
+    height: calc(100dvh - 10px);
+    max-height: calc(100dvh - 10px);
+    border-radius: 14px;
+  }
+  .svp-header {
+    padding: 5px 10px;
+  }
+  .svp-title {
+    font-size: 12px;
+  }
+  .svp-video {
+    max-height: 100%;
+  }
+  .svp-controls {
+    padding: 5px 10px 6px;
+    gap: 4px;
+  }
+  .svp-cbtn {
+    padding: 4px 8px;
+    font-size: 10.5px;
+  }
+  .svp-seg-strip {
+    padding: 5px 10px 6px;
+  }
+  .svp-seg-chip {
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+}

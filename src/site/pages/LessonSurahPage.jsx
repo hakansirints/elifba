@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Eye, EyeOff, Film, Home, Volume2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Eye, EyeOff, Film, Home, Volume2 } from 'lucide-react';
 import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
 import { assetUrl } from '../../utils/urls.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
+import SiteVideoModal from '../components/SiteVideoModal.jsx';
 import { SITE_SURAHS } from '../data/siteSurahsData.js';
+import { SURAH_VIDEO_SEGMENTS } from '../data/siteMediaSegments.js';
+import { playMediaSegment, stopMediaSegment } from '../utils/mediaSegmentPlayer.js';
 import '../styles/site-lesson-rules.css';
 import '../styles/site-lesson-fetha.css';
 import '../styles/site-lesson-mixed.css';
@@ -45,18 +48,46 @@ export default function LessonSurahPage({
   const [memMode, setMemMode] = useState(false);
   const [revealedIds, setRevealedIds] = useState(() => new Set());
   const [videoOpen, setVideoOpen] = useState(false);
+  const [playingKey, setPlayingKey] = useState(null);
   const [arSize, setArSize] = useState(() => loadTileSize());
+
+  const segConfig = SURAH_VIDEO_SEGMENTS[current.id] || null;
+  const videoSegments = useMemo(() => {
+    if (!segConfig) return [];
+    const list = [];
+    if (segConfig.basmala) {
+      list.push({
+        key: 'basmala',
+        label: de ? 'Basmala' : 'Besmele',
+        startSec: segConfig.basmala[0],
+        endSec: segConfig.basmala[1],
+      });
+    }
+    (segConfig.ayahs || []).forEach((pair, idx) => {
+      list.push({
+        key: `ayah-${idx + 1}`,
+        label: de ? `${idx + 1}. Vers` : `${idx + 1}. Ayet`,
+        startSec: pair[0],
+        endSec: pair[1],
+      });
+    });
+    return list;
+  }, [segConfig, de]);
 
   useEffect(() => {
     setRevealedIds(new Set());
     setVideoOpen(false);
+    setPlayingKey(null);
     return () => {
       stopCurrentAudio();
+      stopMediaSegment();
     };
   }, [surahId]);
 
   const playClip = (audioPath, label) => {
     setVideoOpen(false);
+    setPlayingKey(null);
+    stopMediaSegment();
     stopCurrentAudio();
     playAudioFile(audioPath, {
       label,
@@ -67,6 +98,8 @@ export default function LessonSurahPage({
 
   const toggleVideo = () => {
     stopCurrentAudio();
+    stopMediaSegment();
+    setPlayingKey(null);
     setVideoOpen((v) => !v);
   };
 
@@ -91,10 +124,26 @@ export default function LessonSurahPage({
     }
   };
 
-  const handleCardClick = (ayah) => {
+  const playAyahAudio = (key, range) => {
+    if (playingKey === key) {
+      stopMediaSegment();
+      setPlayingKey(null);
+      return;
+    }
+    setVideoOpen(false);
+    setPlayingKey(key);
+    playMediaSegment(assetUrl(current.media.video), {
+      startSec: range ? range[0] : 0,
+      endSec: range ? range[1] : null,
+      speed,
+      onEnd: () => setPlayingKey((prev) => (prev === key ? null : prev)),
+    });
+  };
+
+  const handleCardClick = (ayah, idx) => {
     if (!memMode) {
-      stopCurrentAudio();
-      setVideoOpen(true);
+      const range = segConfig?.ayahs?.[idx] || null;
+      playAyahAudio(`ayah-${ayah.n}`, range);
       return;
     }
     setRevealedIds((prev) => {
@@ -255,7 +304,11 @@ export default function LessonSurahPage({
           </div>
 
           {current.showSeparateBasmala && (
-            <div className="spr-basmala-bar">
+            <button
+              type="button"
+              className={`spr-basmala-bar ${playingKey === 'basmala' ? 'is-highlighted' : ''}`}
+              onClick={() => playAyahAudio('basmala', segConfig?.basmala || null)}
+            >
               {showRead && (
                 <span className="spr-basmala-read">
                   {de ? 'Bismillâhir-rahmânir-rahîm' : 'Bismillâhirrahmânirrahîm'}
@@ -264,34 +317,25 @@ export default function LessonSurahPage({
               <span className="spr-basmala-ar font-quran" lang="ar">
                 بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ
               </span>
-            </div>
+            </button>
           )}
 
-          {videoOpen && (
-            <div className="spr-video-drawer">
-              <video
-                className="spr-video-player"
-                src={assetUrl(current.media.video)}
-                controls
-                autoPlay
-                playsInline
-              />
-              <button
-                type="button"
-                className="spr-video-close"
-                onClick={() => setVideoOpen(false)}
-                aria-label={de ? 'Video schließen' : 'Videoyu kapat'}
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
-          )}
+          <SiteVideoModal
+            open={videoOpen}
+            src={assetUrl(current.media.video)}
+            title={de ? current.titleDe : current.titleTr}
+            segments={videoSegments}
+            lang={lang}
+            initialSpeed={speed}
+            onClose={() => setVideoOpen(false)}
+          />
 
           {viewMode === 'cards' ? (
             <div className="spr-grid">
-              {current.ayahs.map((ayah) => {
+              {current.ayahs.map((ayah, idx) => {
                 const isRevealed = revealedIds.has(ayah.n);
                 const isHidden = memMode && !isRevealed;
+                const isPlaying = playingKey === `ayah-${ayah.n}`;
                 return (
                   <button
                     key={ayah.n}
@@ -301,10 +345,11 @@ export default function LessonSurahPage({
                       ayah.span2 ? 'is-span2' : '',
                       isHidden ? 'is-ezber-hidden' : '',
                       isRevealed && memMode ? 'is-revealed' : '',
+                      isPlaying ? 'is-highlighted' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
-                    onClick={() => handleCardClick(ayah)}
+                    onClick={() => handleCardClick(ayah, idx)}
                   >
                     {isHidden && (
                       <span className="spr-reveal-hint">

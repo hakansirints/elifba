@@ -441,6 +441,7 @@
 }
 
 .spr-basmala-bar {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -448,8 +449,19 @@
   padding: 7px 15px;
   border-radius: 14px;
   background: rgba(var(--site-accent-rgb), 0.07);
-  border: 1px solid rgba(var(--site-accent-rgb), 0.20);
+  border: 1.5px solid rgba(var(--site-accent-rgb), 0.20);
   flex-wrap: wrap;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.spr-basmala-bar:hover,
+.spr-basmala-bar.is-highlighted {
+  border-color: var(--site-accent);
+  background: rgba(var(--site-accent-rgb), 0.13);
+  box-shadow: 0 0 0 2px rgba(var(--site-accent-rgb), 0.16);
 }
 
 .spr-basmala-read {

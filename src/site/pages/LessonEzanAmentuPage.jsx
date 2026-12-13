@@ -1,9 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Eye, EyeOff, Film, Home, Volume2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Eye, EyeOff, Film, Home, Volume2 } from 'lucide-react';
 import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
 import { assetUrl } from '../../utils/urls.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
+import SiteVideoModal from '../components/SiteVideoModal.jsx';
 import { SITE_PRAYERS } from '../data/siteEzanAmentuData.js';
+import { PRAYER_VIDEO_SEGMENTS } from '../data/siteMediaSegments.js';
+import { playMediaSegment, stopMediaSegment } from '../utils/mediaSegmentPlayer.js';
 import '../styles/site-lesson-rules.css';
 import '../styles/site-lesson-fetha.css';
 import '../styles/site-lesson-mixed.css';
@@ -47,20 +50,36 @@ export default function LessonEzanAmentuPage({
   const [highlightedIdx, setHighlightedIdx] = useState(null);
   const [highlightedGroup, setHighlightedGroup] = useState(null);
   const [videoOpen, setVideoOpen] = useState(false);
+  const [playingIdx, setPlayingIdx] = useState(null);
   const [arSize, setArSize] = useState(() => loadTileSize());
+
+  const phraseSegments = PRAYER_VIDEO_SEGMENTS[current.id] || null;
+  const videoSegments = useMemo(() => {
+    if (!phraseSegments) return [];
+    return phraseSegments.map((pair, idx) => ({
+      key: `phrase-${idx + 1}`,
+      label: de ? `${idx + 1}. Abschnitt` : `${idx + 1}. Bölüm`,
+      startSec: pair[0],
+      endSec: pair[1],
+    }));
+  }, [phraseSegments, de]);
 
   useEffect(() => {
     setRevealedIds(new Set());
     setHighlightedIdx(null);
     setHighlightedGroup(null);
     setVideoOpen(false);
+    setPlayingIdx(null);
     return () => {
       stopCurrentAudio();
+      stopMediaSegment();
     };
   }, [prayerId]);
 
   const playClip = (audioPath, label) => {
     setVideoOpen(false);
+    setPlayingIdx(null);
+    stopMediaSegment();
     stopCurrentAudio();
     playAudioFile(audioPath, {
       label,
@@ -71,6 +90,8 @@ export default function LessonEzanAmentuPage({
 
   const toggleVideo = () => {
     stopCurrentAudio();
+    stopMediaSegment();
+    setPlayingIdx(null);
     setVideoOpen((v) => !v);
   };
 
@@ -95,11 +116,23 @@ export default function LessonEzanAmentuPage({
     }
   };
 
-  const handleCardClick = (phrase) => {
+  const handleCardClick = (phrase, idx) => {
     if (!memMode) {
       if (current.audio.video) {
-        stopCurrentAudio();
-        setVideoOpen(true);
+        if (playingIdx === idx) {
+          stopMediaSegment();
+          setPlayingIdx(null);
+          return;
+        }
+        const range = phraseSegments?.[idx] || null;
+        setVideoOpen(false);
+        setPlayingIdx(idx);
+        playMediaSegment(assetUrl(current.audio.video), {
+          startSec: range ? range[0] : 0,
+          endSec: range ? range[1] : null,
+          speed,
+          onEnd: () => setPlayingIdx((prev) => (prev === idx ? null : prev)),
+        });
       } else if (current.audio.arabic) {
         playClip(current.audio.arabic, de ? current.titleDe : current.titleTr);
       }
@@ -284,24 +317,16 @@ export default function LessonEzanAmentuPage({
             </div>
           </div>
 
-          {current.audio.video && videoOpen && (
-            <div className="spr-video-drawer">
-              <video
-                className="spr-video-player"
-                src={assetUrl(current.audio.video)}
-                controls
-                autoPlay
-                playsInline
-              />
-              <button
-                type="button"
-                className="spr-video-close"
-                onClick={() => setVideoOpen(false)}
-                aria-label={de ? 'Video schließen' : 'Videoyu kapat'}
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
+          {current.audio.video && (
+            <SiteVideoModal
+              open={videoOpen}
+              src={assetUrl(current.audio.video)}
+              title={de ? current.titleDe : current.titleTr}
+              segments={videoSegments}
+              lang={lang}
+              initialSpeed={speed}
+              onClose={() => setVideoOpen(false)}
+            />
           )}
 
           {viewMode === 'cards' ? (
@@ -311,6 +336,7 @@ export default function LessonEzanAmentuPage({
                   const isRevealed = revealedIds.has(phrase.id);
                   const isHidden = memMode && !isRevealed;
                   const isHighlighted =
+                    playingIdx === idx ||
                     highlightedIdx === idx ||
                     (highlightedGroup !== null && phrase.group === highlightedGroup);
                   return (
@@ -327,7 +353,7 @@ export default function LessonEzanAmentuPage({
                       ]
                         .filter(Boolean)
                         .join(' ')}
-                      onClick={() => handleCardClick(phrase)}
+                      onClick={() => handleCardClick(phrase, idx)}
                     >
                       {isHidden && (
                         <span className="spr-reveal-hint">
