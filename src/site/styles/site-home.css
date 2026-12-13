@@ -24,7 +24,8 @@
 .gp-bar { min-height: 76px; }
 @media (min-width: 901px) {
   .gp-bar { display: grid; grid-template-columns: 1fr auto 1fr; }
-  .gp-bar .site-settings-wrap { justify-self: end; }
+  .gp-bar .site-settings-wrap,
+  .gp-bar .gp-bar-right { justify-self: end; }
 }
 .gp-logo { font-size: 24px; letter-spacing: -.5px; }
 .gp-mark { width: 43px; height: 43px; }
