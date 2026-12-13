@@ -84,15 +84,17 @@ export default function LessonSurahPage({
     };
   }, [surahId]);
 
-  const playClip = (audioPath, label) => {
+  const playClip = (audioPath, key) => {
     setVideoOpen(false);
-    setPlayingKey(null);
-    stopMediaSegment();
-    stopCurrentAudio();
-    playAudioFile(audioPath, {
-      label,
+    if (playingKey === key) {
+      stopMediaSegment();
+      setPlayingKey(null);
+      return;
+    }
+    setPlayingKey(key);
+    playMediaSegment(assetUrl(audioPath), {
       speed,
-      presentation: 'activity',
+      onEnd: () => setPlayingKey((prev) => (prev === key ? null : prev)),
     });
   };
 

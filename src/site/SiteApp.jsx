@@ -167,9 +167,6 @@ export default function SiteApp({
       completeTimer = window.setTimeout(() => {
         markLessonCompleted(path);
       }, 10000);
-    } else if (path.startsWith('/etkinlik/')) {
-      const act = SITE_ACTIVITIES.find(item => item.route === path);
-      if (act) markActivityPlayed(act.key);
     }
 
     const ctx = findRouteContext(path);
@@ -680,6 +677,9 @@ export default function SiteApp({
         <SiteActivityPage
           key={`act-${activityRoute}`}
           activityRoute={activityRoute}
+          activity={currentAct}
+          onStart={() => currentAct && markActivityPlayed(currentAct.key)}
+          onModeChange={mode => navigate(`/etkinlik/kunut/${mode}`)}
           lang={lang}
           speed={speed}
           theme={theme}
@@ -754,7 +754,11 @@ export default function SiteApp({
 
       {path.startsWith('/ders/') && <ReadingContinuation key={path} root={contentRef} de={de} />}
 
-      {!path.startsWith('/etkinlik/') && (
+      {!path.startsWith('/etkinlik/') &&
+        !PRAYER_ROUTE_MAP[path] &&
+        !SURAH_ROUTE_MAP[path] &&
+        path !== '/ders/ezan' &&
+        path !== '/ders/tesbihat' && (
         <MediaStatus
           lang={lang}
           theme={theme}

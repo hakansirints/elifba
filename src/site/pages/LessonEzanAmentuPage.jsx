@@ -51,6 +51,7 @@ export default function LessonEzanAmentuPage({
   const [highlightedGroup, setHighlightedGroup] = useState(null);
   const [videoOpen, setVideoOpen] = useState(false);
   const [playingIdx, setPlayingIdx] = useState(null);
+  const [playingClipKey, setPlayingClipKey] = useState(null);
   const [arSize, setArSize] = useState(() => loadTileSize());
 
   const phraseSegments = PRAYER_VIDEO_SEGMENTS[current.id] || null;
@@ -70,21 +71,25 @@ export default function LessonEzanAmentuPage({
     setHighlightedGroup(null);
     setVideoOpen(false);
     setPlayingIdx(null);
+    setPlayingClipKey(null);
     return () => {
       stopCurrentAudio();
       stopMediaSegment();
     };
   }, [prayerId]);
 
-  const playClip = (audioPath, label) => {
+  const playClip = (audioPath, key) => {
     setVideoOpen(false);
     setPlayingIdx(null);
-    stopMediaSegment();
-    stopCurrentAudio();
-    playAudioFile(audioPath, {
-      label,
+    if (playingClipKey === key) {
+      stopMediaSegment();
+      setPlayingClipKey(null);
+      return;
+    }
+    setPlayingClipKey(key);
+    playMediaSegment(assetUrl(audioPath), {
       speed,
-      presentation: 'activity',
+      onEnd: () => setPlayingClipKey((prev) => (prev === key ? null : prev)),
     });
   };
 
@@ -92,6 +97,7 @@ export default function LessonEzanAmentuPage({
     stopCurrentAudio();
     stopMediaSegment();
     setPlayingIdx(null);
+    setPlayingClipKey(null);
     setVideoOpen((v) => !v);
   };
 
@@ -118,7 +124,8 @@ export default function LessonEzanAmentuPage({
 
   const handleCardClick = (phrase, idx) => {
     if (!memMode) {
-      if (current.audio.video) {
+      const mediaSrc = current.audio.video || current.audio.arabic;
+      if (mediaSrc) {
         if (playingIdx === idx) {
           stopMediaSegment();
           setPlayingIdx(null);
@@ -126,15 +133,14 @@ export default function LessonEzanAmentuPage({
         }
         const range = phraseSegments?.[idx] || null;
         setVideoOpen(false);
+        setPlayingClipKey(null);
         setPlayingIdx(idx);
-        playMediaSegment(assetUrl(current.audio.video), {
+        playMediaSegment(assetUrl(mediaSrc), {
           startSec: range ? range[0] : 0,
           endSec: range ? range[1] : null,
           speed,
           onEnd: () => setPlayingIdx((prev) => (prev === idx ? null : prev)),
         });
-      } else if (current.audio.arabic) {
-        playClip(current.audio.arabic, de ? current.titleDe : current.titleTr);
       }
       return;
     }
