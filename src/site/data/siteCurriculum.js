@@ -28,33 +28,56 @@ export const ACTIVE_TOPIC_ROUTES = {
   47: '/ders/ezan',
 };
 
+export const TOPIC_HUB_SLUGS = {
+  14: 'kuran-harfleri',
+  18: 'harekeler',
+  24: 'med',
+  28: 'cezim',
+  30: 'sedde',
+  32: 'tenvin',
+  38: 'uzun-he',
+  43: 'el-takisi',
+};
+
 export const TOPIC_SUBTOPICS = {
   14: [
     {
       id: 'kuran-harfleri-tablo',
+      ar: 'ا',
       nameTr: 'Kur’an Harfleri Tablosu',
       nameDe: 'Alphabet-Tabelle',
+      descTr: '28 harfi sesli dinle, kalın ve peltek harfleri tanı.',
+      descDe: 'Höre alle 28 Buchstaben an und lerne sie kennen.',
       route: '/ders/kuran-harfleri',
       active: true,
     },
     {
       id: 'kuran-harfleri-kurallar',
+      ar: 'لا',
       nameTr: 'Harf Kuralları (5 Adım)',
       nameDe: 'Buchstabenregeln (5 Schritte)',
+      descTr: 'Kalın, peltek ve kendinden sonrakiyle birleşmeyen harfler.',
+      descDe: 'Kräftige, sanfte und nicht verbindende Buchstaben.',
       route: '/ders/kuran-harfleri/kurallar',
       active: true,
     },
     {
       id: 'kuran-harfleri-karisik',
+      ar: 'ش',
       nameTr: 'Karışık Okuma',
       nameDe: 'Gemischtes Lesen',
+      descTr: 'Harfleri karışık sırada dinleyip hızlıca pekiştir.',
+      descDe: 'Übe die Buchstaben in gemischter Reihenfolge.',
       route: '/ders/kuran-harfleri/karisik',
       active: true,
     },
     {
       id: 'kuran-harfleri-bicimler',
+      ar: 'بـ',
       nameTr: 'Harflerin Kelime İçindeki Biçimleri',
       nameDe: 'Buchstabenformen im Wort',
+      descTr: 'Başta, ortada ve sonda yazılış biçimlerini incele.',
+      descDe: 'Formen am Anfang, in der Mitte und am Ende.',
       route: '/ders/harf-bicimleri',
       active: true,
     },
@@ -62,43 +85,61 @@ export const TOPIC_SUBTOPICS = {
   18: [
     {
       id: 'ustun-harfler',
+      ar: 'بَ',
       nameTr: 'Üstün (Fetha) ve Harfler',
       nameDe: 'Fetha & Buchstaben',
+      descTr: 'Harfleri ince e / kalın a sesiyle seslendir.',
+      descDe: 'Lies die Buchstaben mit dem kurzen e-/a-Laut.',
       route: '/ders/ustun',
       active: true,
     },
     {
       id: 'ustun-ornekler',
+      ar: 'كَتَبَ',
       nameTr: 'Üstün ile Okuma Örnekleri',
       nameDe: 'Übungen mit Fetha',
+      descTr: 'Üstün harekeli kelimeleri adım adım oku.',
+      descDe: 'Leseübungen mit Fetha-Wörtern.',
       route: '/ders/ustun/ornekler',
       active: true,
     },
     {
       id: 'esre-harfler',
+      ar: 'بِ',
       nameTr: 'Esre (Kesra) ve Harfler',
       nameDe: 'Kesra & Buchstaben',
+      descTr: 'Harfleri ince i / kalın ı sesiyle oku.',
+      descDe: 'Lies die Buchstaben mit dem kurzen i-Laut.',
       route: '/ders/esre',
       active: true,
     },
     {
       id: 'esre-ornekler',
+      ar: 'عَلِمَ',
       nameTr: 'Esre ile Okuma Örnekleri',
       nameDe: 'Übungen mit Kesra',
+      descTr: 'Üstün ve esre harekeli kelimeleri pekiştir.',
+      descDe: 'Gemischte Wörter mit Fetha und Kesra.',
       route: '/ders/esre/ornekler',
       active: true,
     },
     {
       id: 'otre-harfler',
+      ar: 'بُ',
       nameTr: 'Ötre (Damme) ve Harfler',
       nameDe: 'Damme & Buchstaben',
+      descTr: 'Harfleri ince ü / kalın u sesiyle seslendir.',
+      descDe: 'Lies die Buchstaben mit dem kurzen u-/ü-Laut.',
       route: '/ders/otre',
       active: true,
     },
     {
       id: 'otre-ornekler',
+      ar: 'كُتِبَ',
       nameTr: 'Ötre ile Okuma Örnekleri',
       nameDe: 'Übungen mit Damme',
+      descTr: 'Üç harekeyi bir arada okuyarak ustalaş.',
+      descDe: 'Alle drei Vokalzeichen gemeinsam üben.',
       route: '/ders/otre/ornekler',
       active: true,
     },
@@ -106,29 +147,41 @@ export const TOPIC_SUBTOPICS = {
   24: [
     {
       id: 'med-elif',
+      ar: 'بَا',
       nameTr: '1. Harekesiz ا',
       nameDe: '1. Dehnungs-ا',
+      descTr: 'Üstün harekeyi Elif ile bir elif miktarı uzat.',
+      descDe: 'Fetha mit vokallosem Elif dehnen.',
       route: '/ders/med/elif',
       active: true,
     },
     {
       id: 'med-ye',
+      ar: 'بِى',
       nameTr: '2. Harekesiz ى',
       nameDe: '2. Dehnungs-ى',
+      descTr: 'Esre harekeyi Ye ile uzatarak oku.',
+      descDe: 'Kesra mit vokallosem Ye dehnen.',
       route: '/ders/med/ye',
       active: true,
     },
     {
       id: 'med-vav',
+      ar: 'بُو',
       nameTr: '3. Harekesiz و',
       nameDe: '3. Dehnungs-و',
+      descTr: 'Ötre harekeyi Vav ile uzatarak oku.',
+      descDe: 'Damme mit vokallosem Waw dehnen.',
       route: '/ders/med/vav',
       active: true,
     },
     {
       id: 'med-ornekler',
+      ar: 'قَالَ',
       nameTr: 'Med ile Okuma Örnekleri',
       nameDe: 'Übungen mit Medd',
+      descTr: 'Üç med harfiyle karışık kelime alıştırmaları.',
+      descDe: 'Gemischte Leseübungen mit allen Medd-Buchstaben.',
       route: '/ders/med/ornekler',
       active: true,
     },
@@ -136,15 +189,21 @@ export const TOPIC_SUBTOPICS = {
   28: [
     {
       id: 'cezim-tutar',
+      ar: 'اَبْ',
       nameTr: 'Cezim (Tutar)',
       nameDe: 'Das Dschezm-Zeichen',
+      descTr: 'Önceki harfi cezimli harfe bağlayarak oku.',
+      descDe: 'Verbinde den vorherigen Buchstaben mit dem Dschezm.',
       route: '/ders/cezim',
       active: true,
     },
     {
       id: 'cezim-ornekler',
+      ar: 'مِنْ',
       nameTr: 'Cezim ile Okuma Örnekleri',
       nameDe: 'Übungen mit Dschezm',
+      descTr: 'Cezimli kelimeleri dinleyip akıcı oku.',
+      descDe: 'Flüssiges Lesen von Wörtern mit Dschezm.',
       route: '/ders/cezim/ornekler',
       active: true,
     },
@@ -152,15 +211,21 @@ export const TOPIC_SUBTOPICS = {
   30: [
     {
       id: 'sedde-kural',
+      ar: 'اَبَّ',
       nameTr: 'Şedde (Çift Okuma)',
       nameDe: 'Das Schedde (Verdoppelung)',
+      descTr: 'Şeddeli harfi tutarak iki kez seslendir.',
+      descDe: 'Verdoppelte Buchstaben klar aussprechen.',
       route: '/ders/sedde',
       active: true,
     },
     {
       id: 'sedde-ornekler',
+      ar: 'رَبِّ',
       nameTr: 'Şedde ile Okuma Örnekleri',
       nameDe: 'Übungen mit Schedde',
+      descTr: 'Şeddeli kelimelerde pratik yap.',
+      descDe: 'Leseübungen für Wörter mit Schedde.',
       route: '/ders/sedde/ornekler',
       active: true,
     },
@@ -168,22 +233,31 @@ export const TOPIC_SUBTOPICS = {
   32: [
     {
       id: 'tenvin-ustun',
+      ar: 'بًا',
       nameTr: '1. İki Üstün ( ً )',
       nameDe: '1. Doppel-Fetha ( ً )',
+      descTr: 'Kelime sonunda en / an sesiyle oku.',
+      descDe: 'Auslaut mit -en / -an lesen.',
       route: '/ders/tenvin/ustun',
       active: true,
     },
     {
       id: 'tenvin-esre',
+      ar: 'بٍ',
       nameTr: '2. İki Esre ( ٍ )',
       nameDe: '2. Doppel-Kesra ( ٍ )',
+      descTr: 'Kelime sonunda in / ın sesiyle oku.',
+      descDe: 'Auslaut mit -in lesen.',
       route: '/ders/tenvin/esre',
       active: true,
     },
     {
       id: 'tenvin-otre',
+      ar: 'بٌ',
       nameTr: '3. İki Ötre ( ٌ )',
       nameDe: '3. Doppel-Damme ( ٌ )',
+      descTr: 'Kelime sonunda ün / un sesiyle oku.',
+      descDe: 'Auslaut mit -un / -ün lesen.',
       route: '/ders/tenvin/otre',
       active: true,
     },
@@ -191,15 +265,21 @@ export const TOPIC_SUBTOPICS = {
   38: [
     {
       id: 'uzun-he-kural',
+      ar: 'لَهُ',
       nameTr: 'Uzun He (Zamîr) Kuralı',
       nameDe: 'Langes He · Regel',
+      descTr: 'Zamîr he harfinin uzatılma kuralını öğren.',
+      descDe: 'Regel zur Dehnung des langen He.',
       route: '/ders/uzun-he',
       active: true,
     },
     {
       id: 'uzun-he-ornekler',
+      ar: 'بِهِ',
       nameTr: 'Uzun He · Okuma Örnekleri',
       nameDe: 'Langes He · Übungen',
+      descTr: 'Zamîr içeren kelimeleri dinle ve tekrar et.',
+      descDe: 'Leseübungen mit langem He.',
       route: '/ders/uzun-he/ornekler',
       active: true,
     },
@@ -207,15 +287,21 @@ export const TOPIC_SUBTOPICS = {
   43: [
     {
       id: 'el-takisi-kural',
+      ar: 'اَلْ',
       nameTr: 'El-Takısı (Şemsî & Kamerî)',
       nameDe: 'El-Artikel (Sonnen- & Mondbuchstaben)',
+      descTr: 'Şemsî ve kamerî harflerde El-takısının okunuşu.',
+      descDe: 'Aussprache des El-Artikels bei Sonnen- & Mondbuchstaben.',
       route: '/ders/el-takisi',
       active: true,
     },
     {
       id: 'el-takisi-ornekler',
+      ar: 'اَلْحَمْدُ',
       nameTr: 'Bölüm Finali · Okuma Örnekleri',
       nameDe: 'Teil 1 Abschluss · Leseübungen',
+      descTr: '1. Bölümün tüm kurallarını içeren final alıştırmaları.',
+      descDe: 'Abschlussübungen für alle Regeln aus Teil 1.',
       route: '/ders/el-takisi/ornekler',
       active: true,
     },
@@ -356,6 +442,8 @@ export const SITE_SECTIONS = SECTIONS_DATA.map((sec) => {
           .map((topic, index) => {
             const route = ACTIVE_TOPIC_ROUTES[topic.page] || null;
             const subtopics = TOPIC_SUBTOPICS[topic.page] || null;
+            const hubSlug = subtopics?.length ? (TOPIC_HUB_SLUGS[topic.page] || `konu-${topic.page}`) : null;
+            const hubRoute = hubSlug ? `/konu/${hubSlug}` : null;
             const override = PARENT_TOPIC_OVERRIDES[topic.page];
             return {
               id: `sec-${sec.id}-topic-${index + 1}`,
@@ -364,6 +452,8 @@ export const SITE_SECTIONS = SECTIONS_DATA.map((sec) => {
               nameTr: override?.nameTr || topic.nameTr,
               nameDe: override?.nameDe || topic.nameDe,
               route,
+              hubSlug,
+              hubRoute,
               subtopics,
               active: Boolean(route || subtopics?.some((st) => st.active)),
             };
@@ -512,3 +602,12 @@ function buildPlannedActivities() {
 }
 
 export const SITE_ACTIVITIES = buildPlannedActivities();
+
+export function findTopicByHubSlug(slug) {
+  if (!slug) return null;
+  for (const sec of SITE_SECTIONS) {
+    const topic = sec.topics.find((t) => t.hubSlug === slug || t.id === slug);
+    if (topic) return { section: sec, topic };
+  }
+  return null;
+}

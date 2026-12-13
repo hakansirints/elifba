@@ -495,3 +495,131 @@
   .gp .gp-copy .gp-label { display: none; }
   .gp .gp-copy { grid-template-columns: 1fr auto auto; }
 }
+
+/* Progress Pills, Activity Progress Bar & Reset Confirmation */
+.gp-row-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.gp-number.is-done {
+  background: var(--site-accent);
+  color: #fff;
+}
+.gp-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.gp-progress-pill.is-done {
+  background: rgba(var(--site-accent-rgb), 0.14);
+  color: var(--site-accent);
+}
+.gp-progress-pill.is-prog {
+  background: rgba(2, 132, 199, 0.13);
+  color: #0369a1;
+}
+:root[data-scheme="dark"] .gp-progress-pill.is-prog {
+  color: #7dd3fc;
+}
+.gp-progress-pill.is-idle {
+  background: var(--site-tint);
+  color: var(--strong);
+}
+.gp-games-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.gp-act-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(220, 38, 38, 0.25);
+  background: var(--site-surface);
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.gp-act-reset-btn:hover {
+  background: rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.45);
+}
+:root[data-scheme="dark"] .gp-act-reset-btn {
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
+}
+.gp-act-progress-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(var(--site-accent-rgb), 0.12);
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.gp-act-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--site-accent);
+  transition: width 0.3s ease;
+}
+.gp-confirm-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: rgba(254, 242, 242, 0.94);
+  border: 1.5px solid rgba(220, 38, 38, 0.3);
+  color: #991b1b;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+:root[data-scheme="dark"] .gp-confirm-strip {
+  background: rgba(69, 10, 10, 0.72);
+  border-color: rgba(248, 113, 113, 0.42);
+  color: #fecaca;
+}
+.gp-confirm-actions {
+  display: inline-flex;
+  gap: 8px;
+}
+.gp-btn-cancel,
+.gp-btn-danger {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.gp-btn-cancel {
+  border: 1px solid var(--line);
+  background: var(--site-surface);
+  color: var(--site-ink);
+}
+.gp-btn-danger {
+  border: 1px solid #dc2626;
+  background: #dc2626;
+  color: #fff;
+}
+.gp-games button.is-done {
+  border-color: rgba(var(--site-accent-rgb), 0.38);
+}
+.gp-game-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}

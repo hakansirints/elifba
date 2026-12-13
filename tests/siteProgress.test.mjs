@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  normalizeSiteProgress,
+  getTopicProgressSummary,
+  getLessonStatus,
+  getActivityEntry,
+} from '../src/site/utils/siteProgress.js';
+import { findTopicByHubSlug } from '../src/site/data/siteCurriculum.js';
+
+test('normalizeSiteProgress sanitizes malformed entries and preserves valid lesson and activity records', () => {
+  const normalized = normalizeSiteProgress({
+    lessons: {
+      '/ders/ustun': { status: 'done', visits: 3, updatedAt: 1000 },
+      '/ders/esre': { status: 'prog', visits: 0 },
+      'invalid-key': { status: 'done', visits: 1 },
+      '/ders/bad': { status: 'unknown' },
+    },
+    activities: {
+      'quiz-letters': { status: 'done', plays: 2, best: '9/10' },
+      '': { status: 'done', plays: 1 },
+    },
+  });
+
+  assert.equal(getLessonStatus('/ders/ustun', normalized), 'done');
+  assert.equal(getLessonStatus('/ders/esre', normalized), 'prog');
+  assert.equal(getLessonStatus('/ders/otre', normalized), 'idle');
+  assert.equal(normalized.lessons['invalid-key'], undefined);
+  assert.equal(normalized.lessons['/ders/bad'], undefined);
+
+  const quiz = getActivityEntry('quiz-letters', normalized);
+  assert.equal(quiz.status, 'done');
+  assert.equal(quiz.plays, 2);
+  assert.equal(quiz.best, '9/10');
+});
+
+test('findTopicByHubSlug resolves Harekeler hub and getTopicProgressSummary calculates percentages', () => {
+  const match = findTopicByHubSlug('harekeler');
+  assert.ok(match);
+  assert.equal(match.topic.subtopics.length, 6);
+
+  const summary = getTopicProgressSummary(match.topic, {
+    lessons: {
+      '/ders/ustun': { status: 'done', visits: 1 },
+      '/ders/ustun/ornekler': { status: 'done', visits: 1 },
+      '/ders/esre': { status: 'prog', visits: 1 },
+    },
+    activities: {},
+  });
+
+  assert.equal(summary.total, 6);
+  assert.equal(summary.done, 2);
+  assert.equal(summary.prog, 1);
+  assert.equal(summary.pct, 33);
+  assert.equal(summary.status, 'prog');
+});

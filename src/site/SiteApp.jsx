@@ -24,9 +24,16 @@ import LessonEzanAmentuPage from './pages/LessonEzanAmentuPage.jsx';
 import LessonTesbihatPage from './pages/LessonTesbihatPage.jsx';
 import LessonSurahPage from './pages/LessonSurahPage.jsx';
 import LessonFarzPage from './pages/LessonFarzPage.jsx';
+import TopicHubPage from './pages/TopicHubPage.jsx';
 import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
 import SiteDynamicIsland from './components/SiteDynamicIsland.jsx';
-import { SITE_ACTIVITIES, SITE_SECTIONS } from './data/siteCurriculum.js';
+import { SITE_ACTIVITIES, SITE_SECTIONS, findTopicByHubSlug } from './data/siteCurriculum.js';
+import {
+  markActivityCompleted,
+  markActivityPlayed,
+  markLessonCompleted,
+  markLessonVisited,
+} from './utils/siteProgress.js';
 import './styles/site-base.css';
 import './styles/site-minimal-scroll.css';
 
@@ -91,7 +98,11 @@ function findRouteContext(routePath) {
   }
   for (const sec of SITE_SECTIONS) {
     for (const topic of sec.topics) {
-      if (topic.route === routePath || topic.subtopics?.some(sub => sub.route === routePath)) {
+      if (
+        topic.route === routePath ||
+        topic.hubRoute === routePath ||
+        topic.subtopics?.some(sub => sub.route === routePath)
+      ) {
         return { quickTab: 'sections', sectionId: sec.id, topicId: topic.id };
       }
     }
@@ -129,6 +140,7 @@ export default function SiteApp({
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [islandOpen, setIslandOpen] = useState(false);
   const lastLesson = useRef(null);
+  const prevPathRef = useRef(path);
   const [homeContext, setHomeContext] = useState(() => findRouteContext(path) || loadLastHomeContext());
   const lang = store.lang;
   const de = lang === 'de';
@@ -140,6 +152,25 @@ export default function SiteApp({
     window.speechSynthesis?.cancel();
     setIslandOpen(false);
     contentRef.current?.focus({ preventScroll: true });
+    const prevPath = prevPathRef.current;
+    prevPathRef.current = path;
+
+    // Auto-complete previous lesson when advancing to another lesson
+    if (prevPath && prevPath !== path && prevPath.startsWith('/ders/') && path.startsWith('/ders/')) {
+      markLessonCompleted(prevPath);
+    }
+
+    let completeTimer = null;
+    if (path.startsWith('/ders/')) {
+      markLessonVisited(path);
+      completeTimer = window.setTimeout(() => {
+        markLessonCompleted(path);
+      }, 10000);
+    } else if (path.startsWith('/etkinlik/')) {
+      const act = SITE_ACTIVITIES.find(item => item.route === path);
+      if (act) markActivityPlayed(act.key);
+    }
+
     const ctx = findRouteContext(path);
     if (ctx) {
       lastLesson.current = ctx.topicId ? path : null;
@@ -150,6 +181,10 @@ export default function SiteApp({
         // Ignore storage errors
       }
     }
+
+    return () => {
+      if (completeTimer) window.clearTimeout(completeTimer);
+    };
   }, [path]);
 
   // Global keyboard shortcuts (active outside text inputs)
@@ -606,8 +641,39 @@ export default function SiteApp({
         onEffectsChange={handleEffectsChange}
       />
     );
+  } else if (path.startsWith('/konu/')) {
+    const slug = path.slice('/konu/'.length);
+    const match = findTopicByHubSlug(slug);
+    if (match) {
+      content = (
+        <TopicHubPage
+          section={match.section}
+          topic={match.topic}
+          lang={lang}
+          theme={theme}
+          effects={store.effects}
+          ebookHref={routeUrl('/ekitap')}
+          onLangChange={handleLangChange}
+          onThemeChange={handleThemeChange}
+          onEffectsChange={handleEffectsChange}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+          onGoHome={() => navigate('/')}
+          onNavigate={(to) => navigate(to)}
+        />
+      );
+    } else {
+      content = (
+        <div className="site-not-found">
+          <h1>{de ? 'Thema nicht gefunden' : 'Konu bulunamadı'}</h1>
+          <Link to="/" className="site-btn-primary">
+            {de ? 'Zur Startseite' : 'Anasayfaya Dön'}
+          </Link>
+        </div>
+      );
+    }
   } else if (path.startsWith('/etkinlik/')) {
     const activityRoute = path.slice('/etkinlik/'.length);
+    const currentAct = SITE_ACTIVITIES.find(item => item.route === path);
     content = (
       <Suspense fallback={<div className="site-not-found"><p>{de ? 'Laden...' : 'Yükleniyor...'}</p></div>}>
         <SiteActivityPage
@@ -618,6 +684,16 @@ export default function SiteApp({
           theme={theme}
           effects={store.effects}
           progress={store.bookActivities || {}}
+          onFinish={(_page, _id, res) => {
+            if (!currentAct) return;
+            let best = '';
+            if (res && Number.isFinite(res.score) && Number.isFinite(res.total) && res.total > 0) {
+              best = `${res.score}/${res.total}`;
+            } else if (res && Number.isFinite(res.correct) && Number.isFinite(res.total) && res.total > 0) {
+              best = `${res.correct}/${res.total}`;
+            }
+            markActivityCompleted(currentAct.key, best);
+          }}
           onEffectsChange={handleEffectsChange}
           onGoHome={() => navigate('/')}
         />

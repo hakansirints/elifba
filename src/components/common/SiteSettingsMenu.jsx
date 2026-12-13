@@ -17,6 +17,12 @@ import {
 import { FlagDE, FlagTR } from './CountryFlags.jsx';
 import { sfx } from '../../utils/audioPlayer.js';
 import { THEMES, isDarkTheme } from '../../utils/themes.js';
+import {
+  resetActivityProgress,
+  resetAllSiteProgress,
+  resetLessonProgress,
+  useSiteProgress,
+} from '../../site/utils/siteProgress.js';
 import '../../styles/site-settings-menu.css';
 
 export default function SiteSettingsMenu({
@@ -34,12 +40,20 @@ export default function SiteSettingsMenu({
   onOpenGuide,
   onOpenShortcuts,
   ebookHref,
+  showProgressReset = true,
 }) {
   const de = lang === 'de';
   const [open, setOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(null);
   const [coords, setCoords] = useState(null);
   const btnRef = useRef(null);
   const popRef = useRef(null);
+  const siteProgress = useSiteProgress();
+  const lessonDoneCount = Object.values(siteProgress.lessons || {}).filter(e => e?.status === 'done').length;
+  const lessonAnyCount = Object.keys(siteProgress.lessons || {}).length;
+  const activityDoneCount = Object.values(siteProgress.activities || {}).filter(e => e?.status === 'done').length;
+  const activityAnyCount = Object.keys(siteProgress.activities || {}).length;
+  const hasAnyProgress = lessonAnyCount > 0 || activityAnyCount > 0;
 
   const computeCoords = () => {
     if (typeof window === 'undefined' || !btnRef.current) return null;
@@ -289,6 +303,82 @@ export default function SiteSettingsMenu({
               <span>{de ? 'Tastenkürzel (?)' : 'Klavye Kısayolları (?)'}</span>
             </span>
           </button>
+        )}
+
+        {showProgressReset && (
+          <>
+            <div className="ssm-divider" />
+            <div className="ssm-section">
+              <span className="ssm-label">{de ? 'Fortschritt & Zurücksetzen' : 'İlerleme & Sıfırlama'}</span>
+              <div className="ssm-progress-summary">
+                <span>{de ? 'Lektionen' : 'Dersler'}: <strong>{lessonDoneCount}</strong></span>
+                <span>{de ? 'Aktivitäten' : 'Etkinlikler'}: <strong>{activityDoneCount}</strong></span>
+              </div>
+              {confirmReset ? (
+                <div className="ssm-confirm-box" role="alert">
+                  <span>
+                    {confirmReset === 'lessons'
+                      ? (de ? 'Lektionsfortschritt löschen?' : 'Ders ilerlemesi sıfırlansın mı?')
+                      : confirmReset === 'activities'
+                        ? (de ? 'Aktivitätsfortschritt löschen?' : 'Etkinlik ilerlemesi sıfırlansın mı?')
+                        : (de ? 'Gesamten Fortschritt löschen?' : 'Tüm ilerleme sıfırlansın mı?')}
+                  </span>
+                  <div className="ssm-confirm-row">
+                    <button
+                      type="button"
+                      className="ssm-chip"
+                      onClick={() => setConfirmReset(null)}
+                    >
+                      {de ? 'Abbrechen' : 'İptal'}
+                    </button>
+                    <button
+                      type="button"
+                      className="ssm-chip ssm-chip-danger"
+                      onClick={() => {
+                        if (confirmReset === 'lessons') resetLessonProgress();
+                        else if (confirmReset === 'activities') resetActivityProgress();
+                        else resetAllSiteProgress();
+                        setConfirmReset(null);
+                        sfx.playStar();
+                      }}
+                    >
+                      {de ? 'Ja, löschen' : 'Evet, Sıfırla'}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className="ssm-reset-grid">
+                  <button
+                    type="button"
+                    className="ssm-chip ssm-reset-chip"
+                    disabled={lessonAnyCount === 0}
+                    onClick={() => setConfirmReset('lessons')}
+                  >
+                    <RotateCcw size={12} aria-hidden="true" />
+                    <span>{de ? 'Lektionen' : 'Dersler'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="ssm-chip ssm-reset-chip"
+                    disabled={activityAnyCount === 0}
+                    onClick={() => setConfirmReset('activities')}
+                  >
+                    <RotateCcw size={12} aria-hidden="true" />
+                    <span>{de ? 'Spiele' : 'Etkinlikler'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="ssm-chip ssm-reset-chip ssm-reset-all"
+                    disabled={!hasAnyProgress}
+                    onClick={() => setConfirmReset('all')}
+                  >
+                    <RotateCcw size={12} aria-hidden="true" />
+                    <span>{de ? 'Alles zurücksetzen' : 'Tüm İlerlemeyi Sıfırla'}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
         )}
 
         {ebookHref && (

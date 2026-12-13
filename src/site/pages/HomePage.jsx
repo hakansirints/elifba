@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, ChevronDown, ChevronLeft, ChevronRight, Clock, ExternalLink, Gamepad2, GraduationCap,
-  LibraryBig, Play, RefreshCw, Search, Sun, Volume2 } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Clock, ExternalLink, Gamepad2, GraduationCap,
+  LibraryBig, Play, RefreshCw, RotateCcw, Search, Sun, Volume2 } from 'lucide-react';
 import ElifbaMark from '../../components/common/ElifbaMark.jsx';
 import { nextReading, readingOnEntry, rememberReading } from '../data/homeReadings.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
@@ -9,6 +9,12 @@ import { LETTERS, letterName } from '../../data/alphabetData.js';
 import { playAudioFile, sfx } from '../../utils/audioPlayer.js';
 import { navigate, useRoute } from '../../utils/navigation.js';
 import { SITE_MAIN_SECTIONS, SITE_SECTIONS, SITE_ACTIVITIES, SITE_ACTIVE_LESSONS } from '../data/siteCurriculum.js';
+import {
+  getActivityEntry,
+  getTopicProgressSummary,
+  resetActivityProgress,
+  useSiteProgress,
+} from '../utils/siteProgress.js';
 import '../styles/site-home.css';
 
 const chapters = SITE_MAIN_SECTIONS.map(section => ({
@@ -72,29 +78,57 @@ function Pager({ page, pages, onChange, de }) {
   );
 }
 
-function TopicBranch({ topic, de, showAll, open, onToggle, onStart }) {
+function TopicBranch({ topic, de, showAll, searching, progress, onStart }) {
   const hasChildren = Boolean(topic.subtopics?.length);
-  const branchId = 'gp-branch-' + topic.id;
+  const summary = getTopicProgressSummary(topic, progress);
   const soon = <span className="gp-soon"><Clock size={15} />{de ? 'Bald' : 'Yakında'}</span>;
+  const targetRoute = hasChildren && topic.hubRoute ? topic.hubRoute : topic.route;
+
+  const statusNode = !topic.active
+    ? soon
+    : hasChildren
+      ? (
+        <span className="gp-row-meta">
+          <span className={`gp-progress-pill is-${summary.status}`}>
+            {summary.status === 'done'
+              ? `✓ ${summary.done}/${summary.total}`
+              : summary.status === 'prog'
+                ? `● ${summary.done}/${summary.total}`
+                : `${summary.total} ${de ? (summary.total === 1 ? 'Lektion' : 'Lektionen') : 'ders'}`}
+          </span>
+          <ArrowRight size={17} />
+        </span>
+      )
+      : (
+        <span className="gp-row-meta">
+          {summary.status === 'done' && (
+            <span className="gp-progress-pill is-done" title={de ? 'Abgeschlossen' : 'Tamamlandı'}>
+              <CheckCircle2 size={13} aria-hidden="true" />
+            </span>
+          )}
+          {summary.status === 'prog' && (
+            <span className="gp-progress-pill is-prog" title={de ? 'In Arbeit' : 'Devam Ediyor'}>●</span>
+          )}
+          <ArrowRight size={17} />
+        </span>
+      );
+
   return (
     <li>
-      <button className="gp-row" data-lesson={hasChildren ? undefined : topic.route} disabled={!topic.active}
-        aria-expanded={hasChildren ? open : undefined}
-        aria-controls={hasChildren ? branchId : undefined}
-        onClick={() => hasChildren ? onToggle() : onStart(topic)}>
-        <span className="gp-number">
+      <button
+        className="gp-row"
+        data-lesson={targetRoute || undefined}
+        disabled={!topic.active}
+        onClick={() => onStart({ ...topic, route: targetRoute })}
+      >
+        <span className={`gp-number ${summary.status === 'done' ? 'is-done' : ''}`}>
           {showAll && topic.sectionId + '.'}{String(topic.lessonNumber).padStart(2, '0')}
         </span>
         <span>{de ? topic.nameDe : topic.nameTr}</span>
-        {!topic.active ? soon : hasChildren ? (
-          <span className="gp-branch-count">
-            {topic.subtopics.length} {de ? (topic.subtopics.length === 1 ? 'Lektion' : 'Lektionen') : 'ders'}
-            <ChevronDown size={17} />
-          </span>
-        ) : <ArrowRight size={17} />}
+        {statusNode}
       </button>
-      {hasChildren && (
-        <ol id={branchId} className="gp-branch" hidden={!open}>
+      {searching && hasChildren && (
+        <ol className="gp-branch">
           {topic.subtopics.map(child => (
             <li key={child.id}>
               <button className="gp-row" data-lesson={child.route} disabled={!child.active} onClick={() => onStart(child)}>
@@ -169,6 +203,8 @@ export default function HomePage({
     setExpandedId(undefined);
   };
   const [gamePage, setGamePage] = useState(() => pageForItem(SITE_ACTIVITIES, initialActivityKey, GAMES_PER_PAGE, 'key'));
+  const [confirmActReset, setConfirmActReset] = useState(false);
+  const siteProgress = useSiteProgress();
   const [letter] = useState(() => LETTERS[new Date().getDate() % Math.min(28, LETTERS.length)]);
   const name = item => de ? item.nameDe : item.nameTr;
   const title = item => de ? item.titleDe : item.titleTr;
@@ -268,24 +304,96 @@ export default function HomePage({
           </button>
         </div>
 
-        {games ? (
-          <section>
-            <div className="gp-head">
-              <h2>{de ? 'Aktivitäten' : 'Etkinlikler'} <small>{SITE_ACTIVITIES.length}</small></h2>
-              <Pager de={de} page={gamePage} pages={Math.ceil(SITE_ACTIVITIES.length / GAMES_PER_PAGE)}
-                onChange={setGamePage} />
-            </div>
-            <div className="gp-games">
-              {SITE_ACTIVITIES.slice(gamePage * GAMES_PER_PAGE, (gamePage + 1) * GAMES_PER_PAGE).map(item => (
-                <button key={item.key} disabled={!item.active} onClick={() => start(item)}>
-                  <ActivityIcon id={item.id} />
-                  <span>{item[lang]}<small>{item.hint[lang]}</small></span>
-                  <ChevronRight size={18} />
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : (
+        {games ? (() => {
+          const actDoneCount = SITE_ACTIVITIES.filter(a => getActivityEntry(a.key, siteProgress).status === 'done').length;
+          const actPlayedCount = SITE_ACTIVITIES.filter(a => getActivityEntry(a.key, siteProgress).plays > 0).length;
+          const actPct = SITE_ACTIVITIES.length ? Math.round((actDoneCount / SITE_ACTIVITIES.length) * 100) : 0;
+          return (
+            <section>
+              <div className="gp-head">
+                <h2>
+                  {de ? 'Aktivitäten' : 'Etkinlikler'}{' '}
+                  <small>
+                    {actDoneCount}/{SITE_ACTIVITIES.length} {de ? 'erledigt' : 'tamamlandı'}
+                  </small>
+                </h2>
+                <div className="gp-games-controls">
+                  {actPlayedCount > 0 && (
+                    <button
+                      type="button"
+                      className="gp-act-reset-btn"
+                      onClick={() => setConfirmActReset(v => !v)}
+                    >
+                      <RotateCcw size={14} aria-hidden="true" />
+                      <span>{de ? 'Zurücksetzen' : 'Sıfırla'}</span>
+                    </button>
+                  )}
+                  <Pager de={de} page={gamePage} pages={Math.ceil(SITE_ACTIVITIES.length / GAMES_PER_PAGE)}
+                    onChange={setGamePage} />
+                </div>
+              </div>
+              {confirmActReset && (
+                <div className="gp-confirm-strip" role="alert">
+                  <span>
+                    {de
+                      ? 'Fortschritt aller Aktivitäten zurücksetzen?'
+                      : 'Tüm etkinliklerin yapılma ve tamamlanma durumu sıfırlansın mı?'}
+                  </span>
+                  <div className="gp-confirm-actions">
+                    <button type="button" className="gp-btn-cancel" onClick={() => setConfirmActReset(false)}>
+                      {de ? 'Abbrechen' : 'İptal'}
+                    </button>
+                    <button
+                      type="button"
+                      className="gp-btn-danger"
+                      onClick={() => {
+                        resetActivityProgress();
+                        setConfirmActReset(false);
+                        sfx.playStar();
+                      }}
+                    >
+                      {de ? 'Ja, zurücksetzen' : 'Evet, Sıfırla'}
+                    </button>
+                  </div>
+                </div>
+              )}
+              <div className="gp-act-progress-bar" aria-hidden="true">
+                <div className="gp-act-progress-fill" style={{ width: `${actPct}%` }} />
+              </div>
+              <div className="gp-games">
+                {SITE_ACTIVITIES.slice(gamePage * GAMES_PER_PAGE, (gamePage + 1) * GAMES_PER_PAGE).map(item => {
+                  const entry = getActivityEntry(item.key, siteProgress);
+                  return (
+                    <button
+                      key={item.key}
+                      className={entry.status === 'done' ? 'is-done' : ''}
+                      disabled={!item.active}
+                      onClick={() => start(item)}
+                    >
+                      <ActivityIcon id={item.id} />
+                      <span>
+                        {item[lang]}
+                        <small>{item.hint[lang]}</small>
+                      </span>
+                      <span className="gp-game-status">
+                        {entry.status === 'done' ? (
+                          <span className="gp-progress-pill is-done">
+                            ✓ {entry.best || (de ? 'Erledigt' : 'Tamamlandı')}
+                          </span>
+                        ) : entry.plays > 0 ? (
+                          <span className="gp-progress-pill is-prog">
+                            ● {entry.plays}×
+                          </span>
+                        ) : null}
+                        <ChevronRight size={18} />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })() : (
           <div className="gp-catalog">
             <section ref={chapterRef} tabIndex={-1}>
               <div className="gp-head">
@@ -333,13 +441,18 @@ export default function HomePage({
                   {columns.map(rows => (
                     <ol key={rows[0].id} className="gp-topics" style={{
                       '--parents': rows.length,
-                      '--children': rows.includes(expanded) ? expanded.subtopics.length : 0,
+                      '--children': term ? rows.reduce((sum, r) => sum + (r.subtopics?.length || 0), 0) : 0,
                     }}>
                       {rows.map(topic => (
-                        <TopicBranch key={topic.id} topic={topic} de={de} showAll={showAll}
-                          open={expanded?.id === topic.id}
-                          onToggle={() => setExpandedId(expanded?.id === topic.id ? null : topic.id)}
-                          onStart={start} />
+                        <TopicBranch
+                          key={topic.id}
+                          topic={topic}
+                          de={de}
+                          showAll={showAll}
+                          searching={Boolean(term)}
+                          progress={siteProgress}
+                          onStart={start}
+                        />
                       ))}
                     </ol>
                   ))}
