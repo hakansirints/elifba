@@ -945,3 +945,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+.sr-nav-quiz { background:var(--site-lg-card); border:1px solid var(--site-accent); color:var(--site-accent); }
+@media (max-width:640px) {
+  .sr-footer-nav { gap:5px; padding:7px; }
+  .sr-footer-nav .sr-nav-btn { padding:8px; gap:3px; justify-content:center; font-size:12px; min-height:40px; }
+  .sr-footer-nav:has(.sr-nav-quiz) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sr-footer-nav:has(.sr-nav-quiz) .sr-nav-next { grid-column:1/-1; }
+  .sr-footer-nav:not(:has(.sr-nav-quiz)) .sr-dots { display:none; }
+}

@@ -1,3 +1,4 @@
+import { useLessonState } from '../utils/lessonState.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Eye, EyeOff, Film, Home, Volume2 } from 'lucide-react';
 import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
@@ -43,11 +44,11 @@ export default function LessonEzanAmentuPage({
   const de = lang === 'de';
   const current = SITE_PRAYERS[prayerId] || SITE_PRAYERS['ezan-duasi'];
   const isSingleView = current.id === 'rabbena-atina' || current.id === 'rabbenagfirli';
-  const [viewMode, setViewMode] = useState('cards');
-  const [showRead, setShowRead] = useState(true);
-  const [showMeaning, setShowMeaning] = useState(true);
-  const [memMode, setMemMode] = useState(false);
-  const [revealedIds, setRevealedIds] = useState(() => new Set());
+  const [viewMode, setViewMode] = useLessonState('viewMode', 'cards');
+  const [showRead, setShowRead] = useLessonState('showRead', true);
+  const [showMeaning, setShowMeaning] = useLessonState('showMeaning', true);
+  const [memMode, setMemMode] = useLessonState('memMode', false);
+  const [revealedIds, setRevealedIds] = useLessonState('revealedIds', () => new Set());
   const [highlightedIdx, setHighlightedIdx] = useState(null);
   const [highlightedGroup, setHighlightedGroup] = useState(null);
   const [videoOpen, setVideoOpen] = useState(false);
@@ -76,7 +77,6 @@ export default function LessonEzanAmentuPage({
   }, [phraseSegments, de]);
 
   useEffect(() => {
-    setRevealedIds(new Set());
     setHighlightedIdx(null);
     setHighlightedGroup(null);
     setVideoOpen(false);

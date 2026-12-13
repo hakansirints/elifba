@@ -1,3 +1,4 @@
+import { useLessonState } from '../utils/lessonState.js';
 import React, { useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -41,8 +42,8 @@ export default function LessonLettersPage({
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const [selectedId, setSelectedId] = useState(1);
-  const [filterKind, setFilterKind] = useState(null);
+  const [selectedId, setSelectedId] = useLessonState('selectedId', 1);
+  const [filterKind, setFilterKind] = useLessonState('filterKind', null);
   const [arSize, setArSize] = useState(() => loadTileSize());
   const [infoLetter, setInfoLetter] = useState(null);
 

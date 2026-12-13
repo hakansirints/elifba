@@ -48,6 +48,8 @@ export default function KunutWorkshop({
 }) {
   const de = lang === 'de';
   const { options, paused, clock, replay } = useActivitySession();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [expanded, setExpanded] = useState({});
   const [eraserDone, setEraserDone] = useState(false);
   const [mode, setMode] = useState(initialMode);
   const [duaId, setDuaId] = useState(options.dua ?? 'kunut1');
@@ -232,7 +234,9 @@ export default function KunutWorkshop({
     clearTimers();
     stopRecitation();
     setEraserDone(false);
+    replay?.(nextDuaId);
     setDuaId(nextDuaId);
+    setSettingsOpen(false);
     setActiveStepId(KUNUT_DUAS[nextDuaId].steps[0].id);
     setChainOpen(false);
     setTrainStepIdx(0);
@@ -262,7 +266,7 @@ export default function KunutWorkshop({
       if (repeatCounts[step.id] >= 3) return;
       const counts = { ...repeatCounts, [step.id]: (repeatCounts[step.id] || 0) + 1 };
       setRepeatCounts(counts);
-      if (closeMode && dua.steps.every(s => counts[s.id] >= 3)) onFinish?.({});
+      if (closeMode && dua.steps.every(s => counts[s.id] >= 3)) onFinish?.({ dua: duaId });
     });
   };
 
@@ -290,7 +294,7 @@ export default function KunutWorkshop({
     } else {
       setTrainDone(true);
       sfx.playSuccess();
-      onFinish?.({ correct: dua.steps.length, total: dua.steps.length + trainErrors });
+      onFinish?.({ dua: duaId, correct: dua.steps.length, total: dua.steps.length + trainErrors });
     }
   };
 
@@ -318,7 +322,7 @@ export default function KunutWorkshop({
               } else {
                 setTrainDone(true);
                 sfx.playSuccess();
-                onFinish?.({ correct: dua.steps.length, total: dua.steps.length + trainErrors });
+                onFinish?.({ dua: duaId, correct: dua.steps.length, total: dua.steps.length + trainErrors });
               }
             }, 450);
             timersRef.current.push(t);
@@ -420,7 +424,7 @@ export default function KunutWorkshop({
   const completedStepsCount = dua.steps.filter(s => (repeatCounts[s.id] || 0) >= 3).length;
 
   return (
-    <div className="activity-game-frame kunut-workshop-frame" style={{ '--kunut-ar-size': `${arabicSize}px` }}>
+    <div className={'activity-game-frame kunut-workshop-frame' + (settingsOpen ? ' settings-open' : '')} style={{ '--kunut-ar-size': `${arabicSize}px` }}>
       {/* Top Bar: Back + 3 Mode Tabs + Arabic Toggle */}
       <div className="kunut-top-bar">
         {!closeMode && (
@@ -444,7 +448,7 @@ export default function KunutWorkshop({
                 onClick={() => {
                   stopRecitation();
                   if (active) return;
-                  if (onModeChange) onModeChange(m.id);
+                  if (onModeChange) onModeChange(m.id, duaId);
                   else setMode(m.id);
                 }}
               >
@@ -455,6 +459,10 @@ export default function KunutWorkshop({
           })}
         </div>
 
+        {closeMode && <button type="button" className="activity-btn kunut-settings"
+          aria-expanded={settingsOpen} onClick={() => setSettingsOpen(v => !v)}>
+          {de ? 'Gebet ' : 'Kunût '}{duaId === 'kunut1' ? '1' : '2'} · {de ? 'Optionen' : 'Ayarlar'} {settingsOpen ? '▴' : '▾'}
+        </button>}
         <div className="kunut-arabic-controls">
           <button
             type="button"
@@ -495,10 +503,10 @@ export default function KunutWorkshop({
               type="button"
               className="activity-btn"
               onClick={onBack}
-              aria-label={de ? 'Schließen' : 'Kapat'}
+              aria-label={backLabel || (de ? 'Schließen' : 'Kapat')}
             >
               <X size={16} aria-hidden="true" />
-              <span>{de ? 'Schließen' : 'Kapat'}</span>
+              <span>{backLabel || (de ? 'Schließen' : 'Kapat')}</span>
             </button>
           )}
         </div>
@@ -549,11 +557,20 @@ export default function KunutWorkshop({
       {/* MODE 1: YANKI MERDİVENİ */}
       {mode === 'ladder' && (
         <div className="kunut-stage kunut-ladder-stage">
+          {closeMode && <strong className="kunut-active-info" role="status">
+            {de ? 'Schritt' : 'Basamak'} {activeStep.num}/{dua.steps.length} · {de ? 'Wiederholung' : 'Tekrar'} {repeatCounts[activeStep.id] || 0}/3
+          </strong>}
           <div className="kunut-ladder-list">
             {dua.steps.map(step => {
               const count = repeatCounts[step.id] || 0;
               const isDone = count >= 3;
               const isSelected = activeStep.id === step.id;
+              if (closeMode && isDone && !isSelected && !expanded[step.id]) return (
+                <button key={step.id} type="button" className="activity-btn kunut-expand-step"
+                  onClick={() => setExpanded(prev => ({ ...prev, [step.id]: true }))}>
+                  ✓ {step.num}. {de ? 'Schritt anzeigen' : 'basamağı göster'} · 3/3
+                </button>
+              );
               const isPlaying = playingKey === step.id;
               return (
                 <div
@@ -567,6 +584,10 @@ export default function KunutWorkshop({
                     <small className="kunut-step-meaning">{de ? step.meaningDe : step.meaningTr}</small>
                   </div>
                   <div className="kunut-step-actions">
+                    {closeMode && isDone && !isSelected && <button className="activity-btn" type="button"
+                      onClick={() => setExpanded(prev => ({ ...prev, [step.id]: false }))}>
+                      {de ? 'Einklappen' : 'Daralt'}
+                    </button>}
                     <span className="kunut-step-stars" aria-label={`${count} / 3`}>
                       {[1, 2, 3].map(n => (
                         <Star key={n} size={15} fill={n <= count ? '#f5a623' : 'none'} color={n <= count ? '#d9820b' : '#cbd5e1'} />
@@ -628,7 +649,7 @@ export default function KunutWorkshop({
                   type="button"
                   className="activity-btn activity-primary"
                   onClick={() => {
-                    replay?.();
+                    replay?.(duaId);
                     setTrainStepIdx(0);
                     setTrainDone(false);
                     setTrainErrors(0);
@@ -760,6 +781,14 @@ export default function KunutWorkshop({
       {mode === 'eraser' && (
         <div className="kunut-stage kunut-eraser-stage">
           <div className="kunut-fade-toolbar">
+            {closeMode && <select className="kunut-level-select" aria-label={de ? 'Verdeckungsgrad' : 'Gizleme seviyesi'}
+              value={fadeLevel} onChange={event => {
+                setFadeLevel(Number(event.target.value));
+                setPeekingIds([]);
+                setEraserDone(false);
+              }}>
+              {FADE_LEVELS.map(lvl => <option value={lvl.id} key={lvl.id}>{lvl[lang]}</option>)}
+            </select>}
             <div className="kunut-fade-levels" role="group" aria-label={de ? 'Verdeckungsgrad' : 'Gizleme seviyesi'}>
               {FADE_LEVELS.map(lvl => (
                 <button
@@ -812,7 +841,7 @@ export default function KunutWorkshop({
                     {isLinePlaying ? <Square size={12} fill="currentColor" /> : <Volume2 size={13} />}
                   </button>
                   <div className="kunut-eraser-words">
-                    {stepWords.map(w => {
+                    {stepWords.map((w, index) => {
                       const isHidden = hiddenWordSet.has(w.id);
                       const isPeeking = peekingIds.includes(w.id);
                       if (!isHidden) {
@@ -824,9 +853,10 @@ export default function KunutWorkshop({
                           type="button"
                           className={`kunut-word-chip is-cloud ${isPeeking ? 'is-peeking' : ''}`}
                           onClick={() => handlePeekWord(w)}
-                          aria-label={isPeeking ? w.text : (de ? 'Wort kurz anzeigen' : 'Gizli kelimeyi gör')}
+                          aria-label={isPeeking ? w.text : (de ? 'Zeile ' + step.num + ', Wort ' + (index + 1) + ' anzeigen'
+                            : step.num + '. satır, ' + (index + 1) + '. kelimeyi göster')}
                         >
-                          {isPeeking ? w.text : '☁️ Dokun'}
+                          {isPeeking ? w.text : (de ? '☁️ Tippen' : '☁️ Dokun')}
                         </button>
                       );
                     })}
@@ -842,11 +872,12 @@ export default function KunutWorkshop({
           {closeMode && (
             <div className="game-study">
               <button type="button" className="activity-btn activity-primary" disabled={eraserDone}
-                onClick={() => { stopRecitation(); setEraserDone(true); onFinish?.({}); }}>
-                {eraserDone ? (de ? '✓ Fertig' : '✓ Tamamlandı') : (de ? 'Runde beenden' : 'Turu bitir')}
+                onClick={() => { stopRecitation(); setEraserDone(true); onFinish?.({ dua: duaId }); }}>
+                {eraserDone ? (de ? '✓ Runde beendet' : '✓ Tur bitti') : (de ? 'Runde beenden' : 'Turu bitir')}
               </button>
             </div>
           )}
+          {closeMode && eraserDone && <p role="status">{de ? 'Runde beendet. Übe bei Bedarf erneut.' : 'Tur bitti. Hatırlamakta zorlandığın satırları tekrar edebilirsin.'}</p>}
           <div className="kunut-eraser-footer">
             <span>
               💡 {de

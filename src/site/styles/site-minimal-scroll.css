@@ -341,7 +341,11 @@
   .site-app .sm-toolbar, .site-app .smed-practice-bar { padding: 6px; gap: 5px; flex-wrap: wrap; }
   .site-app .sm-mode-switch { width: 100%; }
   .site-app .sm-mode-btn { flex: 1; justify-content: center; padding: 5px 4px; font-size: 12px; }
-  .site-app .sm-progress-left { min-width: 120px; }
+  .site-app .sm-progress-bar-wrap { gap: 5px 12px; }
+  .site-app .sm-progress-left { flex: 1 1 220px; min-width: 0; }
+  .site-app .sm-progress-track { min-width: 40px; }
+  .site-app .sm-status-msg { font-size: 12px; }
+  .site-app .sm-row-badge { flex-wrap: wrap; }
   .site-app .sfw-tools { width: 100%; }
   .site-app .sfw-breakdown-wrap { padding: 8px; gap: 4px; }
   .site-app .sfw-progress-top { gap: 4px; }
@@ -458,7 +462,6 @@
 .site-app .position-workshop:has(.train-game-container) .all-letters-top-left { display: none; }
 .site-app .position-workshop:has(.train-game-container) .all-letters-top-bar { justify-content: flex-end; }
 .site-app .train-track-wrap { width: 100% !important; margin-inline: 0 !important; }
-.site-app .position-workshop:has(.train-game-container) .position-workspace { flex: 1 0 auto; }
 .site-app:has(.train-game-container) .media-status > span { white-space: normal; }
 .site-app:has(.train-game-container) .media-status button { padding-inline: 6px; }
 .site-app .train-track-scene { container-type: inline-size; }
@@ -475,14 +478,7 @@
   .site-app .position-workshop:has(.train-game-container) { overflow-y: auto; }
   .site-app .position-workshop:has(.train-game-container) .position-workspace { flex: none; height: auto; }
   .site-app .wagon-cargo-bed { height: 54px; }
-  .site-app .train-game-container {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-    gap: 4px 12px;
-  }
   .site-app .train-game-container .position-options-grid {
-    grid-area: 1 / 2 / 3;
-    grid-template-columns: repeat(2, minmax(0,1fr));
     gap: 6px;
   }
   .site-app .train-game-container .train-instruction { gap: 2px; }

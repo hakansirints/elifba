@@ -13,8 +13,8 @@ export const QUIZ_15_QUESTIONS = [
     id: 1,
     questionTr: "Kur'an-ı Kerîm alfabesinde toplam kaç harf vardır?",
     questionDe: "Wie viele Buchstaben hat das Alphabet des edlen Koran insgesamt?",
-    ruleHintTr: "Sayfa 15: Kur'an-ı Kerîm alfabesi 28 harften oluşmaktadır.",
-    ruleHintDe: "Seite 15: Das Koran-Alphabet besteht aus 28 Buchstaben.",
+    ruleHintTr: "Alfabe · Kur'an-ı Kerîm alfabesi 28 harften oluşmaktadır.",
+    ruleHintDe: "Alphabet · Das Koran-Alphabet besteht aus 28 Buchstaben.",
     options: [
       { id: 'A', textTr: '26 Harf', textDe: '26 Buchstaben', color: 'red', shape: '▲' },
       { id: 'B', textTr: '28 Harf', textDe: '28 Buchstaben', color: 'blue', shape: '◆', correct: true },

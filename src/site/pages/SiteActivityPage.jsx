@@ -17,7 +17,7 @@ import '../styles/site-activity-layout.css';
 export default function SiteActivityPage({
   activityRoute,
   activity,
-  onStart,
+  onStart, defaults, exitLabel, onReviewRule, studiedCards, onStudy,
   onModeChange,
   lang = 'tr',
   speed = 1,
@@ -36,13 +36,15 @@ export default function SiteActivityPage({
   const [clock] = useState(createActivityClock);
   const started = useRef(false);
   const resumeAudio = useRef(false);
+  const focusBeforeHelp = useRef(null);
   const start = settings => {
     if (started.current) return;
     started.current = true;
     setOptions(settings);
-    onStart();
+    onStart(settings.dua);
   };
   const help = useCallback(() => {
+    if (!focusBeforeHelp.current) focusBeforeHelp.current = document.activeElement;
     clock.pause();
     if (getAudioSnapshot()?.status === 'playing') {
       resumeAudio.current = true;
@@ -55,6 +57,9 @@ export default function SiteActivityPage({
     resumeAudio.current = false;
     clock.resume();
     setPaused(false);
+    const previous = focusBeforeHelp.current;
+    focusBeforeHelp.current = null;
+    requestAnimationFrame(() => previous?.focus({ preventScroll: true }));
   };
 
   useEffect(() => {
@@ -74,20 +79,20 @@ export default function SiteActivityPage({
   if (!activity) return <button className="activity-btn" onClick={onGoHome}>{de ? 'Zurück' : 'Geri'}</button>;
   if (!options) return (
     <div className={`${hostClass} game-intro`}>
-      <ActivityGuide activity={activity} lang={lang} onStart={start} onClose={onGoHome} />
+      <ActivityGuide defaults={defaults} exitLabel={exitLabel} activity={activity} lang={lang} onStart={start} onClose={onGoHome} />
     </div>
   );
   return (
-    <ActivitySession.Provider value={{ options, de, clock, paused, help, replay: onStart }}>
-      <Workshop {...{ activityRoute, hostClass, lang, speed, effects, progress, onFinish, onEffectsChange, onGoHome, onModeChange }} />
+    <ActivitySession.Provider value={{ options, de, clock, paused, help, replay: dua => onStart(dua || options.dua) }}>
+      <Workshop {...{ activityRoute, hostClass, exitLabel, onReviewRule, studiedCards, onStudy, lang, speed, effects, progress, onFinish, onEffectsChange, onGoHome, onModeChange }} />
       {paused && <div className={`${hostClass} game-help-layer`}>
-        <ActivityGuide activity={activity} lang={lang} paused onStart={resume} onClose={onGoHome} />
+        <ActivityGuide defaults={defaults} exitLabel={exitLabel} activity={activity} lang={lang} paused onStart={resume} onClose={onGoHome} />
       </div>}
     </ActivitySession.Provider>
   );
 }
 
-function Workshop({ activityRoute, hostClass, lang, speed, effects, progress, onFinish, onEffectsChange, onGoHome, onModeChange }) {
+function Workshop({ activityRoute, hostClass, exitLabel, onReviewRule, studiedCards, onStudy, lang, speed, effects, progress, onFinish, onEffectsChange, onGoHome, onModeChange }) {
   const finish = useCallback((page, id, result) => onFinish?.(page, id, result), [onFinish]);
 
   // /etkinlik/harf-testi
@@ -99,6 +104,8 @@ function Workshop({ activityRoute, hostClass, lang, speed, effects, progress, on
             lang={lang}
             speed={speed}
             closeMode
+            backLabel={exitLabel}
+            onReviewRule={onReviewRule}
             onBack={onGoHome}
             onFinish={(res) => onFinish?.(15, 'quiz', res)}
           />
@@ -115,6 +122,7 @@ function Workshop({ activityRoute, hostClass, lang, speed, effects, progress, on
         <div className="site-activity-card-shell">
           <KunutWorkshop
             initialMode={mode}
+            backLabel={exitLabel}
             onModeChange={onModeChange}
             lang={lang}
             speed={speed}
@@ -137,6 +145,9 @@ function Workshop({ activityRoute, hostClass, lang, speed, effects, progress, on
         pages={[pageNum]}
         initialPage={pageNum}
         initialSession={actId || null}
+        studiedCards={studiedCards}
+        onStudy={onStudy}
+        exitLabel={exitLabel}
         hideBack
         lang={lang}
         speed={speed}

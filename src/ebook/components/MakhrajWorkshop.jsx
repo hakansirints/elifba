@@ -25,10 +25,10 @@ function loadArSize() {
   return 26;
 }
 
-export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, headerActions = null }) {
+export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, onExit, studiedCards, onStudy, headerActions = null }) {
   const de = lang === 'de';
-  const [studied, setStudied] = useState(() => new Set());
-  const [completed, setCompleted] = useState(false);
+  const [studied, setStudied] = useState(() => new Set(studiedCards));
+  const [summary, setSummary] = useState(false);
   const [selectedId, setSelectedId] = useState(1);
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [isSlowMotion, setIsSlowMotion] = useState(false);
@@ -44,7 +44,7 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
     if (!letterObj?.audio) return;
     audioToken.current += 1;
     const token = audioToken.current;
-    if (!studied.has(letterObj.id)) setStudied(prev => new Set(prev).add(letterObj.id));
+    setSummary(false);
     setIsVoicing(true);
     const playbackRate = slow ? 0.72 : speed;
 
@@ -53,7 +53,10 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
       speed: playbackRate,
       presentation: 'activity',
       onEnd: () => {
-        if (audioToken.current === token) setIsVoicing(false);
+        if (audioToken.current !== token) return;
+        setStudied(prev => new Set(prev).add(letterObj.id));
+        onStudy?.(letterObj.id);
+        setIsVoicing(false);
       },
       onError: () => {
         if (audioToken.current === token) setIsVoicing(false);
@@ -132,9 +135,9 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
         {onFinish && !onBack && (
           <div className="game-study">
             <span>{studied.size} / {LETTERS.length} {de ? 'Karten' : 'kart'}</span>
-            <button type="button" className="activity-btn activity-primary" disabled={completed || !studied.size}
-              onClick={() => { setCompleted(true); onFinish({}); }}>
-              {completed ? (de ? '✓ Fertig' : '✓ Tamamlandı') : (de ? 'Übung beenden' : 'Çalışmayı bitir')}
+            <button type="button" className="activity-btn activity-primary" disabled={summary}
+              onClick={() => { stopCurrentAudio(); setIsVoicing(false); setSummary(true); if (studied.size === LETTERS.length) onFinish({}); }}>
+              {de ? 'Sitzung beenden' : 'Oturumu bitir'}
             </button>
           </div>
         )}
@@ -192,7 +195,12 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
       </div>
 
       {/* Main Studio Grid */}
-      <div className="mk-studio-grid">
+      {summary ? <div className="mk-summary" role="status">
+        <h3>{studied.size === LETTERS.length ? (de ? 'Alle Karten geschafft!' : 'Tüm kartlar tamamlandı!') : (de ? 'Übungsstand' : 'Çalışma özeti')}</h3>
+        <p>{studied.size} / {LETTERS.length} {de ? 'Karten angehört' : 'kart dinlendi'}</p>
+        <button type="button" className="activity-btn activity-primary" onClick={() => setSummary(false)}>{de ? 'Weiter üben' : 'Çalışmaya devam et'}</button>
+        <button type="button" className="activity-btn" onClick={onExit}>{de ? 'Verlassen' : 'Çık'}</button>
+      </div> : <div className="mk-studio-grid">
         {/* LEFT: Realistic Anatomical Head + 1-2-3 Guide + Sibling Compare */}
         <div className="mk-left-col">
           <div className="mk-anatomy-card">
@@ -385,7 +393,7 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
                   key={l.id}
                   type="button"
                   role="listitem"
-                  className={`mk-letter-tile ${isSelected ? 'is-active' : ''}`}
+                  className={`mk-letter-tile ${studied.has(l.id) ? 'is-studied' : ''} ${isSelected ? 'is-active' : ''}`}
                   style={{
                     '--tile-zone-color': z.color,
                     '--tile-zone-soft': z.softBg,
@@ -401,7 +409,7 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
             })}
           </div>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

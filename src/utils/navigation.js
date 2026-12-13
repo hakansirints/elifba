@@ -2,9 +2,9 @@ import { useSyncExternalStore } from 'react';
 import { BASE, routeUrl } from './urls';
 const getRoute = () => BASE !== '/' ? (location.hash.startsWith('#/') ? location.hash.slice(1) : '/') : location.pathname + location.search;
 
-export function navigate(to, { replace = false } = {}) {
+export function navigate(to, { replace = false, state = {} } = {}) {
   if (to === getRoute()) return;
-  history[replace ? 'replaceState' : 'pushState']({}, '', routeUrl(to));
+  history[replace ? 'replaceState' : 'pushState'](state, '', routeUrl(to));
   window.dispatchEvent(new Event('elifba:navigate'));
   window.scrollTo({ top: 0, behavior: 'instant' });
 }

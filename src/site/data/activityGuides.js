@@ -4,8 +4,8 @@ export const activityGuides = {
     de: 'Hör zu und tippe rechtzeitig auf das Tier mit dem passenden Buchstaben. Der Lautsprecher wiederholt den Ton.',
   },
   makhraj: {
-    tr: 'Bir harf seç. Sesin nereden çıktığına bak, dinle ve tekrar et. İşin bitince “Çalışmayı bitir”e dokun.',
-    de: 'Wähle einen Buchstaben. Schau, wo der Laut entsteht, höre zu und sprich nach. Tippe am Ende auf „Übung beenden“.',
+    tr: 'Bir harf seç. Sesin nereden çıktığına bak, dinle ve tekrar et. “Oturumu bitir” ile dinlediğin kartları gör. Tüm kartları dinlediğinde etkinlik tamamlanır.',
+    de: 'Wähle einen Buchstaben. Schau, wo der Laut entsteht, höre zu und sprich nach. Mit „Sitzung beenden“ siehst du deinen Fortschritt. Höre alle Karten an, um die Übung abzuschließen.',
   },
   pairs: {
     tr: 'Kartların yerini aklında tut. Kapanınca iki kart aç. Aynı harfleri bulup bütün çiftleri tamamla.',

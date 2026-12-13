@@ -361,7 +361,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
               <h2>
                 {stage === 1
                   ? (de ? '1. Stufe erfolgreich beendet!' : '1. Aşama Başarıyla Tamamlandı!')
-                  : (de ? 'Alle 29 Buchstaben gemeistert!' : '29 Harfin Tamamını Başarıyla Buldun!')}
+                  : (de ? 'Alle 29 Karten geschafft!' : '29 kartın tamamını buldun!')}
               </h2>
               <div className="all-letters-completion-time">
                 <Timer size={15} />
@@ -369,7 +369,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
               </div>
               <p>
                 {stage === 1
-                  ? (de ? 'Du hast alle Buchstaben gefunden. Jetzt kannst du Stufe 2 mit gemischten Karten spielen!' : 'Sıralı 29 harfin tamamını başarıyla buldun! Şimdi kartların yer değiştirdiği 2. Aşamaya geçebilirsin.')
+                  ? (de ? 'Du hast alle Buchstaben gefunden. Jetzt kannst du Stufe 2 mit gemischten Karten spielen!' : 'Sıralı 29 kartın tamamını buldun! Şimdi kartların yer değiştirdiği 2. Aşamaya geçebilirsin.')
                   : (de ? 'Hervorragende Leistung! Du hast auch alle gemischten Buchstaben gefunden.' : 'Harika! Karışan ve yer değiştiren kartlar arasında da bütün harfleri eksiksiz buldun.')}
               </p>
               <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
@@ -385,7 +385,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
               </div>
             </div>
           ) : (
-            <div className="all-letters-grid" dir="rtl" aria-label={de ? 'Alle 29 Buchstaben' : 'Bütün harflerin kartı'}>
+            <div className="all-letters-grid" dir="rtl" aria-label={de ? 'Alle 29 Karten' : 'Bütün harflerin kartı'}>
               {cards.map(l => {
                 const isFound = foundIds.has(l.id);
                 const hasConfetti = confettiCardId === l.id;

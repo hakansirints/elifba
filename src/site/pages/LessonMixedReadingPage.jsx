@@ -1,3 +1,4 @@
+import { useLessonState } from '../utils/lessonState.js';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -50,11 +51,11 @@ export default function LessonMixedReadingPage({
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const [rows, setRows] = useState(() => BOOK_ROWS.map((r) => [...r]));
-  const [viewMode, setViewMode] = useState('row'); // 'row' | 'all'
-  const [activeRow, setActiveRow] = useState(0);
-  const [colorHints, setColorHints] = useState(true);
-  const [checkedKeys, setCheckedKeys] = useState(() => new Set());
+  const [rows, setRows] = useLessonState('rows', () => BOOK_ROWS.map((r) => [...r]));
+  const [viewMode, setViewMode] = useLessonState('viewMode', 'row'); // 'row' | 'all'
+  const [activeRow, setActiveRow] = useLessonState('activeRow', 0);
+  const [colorHints, setColorHints] = useLessonState('colorHints', true);
+  const [checkedKeys, setCheckedKeys] = useLessonState('checkedKeys', () => new Set());
   const [speakingKey, setSpeakingKey] = useState(null);
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [arSize, setArSize] = useState(() => loadTileSize());
@@ -208,8 +209,8 @@ export default function LessonMixedReadingPage({
               <h1>{de ? 'Gemischtes Lesen' : 'Kur’an Harfleri · Karışık Okuma'}</h1>
               <span>
                 {de
-                  ? '1. Lektion · Erst selbst lesen, dann zum Prüfen antippen'
-                  : '1. Ders · Önce kendin oku, sonra harfe dokunup sesle kontrol et'}
+                  ? '3. Lektion · Erst selbst lesen, dann zum Prüfen antippen'
+                  : '3. Ders · Önce kendin oku, sonra harfe dokunup sesle kontrol et'}
               </span>
             </div>
           </div>
@@ -304,7 +305,7 @@ export default function LessonMixedReadingPage({
         <div className="sm-progress-bar-wrap">
           <div className="sm-progress-left">
             <span className="sm-progress-text">
-              {readCount} / {totalCells} {de ? 'gelesen' : 'okundu'}
+              {readCount} / {totalCells} {de ? 'geprüft' : 'sesle kontrol edildi'}
             </span>
             <div className="sm-progress-track">
               <div className="sm-progress-fill" style={{ width: `${progressPct}%` }} />
@@ -329,7 +330,7 @@ export default function LessonMixedReadingPage({
                     {de ? `Zeile ${activeRow + 1} / 10` : `${activeRow + 1}. Satır / 10`}
                   </span>
                   <span className="sm-row-sub">
-                    {activeRowReadCount} / 6 {de ? 'gelesen' : 'okundu'}
+                    {activeRowReadCount} / 6 {de ? 'geprüft' : 'sesle kontrol edildi'}
                   </span>
                 </div>
 
@@ -452,7 +453,7 @@ export default function LessonMixedReadingPage({
                     ) : (
                       <>
                         <Check size={15} aria-hidden="true" />
-                        <span>{de ? 'Fertig' : 'Dersi Bitir'}</span>
+                        <span>{de ? 'Startseite' : 'Anasayfa'}</span>
                       </>
                     )}
                   </button>

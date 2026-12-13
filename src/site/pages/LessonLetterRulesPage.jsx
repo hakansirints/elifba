@@ -1,3 +1,4 @@
+import { useLessonState } from '../utils/lessonState.js';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -64,15 +65,16 @@ export default function LessonLetterRulesPage({
   onGoHome,
   onOpenLettersTable,
   onOpenMixed,
+  onOpenQuiz,
   onLangChange,
   onThemeChange,
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useLessonState('step', 0);
   const [arSize, setArSize] = useState(() => loadTileSize());
-  const [selectedNonJoinId, setSelectedNonJoinId] = useState(8); // Dâl (د)
-  const [summaryFilter, setSummaryFilter] = useState('all');
+  const [selectedNonJoinId, setSelectedNonJoinId] = useLessonState('selectedNonJoinId', 8); // Dâl (د)
+  const [summaryFilter, setSummaryFilter] = useLessonState('summaryFilter', 'all');
   const [lastPlayed, setLastPlayed] = useState('');
 
   // Diyanet / DITIB kaynak verisinden doğrudan çekilen harf grupları
@@ -176,8 +178,8 @@ export default function LessonLetterRulesPage({
               <h1>{de ? 'Kur’an-Buchstaben · Regeln' : 'Kur’an Harfleri · Harf Kuralları'}</h1>
               <span>
                 {de
-                  ? '1. Lektion · Schritt für Schritt lernen'
-                  : '1. Ders · Adım adım harf kuralları'}
+                  ? '2. Lektion · Schritt für Schritt lernen'
+                  : '2. Ders · Adım adım harf kuralları'}
               </span>
             </div>
           </div>
@@ -564,17 +566,21 @@ export default function LessonLetterRulesPage({
             onClick={() => goStep(step - 1)}
           >
             <ArrowLeft size={15} aria-hidden="true" />
-            <span>{de ? 'Zurück' : 'Önceki'}</span>
+            <span>{de ? 'Schritt zurück' : 'Önceki adım'}</span>
           </button>
 
-          <div className="sr-dots" aria-hidden="true">
+          {step === STEP_META.length - 1 && onOpenQuiz ? (
+            <button type="button" className="sr-nav-btn sr-nav-quiz" onClick={onOpenQuiz}>
+              {de ? 'Buchstabentest' : 'Harf Testi'}
+            </button>
+          ) : <div className="sr-dots" aria-hidden="true">
             {STEP_META.map((item, idx) => (
               <span
                 key={item.id}
                 className={`sr-dot ${idx === step ? 'is-active' : idx < step ? 'is-done' : ''}`}
               />
             ))}
-          </div>
+          </div>}
 
           {step < STEP_META.length - 1 ? (
             <button
@@ -582,7 +588,7 @@ export default function LessonLetterRulesPage({
               className="sr-nav-btn sr-nav-next"
               onClick={() => goStep(step + 1)}
             >
-              <span>{de ? 'Weiter' : 'Devam Et'}</span>
+              <span>{de ? 'Nächster Schritt' : 'Sonraki adım'}</span>
               <ArrowRight size={15} aria-hidden="true" />
             </button>
           ) : (
@@ -595,7 +601,7 @@ export default function LessonLetterRulesPage({
                 else onGoHome?.();
               }}
             >
-              <span>{onOpenMixed ? (de ? 'Gemischtes Lesen' : 'Karışık Okumaya Geç') : (de ? 'Fertig' : 'Dersi Bitir')}</span>
+              <span>{onOpenMixed ? (de ? 'Gemischtes Lesen' : 'Karışık Okumaya Geç') : (de ? 'Startseite' : 'Anasayfa')}</span>
               <ArrowRight size={15} aria-hidden="true" />
             </button>
           )}

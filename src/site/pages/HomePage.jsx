@@ -449,7 +449,7 @@ export default function HomePage({
                           </span>
                         ) : entry.plays > 0 ? (
                           <span className="gp-progress-pill is-prog">
-                            ● {entry.plays}×
+                            ● {entry.completed != null ? entry.completed + '/2 ' + (de ? 'Gebete' : 'dua') : entry.plays + '×'}
                           </span>
                         ) : null}
                         <ChevronRight size={18} />

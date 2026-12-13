@@ -15,7 +15,11 @@ function normalizeEntry(entry, isActivity = false) {
   const updatedAt = Number.isFinite(entry.updatedAt) ? entry.updatedAt : Date.now();
   if (isActivity) {
     const best = typeof entry.best === 'string' ? entry.best.slice(0, 40) : '';
-    return { status, plays: Math.max(1, count), best, updatedAt };
+    const clean = { status, plays: Math.max(1, count), best, updatedAt };
+    if (Array.isArray(entry.cards)) {
+      clean.cards = [...new Set(entry.cards.filter(id => Number.isInteger(id) && id > 0 && id <= 29))];
+    }
+    return clean;
   }
   return { status, visits: Math.max(1, count), updatedAt };
 }
@@ -127,6 +131,7 @@ export function markActivityPlayed(activityKey) {
     activities: {
       ...prev.activities,
       [activityKey]: {
+        ...cur,
         status: cur?.status === 'done' ? 'done' : 'prog',
         plays: (cur?.plays || 0) + 1,
         best: cur?.best || '',
@@ -134,6 +139,30 @@ export function markActivityPlayed(activityKey) {
       },
     },
   });
+}
+
+export function markCardStudied(key, id) {
+  const prev = loadSiteProgress();
+  const entry = prev.activities[key];
+  if (!entry || entry.cards?.includes(id)) return;
+  const cards = [...(entry.cards || []), id];
+  saveSiteProgress({ ...prev, activities: {
+    ...prev.activities, [key]: { ...entry, cards, updatedAt: Date.now() },
+  } });
+}
+
+export function bestResult(previous, next) {
+  const ratio = value => {
+    const parts = /^(\d+)\/(\d+)$/.exec(value);
+    return parts && +parts[2] ? +parts[1] / +parts[2] : null;
+  };
+  if (!next) return previous || '';
+  if (ratio(previous) != null && ratio(next) != null && ratio(previous) >= ratio(next)) return previous;
+  return next;
+}
+
+export function activityProgressKey(key, dua) {
+  return key?.startsWith('kunut-') && (dua === 'kunut1' || dua === 'kunut2') ? key + ':' + dua : key;
 }
 
 export function markActivityCompleted(activityKey, best = '') {
@@ -145,9 +174,10 @@ export function markActivityCompleted(activityKey, best = '') {
     activities: {
       ...prev.activities,
       [activityKey]: {
+        ...cur,
         status: 'done',
         plays: Math.max(1, cur?.plays || 1),
-        best: best || cur?.best || '',
+        best: bestResult(cur?.best, best),
         updatedAt: Date.now(),
       },
     },
@@ -182,7 +212,15 @@ export function getLessonStatus(route, progress) {
   return progress?.lessons?.[route]?.status || 'idle';
 }
 
-export function getActivityEntry(key, progress) {
+export function getActivityEntry(key, progress, dua) {
+  if (key?.startsWith('kunut-') && !key.includes(':')) {
+    if (dua === 'kunut1' || dua === 'kunut2') return getActivityEntry(activityProgressKey(key, dua), progress);
+    // Old, unscoped records cannot establish which prayer was studied.
+    const entries = ['kunut1', 'kunut2'].map(id => getActivityEntry(key, progress, id));
+    const completed = entries.filter(entry => entry.status === 'done').length;
+    const plays = entries.reduce((sum, entry) => sum + entry.plays, 0);
+    return { status: completed === 2 ? 'done' : plays ? 'prog' : 'idle', plays, completed, best: '' };
+  }
   if (!key) return { status: 'idle', plays: 0, best: '' };
   return progress?.activities?.[key] || { status: 'idle', plays: 0, best: '' };
 }
@@ -203,6 +241,18 @@ export function getTopicProgressSummary(topic, progress) {
   const pct = total ? Math.round((done / total) * 100) : 0;
   const status = total > 0 && done === total ? 'done' : (done > 0 || prog > 0) ? 'prog' : 'idle';
   return { total, done, prog, pct, status, routes };
+}
+
+export function getTrailProgress(trail, progress) {
+  const items = (trail?.siblings || []).filter(item => item.active !== false && item.route);
+  const missing = items.filter(item => item.subtopics?.length
+    ? getTopicProgressSummary(item, progress).status !== 'done'
+    : getLessonStatus(item.route, progress) !== 'done');
+  return {
+    done: items.length - missing.length, total: items.length,
+    complete: items.length > 0 && !missing.length,
+    firstMissing: missing[0] || null,
+  };
 }
 
 export function useSiteProgress() {

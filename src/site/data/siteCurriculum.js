@@ -708,13 +708,20 @@ export function findNextResumeLesson(sectionId, progress) {
 export const LESSON_ACTIVITIES = {
   '/ders/kuran-harfleri': ['act-14-makhraj', 'act-14-trace', 'act-14-pairs'],
   '/ders/kuran-harfleri/kurallar': ['quiz-letters'],
-  '/ders/kuran-harfleri/karisik': ['act-14-squirrel'],
-  '/ders/harf-bicimleri': ['act-17-train', 'act-17-chameleon'],
+  '/ders/kuran-harfleri/karisik': ['act-14-trace', 'act-14-squirrel'],
+  '/ders/harf-bicimleri': ['act-17-chameleon', 'act-17-train'],
   '/ders/kunut-1': ['kunut-ladder', 'kunut-train', 'kunut-eraser'],
   '/ders/kunut-2': ['kunut-ladder', 'kunut-train', 'kunut-eraser'],
 };
 
 const ACTIVITY_BY_KEY = new Map(SITE_ACTIVITIES.map((a) => [a.key, a]));
+
+export function lessonActivityDefaults(route) {
+  if (route === '/ders/kunut-2') return { dua: 'kunut2' };
+  if (route === '/ders/kunut-1') return { dua: 'kunut1' };
+  if (route === '/ders/kuran-harfleri/karisik') return { stage: 2 };
+  return {};
+}
 
 export function getLessonActivities(route) {
   const keys = LESSON_ACTIVITIES[route];

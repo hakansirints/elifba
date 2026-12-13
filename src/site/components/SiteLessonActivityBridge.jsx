@@ -2,8 +2,8 @@ import React, { useLayoutEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, Check, Gamepad2, Play } from 'lucide-react';
 import { sfx } from '../../utils/audioPlayer.js';
-import { getLessonActivities, getNextStepForLesson } from '../data/siteCurriculum.js';
-import { getActivityEntry, markLessonCompleted, useSiteProgress } from '../utils/siteProgress.js';
+import { getLessonActivities, getNextStepForLesson, lessonActivityDefaults } from '../data/siteCurriculum.js';
+import { getActivityEntry, useSiteProgress } from '../utils/siteProgress.js';
 import '../styles/site-lesson-bridge.css';
 
 export default function SiteLessonActivityBridge({ path, lang = 'tr', onNavigate }) {
@@ -50,7 +50,7 @@ export default function SiteLessonActivityBridge({ path, lang = 'tr', onNavigate
         </div>
         <div className="slb-pills">
           {activities.map((act) => {
-            const entry = getActivityEntry(act.key, progress);
+            const entry = getActivityEntry(act.key, progress, lessonActivityDefaults(path).dua);
             const isDone = entry.status === 'done';
             return (
               <button
@@ -79,7 +79,6 @@ export default function SiteLessonActivityBridge({ path, lang = 'tr', onNavigate
           type="button"
           className="slb-next-btn"
           onClick={() => {
-            markLessonCompleted(path);
             sfx.playStar();
             onNavigate?.(nextStep.route);
           }}

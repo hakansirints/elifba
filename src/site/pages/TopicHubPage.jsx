@@ -32,7 +32,7 @@ export default function TopicHubPage({
   const de = lang === 'de';
   const progress = useSiteProgress();
   const [confirmReset, setConfirmReset] = useState(false);
-  const [activeTab, setActiveTab] = useState('subtopics');
+  const [activeTab, setActiveTab] = useState(history.state?.activityList ? 'activities' : 'subtopics');
 
   const subtopics = topic?.subtopics || [];
   const topicActivities = getTopicActivities(topic);
@@ -188,6 +188,10 @@ export default function TopicHubPage({
                         type="button"
                         className={`sth-status-pill ${isDone ? 'is-done' : isProg ? 'is-prog' : 'is-idle'}`}
                         onClick={() => {
+                          const prompt = isDone
+                            ? (de ? 'Als offen markieren?' : 'Tamamlandı işareti kaldırılsın mı?')
+                            : (de ? 'Lektion abschließen?' : 'Bu dersi bitirdin mi?');
+                          if (!window.confirm((de ? sub.nameDe : sub.nameTr) + '\n' + prompt)) return;
                           toggleLessonCompleted(sub.route);
                           sfx.playStar();
                         }}

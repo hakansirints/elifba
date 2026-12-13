@@ -26,11 +26,11 @@ function Choices({ label, items, value, onChange, lang, caught }) {
   );
 }
 
-export default function ActivityGuide({ activity, lang, paused, onStart, onClose }) {
+export default function ActivityGuide({ activity, lang, paused, onStart, onClose, defaults, exitLabel }) {
   const de = lang === 'de';
   const { id } = activity;
   const [options, setOptions] = useState({
-    speedId: 'medium', critter: 'squirrel', pairs: 6, stage: 1, dua: 'kunut1', fade: 1,
+    speedId: 'medium', critter: 'squirrel', pairs: 6, stage: 1, dua: 'kunut1', fade: 1, ...defaults,
   });
   const [caught] = useState(() => id === 'squirrel' ? loadStats().totalCaught : 0);
   const choice = key => ({
@@ -54,11 +54,13 @@ export default function ActivityGuide({ activity, lang, paused, onStart, onClose
             ? (de ? 'So übst du' : 'Nasıl çalışılır?') : (de ? 'So spielst du' : 'Nasıl oynanır?')}</span>
           <h1 id="game-guide-title">{activity[lang]}</h1>
         </div>
-        <button type="button" className="activity-btn" onClick={onClose} aria-label={de ? 'Schließen' : 'Kapat'}>
+        <button type="button" className="activity-btn" onClick={onClose} aria-label={paused ? (de ? 'Spiel verlassen' : 'Oyundan çık') : (de ? 'Schließen' : 'Kapat')} title={exitLabel}>
           <X size={20} />
         </button>
       </div>
-      <p>{activityGuides[id][lang]}</p>
+      <p>{activityGuides[id][lang]}{id === 'trace' && (de
+        ? ' Die 29 Karten zeigen 28 Buchstaben und die Verbindung Lām-Alif (لا).'
+        : ' 29 kartta 28 harf ve Lâm-Elif (لا) birleşimi var.')}</p>
       {!paused && (
         <div className="game-settings">
           {id === 'squirrel' && <>
@@ -78,6 +80,9 @@ export default function ActivityGuide({ activity, lang, paused, onStart, onClose
       <button type="button" className="activity-btn activity-primary game-start" onClick={() => onStart(options)}>
         <Play size={18} fill="currentColor" />
         {paused ? (de ? 'Weiter' : 'Devam et') : (de ? 'Starten' : 'Başlat')}
+      </button>
+      <button type="button" className="game-exit" onClick={onClose}>
+        {paused && (de ? 'Spiel verlassen · ' : 'Oyundan çık · ')}{exitLabel}
       </button>
     </div>
   );

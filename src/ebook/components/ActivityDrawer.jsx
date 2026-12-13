@@ -87,6 +87,8 @@ function Pairs({page,lang,speed=1,onFinish}) {
   const [pairCount, setPairCount] = useState(options.pairs ?? 6);
   const [state, dispatch] = useReducer(memoryReducer, null, () => newMemoryGame(createPairs(page, Math.random, pairCount)));
   const [intro,setIntro]=useState('reveal'); // 'reveal' | 'closing' | 'ready'
+  const cancelReveal = useRef(null);
+  const [undo, setUndo] = useState(null);
   const [roundId,setRoundId]=useState(0);
   const [confettiKeys,setConfettiKeys]=useState([]);
   const [seconds,setSeconds]=useState(0);
@@ -121,11 +123,9 @@ function Pairs({page,lang,speed=1,onFinish}) {
         setIntro('ready');
       }, 450);
     }, 2300);
+    cancelReveal.current = () => { clock.cancel(tClose); if (tReady) clock.cancel(tReady); };
 
-    return () => {
-      clock.cancel(tClose);
-      if (tReady) clock.cancel(tReady);
-    };
+    return cancelReveal.current;
   }, [roundId]);
 
   useEffect(()=>{
@@ -154,7 +154,27 @@ function Pairs({page,lang,speed=1,onFinish}) {
     }
     return ()=>clock.cancel(confTimer);
   },[state.matched,done,pairCount,seconds]);
+  useEffect(() => {
+    if (!undo) return;
+    const timeout = clock.after(() => setUndo(null), 6500);
+    return () => clock.cancel(timeout);
+  }, [undo, clock]);
+
+  const restoreRound = () => {
+    if (!undo) return;
+    cancelReveal.current?.();
+    previousMatches.current = undo.state.matched.length;
+    dispatch({type:'restore', state:undo.state});
+    setSeconds(undo.seconds);
+    setPairCount(undo.count);
+    setBestTimes(loadBestTimes(undo.count));
+    setIntro('ready');
+    setUndo(null);
+    replayRef.current?.focus({preventScroll:true});
+  };
+
   const restart=count=>{
+    setUndo(!done && (state.turns || state.open.length) ? { state, count:pairCount, seconds } : null);
     replay?.();
     previousMatches.current=0;
     finished.current=false;
@@ -168,6 +188,7 @@ function Pairs({page,lang,speed=1,onFinish}) {
   };
   const flip=key=>{
     if(intro!=='ready'||state.open.length===2||state.matched.includes(key)||state.open.includes(key))return;
+    setUndo(null);
     const card=state.cards.find(c=>c.key===key);
     if(card?.letter?.audio){
       playAudioFile(card.letter.audio,{label:letterName(card.letter,lang),speed,presentation:'activity'});
@@ -207,6 +228,7 @@ function Pairs({page,lang,speed=1,onFinish}) {
           </span>
         )}
       </div>
+      {undo && <button className="activity-btn memory-undo" onClick={restoreRound}>{de ? 'Zurück' : 'Geri al'}</button>}
       <button ref={replayRef} className="activity-btn" onClick={()=>restart(pairCount)} aria-label={de?'Neu mischen':'Kartları yeniden karıştır'}>
         <RotateCcw size={17}/>
       </button>
@@ -250,7 +272,7 @@ function Pairs({page,lang,speed=1,onFinish}) {
     </Feedback>
   </div>;
 }
-export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClose,effects=true,onEffectsChange,initialSession=null,initialPage=null,hideBack=false}) {
+export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClose,effects=true,onEffectsChange,initialSession=null,initialPage=null,hideBack=false,exitLabel,studiedCards,onStudy}) {
   const de=lang==='de',[page,setPage]=useState(initialPage||pages[0]),[session,setSession]=useState(initialSession),[run,setRun]=useState(0),[targetId,setTargetId]=useState('random');
   useEffect(()=>()=>stopCurrentAudio(),[]);
   const back=()=>{stopCurrentAudio();setSession(null);};
@@ -260,12 +282,12 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
     <>
     <ActivityHelp />
     <button
-      className="activity-btn"
+      className="activity-btn activity-exit-btn"
       onClick={onClose}
-      aria-label={de ? 'Aktivitäten schließen' : 'Kapat'}
+      aria-label={exitLabel || (de ? 'Aktivitäten schließen' : 'Kapat')} title={exitLabel}
     >
       <X size={18} />
-      <span className="activity-close-label">{de ? 'Schließen' : 'Kapat'}</span>
+      <span className="activity-close-label">{exitLabel || (de ? 'Schließen' : 'Kapat')}</span>
     </button>
     </>
   );
@@ -307,6 +329,9 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
           />
         ) : session === 'makhraj' ? (
           <MakhrajWorkshop
+            studiedCards={studiedCards}
+            onStudy={onStudy}
+            onExit={hideBack ? onClose : undefined}
             key={`makhraj-${page}-${run}`}
             lang={lang}
             speed={speed}

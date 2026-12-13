@@ -21,6 +21,7 @@ export function performMonteSwap(cards) {
 }
 
 export function memoryReducer(state,action) {
+  if(action.type==='restore')return action.state;
   if(action.type==='restart')return newMemoryGame(action.cards);
   if(action.type==='shuffle')return {...state,cards:action.cards};
   if(action.type==='conceal')return state.feedback==='mismatch'?{...state,open:[],feedback:'ready'}:state;

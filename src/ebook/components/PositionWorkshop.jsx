@@ -5,7 +5,7 @@ import { CardConfetti, Feedback, Glyph } from './ActivityPrimitives';
 import {
   createTrainQuestions,
   createChameleonQuestions,
-  POSITION_META,
+  POSITION_META, LETTER_POSITIONS,
 } from '../../data/letterPositions';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer';
 
@@ -135,6 +135,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
 
   const [index, setIndex] = useState(0);
   const [selectedCorrect, setSelectedCorrect] = useState(null);
+  const [hint, setHint] = useState('');
   const [wrongOption, setWrongOption] = useState(null);
   const [isResolved, setIsResolved] = useState(false);
   const [firstTry, setFirstTry] = useState(true);
@@ -218,6 +219,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
     setWrongOption(null);
     setIsResolved(false);
     setFirstTry(true);
+    setHint('');
     setScore(0);
     setDone(false);
     setSeconds(0);
@@ -241,6 +243,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
       setIsResolved(true);
       setSelectedCorrect(optKey);
       setWrongOption(null);
+      setHint('');
       setConfetti(true);
       try {
         sfx.playCorrect();
@@ -278,6 +281,11 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
       // Do NOT reveal the correct answer!
       // Highlight the wrong choice for 1s, then reset
       setWrongOption(optKey);
+      // Train distractors are other positions. Chameleon distractors are other letters.
+      const pos = currentQ.targetPos || Object.keys(POSITION_META).find(p => currentQ.letter[p] === option);
+      const letter = mode === 'train' ? currentQ.letter : LETTER_POSITIONS.find(l => l[pos] === option);
+      if (letter && pos) setHint((de ? 'Deine Wahl · ' + letter.nameDe : 'Seçtiğin biçim · ' + letter.nameTr)
+        + ' · ' + POSITION_META[pos][lang]);
       setFirstTry(false);
       try {
         sfx.playTryAgain();
@@ -298,6 +306,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
       setWrongOption(null);
       setIsResolved(false);
       setFirstTry(true);
+      setHint('');
       setTrainDeparting(false);
       setTrainArriving(true);
       clock.after(() => setTrainArriving(false), 950);
@@ -498,7 +507,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
             <div className="train-instruction">
               <div className="train-header-row">
                 <span className="train-badge">
-                  {currentQ.letter.char}
+                  {currentQ.letter.isolated}
                 </span>
                 <button
                   className="activity-btn"
@@ -509,9 +518,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                 </button>
               </div>
               <p className="train-instruction-text">
-                {de
-                  ? `Ziehe das Kärtchen für die [${POSITION_META[currentQ.missingPos]?.de}] auf den Waggon oder klicke es an!`
-                  : `[${POSITION_META[currentQ.missingPos]?.tr}] yazılış kartını vagonun üzerine taşı veya tıkla!`}
+                {de ? 'Finde die Form · ' : 'Doğru biçimi seç · '}<strong>{POSITION_META[currentQ.missingPos][lang]}</strong>
               </p>
             </div>
 
@@ -568,7 +575,6 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                       ) : (
                         <div className="wagon-cargo-slot">
                           <span className="wagon-slot-q">?</span>
-                          <small className="wagon-slot-label">{de ? 'Hier ablegen' : 'Buraya bırak'}</small>
                         </div>
                       )
                     ) : (
@@ -619,7 +625,6 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                       ) : (
                         <div className="wagon-cargo-slot">
                           <span className="wagon-slot-q">?</span>
-                          <small className="wagon-slot-label">{de ? 'Hier ablegen' : 'Buraya bırak'}</small>
                         </div>
                       )
                     ) : (
@@ -669,7 +674,6 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                       ) : (
                         <div className="wagon-cargo-slot">
                           <span className="wagon-slot-q">?</span>
-                          <small className="wagon-slot-label">{de ? 'Hier ablegen' : 'Buraya bırak'}</small>
                         </div>
                       )
                     ) : (
@@ -741,9 +745,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                     {currentQ.letter.char}
                   </strong>
                   <p>
-                    {de
-                      ? `Ziehe das [${POSITION_META[currentQ.targetPos]?.de}]-Kärtchen in das leere Fach oder klicke es an!`
-                      : `[${POSITION_META[currentQ.targetPos]?.tr}] kıyafetini boş yuvaya taşı veya tıkla!`}
+                    {de ? 'Finde die Form · ' : 'Doğru biçimi seç · '}{POSITION_META[currentQ.targetPos][lang]}
                   </p>
                 </div>
                 <button
@@ -778,7 +780,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                     onDrop={isTarget ? handleDrop : undefined}
                   >
                     <span className="chameleon-slot-label">
-                      {meta.icon} {meta[lang] || meta.tr}
+                      {meta[lang] || meta.tr}
                     </span>
                     <div className="chameleon-slot-display">
                       {isTarget ? (
@@ -821,7 +823,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                     onTouchStart={e => handleTouchStart(e, opt)}
                     onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}
-                    aria-label={`Bukalemun kıyafeti: ${opt}`}
+                    aria-label={(de ? 'Form ' : 'Harf biçimi ') + opt}
                   >
                     <span className="activity-glyph">{opt}</span>
                     {isThisCorrect && (
@@ -855,8 +857,8 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
               ? 'Schau noch einmal genau hin!'
               : 'Tekrar dene, harfin kollarına dikkat et!'
             : de
-            ? 'Wähle oder ziehe die passende Form!'
-            : 'Uygun parçayı seç veya sürükleyip yuvaya bırak!'
+            ? 'Antippen oder ziehen'
+            : 'Dokun veya sürükle'
         }
         detail={
           isResolved
@@ -867,17 +869,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
               : de
               ? 'Toll gemacht! Drücke auf Weiter für die nächste Frage.'
               : 'Harika yerleşti! Sıradaki soruya geçebilirsin.'
-            : wrongOption
-            ? de
-              ? 'Diese Form passt hier nicht. Versuche es gleich noch einmal!'
-              : 'Bu şekil buraya uymadı. Şimdi tekrar deneyebilirsin!'
-            : !firstTry
-            ? de
-              ? 'Versuche es noch einmal, du schaffst das!'
-              : 'Şimdi tekrar deneyebilirsin! Doğru şekli bulana kadar dene.'
-            : de
-            ? 'Kärtchen anklicken oder mit dem Finger auf das leere Feld ziehen.'
-            : 'Karta dokunabilir ya da parmağınla tutup yuvaya bırakabilirsin.'
+            : hint
         }
       >
         {isResolved && (

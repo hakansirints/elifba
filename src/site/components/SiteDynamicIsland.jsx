@@ -23,12 +23,12 @@ import { FlagDE, FlagTR } from '../../components/common/CountryFlags.jsx';
 import { sfx } from '../../utils/audioPlayer.js';
 import { THEMES } from '../../utils/themes.js';
 import {
-  SITE_ACTIVE_LESSONS,
+  SITE_ACTIVE_LESSONS, SITE_ACTIVITIES, lessonActivityDefaults,
   findLessonTrail,
   getLessonActivities,
 } from '../data/siteCurriculum.js';
 import {
-  getActivityEntry,
+  getActivityEntry, getTrailProgress,
   markLessonCompleted,
   resetActivityProgress,
   resetAllSiteProgress,
@@ -57,7 +57,14 @@ export default function SiteDynamicIsland({
   const [query, setQuery] = useState('');
   const [activeSheet, setActiveSheet] = useState(null); // null | 'search' | 'games' | 'settings'
   const [confirmReset, setConfirmReset] = useState(null);
-  const [celebration, setCelebration] = useState(null);
+  const [completion, setCompletion] = useState(null);
+  const completionDialog = useRef(null);
+  useEffect(() => {
+    const node = completionDialog.current;
+    if (!node || !completion) return;
+    node.showModal();
+    return () => node.close();
+  }, [completion]);
   const [scrollDimmed, setScrollDimmed] = useState(false);
   const siteProgress = useSiteProgress();
 
@@ -102,7 +109,7 @@ export default function SiteDynamicIsland({
       : null;
 
   useEffect(() => {
-    setCelebration(null);
+    setCompletion(null);
     setActiveSheet(null);
     setConfirmReset(null);
     setScrollDimmed(false);
@@ -160,22 +167,23 @@ export default function SiteDynamicIsland({
   const go = (route) => {
     if (!route) return;
     sfx.playStar();
-    setCelebration(null);
+    setCompletion(null);
     closeAllSheets();
     onNavigate?.(route);
   };
 
-  const handleCompleteAndNext = () => {
-    if (isLesson) markLessonCompleted(path);
-    if (trail?.isLastInTopic && trail?.siblings?.length > 1) {
-      sfx.playStar();
-      closeAllSheets();
-      setCelebration(trail);
-      return;
-    }
-    if (nextLesson) {
-      go(nextLesson.route);
-    }
+  const isDone = siteProgress.lessons[path]?.status === 'done';
+  const summary = getTrailProgress(trail, siteProgress);
+  const firstMissing = summary.firstMissing;
+  const last = trail?.isLastInTopic;
+  const next = last && trail?.nextTopicRoute
+    ? { route: trail.nextTopicRoute, nameTr: trail.nextTopicNameTr, nameDe: trail.nextTopicNameDe }
+    : nextLesson;
+  const nextName = next && (de ? next.nameDe : next.nameTr);
+  const confirmLesson = () => {
+    markLessonCompleted(path);
+    sfx.playStar();
+    setCompletion('saved');
   };
 
   if (!showDock && activeSheet !== 'search') return null;
@@ -184,9 +192,7 @@ export default function SiteDynamicIsland({
     (e) => e?.status === 'done'
   ).length;
   const lessonAnyCount = Object.keys(siteProgress.lessons || {}).length;
-  const activityDoneCount = Object.values(siteProgress.activities || {}).filter(
-    (e) => e?.status === 'done'
-  ).length;
+  const activityDoneCount = SITE_ACTIVITIES.filter(a => getActivityEntry(a.key, siteProgress).status === 'done').length;
   const activityAnyCount = Object.keys(siteProgress.activities || {}).length;
   const hasAnyProgress = lessonAnyCount > 0 || activityAnyCount > 0;
 
@@ -302,7 +308,7 @@ export default function SiteDynamicIsland({
             </div>
             <div className="sdi-games-list">
               {lessonActivities.map((act) => {
-                const entry = getActivityEntry(act.key, siteProgress);
+                const entry = getActivityEntry(act.key, siteProgress, lessonActivityDefaults(path).dua);
                 const isDone = entry.status === 'done';
                 return (
                   <button
@@ -312,7 +318,8 @@ export default function SiteDynamicIsland({
                     onClick={() => go(act.route)}
                   >
                     <span className="sdi-game-info">
-                      <strong>{de ? act.de : act.tr}</strong>
+                      <strong>{de ? act.de : act.tr}{act.id === 'trace' && (lessonActivityDefaults(path).stage === 2
+                        ? (de ? ' · Gemischt' : ' · Karışık') : (de ? ' · Geordnet' : ' · Sıralı'))}</strong>
                       <small>{act.hint?.[lang] || ''}</small>
                     </span>
                     <span className={`sdi-game-badge ${isDone ? 'is-done' : ''}`}>
@@ -588,6 +595,7 @@ export default function SiteDynamicIsland({
             <button
               type="button"
               className={`sdi-center ${activeSheet === 'search' ? 'is-open' : ''}`}
+              aria-label={isLesson ? (de ? 'Lektion wechseln · ' + current.nameDe : 'Ders değiştir · ' + current.nameTr) : (de ? 'Lektion suchen' : 'Ders ara')}
               aria-expanded={activeSheet === 'search'}
               onClick={() => setSheet('search')}
               title={de ? 'Alle Lektionen (Ctrl+K)' : 'Tüm Dersler (Ctrl+K)'}
@@ -596,9 +604,9 @@ export default function SiteDynamicIsland({
                 {isLesson ? (
                   <>
                     <span className="sdi-counter">
-                      {trail?.siblings?.length
-                        ? `${trail.siblingIndex + 1}/${trail.siblings.length}`
-                        : `${curIdx + 1}/${SITE_ACTIVE_LESSONS.length}`}
+                      <span className="sdi-step-prefix">{de ? 'Lektion' : 'Ders'} </span>{trail?.siblings?.length
+                        ? trail.siblingIndex + 1
+                        : curIdx + 1}
                     </span>
                     <span className="sdi-current-name">
                       {de ? current.nameDe : current.nameTr}
@@ -621,35 +629,23 @@ export default function SiteDynamicIsland({
             {isLesson && (
               <button
                 type="button"
-                className={`sdi-btn ${trail?.isLastInTopic && trail?.siblings?.length > 1 ? 'is-finish' : ''}`}
-                disabled={!nextLesson && !(trail?.isLastInTopic && trail?.siblings?.length > 1)}
-                onClick={handleCompleteAndNext}
-                aria-label={
-                  trail?.isLastInTopic && trail?.siblings?.length > 1
-                    ? (de ? 'Thema abschließen' : 'Konuyu tamamla')
-                    : nextLesson
-                      ? de
-                        ? `Nächste: ${nextLesson.nameDe}`
-                        : `Sonraki: ${nextLesson.nameTr}`
-                      : de
-                        ? 'Letzte Lektion'
-                        : 'Son ders'
-                }
-                title={
-                  trail?.isLastInTopic && trail?.siblings?.length > 1
-                    ? (de ? 'Thema abschließen' : 'Konuyu tamamla')
-                    : nextLesson
-                      ? de
-                        ? `Abschließen & weiter: ${nextLesson.nameDe}`
-                        : `Tamamla & sonraki: ${nextLesson.nameTr}`
-                      : ''
-                }
+                className="sdi-btn sdi-next"
+                disabled={!next}
+                onClick={() => go(next?.route)}
+                aria-label={next ? (de ? 'Weiter zu ' : last ? 'Sonraki konu · ' : 'Sonraki ders · ') + nextName : (de ? 'Ende' : 'Son ders')}
+                title={nextName || ''}
               >
-                {trail?.isLastInTopic && trail?.siblings?.length > 1 ? (
-                  <Check size={16} aria-hidden="true" />
-                ) : (
-                  <ChevronRight size={16} aria-hidden="true" />
-                )}
+                <span className="sdi-action-label">{last ? (de ? 'Weiter' : 'Sonraki konu') : (de ? 'Weiter' : 'Sonraki ders')}</span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            )}
+            {isLesson && (
+              <button type="button" className="sdi-btn sdi-confirm"
+                onClick={() => { closeAllSheets(); setCompletion(isDone ? 'saved' : 'confirm'); }}
+                aria-label={isDone ? (de ? 'Erledigt · Fortschritt' : 'Tamamlandı · İlerlemeyi gör') : (de ? 'Lektion abschließen' : 'Dersi tamamla')}
+                title={isDone ? (de ? 'Fortschritt' : 'İlerlemeyi gör') : (de ? 'Lektion abschließen' : 'Dersi tamamla')}>
+                <Check size={16} aria-hidden="true" />
+                <span>{isDone ? (de ? 'Erledigt' : 'Bitti') : (de ? 'Fertig' : 'Tamamla')}</span>
               </button>
             )}
 
@@ -660,11 +656,12 @@ export default function SiteDynamicIsland({
                 type="button"
                 className={`sdi-btn sdi-game-btn ${activeSheet === 'games' ? 'is-active' : ''}`}
                 aria-expanded={activeSheet === 'games'}
+                aria-label={(de ? 'Üben' : 'Pekiştir') + ' · ' + lessonActivities.length}
                 onClick={() => setSheet('games')}
                 title={de ? 'Passende Aktivitäten' : 'Bu dersi pekiştiren oyunlar'}
               >
                 <Gamepad2 size={15} aria-hidden="true" />
-                <span className="sdi-game-count">{lessonActivities.length}</span>
+                <span className="sdi-action-label">{de ? 'Üben' : 'Pekiştir'}</span><span className="sdi-game-count">{lessonActivities.length}</span>
               </button>
             )}
 
@@ -682,68 +679,46 @@ export default function SiteDynamicIsland({
         )}
       </div>
 
-      {celebration && (
-        <div
-          className="sdi-cel-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={de ? 'Thema abgeschlossen' : 'Konu tamamlandı'}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setCelebration(null);
-          }}
-        >
-          <div className="sdi-cel-card">
-            <div className="sdi-cel-icon" aria-hidden="true">
-              <Sparkles size={28} />
-            </div>
-            <h3>
-              {de
-                ? `Stark! "${celebration.parentLabelDe}" abgeschlossen`
-                : `Tebrikler! "${celebration.parentLabelTr}" Tamamlandı`}
-            </h3>
-            <p>
-              {celebration.scope === 'section'
-                ? (de
-                    ? `Du hast alle ${celebration.siblings.length} Lektionen dieses Abschnitts gemeistert.`
-                    : `Bu bölümdeki ${celebration.siblings.length} dersin tamamını başarıyla bitirdin.`)
-                : (de
-                    ? `Du hast alle ${celebration.siblings.length} Unterlektionen dieses Themas gemeistert.`
-                    : `Bu konudaki ${celebration.siblings.length} alt dersin tamamını başarıyla bitirdin.`)}
-            </p>
-            <div className="sdi-cel-actions">
-              {celebration.parentRoute && (
-                <button
-                  type="button"
-                  className="sdi-cel-btn"
-                  onClick={() => go(celebration.parentRoute)}
-                >
-                  {celebration.scope === 'section'
-                    ? (de ? `← ${celebration.parentLabelDe}` : `← ${celebration.parentLabelTr}`)
-                    : (de ? '← Zurück zum Thema' : '← Konuya Dön')}
-                </button>
-              )}
-              {celebration.nextTopicRoute ? (
-                <button
-                  type="button"
-                  className="sdi-cel-btn is-primary"
-                  onClick={() => go(celebration.nextTopicRoute)}
-                >
-                  {de
-                    ? `Nächstes Thema: ${celebration.nextTopicNameDe} →`
-                    : `Sonraki Konu: ${celebration.nextTopicNameTr} →`}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="sdi-cel-btn is-primary"
-                  onClick={() => go('/')}
-                >
-                  {de ? 'Zur Startseite →' : 'Anasayfaya Dön →'}
-                </button>
-              )}
-            </div>
+      {completion && isLesson && (
+        <dialog ref={completionDialog} className="sdi-cel-card sdi-progress-dialog"
+          aria-labelledby="sdi-progress-title" onCancel={() => setCompletion(null)}>
+          <div className="sdi-cel-icon" aria-hidden="true">
+            {summary.complete ? <Sparkles size={28} /> : <BookOpen size={24} />}
           </div>
-        </div>
+          <h3 id="sdi-progress-title">
+            {completion === 'confirm' ? (de ? 'Lektion abschließen?' : 'Bu dersi bitirdin mi?')
+              : summary.complete ? (de ? 'Geschafft! ' + trail.parentLabelDe : 'Tebrikler! ' + trail.parentLabelTr + ' tamamlandı.')
+              : (de ? 'Lektion abgeschlossen' : 'Ders tamamlandı')}
+          </h3>
+          <p>{de ? current.nameDe : current.nameTr}</p>
+          <p>{summary.done} / {summary.total} {de ? 'abgeschlossen' : 'tamamlandı'}</p>
+          <div className="sdi-cel-actions">
+            {completion === 'confirm' ? (
+              <button type="button" className="sdi-cel-btn is-primary" onClick={confirmLesson}>
+                {de ? 'Ja, abgeschlossen' : 'Evet, tamamladım'}
+              </button>
+            ) : <>
+              {firstMissing && (
+                <button type="button" className="sdi-cel-btn is-primary" onClick={() => go(firstMissing.hubRoute || firstMissing.route)}>
+                  {de ? 'Weiter üben · ' + firstMissing.nameDe : 'Eksik derse git · ' + firstMissing.nameTr} →
+                </button>
+              )}
+              {summary.complete && trail.nextTopicRoute && (
+                <button type="button" className="sdi-cel-btn is-primary" onClick={() => go(trail.nextTopicRoute)}>
+                  {de ? 'Weiter · ' + trail.nextTopicNameDe : 'Sıradaki · ' + trail.nextTopicNameTr} →
+                </button>
+              )}
+              {trail?.parentRoute && (
+                <button type="button" className="sdi-cel-btn" onClick={() => go(trail.parentRoute)}>
+                  {de ? 'Zur Übersicht' : trail.scope === 'section' ? 'Bölüme dön' : 'Konuya dön'}
+                </button>
+              )}
+            </>}
+            <button type="button" className="sdi-cel-btn" onClick={() => setCompletion(null)}>
+              {de ? 'In der Lektion bleiben' : 'Derste kal'}
+            </button>
+          </div>
+        </dialog>
       )}
     </>
   );

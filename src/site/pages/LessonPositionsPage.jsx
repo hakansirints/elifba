@@ -1,3 +1,4 @@
+import { useLessonState } from '../utils/lessonState.js';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -44,11 +45,11 @@ export default function LessonPositionsPage({
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const [activeTab, setActiveTab] = useState('studio'); // 'studio' | 'lab' | 'table'
-  const [groupFilter, setGroupFilter] = useState('all'); // 'all' | 'chameleon' | 'tail' | 'nonjoin'
-  const [selectedId, setSelectedId] = useState(18); // Başlangıçta en çok zorlanılan harf: ع
-  const [labWordIdx, setLabWordIdx] = useState(0);
-  const [labJoined, setLabJoined] = useState(true);
+  const [activeTab, setActiveTab] = useLessonState('activeTab', 'studio'); // 'studio' | 'lab' | 'table'
+  const [groupFilter, setGroupFilter] = useLessonState('groupFilter', 'all'); // 'all' | 'chameleon' | 'tail' | 'nonjoin'
+  const [selectedId, setSelectedId] = useLessonState('selectedId', 18); // Başlangıçta en çok zorlanılan harf: ع
+  const [labWordIdx, setLabWordIdx] = useLessonState('labWordIdx', 0);
+  const [labJoined, setLabJoined] = useLessonState('labJoined', true);
   const [arSize, setArSize] = useState(() => loadTileSize());
 
   const filteredLetters = useMemo(() => {
@@ -129,8 +130,8 @@ export default function LessonPositionsPage({
               </h1>
               <span>
                 {de
-                  ? '1. Lektion · Allein, Anfang, Mitte und Ende entdecken'
-                  : '1. Ders · Yalnız, Başta, Ortada ve Sonda yazılışları keşfet'}
+                  ? '4. Lektion · Allein, Anfang, Mitte und Ende entdecken'
+                  : '4. Ders · Yalnız, Başta, Ortada ve Sonda yazılışları keşfet'}
               </span>
             </div>
           </div>
@@ -279,7 +280,7 @@ export default function LessonPositionsPage({
                     }}
                   >
                     <ArrowLeft size={14} aria-hidden="true" />
-                    <span>{de ? 'Zurück' : 'Önceki'}</span>
+                    <span>{de ? 'Vorheriger Buchstabe' : 'Önceki harf'}</span>
                   </button>
                   <button
                     type="button"
@@ -293,7 +294,7 @@ export default function LessonPositionsPage({
                       }
                     }}
                   >
-                    <span>{de ? 'Weiter' : 'Sonraki'}</span>
+                    <span>{de ? 'Nächster Buchstabe' : 'Sonraki harf'}</span>
                     <ArrowRight size={14} aria-hidden="true" />
                   </button>
                 </div>

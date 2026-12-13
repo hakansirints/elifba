@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { isDarkTheme, normalizeTheme } from '../utils/themes.js';
+import { LessonDraft, savePracticeOrigin, restoreScroll } from './utils/lessonState.js';
 import { navigate } from '../utils/navigation.js';
 import { routeUrl } from '../utils/urls.js';
 import { stopCurrentAudio } from '../utils/audioPlayer.js';
@@ -35,11 +36,12 @@ import {
   findLessonTrail,
   findTopicByHubSlug,
   getNextStepForLesson,
+  lessonActivityDefaults,
 } from './data/siteCurriculum.js';
 import {
   markActivityCompleted,
   markActivityPlayed,
-  markLessonCompleted,
+  activityProgressKey, loadSiteProgress, markCardStudied,
   markLessonVisited,
 } from './utils/siteProgress.js';
 import './styles/site-base.css';
@@ -149,7 +151,12 @@ export default function SiteApp({
   const [islandOpen, setIslandOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const lastLesson = useRef(null);
-  const prevPathRef = useRef(path);
+  const lessonDraft = React.useMemo(() => ({ ...history.state?.lesson }), [path]);
+  const openFromPage = to => {
+    if (!to.startsWith('/etkinlik/')) return navigate(to);
+    savePracticeOrigin(contentRef.current, lessonDraft, path.startsWith('/konu/'));
+    navigate(to, { state: { source: path, defaults: lessonActivityDefaults(path) } });
+  };
   const [homeContext, setHomeContext] = useState(() => findRouteContext(path) || loadLastHomeContext());
   const lang = store.lang;
   const de = lang === 'de';
@@ -167,21 +174,8 @@ export default function SiteApp({
     window.speechSynthesis?.cancel();
     setIslandOpen(false);
     contentRef.current?.focus({ preventScroll: true });
-    const prevPath = prevPathRef.current;
-    prevPathRef.current = path;
-
-    // Auto-complete previous lesson when advancing to another lesson
-    if (prevPath && prevPath !== path && prevPath.startsWith('/ders/') && path.startsWith('/ders/')) {
-      markLessonCompleted(prevPath);
-    }
-
-    let completeTimer = null;
-    if (path.startsWith('/ders/')) {
-      markLessonVisited(path);
-      completeTimer = window.setTimeout(() => {
-        markLessonCompleted(path);
-      }, 10000);
-    }
+    if (path.startsWith('/ders/')) markLessonVisited(path);
+    restoreScroll(contentRef.current);
 
     const ctx = findRouteContext(path);
     if (ctx) {
@@ -194,14 +188,13 @@ export default function SiteApp({
       }
     }
 
-    return () => {
-      if (completeTimer) window.clearTimeout(completeTimer);
-    };
+
   }, [path]);
 
   // Global keyboard shortcuts (active outside text inputs)
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (e.target?.closest?.('dialog[open]')) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setShortcutsOpen(false);
@@ -210,7 +203,7 @@ export default function SiteApp({
       }
       if (e.ctrlKey || e.metaKey) return;
       const tag = e.target?.tagName?.toLowerCase();
-      const inInput = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
+      const inInput = tag === 'input' || tag === 'select' || tag === 'textarea' || e.target?.isContentEditable;
 
       if (e.key === 'Escape') {
         if (islandOpen) {
@@ -394,6 +387,7 @@ export default function SiteApp({
         theme={theme}
         effects={store.effects}
         onGoHome={() => navigate('/')}
+        onOpenQuiz={() => openFromPage('/etkinlik/harf-testi')}
         onOpenLettersTable={() => navigate('/ders/kuran-harfleri')}
         onOpenMixed={() => navigate('/ders/kuran-harfleri/karisik')}
         onLangChange={handleLangChange}
@@ -676,7 +670,7 @@ export default function SiteApp({
           onEffectsChange={handleEffectsChange}
           onOpenShortcuts={() => setShortcutsOpen(true)}
           onGoHome={() => navigate('/')}
-          onNavigate={(to) => navigate(to)}
+          onNavigate={openFromPage}
         />
       );
     } else {
@@ -690,6 +684,10 @@ export default function SiteApp({
       );
     }
   } else if (path.startsWith('/etkinlik/')) {
+    const { source, defaults = {} } = history.state || {};
+    const exitLabel = source?.startsWith('/ders/') ? (de ? 'Zur Lektion' : 'Derse dön')
+      : source?.startsWith('/konu/') ? (de ? 'Zum Thema' : 'Konuya dön')
+      : (de ? 'Zu den Spielen' : 'Etkinliklere dön');
     const activityRoute = path.slice('/etkinlik/'.length);
     const currentAct = SITE_ACTIVITIES.find(item => item.route === path);
     content = (
@@ -698,8 +696,17 @@ export default function SiteApp({
           key={`act-${activityRoute}`}
           activityRoute={activityRoute}
           activity={currentAct}
-          onStart={() => currentAct && markActivityPlayed(currentAct.key)}
-          onModeChange={mode => navigate(`/etkinlik/kunut/${mode}`)}
+          defaults={defaults}
+          studiedCards={currentAct?.id === 'makhraj' ? loadSiteProgress().activities[currentAct.key]?.cards : undefined}
+          onStudy={id => markCardStudied(currentAct.key, id)}
+          exitLabel={exitLabel}
+          onStart={dua => currentAct && markActivityPlayed(activityProgressKey(currentAct.key, dua))}
+          onModeChange={(mode, dua) => navigate('/etkinlik/kunut/' + mode, {
+            replace: true, state: { source, defaults: { dua } },
+          })}
+          onReviewRule={step => navigate('/ders/kuran-harfleri/kurallar', {
+            state: { lesson: { step } },
+          })}
           lang={lang}
           speed={speed}
           theme={theme}
@@ -713,10 +720,10 @@ export default function SiteApp({
             } else if (res && Number.isFinite(res.correct) && Number.isFinite(res.total) && res.total > 0) {
               best = `${res.correct}/${res.total}`;
             }
-            markActivityCompleted(currentAct.key, best);
+            markActivityCompleted(activityProgressKey(currentAct.key, res?.dua), best);
           }}
           onEffectsChange={handleEffectsChange}
-          onGoHome={() => navigate('/')}
+          onGoHome={() => source ? history.back() : navigate('/', { replace: true })}
         />
       </Suspense>
     );
@@ -769,7 +776,7 @@ export default function SiteApp({
       )}
 
       <main id="site-main-content" ref={contentRef} tabIndex={-1}>
-        {content}
+        <LessonDraft.Provider key={path} value={lessonDraft}>{content}</LessonDraft.Provider>
       </main>
 
       {path.startsWith('/ders/') && <ReadingContinuation key={path} root={contentRef} de={de} />}
@@ -800,7 +807,7 @@ export default function SiteApp({
         ebookHref={routeUrl('/ekitap')}
         open={islandOpen}
         onOpenChange={setIslandOpen}
-        onNavigate={(to) => navigate(to)}
+        onNavigate={openFromPage}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}

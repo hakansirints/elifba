@@ -7,7 +7,7 @@ import { QUIZ_15_QUESTIONS } from '../../data/page15Quiz';
 
 export { QUIZ_15_QUESTIONS };
 
-export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, backLabel, closeMode = false }) {
+export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, backLabel, onReviewRule, closeMode = false }) {
   const de = lang === 'de';
   const { replay } = useActivitySession();
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -51,7 +51,7 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
       setMascotMood('idle');
     } else {
       setIsDone(true);
-      onFinish?.({ correct: correctCount + (selectedOption?.correct ? 0 : 0), total: 10 });
+      onFinish?.({ correct: correctCount, total: QUIZ_15_QUESTIONS.length });
     }
   };
 
@@ -183,10 +183,10 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
             type="button"
             className="kahoot-hud-btn"
             onClick={onBack}
-            aria-label={de ? 'Schließen' : 'Kapat'}
+            aria-label={backLabel || (de ? 'Schließen' : 'Kapat')}
           >
             <X size={16} aria-hidden="true" />
-            <span>{de ? 'Schließen' : 'Kapat'}</span>
+            <span>{backLabel || (de ? 'Schließen' : 'Kapat')}</span>
           </button>
         )}
       </div>
@@ -272,6 +272,12 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
             </p>
           </div>
 
+          {!selectedOption?.correct && onReviewRule && (
+            <button type="button" className="activity-btn quiz-review"
+              onClick={() => onReviewRule(currentQ.id <= 2 ? 0 : currentQ.id <= 6 ? 1 : currentQ.id <= 8 ? 2 : 3)}>
+              {de ? 'Zur Regel' : 'Kurala dön'}
+            </button>
+          )}
           <button
             type="button"
             className="kahoot-next-btn"
