@@ -42,6 +42,7 @@ export default function LessonEzanAmentuPage({
 }) {
   const de = lang === 'de';
   const current = SITE_PRAYERS[prayerId] || SITE_PRAYERS['ezan-duasi'];
+  const isSingleView = current.id === 'rabbena-atina' || current.id === 'rabbenagfirli';
   const [viewMode, setViewMode] = useState('cards');
   const [showRead, setShowRead] = useState(true);
   const [showMeaning, setShowMeaning] = useState(true);
@@ -258,30 +259,32 @@ export default function LessonEzanAmentuPage({
             <p>{de ? current.noteDe : current.noteTr}</p>
 
             <div className="sez-tools">
-              <div className="spr-view-switch" role="group" aria-label={de ? 'Ansicht' : 'Görünüm'}>
-                <button
-                  type="button"
-                  className={`spr-view-btn ${viewMode === 'cards' ? 'is-active' : ''}`}
-                  aria-pressed={viewMode === 'cards'}
-                  onClick={() => {
-                    setViewMode('cards');
-                    setHighlightedIdx(null);
-                  }}
-                >
-                  {de ? 'Abschnitte' : 'Parça Parça'}
-                </button>
-                <button
-                  type="button"
-                  className={`spr-view-btn ${viewMode === 'full' ? 'is-active' : ''}`}
-                  aria-pressed={viewMode === 'full'}
-                  onClick={() => {
-                    setViewMode('full');
-                    setHighlightedIdx(null);
-                  }}
-                >
-                  {de ? 'Volltext' : 'Tam Metin'}
-                </button>
-              </div>
+              {!isSingleView && (
+                <div className="spr-view-switch" role="group" aria-label={de ? 'Ansicht' : 'Görünüm'}>
+                  <button
+                    type="button"
+                    className={`spr-view-btn ${viewMode === 'cards' ? 'is-active' : ''}`}
+                    aria-pressed={viewMode === 'cards'}
+                    onClick={() => {
+                      setViewMode('cards');
+                      setHighlightedIdx(null);
+                    }}
+                  >
+                    {de ? 'Abschnitte' : 'Parça Parça'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`spr-view-btn ${viewMode === 'full' ? 'is-active' : ''}`}
+                    aria-pressed={viewMode === 'full'}
+                    onClick={() => {
+                      setViewMode('full');
+                      setHighlightedIdx(null);
+                    }}
+                  >
+                    {de ? 'Volltext' : 'Tam Metin'}
+                  </button>
+                </div>
+              )}
 
               <button
                 type="button"
@@ -309,7 +312,7 @@ export default function LessonEzanAmentuPage({
                 </span>
               </button>
 
-              {viewMode === 'cards' && (
+              {(viewMode === 'cards' || isSingleView) && (
                 <button
                   type="button"
                   className={`sm-tool-btn ${memMode ? 'is-on' : ''}`}
@@ -328,7 +331,7 @@ export default function LessonEzanAmentuPage({
                 </button>
               )}
 
-              {viewMode === 'cards' && memMode && (
+              {!isSingleView && viewMode === 'cards' && memMode && (
                 <span className="spr-progress-pill">
                   {de
                     ? `${revealedIds.size} / ${current.phrases.length}`
@@ -350,7 +353,7 @@ export default function LessonEzanAmentuPage({
             />
           )}
 
-          {viewMode === 'cards' ? (
+          {!isSingleView && viewMode === 'cards' ? (
             <>
               <div className="spr-grid">
                 {current.phrases.map((phrase, idx) => {
@@ -467,7 +470,35 @@ export default function LessonEzanAmentuPage({
                   </p>
                 </div>
               )}
-              <div className="spr-full-box">
+              <button
+                type="button"
+                className={[
+                  'spr-full-box',
+                  'is-clickable',
+                  playingIdx === 0 ? 'is-highlighted' : '',
+                  isSingleView && memMode && !revealedIds.has('full') ? 'is-ezber-hidden' : '',
+                  isSingleView && memMode && revealedIds.has('full') ? 'is-revealed' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => {
+                  if (isSingleView && memMode) {
+                    setRevealedIds((prev) => {
+                      const next = new Set(prev);
+                      if (next.has('full')) next.delete('full');
+                      else next.add('full');
+                      return next;
+                    });
+                    return;
+                  }
+                  handleCardClick(current.phrases[0], 0);
+                }}
+              >
+                {isSingleView && memMode && !revealedIds.has('full') && (
+                  <span className="spr-reveal-hint">
+                    {de ? 'Tippen zum Aufdecken' : 'Açmak için dokun'}
+                  </span>
+                )}
                 <div className="spr-full-label">{de ? 'Arabischer Text' : 'Arapça Metin'}</div>
                 <p className="spr-full-ar font-quran" lang="ar">
                   {current.phrases.map((p, idx) => (
@@ -481,13 +512,18 @@ export default function LessonEzanAmentuPage({
                     </React.Fragment>
                   ))}
                 </p>
-              </div>
+              </button>
               {showMeaning && (
                 <div className="spr-full-box">
                   <div className="spr-full-label">{de ? 'Bedeutung' : 'Anlamı'}</div>
                   <p className="spr-full-meaning">
                     {de ? current.fullMeaningDe : current.fullMeaningTr}
                   </p>
+                </div>
+              )}
+              {isSingleView && current.footnoteTr && (
+                <div className="spr-footnote">
+                  <span>{de ? current.footnoteDe : current.footnoteTr}</span>
                 </div>
               )}
             </div>

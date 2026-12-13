@@ -464,6 +464,27 @@
   box-shadow: 0 0 0 2px rgba(var(--site-accent-rgb), 0.16);
 }
 
+.spr-full-box.is-clickable {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.spr-full-box.is-clickable:hover,
+.spr-full-box.is-clickable.is-highlighted {
+  border-color: var(--site-accent);
+  box-shadow: 0 0 0 2px rgba(var(--site-accent-rgb), 0.16);
+}
+
+.spr-full-box.is-ezber-hidden .spr-full-ar {
+  filter: blur(12px);
+  opacity: 0.25;
+  user-select: none;
+}
+
 .spr-basmala-read {
   font-size: 13px;
   font-weight: 800;
