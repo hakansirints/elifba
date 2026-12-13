@@ -666,11 +666,13 @@ export default function SiteApp({
 
       {path.startsWith('/ders/') && <ReadingContinuation key={path} root={contentRef} de={de} />}
 
-      <MediaStatus
-        lang={lang}
-        theme={theme}
-        onSpeedChange={handleSpeedChange}
-      />
+      {!path.startsWith('/etkinlik/') && (
+        <MediaStatus
+          lang={lang}
+          theme={theme}
+          onSpeedChange={handleSpeedChange}
+        />
+      )}
 
       <SiteShortcutsHelp
         open={shortcutsOpen}

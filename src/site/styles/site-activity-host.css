@@ -130,6 +130,44 @@
   line-height: 1.35;
 }
 
+/* Mahreç üst bilgi satırı: başlık tek satır, Dinle düğmesi alçaltılmış olarak altında */
+.site-activity-host .mk-guide-top {
+  align-items: stretch;
+}
+
+.site-activity-host .mk-guide-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.site-activity-host .mk-zone-pill {
+  align-self: flex-start;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.site-activity-host .mk-meta-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.site-activity-host .mk-meta-bottom .mk-play-btn {
+  min-height: 34px;
+  padding: 5px 13px;
+  font-size: 13px;
+  border-radius: 11px;
+  margin-left: auto;
+}
+
 @media (max-width: 720px) {
   .site-activity-host.is-framed {
     align-items: flex-start;

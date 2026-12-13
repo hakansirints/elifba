@@ -270,21 +270,23 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, header
                 </div>
                 <div className="mk-guide-meta">
                   <span className="mk-zone-pill">{meta.zoneTitle[lang]}</span>
-                  <div className="mk-traits-row">
-                    {(meta.traits?.[lang] || []).map(t => (
-                      <span key={t} className="mk-trait-chip">{t}</span>
-                    ))}
+                  <div className="mk-meta-bottom">
+                    <div className="mk-traits-row">
+                      {(meta.traits?.[lang] || []).map(t => (
+                        <span key={t} className="mk-trait-chip">{t}</span>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className={`mk-play-btn ${isVoicing ? 'is-speaking' : ''}`}
+                      onClick={() => playSound(selectedLetter, isSlowMotion)}
+                      aria-label={de ? 'Laut anhören' : 'Harfin sesini dinle'}
+                    >
+                      <Volume2 size={16} aria-hidden="true" />
+                      <span>{de ? 'Hören' : 'Dinle'}</span>
+                    </button>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className={`mk-play-btn ${isVoicing ? 'is-speaking' : ''}`}
-                  onClick={() => playSound(selectedLetter, isSlowMotion)}
-                  aria-label={de ? 'Laut anhören' : 'Harfin sesini dinle'}
-                >
-                  <Volume2 size={18} aria-hidden="true" />
-                  <span>{de ? 'Hören' : 'Dinle'}</span>
-                </button>
               </div>
 
               <ol className="mk-steps-list">
