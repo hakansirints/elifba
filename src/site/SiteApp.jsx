@@ -615,6 +615,7 @@ export default function SiteApp({
           activityRoute={activityRoute}
           lang={lang}
           speed={speed}
+          theme={theme}
           effects={store.effects}
           progress={store.bookActivities || {}}
           onEffectsChange={handleEffectsChange}

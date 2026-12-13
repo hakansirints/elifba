@@ -440,8 +440,10 @@ function buildPlannedActivities() {
     .sort((a, b) => a - b);
 
   const items = [];
+  const seenIds = new Set();
   for (const page of pages) {
     if (page === 15) {
+      seenIds.add('quiz');
       items.push({
         key: 'quiz-letters',
         id: 'quiz',
@@ -457,6 +459,8 @@ function buildPlannedActivities() {
       });
     }
     for (const act of PAGE_ACTIVITIES[page]) {
+      if (seenIds.has(act.id)) continue;
+      seenIds.add(act.id);
       items.push({
         key: `act-${page}-${act.id}`,
         id: act.id,
