@@ -28,7 +28,6 @@ import TopicHubPage from './pages/TopicHubPage.jsx';
 import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
 import SiteDynamicIsland from './components/SiteDynamicIsland.jsx';
 import SiteLessonTrail from './components/SiteLessonTrail.jsx';
-import SiteLessonActivityBridge from './components/SiteLessonActivityBridge.jsx';
 import SiteFeedbackModal, { OPEN_FEEDBACK_EVENT } from './components/SiteFeedbackModal.jsx';
 import {
   SITE_ACTIVITIES,
@@ -769,14 +768,6 @@ export default function SiteApp({
         />
       )}
 
-      {path.startsWith('/ders/') && (
-        <SiteLessonActivityBridge
-          path={path}
-          lang={lang}
-          onNavigate={(to) => navigate(to)}
-        />
-      )}
-
       <main id="site-main-content" ref={contentRef} tabIndex={-1}>
         {content}
       </main>
@@ -804,9 +795,16 @@ export default function SiteApp({
       <SiteDynamicIsland
         path={path}
         lang={lang}
+        theme={theme}
+        effects={store.effects}
+        ebookHref={routeUrl('/ekitap')}
         open={islandOpen}
         onOpenChange={setIslandOpen}
         onNavigate={(to) => navigate(to)}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
       />
 
       <SiteFeedbackModal

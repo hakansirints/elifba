@@ -1,32 +1,86 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowUp,
+  BookOpen,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Gamepad2,
   Home,
+  Keyboard,
+  MessageSquarePlus,
+  Play,
+  RotateCcw,
   Search,
+  Settings,
   Sparkles,
+  Volume2,
+  VolumeX,
   X,
 } from 'lucide-react';
+import { FlagDE, FlagTR } from '../../components/common/CountryFlags.jsx';
 import { sfx } from '../../utils/audioPlayer.js';
-import { SITE_ACTIVE_LESSONS, findLessonTrail } from '../data/siteCurriculum.js';
-import { markLessonCompleted } from '../utils/siteProgress.js';
+import { THEMES } from '../../utils/themes.js';
+import {
+  SITE_ACTIVE_LESSONS,
+  findLessonTrail,
+  getLessonActivities,
+} from '../data/siteCurriculum.js';
+import {
+  getActivityEntry,
+  markLessonCompleted,
+  resetActivityProgress,
+  resetAllSiteProgress,
+  resetLessonProgress,
+  useSiteProgress,
+} from '../utils/siteProgress.js';
+import { openSiteFeedback } from './SiteFeedbackModal.jsx';
 import '../styles/site-dynamic-island.css';
 
 export default function SiteDynamicIsland({
   path,
   lang = 'tr',
+  theme = 'aqua',
+  effects = true,
+  ebookHref,
   open = false,
   onOpenChange,
   onNavigate,
+  onLangChange,
+  onThemeChange,
+  onEffectsChange,
+  onOpenShortcuts,
 }) {
   const de = lang === 'de';
   const inputRef = useRef(null);
   const [query, setQuery] = useState('');
+  const [activeSheet, setActiveSheet] = useState(null); // null | 'search' | 'games' | 'settings'
+  const [confirmReset, setConfirmReset] = useState(null);
   const [celebration, setCelebration] = useState(null);
+  const siteProgress = useSiteProgress();
+
+  // Sync external Ctrl+K open prop with 'search' sheet
+  useEffect(() => {
+    if (open) {
+      setActiveSheet('search');
+    } else if (activeSheet === 'search') {
+      setActiveSheet(null);
+    }
+  }, [open]);
+
+  const setSheet = (next) => {
+    const resolved = activeSheet === next ? null : next;
+    setActiveSheet(resolved);
+    setConfirmReset(null);
+    onOpenChange?.(resolved === 'search');
+  };
+
+  const closeAllSheets = () => {
+    setActiveSheet(null);
+    setConfirmReset(null);
+    onOpenChange?.(false);
+  };
 
   const curIdx = useMemo(
     () => SITE_ACTIVE_LESSONS.findIndex((l) => l.route === path),
@@ -34,7 +88,11 @@ export default function SiteDynamicIsland({
   );
 
   const trail = useMemo(() => findLessonTrail(path), [path]);
+  const lessonActivities = useMemo(() => getLessonActivities(path), [path]);
   const isLesson = curIdx >= 0;
+  const isTopicHub = path.startsWith('/konu/');
+  const showDock = isLesson || isTopicHub;
+
   const current = isLesson ? SITE_ACTIVE_LESSONS[curIdx] : null;
   const prevLesson = curIdx > 0 ? SITE_ACTIVE_LESSONS[curIdx - 1] : null;
   const nextLesson =
@@ -44,7 +102,28 @@ export default function SiteDynamicIsland({
 
   useEffect(() => {
     setCelebration(null);
+    setActiveSheet(null);
+    setConfirmReset(null);
   }, [path]);
+
+  useEffect(() => {
+    if (activeSheet === 'search') {
+      setQuery('');
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [activeSheet]);
+
+  useEffect(() => {
+    if (!activeSheet) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeAllSheets();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeSheet]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('tr');
@@ -56,18 +135,11 @@ export default function SiteDynamicIsland({
     );
   }, [query]);
 
-  useEffect(() => {
-    if (open) {
-      setQuery('');
-      requestAnimationFrame(() => inputRef.current?.focus());
-    }
-  }, [open]);
-
   const go = (route) => {
     if (!route) return;
     sfx.playStar();
     setCelebration(null);
-    onOpenChange?.(false);
+    closeAllSheets();
     onNavigate?.(route);
   };
 
@@ -75,7 +147,7 @@ export default function SiteDynamicIsland({
     if (isLesson) markLessonCompleted(path);
     if (trail?.isLastInTopic && trail?.siblings?.length > 1) {
       sfx.playStar();
-      onOpenChange?.(false);
+      closeAllSheets();
       setCelebration(trail);
       return;
     }
@@ -84,25 +156,35 @@ export default function SiteDynamicIsland({
     }
   };
 
-  // On HomePage, only render when Ctrl+K quick palette is opened
-  if (!isLesson && !open) return null;
+  if (!showDock && activeSheet !== 'search') return null;
+
+  const lessonDoneCount = Object.values(siteProgress.lessons || {}).filter(
+    (e) => e?.status === 'done'
+  ).length;
+  const lessonAnyCount = Object.keys(siteProgress.lessons || {}).length;
+  const activityDoneCount = Object.values(siteProgress.activities || {}).filter(
+    (e) => e?.status === 'done'
+  ).length;
+  const activityAnyCount = Object.keys(siteProgress.activities || {}).length;
+  const hasAnyProgress = lessonAnyCount > 0 || activityAnyCount > 0;
 
   return (
     <>
-      {open && (
+      {activeSheet && (
         <div
           className="sdi-backdrop"
-          onClick={() => onOpenChange?.(false)}
+          onClick={closeAllSheets}
           aria-hidden="true"
         />
       )}
 
       <div
-        className={`sdi-wrap ${!isLesson ? 'is-centered-palette' : ''}`}
+        className={`sdi-wrap ${!showDock ? 'is-centered-palette' : ''}`}
         role="navigation"
         aria-label={de ? 'Schnellnavigation' : 'Hızlı gezinme'}
       >
-        {open && (
+        {/* 1. Quick-Search / Lesson Switcher Sheet */}
+        {activeSheet === 'search' && (
           <div
             className="sdi-sheet"
             role="dialog"
@@ -123,9 +205,6 @@ export default function SiteDynamicIsland({
                     if (e.key === 'Enter' && filtered.length > 0) {
                       e.preventDefault();
                       go(filtered[0].route);
-                    } else if (e.key === 'Escape') {
-                      e.preventDefault();
-                      onOpenChange?.(false);
                     }
                   }}
                   placeholder={
@@ -138,7 +217,7 @@ export default function SiteDynamicIsland({
               <button
                 type="button"
                 className="sdi-close-btn"
-                onClick={() => onOpenChange?.(false)}
+                onClick={closeAllSheets}
                 aria-label={de ? 'Schließen' : 'Kapat'}
               >
                 <X size={14} aria-hidden="true" />
@@ -177,7 +256,272 @@ export default function SiteDynamicIsland({
           </div>
         )}
 
-        {isLesson && (
+        {/* 2. Lesson Activities ("Pekiştir") Sheet */}
+        {activeSheet === 'games' && lessonActivities.length > 0 && (
+          <div
+            className="sdi-sheet sdi-games-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label={de ? 'Passende Aktivitäten' : 'Bu dersi pekiştiren oyunlar'}
+          >
+            <div className="sdi-sheet-head">
+              <span className="sdi-sheet-title">
+                <Gamepad2 size={15} aria-hidden="true" />
+                <span>{de ? 'Mit Spielen festigen' : 'Bu Dersi Pekiştir'}</span>
+              </span>
+              <button
+                type="button"
+                className="sdi-close-btn"
+                onClick={closeAllSheets}
+                aria-label={de ? 'Schließen' : 'Kapat'}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="sdi-games-list">
+              {lessonActivities.map((act) => {
+                const entry = getActivityEntry(act.key, siteProgress);
+                const isDone = entry.status === 'done';
+                return (
+                  <button
+                    key={act.key}
+                    type="button"
+                    className={`sdi-game-row ${isDone ? 'is-done' : ''}`}
+                    onClick={() => go(act.route)}
+                  >
+                    <span className="sdi-game-info">
+                      <strong>{de ? act.de : act.tr}</strong>
+                      <small>{act.hint?.[lang] || ''}</small>
+                    </span>
+                    <span className={`sdi-game-badge ${isDone ? 'is-done' : ''}`}>
+                      {isDone ? (
+                        <>
+                          <Check size={12} strokeWidth={3} aria-hidden="true" />
+                          <span>{de ? 'Erledigt' : 'Tamamlandı'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play size={11} fill="currentColor" aria-hidden="true" />
+                          <span>{de ? 'Spielen' : 'Oyna'}</span>
+                        </>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 3. Unified Settings Sheet (Language + Themes + Sounds + Progress Reset + Feedback) */}
+        {activeSheet === 'settings' && (
+          <div
+            className="sdi-sheet sdi-settings-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label={de ? 'Einstellungen' : 'Ayarlar'}
+          >
+            <div className="sdi-sheet-head">
+              <span className="sdi-sheet-title">
+                <Settings size={15} aria-hidden="true" />
+                <span>{de ? 'Einstellungen' : 'Ayarlar'}</span>
+              </span>
+              <button
+                type="button"
+                className="sdi-close-btn"
+                onClick={closeAllSheets}
+                aria-label={de ? 'Schließen' : 'Kapat'}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="sdi-set-body">
+              {onLangChange && (
+                <div className="sdi-set-row">
+                  <span className="sdi-set-lbl">{de ? 'Sprache' : 'Dil Seçimi'}</span>
+                  <div className="sdi-lang-seg" role="group" aria-label={de ? 'Sprache' : 'Dil'}>
+                    <button
+                      type="button"
+                      className={`sdi-lang-btn ${!de ? 'is-active' : ''}`}
+                      onClick={() => onLangChange('tr')}
+                    >
+                      <FlagTR circle size={15} />
+                      <span>Türkçe</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`sdi-lang-btn ${de ? 'is-active' : ''}`}
+                      onClick={() => onLangChange('de')}
+                    >
+                      <FlagDE circle size={15} />
+                      <span>Deutsch</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {onThemeChange && (
+                <div className="sdi-set-block">
+                  <span className="sdi-set-lbl">{de ? 'Farbthema' : 'Tema Rengi'}</span>
+                  <div className="sdi-theme-grid">
+                    {THEMES.map((t) => {
+                      const active = theme === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          className={`sdi-theme-chip ${active ? 'is-active' : ''}`}
+                          aria-pressed={active}
+                          onClick={() => onThemeChange(t.id)}
+                        >
+                          <span className="sdi-swatch" style={{ background: t.swatch }} aria-hidden="true" />
+                          <span>{de ? t.de : t.tr}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {onEffectsChange && (
+                <button
+                  type="button"
+                  className="sdi-set-action"
+                  onClick={() => {
+                    const next = !effects;
+                    sfx.enabled = next;
+                    onEffectsChange(next);
+                  }}
+                >
+                  <span className="sdi-set-action-left">
+                    {effects ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}
+                    <span>{de ? 'Klick- & Spielklänge' : 'Etkileşim Sesleri'}</span>
+                  </span>
+                  <span className={`sdi-pill-tag ${effects ? 'is-on' : ''}`}>
+                    {effects ? (de ? 'An' : 'Açık') : (de ? 'Aus' : 'Kapalı')}
+                  </span>
+                </button>
+              )}
+
+              <div className="sdi-set-block">
+                <div className="sdi-prog-head">
+                  <span className="sdi-set-lbl">{de ? 'Fortschritt' : 'İlerleme & Sıfırlama'}</span>
+                  <span className="sdi-prog-counts">
+                    {de ? 'Lektionen' : 'Ders'}: <strong>{lessonDoneCount}</strong> · {de ? 'Spiele' : 'Oyun'}: <strong>{activityDoneCount}</strong>
+                  </span>
+                </div>
+                {confirmReset ? (
+                  <div className="sdi-confirm-box" role="alert">
+                    <span>
+                      {confirmReset === 'lessons'
+                        ? (de ? 'Lektionsfortschritt löschen?' : 'Ders ilerlemesi sıfırlansın mı?')
+                        : confirmReset === 'activities'
+                          ? (de ? 'Aktivitätsfortschritt löschen?' : 'Etkinlik ilerlemesi sıfırlansın mı?')
+                          : (de ? 'Gesamten Fortschritt löschen?' : 'Tüm ilerleme sıfırlansın mı?')}
+                    </span>
+                    <div className="sdi-confirm-btns">
+                      <button type="button" className="sdi-mini-btn" onClick={() => setConfirmReset(null)}>
+                        {de ? 'Abbrechen' : 'İptal'}
+                      </button>
+                      <button
+                        type="button"
+                        className="sdi-mini-btn is-danger"
+                        onClick={() => {
+                          if (confirmReset === 'lessons') resetLessonProgress();
+                          else if (confirmReset === 'activities') resetActivityProgress();
+                          else resetAllSiteProgress();
+                          setConfirmReset(null);
+                          sfx.playStar();
+                        }}
+                      >
+                        {de ? 'Ja, löschen' : 'Evet, Sıfırla'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="sdi-reset-row">
+                    <button
+                      type="button"
+                      className="sdi-mini-btn"
+                      disabled={lessonAnyCount === 0}
+                      onClick={() => setConfirmReset('lessons')}
+                    >
+                      <RotateCcw size={12} aria-hidden="true" />
+                      <span>{de ? 'Lektionen' : 'Dersler'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="sdi-mini-btn"
+                      disabled={activityAnyCount === 0}
+                      onClick={() => setConfirmReset('activities')}
+                    >
+                      <RotateCcw size={12} aria-hidden="true" />
+                      <span>{de ? 'Spiele' : 'Oyunlar'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="sdi-mini-btn is-danger-outline"
+                      disabled={!hasAnyProgress}
+                      onClick={() => setConfirmReset('all')}
+                    >
+                      <RotateCcw size={12} aria-hidden="true" />
+                      <span>{de ? 'Alles' : 'Tümü'}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="sdi-quick-links">
+                <button
+                  type="button"
+                  className="sdi-set-action"
+                  onClick={() => {
+                    closeAllSheets();
+                    openSiteFeedback();
+                  }}
+                >
+                  <span className="sdi-set-action-left">
+                    <MessageSquarePlus size={15} aria-hidden="true" />
+                    <span>{de ? 'Feedback & Fehler melden' : 'Görüş & Hata Bildir'}</span>
+                  </span>
+                </button>
+                {onOpenShortcuts && (
+                  <button
+                    type="button"
+                    className="sdi-set-action"
+                    onClick={() => {
+                      closeAllSheets();
+                      onOpenShortcuts();
+                    }}
+                  >
+                    <span className="sdi-set-action-left">
+                      <Keyboard size={15} aria-hidden="true" />
+                      <span>{de ? 'Tastenkürzel (?)' : 'Klavye Kısayolları (?)'}</span>
+                    </span>
+                  </button>
+                )}
+                {ebookHref && (
+                  <a
+                    href={ebookHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="sdi-set-action"
+                    onClick={closeAllSheets}
+                  >
+                    <span className="sdi-set-action-left">
+                      <BookOpen size={15} aria-hidden="true" />
+                      <span>{de ? 'E-Buch-Ansicht' : 'E-Kitap Sürümü'}</span>
+                    </span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Apple Liquid Glass Morphing Pill */}
+        {showDock && (
           <div className="sdi-pill">
             <button
               type="button"
@@ -189,96 +533,125 @@ export default function SiteDynamicIsland({
               <Home size={15} aria-hidden="true" />
             </button>
 
-            <button
-              type="button"
-              className="sdi-btn"
-              disabled={!prevLesson}
-              onClick={() => go(prevLesson?.route)}
-              aria-label={
-                prevLesson
-                  ? de
-                    ? `Vorherige: ${prevLesson.nameDe}`
-                    : `Önceki: ${prevLesson.nameTr}`
-                  : de
-                    ? 'Erste Lektion'
-                    : 'İlk ders'
-              }
-              title={
-                prevLesson
-                  ? de
-                    ? `Vorherige: ${prevLesson.nameDe}`
-                    : `Önceki: ${prevLesson.nameTr}`
-                  : ''
-              }
-            >
-              <ChevronLeft size={16} aria-hidden="true" />
-            </button>
-
-            {trail?.parentRoute && (
+            {isLesson && (
               <button
                 type="button"
-                className="sdi-parent-chip"
-                onClick={() => go(trail.parentRoute)}
-                title={de ? `Zurück zu ${trail.parentLabelDe}` : `${trail.parentLabelTr} sayfasına dön`}
+                className="sdi-btn"
+                disabled={!prevLesson}
+                onClick={() => go(prevLesson?.route)}
+                aria-label={
+                  prevLesson
+                    ? de
+                      ? `Vorherige: ${prevLesson.nameDe}`
+                      : `Önceki: ${prevLesson.nameTr}`
+                    : de
+                      ? 'Erste Lektion'
+                      : 'İlk ders'
+                }
+                title={
+                  prevLesson
+                    ? de
+                      ? `Vorherige: ${prevLesson.nameDe}`
+                      : `Önceki: ${prevLesson.nameTr}`
+                    : ''
+                }
               >
-                <ArrowUp size={13} aria-hidden="true" />
-                <span>{trail.scope === 'section' ? (de ? trail.parentLabelDe : trail.parentLabelTr) : (de ? 'Thema' : 'Konu')}</span>
+                <ChevronLeft size={16} aria-hidden="true" />
               </button>
             )}
 
             <button
               type="button"
-              className={`sdi-center ${open ? 'is-open' : ''}`}
-              aria-expanded={open}
-              onClick={() => onOpenChange?.(!open)}
+              className={`sdi-center ${activeSheet === 'search' ? 'is-open' : ''}`}
+              aria-expanded={activeSheet === 'search'}
+              onClick={() => setSheet('search')}
               title={de ? 'Alle Lektionen (Ctrl+K)' : 'Tüm Dersler (Ctrl+K)'}
             >
-              <span className="sdi-counter">
-                {trail?.siblings?.length
-                  ? `${trail.siblingIndex + 1}/${trail.siblings.length}`
-                  : `${curIdx + 1}/${SITE_ACTIVE_LESSONS.length}`}
-              </span>
-              <span className="sdi-current-name">
-                {de ? current.nameDe : current.nameTr}
-              </span>
-              {open ? (
+              {isLesson ? (
+                <>
+                  <span className="sdi-counter">
+                    {trail?.siblings?.length
+                      ? `${trail.siblingIndex + 1}/${trail.siblings.length}`
+                      : `${curIdx + 1}/${SITE_ACTIVE_LESSONS.length}`}
+                  </span>
+                  <span className="sdi-current-name">
+                    {de ? current.nameDe : current.nameTr}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Search size={13} aria-hidden="true" />
+                  <span className="sdi-current-name">
+                    {de ? 'Lektion suchen' : 'Ders Ara'}
+                  </span>
+                </>
+              )}
+              {activeSheet === 'search' ? (
                 <ChevronDown size={14} aria-hidden="true" />
               ) : (
                 <ChevronUp size={14} aria-hidden="true" />
               )}
             </button>
 
+            {isLesson && (
+              <button
+                type="button"
+                className={`sdi-btn ${trail?.isLastInTopic && trail?.siblings?.length > 1 ? 'is-finish' : ''}`}
+                disabled={!nextLesson && !(trail?.isLastInTopic && trail?.siblings?.length > 1)}
+                onClick={handleCompleteAndNext}
+                aria-label={
+                  trail?.isLastInTopic && trail?.siblings?.length > 1
+                    ? (de ? 'Thema abschließen' : 'Konuyu tamamla')
+                    : nextLesson
+                      ? de
+                        ? `Nächste: ${nextLesson.nameDe}`
+                        : `Sonraki: ${nextLesson.nameTr}`
+                      : de
+                        ? 'Letzte Lektion'
+                        : 'Son ders'
+                }
+                title={
+                  trail?.isLastInTopic && trail?.siblings?.length > 1
+                    ? (de ? 'Thema abschließen' : 'Konuyu tamamla')
+                    : nextLesson
+                      ? de
+                        ? `Abschließen & weiter: ${nextLesson.nameDe}`
+                        : `Tamamla & sonraki: ${nextLesson.nameTr}`
+                      : ''
+                }
+              >
+                {trail?.isLastInTopic && trail?.siblings?.length > 1 ? (
+                  <Check size={16} aria-hidden="true" />
+                ) : (
+                  <ChevronRight size={16} aria-hidden="true" />
+                )}
+              </button>
+            )}
+
+            <span className="sdi-divider" aria-hidden="true" />
+
+            {lessonActivities.length > 0 && (
+              <button
+                type="button"
+                className={`sdi-btn sdi-game-btn ${activeSheet === 'games' ? 'is-active' : ''}`}
+                aria-expanded={activeSheet === 'games'}
+                onClick={() => setSheet('games')}
+                title={de ? 'Passende Aktivitäten' : 'Bu dersi pekiştiren oyunlar'}
+              >
+                <Gamepad2 size={15} aria-hidden="true" />
+                <span className="sdi-game-count">{lessonActivities.length}</span>
+              </button>
+            )}
+
             <button
               type="button"
-              className={`sdi-btn ${trail?.isLastInTopic && trail?.siblings?.length > 1 ? 'is-finish' : 'is-next'}`}
-              disabled={!nextLesson && !(trail?.isLastInTopic && trail?.siblings?.length > 1)}
-              onClick={handleCompleteAndNext}
-              aria-label={
-                trail?.isLastInTopic && trail?.siblings?.length > 1
-                  ? (de ? 'Thema abschließen' : 'Konuyu tamamla')
-                  : nextLesson
-                    ? de
-                      ? `Nächste: ${nextLesson.nameDe}`
-                      : `Sonraki: ${nextLesson.nameTr}`
-                    : de
-                      ? 'Letzte Lektion'
-                      : 'Son ders'
-              }
-              title={
-                trail?.isLastInTopic && trail?.siblings?.length > 1
-                  ? (de ? 'Thema abschließen' : 'Konuyu tamamla')
-                  : nextLesson
-                    ? de
-                      ? `Abschließen & weiter: ${nextLesson.nameDe}`
-                      : `Tamamla & sonraki: ${nextLesson.nameTr}`
-                    : ''
-              }
+              className={`sdi-btn ${activeSheet === 'settings' ? 'is-active' : ''}`}
+              aria-expanded={activeSheet === 'settings'}
+              onClick={() => setSheet('settings')}
+              aria-label={de ? 'Einstellungen & Sprache' : 'Ayarlar ve Dil'}
+              title={de ? 'Einstellungen & Sprache' : 'Ayarlar ve Dil'}
             >
-              {trail?.isLastInTopic && trail?.siblings?.length > 1 ? (
-                <Check size={16} aria-hidden="true" />
-              ) : (
-                <ChevronRight size={16} aria-hidden="true" />
-              )}
+              <Settings size={15} aria-hidden="true" />
             </button>
           </div>
         )}
