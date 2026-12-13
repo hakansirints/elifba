@@ -58,11 +58,25 @@ test('findTopicByHubSlug resolves Harekeler hub and getTopicProgressSummary calc
 test('findLessonTrail returns parent hub, sibling list, and next topic route', () => {
   const trail = findLessonTrail('/ders/otre/ornekler');
   assert.ok(trail);
+  assert.equal(trail.scope, 'topic');
   assert.equal(trail.hubRoute, '/konu/harekeler');
   assert.equal(trail.siblings.length, 6);
   assert.equal(trail.siblingIndex, 5);
   assert.equal(trail.isLastInTopic, true);
   assert.equal(trail.nextTopicRoute, '/konu/med');
+
+  const prayerTrail = findLessonTrail('/ders/subhaneke');
+  assert.ok(prayerTrail);
+  assert.equal(prayerTrail.scope, 'section');
+  assert.equal(prayerTrail.parentRoute, '/?bolum=2');
+  assert.equal(prayerTrail.siblings.length, 12);
+
+  const farzTrail = findLessonTrail('/ders/namaz-farzlari');
+  assert.ok(farzTrail);
+  assert.equal(farzTrail.scope, 'section');
+  assert.equal(farzTrail.parentRoute, '/?bolum=4');
+  assert.equal(farzTrail.siblings.length, 3);
+  assert.equal(farzTrail.isLastInTopic, true);
 });
 
 test('findNextResumeLesson picks first unfinished lesson when progress exists', () => {

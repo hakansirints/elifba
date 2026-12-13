@@ -214,15 +214,15 @@ export default function SiteDynamicIsland({
               <ChevronLeft size={16} aria-hidden="true" />
             </button>
 
-            {trail?.hubRoute && (
+            {trail?.parentRoute && (
               <button
                 type="button"
                 className="sdi-parent-chip"
-                onClick={() => go(trail.hubRoute)}
-                title={de ? `Zurück zu ${trail.topic.nameDe}` : `${trail.topic.nameTr} sayfasına dön`}
+                onClick={() => go(trail.parentRoute)}
+                title={de ? `Zurück zu ${trail.parentLabelDe}` : `${trail.parentLabelTr} sayfasına dön`}
               >
                 <ArrowUp size={13} aria-hidden="true" />
-                <span>{de ? 'Thema' : 'Konu'}</span>
+                <span>{trail.scope === 'section' ? (de ? trail.parentLabelDe : trail.parentLabelTr) : (de ? 'Thema' : 'Konu')}</span>
               </button>
             )}
 
@@ -300,22 +300,28 @@ export default function SiteDynamicIsland({
             </div>
             <h3>
               {de
-                ? `Stark! "${celebration.topic.nameDe}" abgeschlossen`
-                : `Tebrikler! "${celebration.topic.nameTr}" Tamamlandı`}
+                ? `Stark! "${celebration.parentLabelDe}" abgeschlossen`
+                : `Tebrikler! "${celebration.parentLabelTr}" Tamamlandı`}
             </h3>
             <p>
-              {de
-                ? `Du hast alle ${celebration.siblings.length} Unterlektionen dieses Themas gemeistert.`
-                : `Bu konudaki ${celebration.siblings.length} alt dersin tamamını başarıyla bitirdin.`}
+              {celebration.scope === 'section'
+                ? (de
+                    ? `Du hast alle ${celebration.siblings.length} Lektionen dieses Abschnitts gemeistert.`
+                    : `Bu bölümdeki ${celebration.siblings.length} dersin tamamını başarıyla bitirdin.`)
+                : (de
+                    ? `Du hast alle ${celebration.siblings.length} Unterlektionen dieses Themas gemeistert.`
+                    : `Bu konudaki ${celebration.siblings.length} alt dersin tamamını başarıyla bitirdin.`)}
             </p>
             <div className="sdi-cel-actions">
-              {celebration.hubRoute && (
+              {celebration.parentRoute && (
                 <button
                   type="button"
                   className="sdi-cel-btn"
-                  onClick={() => go(celebration.hubRoute)}
+                  onClick={() => go(celebration.parentRoute)}
                 >
-                  {de ? '← Zurück zum Thema' : '← Konuya Dön'}
+                  {celebration.scope === 'section'
+                    ? (de ? `← ${celebration.parentLabelDe}` : `← ${celebration.parentLabelTr}`)
+                    : (de ? '← Zurück zum Thema' : '← Konuya Dön')}
                 </button>
               )}
               {celebration.nextTopicRoute ? (

@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import { sfx } from '../../utils/audioPlayer.js';
 import { findLessonTrail } from '../data/siteCurriculum.js';
-import { getLessonStatus, useSiteProgress } from '../utils/siteProgress.js';
+import { getLessonStatus, getTopicProgressSummary, useSiteProgress } from '../utils/siteProgress.js';
 import '../styles/site-lesson-trail.css';
 
 function shortLabel(text) {
@@ -20,7 +20,8 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
     return null;
   }
 
-  const parentTitle = shortLabel(de ? trail.topic.nameDe : trail.topic.nameTr);
+  const parentTitle = shortLabel(de ? trail.parentLabelDe : trail.parentLabelTr);
+  const isDense = trail.siblings.length > 6;
 
   const go = (route) => {
     if (!route || route === path) return;
@@ -29,25 +30,26 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
   };
 
   return (
-    <div className="slt-wrap" role="navigation" aria-label={de ? 'Unterlektionen' : 'Konu adımları'}>
+    <div className="slt-wrap" role="navigation" aria-label={de ? 'Lektionspfad' : 'Ders adımları'}>
       <div className="slt-bar">
-        {trail.hubRoute && (
+        {trail.parentRoute && (
           <button
             type="button"
             className="slt-parent-btn"
-            onClick={() => go(trail.hubRoute)}
-            title={de ? `Zurück zu ${trail.topic.nameDe}` : `${trail.topic.nameTr} sayfasına dön`}
+            onClick={() => go(trail.parentRoute)}
+            title={de ? `Zurück zu ${trail.parentLabelDe}` : `${trail.parentLabelTr} listesine dön`}
           >
             <ArrowLeft size={14} aria-hidden="true" />
             <span>{parentTitle}</span>
           </button>
         )}
 
-        <div className="slt-dots-row">
+        <div className={`slt-dots-row ${isDense ? 'is-dense' : ''}`}>
           {trail.siblings.map((sub, i) => {
             const isActive = i === trail.siblingIndex;
-            const status = getLessonStatus(sub.route, progress);
-            const isDone = status === 'done';
+            const isDone = Array.isArray(sub.subtopics) && sub.subtopics.length > 0
+              ? getTopicProgressSummary(sub, progress).status === 'done'
+              : getLessonStatus(sub.route, progress) === 'done';
             const fullName = de ? sub.nameDe : sub.nameTr;
             return (
               <button
@@ -56,12 +58,14 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
                 className={`slt-dot-item ${isActive ? 'is-active' : isDone ? 'is-done' : ''}`}
                 aria-current={isActive ? 'step' : undefined}
                 title={`${i + 1}. ${fullName}`}
-                onClick={() => go(sub.route)}
+                onClick={() => go(sub.hubRoute || sub.route)}
               >
                 <span className="slt-dot-circle">
-                  {isDone ? <Check size={12} strokeWidth={3} aria-hidden="true" /> : i + 1}
+                  {isDone ? <Check size={11} strokeWidth={3} aria-hidden="true" /> : i + 1}
                 </span>
-                <span className="slt-dot-label">{shortLabel(fullName)}</span>
+                {!isDense && (
+                  <span className="slt-dot-label">{shortLabel(fullName)}</span>
+                )}
               </button>
             );
           })}

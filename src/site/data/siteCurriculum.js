@@ -629,8 +629,12 @@ export function findLessonTrail(route) {
       const subIdx = topic.subtopics.findIndex((st) => st.route === route);
       if (subIdx >= 0) {
         return {
+          scope: 'topic',
           section,
           topic,
+          parentRoute: topic.hubRoute || `/?bolum=${section.id}`,
+          parentLabelTr: topic.nameTr,
+          parentLabelDe: topic.nameDe,
           hubRoute: topic.hubRoute || null,
           siblings: topic.subtopics,
           siblingIndex: subIdx,
@@ -641,16 +645,35 @@ export function findLessonTrail(route) {
         };
       }
     } else if (topic.route === route) {
+      // Section-level trail: show all active topics in this section
+      const secMeta = SITE_MAIN_SECTIONS.find((m) => m.id === section.id);
+      const secSiblings = section.topics
+        .filter((t) => t.active && (t.route || t.hubRoute))
+        .map((t) => ({
+          id: t.id,
+          nameTr: t.nameTr,
+          nameDe: t.nameDe,
+          route: t.route || t.hubRoute,
+          hubRoute: t.hubRoute || null,
+          subtopics: t.subtopics || null,
+        }));
+      const secIdx = secSiblings.findIndex((t) => t.id === topic.id);
+      const nextSection = SITE_SECTIONS.find((s) => s.id === section.id + 1) || null;
+      const nextSecFirst = nextSection?.topics?.[0] || null;
       return {
+        scope: 'section',
         section,
         topic,
+        parentRoute: `/?bolum=${section.id}`,
+        parentLabelTr: secMeta?.labelTr || section.titleTr,
+        parentLabelDe: secMeta?.labelDe || section.titleDe,
         hubRoute: null,
-        siblings: null,
-        siblingIndex: -1,
-        isLastInTopic: true,
-        nextTopicRoute,
-        nextTopicNameTr: nextEntry?.topic.nameTr || null,
-        nextTopicNameDe: nextEntry?.topic.nameDe || null,
+        siblings: secSiblings,
+        siblingIndex: secIdx,
+        isLastInTopic: secIdx === secSiblings.length - 1,
+        nextTopicRoute: nextSecFirst ? (nextSecFirst.hubRoute || nextSecFirst.route) : null,
+        nextTopicNameTr: nextSection?.titleTr || null,
+        nextTopicNameDe: nextSection?.titleDe || null,
       };
     }
   }

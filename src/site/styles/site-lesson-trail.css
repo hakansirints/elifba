@@ -73,6 +73,29 @@
   z-index: 0;
 }
 
+.slt-dots-row.is-dense {
+  justify-content: space-between;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 4px;
+  gap: 6px;
+}
+
+.slt-dots-row.is-dense::-webkit-scrollbar {
+  display: none;
+}
+
+.slt-dots-row.is-dense::before {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.slt-dots-row.is-dense .slt-dot-circle {
+  width: 22px;
+  height: 22px;
+  font-size: 10px;
+}
+
 .slt-dot-item {
   position: relative;
   z-index: 1;
