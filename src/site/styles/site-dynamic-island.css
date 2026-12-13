@@ -764,19 +764,18 @@
   gap: 6px;
 }
 
-/* Declutter duplicate top-bar Home / Settings / old Next-Step bars when Island is active */
+/* Declutter duplicate top-bar Home / Settings and extra bottom progress/footer bars */
 .site-app.has-island :is(.sf-home-btn, .sl-home-btn, .sr-home-btn, .sm-home-btn, .sp-home-btn, .sth-home-btn),
 .site-app.has-island .site-settings-wrap,
-.site-app.has-island .sl-next-step-bar {
+.site-app.has-island .sl-next-step-bar,
+.site-app.has-island .sr-footer-nav {
   display: none !important;
 }
 
-/* Unified Single-Card Lesson Layout:
-   Slim SiteLessonTrail sits above; <header> merges directly onto top of the content card below. */
-.site-app.has-island .slt-slot {
-  margin-bottom: 10px;
-}
-
+/* Unified Single-Card Standard Layout (matches TopicHubPage gold standard):
+   1. Header on top (rounded top corners)
+   2. Optional Trail (.slt-slot) + Stepper/Legend (.sr-stepper, .sl-legend, .sp-toolbar) integrated directly below header
+   3. Main content stage/grid at bottom (rounded bottom corners, NO extra footer bar) */
 .site-app.has-island :is(.sf-container, .sl-container, .sr-container, .sm-container, .sp-container) {
   gap: 0 !important;
 }
@@ -789,22 +788,31 @@
   background: linear-gradient(180deg, rgba(var(--site-accent-rgb), 0.08) 0%, var(--site-lg-surface, var(--site-surface)) 100%) !important;
 }
 
-.site-app.has-island :is(.sf-header, .sl-header, .sr-header, .sm-header, .sp-header) + :not(.slt-slot) {
-  border-top-left-radius: 0 !important;
-  border-top-right-radius: 0 !important;
+/* Integrated middle sub-bars (steppers, toolbars, letter color legend) */
+.site-app.has-island :is(.sr-stepper, .sp-toolbar, .sf-legend-bar, .sl-legend) {
+  width: 100% !important;
+  border-radius: 0 !important;
+  border-top: 0 !important;
+  border-left: 1.5px solid var(--site-lg-rim) !important;
+  border-right: 1.5px solid var(--site-lg-rim) !important;
+  border-bottom: 1px solid var(--site-line) !important;
+  background: var(--site-lg-surface, var(--site-surface)) !important;
+  margin: 0 !important;
+  padding: 10px 18px !important;
+  box-shadow: none !important;
+  box-sizing: border-box;
+}
+
+/* Main content area attaches seamlessly to bottom of the single unified card */
+.site-app.has-island :is(.sl-grid, .sr-stage, .sf-stage, .sm-stage, .sp-panel, .sf-content, .sl-content) {
+  border-radius: 0 0 var(--site-card-radius, 22px) var(--site-card-radius, 22px) !important;
   border-top: 0 !important;
   margin-top: 0 !important;
 }
 
-.site-app.has-island :is(.sr-stepper, .sp-toolbar, .sf-legend-bar) {
-  border-radius: 0 !important;
-  border-top: 0 !important;
-  border-bottom: 1px solid var(--site-line) !important;
-  margin: 0 !important;
-  box-shadow: none !important;
-}
-
-.site-app.has-island :is(.sr-stepper, .sp-toolbar, .sf-legend-bar) + * {
+.site-app.has-island :is(.sf-header, .sl-header, .sr-header, .sm-header, .sp-header) + :not(.slt-slot):not(.sr-stepper):not(.sl-legend):not(.sp-toolbar):not(.sf-legend-bar),
+.site-app.has-island .slt-slot + :not(.sr-stepper):not(.sl-legend):not(.sp-toolbar):not(.sf-legend-bar),
+.site-app.has-island :is(.sr-stepper, .sp-toolbar, .sf-legend-bar, .sl-legend) + * {
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
   border-top: 0 !important;
@@ -887,29 +895,6 @@
 .sdi-parent-chip:hover {
   background: var(--site-accent);
   color: #fff;
-}
-
-.sdi-btn.is-finish {
-  background: var(--site-accent);
-  color: #fff;
-  border-color: var(--site-accent);
-}
-
-.sdi-btn.is-finish:hover {
-  filter: brightness(1.08);
-}
-
-/* Topic Completion Celebration Modal */
-.sdi-cel-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 95;
-  background: rgba(8, 22, 18, 0.44);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  display: grid;
-  place-items: center;
-  padding: 18px;
 }
 
 .sdi-cel-card {
@@ -995,4 +980,47 @@
   .sdi-parent-chip {
     padding: 5px 7px;
   }
+}
+
+/* Lesson progress and navigation are independent actions. */
+.sdi-wrap:has(.sdi-confirm) { width: min(760px, calc(100vw - 16px)); }
+.sdi-pill :is(.sdi-confirm, .sdi-next, .sdi-game-btn) {
+  font: inherit; font-size: 13px; font-weight: 800; width: auto; padding-inline: 10px;
+}
+.sdi-pill .sdi-confirm { background: var(--site-cta-bg, var(--site-accent)); color: var(--site-cta-ink, white); }
+.sdi-game-info small { white-space: normal; overflow-wrap: anywhere; }
+.sdi-progress-dialog { margin: auto; width: min(440px, 94vw); max-height: 92dvh; overflow-y: auto; }
+.sdi-progress-dialog::backdrop { background: #071d2980; backdrop-filter: blur(6px); }
+.sdi-progress-dialog .sdi-cel-actions { flex-direction: column; }
+.sdi-progress-dialog .sdi-cel-btn { min-height: 42px; }
+@media (max-width: 700px) {
+  .sdi-pill .sdi-action-label, .sdi-pill:has(.sdi-confirm) .sdi-divider { display: none; }
+  .sdi-pill :is(.sdi-next, .sdi-confirm, .sdi-game-btn) { padding-inline: 6px; font-size: 12px; }
+  .sdi-pill:has(.sdi-confirm) { gap: 2px; padding-inline: 4px; }
+  .sdi-pill:has(.sdi-confirm) .sdi-center { padding-inline: 4px; gap: 2px; }
+}
+@media (max-width: 480px) {
+  .sdi-pill:has(.sdi-game-btn) .sdi-current-name { display: none; }
+  .sdi-pill:has(.sdi-game-btn) .sdi-center { justify-content:center; }
+  .sdi-pill:has(.sdi-confirm) .sdi-btn { min-height: 38px; }
+}
+@media (max-width: 360px) {
+  .sdi-pill .sdi-confirm svg, .sdi-pill:has(.sdi-game-btn) .sdi-chevron-ring { display:none; }
+}
+
+.sdi-counter { white-space:nowrap; }
+@media (max-width:410px) {
+  .sdi-pill:has(.sdi-game-btn) .sdi-chevron-ring { display:none; }
+}
+@media (max-width:335px) {
+  .sdi-pill:has(.sdi-game-btn) .sdi-step-prefix { display:none; }
+}
+
+@media (min-width:380px) and (max-width:700px) {
+  .sdi-pill .sdi-game-btn .sdi-action-label { display:inline; }
+  .sdi-pill .sdi-game-btn svg { display:none; }
+}
+@media (max-width:480px) {
+  .sdi-pill:has(.sdi-game-btn) .sdi-chevron-ring { display:none; }
+  .sdi-pill:has(.sdi-game-btn) .sdi-center { background:none; border-color:transparent; }
 }

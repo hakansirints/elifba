@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArrowLeft, Check } from 'lucide-react';
 import { sfx } from '../../utils/audioPlayer.js';
 import { findLessonTrail } from '../data/siteCurriculum.js';
-import { getLessonStatus, getTopicProgressSummary, useSiteProgress } from '../utils/siteProgress.js';
+import { getTrailProgress, getLessonStatus, getTopicProgressSummary, useSiteProgress } from '../utils/siteProgress.js';
 import '../styles/site-lesson-trail.css';
 
 function shortLabel(text) {
@@ -16,6 +16,7 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
   const de = lang === 'de';
   const progress = useSiteProgress();
   const trail = findLessonTrail(path);
+  const activeDot = React.useRef(null);
   const [slotEl, setSlotEl] = useState(null);
 
   useLayoutEffect(() => {
@@ -33,7 +34,7 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
 
     const container = document.createElement('div');
     container.className = 'slt-slot';
-    header.insertAdjacentElement('beforebegin', container);
+    header.insertAdjacentElement('afterend', container);
     setSlotEl(container);
 
     return () => {
@@ -42,11 +43,19 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
     };
   }, [path, Boolean(trail?.siblings && trail.siblings.length >= 2)]);
 
+  useLayoutEffect(() => {
+    const dot = activeDot.current;
+    if (!dot) return;
+    const row = dot.parentElement;
+    if (row.scrollWidth > row.clientWidth) row.scrollLeft = dot.offsetLeft - (row.clientWidth - dot.offsetWidth) / 2;
+  }, [path, slotEl]);
+
   if (!trail || !trail.siblings || trail.siblings.length < 2) {
     return null;
   }
 
   const parentTitle = shortLabel(de ? trail.parentLabelDe : trail.parentLabelTr);
+  const summary = getTrailProgress(trail, progress);
   const isDense = trail.siblings.length > 6;
 
   const go = (route) => {
@@ -61,6 +70,7 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
         <button
           type="button"
           className="slt-parent-btn"
+          aria-label={de ? 'Zurück zu ' + trail.parentLabelDe : trail.parentLabelTr + ' listesine dön'}
           onClick={() => go(trail.parentRoute)}
           title={de ? `Zurück zu ${trail.parentLabelDe}` : `${trail.parentLabelTr} listesine dön`}
         >
@@ -79,6 +89,8 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
           return (
             <button
               key={sub.id}
+              ref={isActive ? activeDot : null}
+              aria-label={(i + 1) + '. ' + fullName + (isDone ? (de ? ' · Erledigt' : ' · Tamamlandı') : '')}
               type="button"
               className={`slt-dot-item ${isActive ? 'is-active' : isDone ? 'is-done' : ''}`}
               aria-current={isActive ? 'step' : undefined}
@@ -97,7 +109,7 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
       </div>
 
       <span className="slt-step-badge" aria-live="polite">
-        {trail.siblingIndex + 1}/{trail.siblings.length}
+        {summary.done}/{summary.total} {de ? 'fertig' : 'bitti'}
       </span>
     </div>
   );
