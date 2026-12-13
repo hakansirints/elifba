@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useLayoutEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowLeft, Check } from 'lucide-react';
 import { sfx } from '../../utils/audioPlayer.js';
 import { findLessonTrail } from '../data/siteCurriculum.js';
@@ -15,6 +16,31 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
   const de = lang === 'de';
   const progress = useSiteProgress();
   const trail = findLessonTrail(path);
+  const [slotEl, setSlotEl] = useState(null);
+
+  useLayoutEffect(() => {
+    if (typeof document === 'undefined' || !trail?.siblings || trail.siblings.length < 2) {
+      setSlotEl(null);
+      return undefined;
+    }
+
+    const main = document.getElementById('site-main-content');
+    const header = main?.querySelector('header');
+    if (!header || !header.parentElement) {
+      setSlotEl(null);
+      return undefined;
+    }
+
+    const container = document.createElement('div');
+    container.className = 'slt-slot';
+    header.insertAdjacentElement('afterend', container);
+    setSlotEl(container);
+
+    return () => {
+      container.remove();
+      setSlotEl(null);
+    };
+  }, [path, Boolean(trail?.siblings && trail.siblings.length >= 2)]);
 
   if (!trail || !trail.siblings || trail.siblings.length < 2) {
     return null;
@@ -29,52 +55,56 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
     onNavigate?.(route);
   };
 
-  return (
-    <div className="slt-wrap" role="navigation" aria-label={de ? 'Lektionspfad' : 'Ders adımları'}>
-      <div className="slt-bar">
-        {trail.parentRoute && (
-          <button
-            type="button"
-            className="slt-parent-btn"
-            onClick={() => go(trail.parentRoute)}
-            title={de ? `Zurück zu ${trail.parentLabelDe}` : `${trail.parentLabelTr} listesine dön`}
-          >
-            <ArrowLeft size={14} aria-hidden="true" />
-            <span>{parentTitle}</span>
-          </button>
-        )}
+  const barNode = (
+    <div className="slt-bar" role="navigation" aria-label={de ? 'Lektionspfad' : 'Ders adımları'}>
+      {trail.parentRoute && (
+        <button
+          type="button"
+          className="slt-parent-btn"
+          onClick={() => go(trail.parentRoute)}
+          title={de ? `Zurück zu ${trail.parentLabelDe}` : `${trail.parentLabelTr} listesine dön`}
+        >
+          <ArrowLeft size={14} aria-hidden="true" />
+          <span>{parentTitle}</span>
+        </button>
+      )}
 
-        <div className={`slt-dots-row ${isDense ? 'is-dense' : ''}`}>
-          {trail.siblings.map((sub, i) => {
-            const isActive = i === trail.siblingIndex;
-            const isDone = Array.isArray(sub.subtopics) && sub.subtopics.length > 0
-              ? getTopicProgressSummary(sub, progress).status === 'done'
-              : getLessonStatus(sub.route, progress) === 'done';
-            const fullName = de ? sub.nameDe : sub.nameTr;
-            return (
-              <button
-                key={sub.id}
-                type="button"
-                className={`slt-dot-item ${isActive ? 'is-active' : isDone ? 'is-done' : ''}`}
-                aria-current={isActive ? 'step' : undefined}
-                title={`${i + 1}. ${fullName}`}
-                onClick={() => go(sub.hubRoute || sub.route)}
-              >
-                <span className="slt-dot-circle">
-                  {isDone ? <Check size={11} strokeWidth={3} aria-hidden="true" /> : i + 1}
-                </span>
-                {!isDense && (
-                  <span className="slt-dot-label">{shortLabel(fullName)}</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <span className="slt-step-badge" aria-live="polite">
-          {trail.siblingIndex + 1}/{trail.siblings.length}
-        </span>
+      <div className={`slt-dots-row ${isDense ? 'is-dense' : ''}`}>
+        {trail.siblings.map((sub, i) => {
+          const isActive = i === trail.siblingIndex;
+          const isDone = Array.isArray(sub.subtopics) && sub.subtopics.length > 0
+            ? getTopicProgressSummary(sub, progress).status === 'done'
+            : getLessonStatus(sub.route, progress) === 'done';
+          const fullName = de ? sub.nameDe : sub.nameTr;
+          return (
+            <button
+              key={sub.id}
+              type="button"
+              className={`slt-dot-item ${isActive ? 'is-active' : isDone ? 'is-done' : ''}`}
+              aria-current={isActive ? 'step' : undefined}
+              title={`${i + 1}. ${fullName}`}
+              onClick={() => go(sub.hubRoute || sub.route)}
+            >
+              <span className="slt-dot-circle">
+                {isDone ? <Check size={11} strokeWidth={3} aria-hidden="true" /> : i + 1}
+              </span>
+              {!isDense && (
+                <span className="slt-dot-label">{shortLabel(fullName)}</span>
+              )}
+            </button>
+          );
+        })}
       </div>
+
+      <span className="slt-step-badge" aria-live="polite">
+        {trail.siblingIndex + 1}/{trail.siblings.length}
+      </span>
     </div>
   );
+
+  if (slotEl) {
+    return createPortal(barNode, slotEl);
+  }
+
+  return <div className="slt-wrap">{barNode}</div>;
 }

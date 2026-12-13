@@ -2,6 +2,11 @@
    GLOBAL ALT-KONU ADIM YOLU (SiteLessonTrail) — Liquid Glass & 8 Tema Uyumlu
    ========================================================================== */
 
+.slt-slot {
+  width: 100%;
+  display: block;
+}
+
 .slt-wrap {
   width: 100%;
   padding: 10px 20px 0;
@@ -174,15 +179,6 @@
   border-radius: 999px;
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-/* Remove redundant top padding on lesson shells when trail is rendered above */
-.site-app.has-lesson-trail .sf-shell,
-.site-app.has-lesson-trail .sm-shell,
-.site-app.has-lesson-trail .sr-shell,
-.site-app.has-lesson-trail .sl-shell,
-.site-app.has-lesson-trail .sp-shell {
-  padding-top: 8px;
 }
 
 @media (max-width: 780px) {

@@ -182,19 +182,19 @@ export const PRAYER_VIDEO_SEGMENTS = {
     [21.32, 36.97],
     [37.68, 45.43],
   ],
-  // Rabbenâ Âtinâ (videoda 3 bölüm yer alır; 4. kart "Bi-rahmetike..." kayıtta bulunmaz)
+  // Rabbenâ Âtinâ (tek nefeste idğamlı okunduğu için "Allâhu Ekber" sonrası baştan sona temiz okunur)
   'rabbena-atina': [
-    [5.55, 14.3],
-    [14.3, 19.65],
-    [19.75, 26.35],
-    null,
+    [5.55, 26.35],
+    [5.55, 26.35],
+    [5.55, 26.35],
+    [5.55, 26.35],
   ],
-  // Rabbenağfirlî (görsel takip okuyla doğrulandı)
+  // Rabbenağfirlî (tek nefeste bağlı okunduğu için "Allâhu Ekber" sonrası baştan sona temiz okunur)
   rabbenagfirli: [
-    [5.55, 7.95],
-    [8.0, 9.85],
-    [10.2, 12.85],
-    [12.85, 19.45],
+    [5.55, 19.46],
+    [5.55, 19.46],
+    [5.55, 19.46],
+    [5.55, 19.46],
   ],
   // Kunût-1 (görsel takip okuyla 6 kart birebir hizalandı)
   'kunut-1': [

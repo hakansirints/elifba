@@ -57,6 +57,9 @@ export default function LessonEzanAmentuPage({
   const phraseSegments = PRAYER_VIDEO_SEGMENTS[current.id] || null;
   const videoSegments = useMemo(() => {
     if (!phraseSegments) return [];
+    const valid = phraseSegments.filter(Boolean);
+    const uniqueStarts = new Set(valid.map((pair) => pair[0]));
+    if (uniqueStarts.size <= 1) return [];
     return phraseSegments
       .map((pair, idx) =>
         pair
