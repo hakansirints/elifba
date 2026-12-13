@@ -74,13 +74,13 @@
 }
 
 .site-activity-card-shell {
-  width: min(1100px, 100%);
+  width: min(var(--site-content-max, 1080px), 100%);
   background: var(--site-lg-surface);
   backdrop-filter: var(--site-lg-blur);
   -webkit-backdrop-filter: var(--site-lg-blur);
   color: var(--site-ink);
   border: 1.5px solid var(--site-lg-rim);
-  border-radius: 24px;
+  border-radius: var(--site-card-radius, 22px);
   padding: 14px 18px;
   box-shadow:
     0 22px 54px var(--site-lg-shadow),
@@ -103,7 +103,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  padding: 16px 16px 76px;
+  padding: 16px 20px 76px;
   background: rgba(var(--site-accent-rgb), 0.14);
   backdrop-filter: blur(10px) saturate(140%);
   -webkit-backdrop-filter: blur(10px) saturate(140%);
@@ -114,8 +114,11 @@
 }
 
 .site-activity-host .activity-drawer-backdrop .reader-dialog {
+  width: min(var(--site-content-max, 1080px), 100%);
+  max-width: var(--site-content-max, 1080px);
   height: min(640px, calc(100dvh - 86px));
   max-height: calc(100dvh - 86px);
+  border-radius: var(--site-card-radius, 22px);
   background: var(--site-lg-surface);
   backdrop-filter: var(--site-lg-blur);
   -webkit-backdrop-filter: var(--site-lg-blur);

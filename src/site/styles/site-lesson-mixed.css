@@ -15,7 +15,7 @@
 
 .sm-container {
   width: 100%;
-  max-width: 980px;
+  max-width: var(--site-content-max, 1080px);
   display: flex;
   flex-direction: column;
   gap: 12px;

@@ -3,6 +3,9 @@
    ========================================================================== */
 
 :root {
+  --site-home-max: 1180px;
+  --site-content-max: 1080px;
+  --site-card-radius: 22px;
   --site-lg-surface: rgba(246, 252, 249, 0.72);
   --site-lg-card: rgba(251, 254, 252, 0.84);
   --site-lg-strong: rgba(249, 253, 251, 0.94);

@@ -8,7 +8,7 @@
   font-size: 15px;
   font-weight: 700;
 }
-.gp-width { width: min(1152px, 92%); margin: auto; }
+.gp-width { width: min(var(--site-home-max, 1180px), 94%); margin: auto; }
 .gp :is(h1,h2,.gp-logo,.gp-daily-title) { font-family: var(--font-display); font-weight: 800; line-height: 1.15; }
 .gp :is(button,a):focus-visible { outline: 3px solid var(--site-accent); outline-offset: 3px; }
 .gp button:disabled { cursor: default; color: var(--site-muted); opacity: 1; }
@@ -340,7 +340,7 @@
     --room: clamp(326px,calc(100dvh - var(--bar-h) - var(--banner-h) - 2 * var(--spacing) - 64px),506px);
     --tile-gap: clamp(6px,1.2dvh,12px);
   }
-  .gp-width { width: min(94%,1260px); }
+  .gp-width { width: min(94%, var(--site-home-max, 1180px)); }
   .gp-bar { min-height: var(--bar-h); }
   .gp-content { padding: var(--spacing) 0 6px; }
   .gp-top { margin-bottom: var(--spacing); gap: 18px; grid-template-columns: minmax(0,3.25fr) minmax(210px,1fr); }

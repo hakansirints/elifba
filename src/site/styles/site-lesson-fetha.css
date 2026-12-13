@@ -15,7 +15,7 @@
 
 .sf-container {
   width: 100%;
-  max-width: 960px;
+  max-width: var(--site-content-max, 1080px);
   display: flex;
   flex-direction: column;
   gap: 12px;
