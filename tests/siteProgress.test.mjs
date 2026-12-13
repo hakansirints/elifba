@@ -6,7 +6,7 @@ import {
   getLessonStatus,
   getActivityEntry,
 } from '../src/site/utils/siteProgress.js';
-import { findTopicByHubSlug } from '../src/site/data/siteCurriculum.js';
+import { findLessonTrail, findNextResumeLesson, findTopicByHubSlug } from '../src/site/data/siteCurriculum.js';
 
 test('normalizeSiteProgress sanitizes malformed entries and preserves valid lesson and activity records', () => {
   const normalized = normalizeSiteProgress({
@@ -53,4 +53,30 @@ test('findTopicByHubSlug resolves Harekeler hub and getTopicProgressSummary calc
   assert.equal(summary.prog, 1);
   assert.equal(summary.pct, 33);
   assert.equal(summary.status, 'prog');
+});
+
+test('findLessonTrail returns parent hub, sibling list, and next topic route', () => {
+  const trail = findLessonTrail('/ders/otre/ornekler');
+  assert.ok(trail);
+  assert.equal(trail.hubRoute, '/konu/harekeler');
+  assert.equal(trail.siblings.length, 6);
+  assert.equal(trail.siblingIndex, 5);
+  assert.equal(trail.isLastInTopic, true);
+  assert.equal(trail.nextTopicRoute, '/konu/med');
+});
+
+test('findNextResumeLesson picks first unfinished lesson when progress exists', () => {
+  const fresh = findNextResumeLesson(1, { lessons: {}, activities: {} });
+  assert.equal(fresh.mode, 'start');
+  assert.equal(fresh.lesson.route, '/ders/kuran-harfleri');
+
+  const resumed = findNextResumeLesson(1, {
+    lessons: {
+      '/ders/kuran-harfleri': { status: 'done', visits: 1 },
+      '/ders/kuran-harfleri/kurallar': { status: 'done', visits: 1 },
+    },
+    activities: {},
+  });
+  assert.equal(resumed.mode, 'resume');
+  assert.equal(resumed.lesson.route, '/ders/kuran-harfleri/karisik');
 });

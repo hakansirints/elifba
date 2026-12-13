@@ -611,3 +611,68 @@ export function findTopicByHubSlug(slug) {
   }
   return null;
 }
+
+export function findLessonTrail(route) {
+  if (!route) return null;
+  const flatTopics = SITE_SECTIONS.flatMap((sec) =>
+    sec.topics.map((topic) => ({ section: sec, topic }))
+  );
+
+  for (let i = 0; i < flatTopics.length; i += 1) {
+    const { section, topic } = flatTopics[i];
+    const nextEntry = flatTopics[i + 1] || null;
+    const nextTopicRoute = nextEntry
+      ? nextEntry.topic.hubRoute || nextEntry.topic.route
+      : null;
+
+    if (Array.isArray(topic.subtopics) && topic.subtopics.length > 0) {
+      const subIdx = topic.subtopics.findIndex((st) => st.route === route);
+      if (subIdx >= 0) {
+        return {
+          section,
+          topic,
+          hubRoute: topic.hubRoute || null,
+          siblings: topic.subtopics,
+          siblingIndex: subIdx,
+          isLastInTopic: subIdx === topic.subtopics.length - 1,
+          nextTopicRoute,
+          nextTopicNameTr: nextEntry?.topic.nameTr || null,
+          nextTopicNameDe: nextEntry?.topic.nameDe || null,
+        };
+      }
+    } else if (topic.route === route) {
+      return {
+        section,
+        topic,
+        hubRoute: null,
+        siblings: null,
+        siblingIndex: -1,
+        isLastInTopic: true,
+        nextTopicRoute,
+        nextTopicNameTr: nextEntry?.topic.nameTr || null,
+        nextTopicNameDe: nextEntry?.topic.nameDe || null,
+      };
+    }
+  }
+  return null;
+}
+
+export function findNextResumeLesson(sectionId, progress) {
+  const lessons = SITE_ACTIVE_LESSONS.filter((l) => l.sectionId === sectionId);
+  if (!lessons.length) return null;
+  const lessonMap = progress?.lessons || {};
+  const hasAny = lessons.some((l) => lessonMap[l.route]);
+  if (!hasAny) {
+    return { lesson: lessons[0], mode: 'start', index: 0, total: lessons.length };
+  }
+  const firstUnfinishedIdx = lessons.findIndex((l) => lessonMap[l.route]?.status !== 'done');
+  if (firstUnfinishedIdx === -1) {
+    return { lesson: lessons[0], mode: 'review', index: 0, total: lessons.length };
+  }
+  return {
+    lesson: lessons[firstUnfinishedIdx],
+    mode: 'resume',
+    index: firstUnfinishedIdx,
+    total: lessons.length,
+  };
+}

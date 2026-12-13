@@ -27,7 +27,8 @@ import LessonFarzPage from './pages/LessonFarzPage.jsx';
 import TopicHubPage from './pages/TopicHubPage.jsx';
 import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
 import SiteDynamicIsland from './components/SiteDynamicIsland.jsx';
-import { SITE_ACTIVITIES, SITE_SECTIONS, findTopicByHubSlug } from './data/siteCurriculum.js';
+import SiteLessonTrail from './components/SiteLessonTrail.jsx';
+import { SITE_ACTIVITIES, SITE_SECTIONS, findLessonTrail, findTopicByHubSlug } from './data/siteCurriculum.js';
 import {
   markActivityCompleted,
   markActivityPlayed,
@@ -715,8 +716,11 @@ export default function SiteApp({
     );
   }
 
+  const activeTrail = path.startsWith('/ders/') ? findLessonTrail(path) : null;
+  const hasLessonTrail = Boolean(activeTrail?.siblings && activeTrail.siblings.length > 1);
+
   return (
-    <div className={`site-app ${path !== '/' ? 'has-island' : ''}`}>
+    <div className={`site-app ${path !== '/' ? 'has-island' : ''} ${hasLessonTrail ? 'has-lesson-trail' : ''}`}>
       <a
         className="site-skip-link"
         href="#site-main-content"
@@ -734,6 +738,14 @@ export default function SiteApp({
             ? 'Dein Browser konnte die Daten nicht speichern.'
             : 'Tarayıcın tercihlerini kaydedemedi.'}
         </p>
+      )}
+
+      {hasLessonTrail && (
+        <SiteLessonTrail
+          path={path}
+          lang={lang}
+          onNavigate={(to) => navigate(to)}
+        />
       )}
 
       <main id="site-main-content" ref={contentRef} tabIndex={-1}>

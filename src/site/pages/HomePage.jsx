@@ -8,7 +8,7 @@ import { SectionIcon, ActivityIcon } from '../../components/common/GardenIcons.j
 import { LETTERS, letterName } from '../../data/alphabetData.js';
 import { playAudioFile, sfx } from '../../utils/audioPlayer.js';
 import { navigate, useRoute } from '../../utils/navigation.js';
-import { SITE_MAIN_SECTIONS, SITE_SECTIONS, SITE_ACTIVITIES, SITE_ACTIVE_LESSONS } from '../data/siteCurriculum.js';
+import { SITE_MAIN_SECTIONS, SITE_SECTIONS, SITE_ACTIVITIES, SITE_ACTIVE_LESSONS, findNextResumeLesson } from '../data/siteCurriculum.js';
 import {
   getActivityEntry,
   getLessonStatus,
@@ -253,7 +253,8 @@ export default function HomePage({
   const title = item => de ? item.titleDe : item.titleTr;
   const term = normalize(query);
   const showAll = all || !!term;
-  const first = chapter.first;
+  const resumeInfo = findNextResumeLesson(chapter.id, siteProgress);
+  const first = resumeInfo?.lesson || chapter.first;
   const [heading, intro] = banners[chapter.id][lang];
   const start = item => {
     if (!item?.route || item.active === false) return;
@@ -314,7 +315,15 @@ export default function HomePage({
               <div className="gp-label">
                 <BookOpen size={17} />
                 {games ? (de ? 'Aktivitäten' : 'Etkinlikler') : (de ? chapter.labelDe : chapter.labelTr)}
-                {!games && <span>{de ? 'Lektion 1' : '1. Ders'}</span>}
+                {!games && (
+                  <span>
+                    {resumeInfo?.mode === 'resume'
+                      ? `${resumeInfo.index + 1}/${resumeInfo.total} · ${de ? 'Weiter' : 'Kaldığın yer'}`
+                      : resumeInfo?.mode === 'review'
+                        ? (de ? 'Abgeschlossen ✓' : 'Tamamlandı ✓')
+                        : (de ? 'Lektion 1' : '1. Ders')}
+                  </span>
+                )}
               </div>
               <h1>{games ? (de ? 'Spielend lernen' : 'Oynayarak öğren')
                 : heading}</h1>
@@ -323,8 +332,13 @@ export default function HomePage({
               {games || first ? (
                 <button className="gp-start" onClick={() => start(games ? SITE_ACTIVITIES[0] : first)}>
                   <Play size={16} fill="currentColor" />
-                  {games ? (de ? SITE_ACTIVITIES[0].de : SITE_ACTIVITIES[0].tr)
-                    : (de ? 'Lektion starten' : 'Derse başla')}
+                  {games
+                    ? (de ? SITE_ACTIVITIES[0].de : SITE_ACTIVITIES[0].tr)
+                    : resumeInfo?.mode === 'resume'
+                      ? `${de ? 'Weiter' : 'Devam et'}: ${name(first)}`
+                      : resumeInfo?.mode === 'review'
+                        ? (de ? 'Nochmal üben' : 'Baştan tekrar et')
+                        : (de ? 'Lektion starten' : 'Derse başla')}
                 </button>
               ) : (
                 <span className="gp-start gp-upcoming"><Clock size={17} />{de ? 'Bald verfügbar' : 'Yakında'}</span>

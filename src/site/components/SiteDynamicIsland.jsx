@@ -1,15 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowUp,
+  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   Home,
   Search,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { sfx } from '../../utils/audioPlayer.js';
-import { SITE_ACTIVE_LESSONS } from '../data/siteCurriculum.js';
+import { SITE_ACTIVE_LESSONS, findLessonTrail } from '../data/siteCurriculum.js';
+import { markLessonCompleted } from '../utils/siteProgress.js';
 import '../styles/site-dynamic-island.css';
 
 export default function SiteDynamicIsland({
@@ -22,12 +26,14 @@ export default function SiteDynamicIsland({
   const de = lang === 'de';
   const inputRef = useRef(null);
   const [query, setQuery] = useState('');
+  const [celebration, setCelebration] = useState(null);
 
   const curIdx = useMemo(
     () => SITE_ACTIVE_LESSONS.findIndex((l) => l.route === path),
     [path]
   );
 
+  const trail = useMemo(() => findLessonTrail(path), [path]);
   const isLesson = curIdx >= 0;
   const current = isLesson ? SITE_ACTIVE_LESSONS[curIdx] : null;
   const prevLesson = curIdx > 0 ? SITE_ACTIVE_LESSONS[curIdx - 1] : null;
@@ -35,6 +41,10 @@ export default function SiteDynamicIsland({
     curIdx >= 0 && curIdx < SITE_ACTIVE_LESSONS.length - 1
       ? SITE_ACTIVE_LESSONS[curIdx + 1]
       : null;
+
+  useEffect(() => {
+    setCelebration(null);
+  }, [path]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLocaleLowerCase('tr');
@@ -56,8 +66,22 @@ export default function SiteDynamicIsland({
   const go = (route) => {
     if (!route) return;
     sfx.playStar();
+    setCelebration(null);
     onOpenChange?.(false);
     onNavigate?.(route);
+  };
+
+  const handleCompleteAndNext = () => {
+    if (isLesson) markLessonCompleted(path);
+    if (trail?.isLastInTopic && trail?.siblings?.length > 1) {
+      sfx.playStar();
+      onOpenChange?.(false);
+      setCelebration(trail);
+      return;
+    }
+    if (nextLesson) {
+      go(nextLesson.route);
+    }
   };
 
   // On HomePage, only render when Ctrl+K quick palette is opened
@@ -190,6 +214,18 @@ export default function SiteDynamicIsland({
               <ChevronLeft size={16} aria-hidden="true" />
             </button>
 
+            {trail?.hubRoute && (
+              <button
+                type="button"
+                className="sdi-parent-chip"
+                onClick={() => go(trail.hubRoute)}
+                title={de ? `Zurück zu ${trail.topic.nameDe}` : `${trail.topic.nameTr} sayfasına dön`}
+              >
+                <ArrowUp size={13} aria-hidden="true" />
+                <span>{de ? 'Thema' : 'Konu'}</span>
+              </button>
+            )}
+
             <button
               type="button"
               className={`sdi-center ${open ? 'is-open' : ''}`}
@@ -198,7 +234,9 @@ export default function SiteDynamicIsland({
               title={de ? 'Alle Lektionen (Ctrl+K)' : 'Tüm Dersler (Ctrl+K)'}
             >
               <span className="sdi-counter">
-                {curIdx + 1}/{SITE_ACTIVE_LESSONS.length}
+                {trail?.siblings?.length
+                  ? `${trail.siblingIndex + 1}/${trail.siblings.length}`
+                  : `${curIdx + 1}/${SITE_ACTIVE_LESSONS.length}`}
               </span>
               <span className="sdi-current-name">
                 {de ? current.nameDe : current.nameTr}
@@ -212,31 +250,97 @@ export default function SiteDynamicIsland({
 
             <button
               type="button"
-              className="sdi-btn"
-              disabled={!nextLesson}
-              onClick={() => go(nextLesson?.route)}
+              className={`sdi-btn ${trail?.isLastInTopic && trail?.siblings?.length > 1 ? 'is-finish' : 'is-next'}`}
+              disabled={!nextLesson && !(trail?.isLastInTopic && trail?.siblings?.length > 1)}
+              onClick={handleCompleteAndNext}
               aria-label={
-                nextLesson
-                  ? de
-                    ? `Nächste: ${nextLesson.nameDe}`
-                    : `Sonraki: ${nextLesson.nameTr}`
-                  : de
-                    ? 'Letzte Lektion'
-                    : 'Son ders'
+                trail?.isLastInTopic && trail?.siblings?.length > 1
+                  ? (de ? 'Thema abschließen' : 'Konuyu tamamla')
+                  : nextLesson
+                    ? de
+                      ? `Nächste: ${nextLesson.nameDe}`
+                      : `Sonraki: ${nextLesson.nameTr}`
+                    : de
+                      ? 'Letzte Lektion'
+                      : 'Son ders'
               }
               title={
-                nextLesson
-                  ? de
-                    ? `Nächste: ${nextLesson.nameDe}`
-                    : `Sonraki: ${nextLesson.nameTr}`
-                  : ''
+                trail?.isLastInTopic && trail?.siblings?.length > 1
+                  ? (de ? 'Thema abschließen' : 'Konuyu tamamla')
+                  : nextLesson
+                    ? de
+                      ? `Abschließen & weiter: ${nextLesson.nameDe}`
+                      : `Tamamla & sonraki: ${nextLesson.nameTr}`
+                    : ''
               }
             >
-              <ChevronRight size={16} aria-hidden="true" />
+              {trail?.isLastInTopic && trail?.siblings?.length > 1 ? (
+                <Check size={16} aria-hidden="true" />
+              ) : (
+                <ChevronRight size={16} aria-hidden="true" />
+              )}
             </button>
           </div>
         )}
       </div>
+
+      {celebration && (
+        <div
+          className="sdi-cel-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={de ? 'Thema abgeschlossen' : 'Konu tamamlandı'}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCelebration(null);
+          }}
+        >
+          <div className="sdi-cel-card">
+            <div className="sdi-cel-icon" aria-hidden="true">
+              <Sparkles size={28} />
+            </div>
+            <h3>
+              {de
+                ? `Stark! "${celebration.topic.nameDe}" abgeschlossen`
+                : `Tebrikler! "${celebration.topic.nameTr}" Tamamlandı`}
+            </h3>
+            <p>
+              {de
+                ? `Du hast alle ${celebration.siblings.length} Unterlektionen dieses Themas gemeistert.`
+                : `Bu konudaki ${celebration.siblings.length} alt dersin tamamını başarıyla bitirdin.`}
+            </p>
+            <div className="sdi-cel-actions">
+              {celebration.hubRoute && (
+                <button
+                  type="button"
+                  className="sdi-cel-btn"
+                  onClick={() => go(celebration.hubRoute)}
+                >
+                  {de ? '← Zurück zum Thema' : '← Konuya Dön'}
+                </button>
+              )}
+              {celebration.nextTopicRoute ? (
+                <button
+                  type="button"
+                  className="sdi-cel-btn is-primary"
+                  onClick={() => go(celebration.nextTopicRoute)}
+                >
+                  {de
+                    ? `Nächstes Thema: ${celebration.nextTopicNameDe} →`
+                    : `Sonraki Konu: ${celebration.nextTopicNameTr} →`}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="sdi-cel-btn is-primary"
+                  onClick={() => go('/')}
+                >
+                  {de ? 'Zur Startseite →' : 'Anasayfaya Dön →'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
