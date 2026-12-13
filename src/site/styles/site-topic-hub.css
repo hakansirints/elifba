@@ -2,6 +2,19 @@
    ALT KONU MERKEZI SAYFASI (/konu/:slug) — Liquid Glass & 8 Tema Uyumlu
    ========================================================================== */
 
+/* Never lock vertical scrolling on TopicHubPage */
+.site-app .sth-shell {
+  height: auto !important;
+  min-height: 100dvh;
+  overflow-y: visible !important;
+}
+
+.site-app .sth-container {
+  height: auto !important;
+  overflow: visible !important;
+  padding-left: 0 !important;
+}
+
 .sth-back-btn,
 .sth-reset-btn,
 .sth-btn-ghost,
@@ -169,6 +182,45 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+
+.sth-grid.is-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Segmented Tabs inside Progress Banner */
+.sth-seg-tabs {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(var(--site-accent-rgb), 0.1);
+  border: 1px solid rgba(var(--site-accent-rgb), 0.2);
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.sth-seg-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--site-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sth-seg-tab.is-active {
+  background: var(--site-accent);
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(var(--site-accent-rgb), 0.28);
 }
 
 .sth-card {
@@ -387,6 +439,20 @@
 .sth-act-card.is-done {
   border-color: rgba(var(--site-accent-rgb), 0.42);
   background: color-mix(in srgb, var(--site-accent) 7%, var(--site-lg-strong));
+}
+
+.sth-act-icon-wrap {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.sth-act-icon-wrap > svg {
+  width: 40px !important;
+  height: 40px !important;
+  display: block;
 }
 
 .sth-act-meta {

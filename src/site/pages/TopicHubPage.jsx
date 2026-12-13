@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Circle, Gamepad2, Home, Play, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, Circle, Gamepad2, Home, Play, RotateCcw } from 'lucide-react';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import { ActivityIcon } from '../../components/common/GardenIcons.jsx';
 import { sfx } from '../../utils/audioPlayer.js';
@@ -32,9 +32,12 @@ export default function TopicHubPage({
   const de = lang === 'de';
   const progress = useSiteProgress();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [activeTab, setActiveTab] = useState('subtopics');
 
   const subtopics = topic?.subtopics || [];
   const topicActivities = getTopicActivities(topic);
+  const hasActivities = topicActivities.length > 0;
+  const gridColsClass = subtopics.length === 2 || subtopics.length === 4 ? 'is-cols-2' : '';
   const summary = getTopicProgressSummary(topic, progress);
   const nextSub = subtopics.find(st => getLessonStatus(st.route, progress) !== 'done') || subtopics[0];
 
@@ -133,7 +136,30 @@ export default function TopicHubPage({
             </div>
           </div>
 
-          {nextSub && (
+          {hasActivities ? (
+            <div className="sth-seg-tabs" role="tablist" aria-label={de ? 'Ansicht' : 'Görünüm'}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'subtopics'}
+                className={`sth-seg-tab ${activeTab === 'subtopics' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('subtopics')}
+              >
+                <BookOpen size={14} aria-hidden="true" />
+                <span>{de ? `Unterlektionen (${subtopics.length})` : `Alt Konular (${subtopics.length})`}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'activities'}
+                className={`sth-seg-tab ${activeTab === 'activities' ? 'is-active' : ''}`}
+                onClick={() => setActiveTab('activities')}
+              >
+                <Gamepad2 size={14} aria-hidden="true" />
+                <span>{de ? `Aktivitäten (${topicActivities.length})` : `Etkinlikler (${topicActivities.length})`}</span>
+              </button>
+            </div>
+          ) : nextSub ? (
             <button type="button" className="sth-continue-btn" onClick={() => openLesson(nextSub)}>
               <Play size={15} fill="currentColor" aria-hidden="true" />
               <span>
@@ -142,87 +168,83 @@ export default function TopicHubPage({
                   : (de ? `Weiter: ${nextSub.nameDe}` : `Devam Et: ${nextSub.nameTr}`)}
               </span>
             </button>
-          )}
+          ) : null}
         </section>
 
-        <section className="sth-stage">
-          <div className="sth-grid">
-            {subtopics.map((sub, idx) => {
-              const status = getLessonStatus(sub.route, progress);
-              const isDone = status === 'done';
-              const isProg = status === 'prog';
-              return (
-                <article key={sub.id} className={`sth-card ${isDone ? 'is-done' : isProg ? 'is-prog' : ''}`}>
-                  <div className="sth-card-top">
-                    <div className="sth-ar-badge" lang="ar" dir="rtl">
-                      {sub.ar || String(idx + 1)}
+        {activeTab === 'subtopics' || !hasActivities ? (
+          <section className="sth-stage">
+            <div className={`sth-grid ${gridColsClass}`}>
+              {subtopics.map((sub, idx) => {
+                const status = getLessonStatus(sub.route, progress);
+                const isDone = status === 'done';
+                const isProg = status === 'prog';
+                return (
+                  <article key={sub.id} className={`sth-card ${isDone ? 'is-done' : isProg ? 'is-prog' : ''}`}>
+                    <div className="sth-card-top">
+                      <div className="sth-ar-badge" lang="ar" dir="rtl">
+                        {sub.ar || String(idx + 1)}
+                      </div>
+                      <button
+                        type="button"
+                        className={`sth-status-pill ${isDone ? 'is-done' : isProg ? 'is-prog' : 'is-idle'}`}
+                        onClick={() => {
+                          toggleLessonCompleted(sub.route);
+                          sfx.playStar();
+                        }}
+                        title={isDone ? (de ? 'Als offen markieren' : 'Tamamlandı işaretini kaldır') : (de ? 'Als erledigt markieren' : 'Tamamlandı olarak işaretle')}
+                      >
+                        {isDone ? (
+                          <>
+                            <CheckCircle2 size={13} aria-hidden="true" />
+                            <span>{de ? 'Erledigt' : 'Tamamlandı'}</span>
+                          </>
+                        ) : isProg ? (
+                          <>
+                            <Circle size={11} fill="currentColor" aria-hidden="true" />
+                            <span>{de ? 'In Arbeit' : 'Devam Ediyor'}</span>
+                          </>
+                        ) : (
+                          <>
+                            <Circle size={11} aria-hidden="true" />
+                            <span>{de ? 'Offen' : 'Başlanmadı'}</span>
+                          </>
+                        )}
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      className={`sth-status-pill ${isDone ? 'is-done' : isProg ? 'is-prog' : 'is-idle'}`}
-                      onClick={() => {
-                        toggleLessonCompleted(sub.route);
-                        sfx.playStar();
-                      }}
-                      title={isDone ? (de ? 'Als offen markieren' : 'Tamamlandı işaretini kaldır') : (de ? 'Als erledigt markieren' : 'Tamamlandı olarak işaretle')}
-                    >
-                      {isDone ? (
-                        <>
-                          <CheckCircle2 size={13} aria-hidden="true" />
-                          <span>{de ? 'Erledigt' : 'Tamamlandı'}</span>
-                        </>
-                      ) : isProg ? (
-                        <>
-                          <Circle size={11} fill="currentColor" aria-hidden="true" />
-                          <span>{de ? 'In Arbeit' : 'Devam Ediyor'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Circle size={11} aria-hidden="true" />
-                          <span>{de ? 'Offen' : 'Başlanmadı'}</span>
-                        </>
+
+                    <div className="sth-card-body">
+                      <h2>
+                        <span className="sth-step-num">{idx + 1}.</span> {de ? sub.nameDe : sub.nameTr}
+                      </h2>
+                      {(sub.descTr || sub.descDe) && (
+                        <p>{de ? sub.descDe : sub.descTr}</p>
                       )}
-                    </button>
-                  </div>
+                    </div>
 
-                  <div className="sth-card-body">
-                    <h2>
-                      <span className="sth-step-num">{idx + 1}.</span> {de ? sub.nameDe : sub.nameTr}
-                    </h2>
-                    {(sub.descTr || sub.descDe) && (
-                      <p>{de ? sub.descDe : sub.descTr}</p>
-                    )}
-                  </div>
-
-                  <div className="sth-card-footer">
-                    <button
-                      type="button"
-                      className={`sth-open-btn ${isDone ? 'is-secondary' : ''}`}
-                      onClick={() => openLesson(sub)}
-                    >
-                      {isDone && <Check size={14} aria-hidden="true" />}
-                      <span>
-                        {isDone
-                          ? (de ? 'Wiederholen' : 'Tekrar Et')
-                          : isProg
-                            ? (de ? 'Fortsetzen' : 'Devam Et')
-                            : (de ? 'Lektion starten' : 'Derse Başla')}
-                      </span>
-                      <ArrowRight size={15} aria-hidden="true" />
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-
-        {topicActivities.length > 0 && (
-          <section className="sth-stage sth-activities-stage">
-            <div className="sth-act-head">
-              <Gamepad2 size={17} aria-hidden="true" />
-              <h2>{de ? 'Passende Aktivitäten zu diesem Thema' : 'Bu Konuyu Pekiştiren Etkinlikler'}</h2>
+                    <div className="sth-card-footer">
+                      <button
+                        type="button"
+                        className={`sth-open-btn ${isDone ? 'is-secondary' : ''}`}
+                        onClick={() => openLesson(sub)}
+                      >
+                        {isDone && <Check size={14} aria-hidden="true" />}
+                        <span>
+                          {isDone
+                            ? (de ? 'Wiederholen' : 'Tekrar Et')
+                            : isProg
+                              ? (de ? 'Fortsetzen' : 'Devam Et')
+                              : (de ? 'Lektion starten' : 'Derse Başla')}
+                        </span>
+                        <ArrowRight size={15} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
+          </section>
+        ) : (
+          <section className="sth-stage sth-activities-stage">
             <div className="sth-act-grid">
               {topicActivities.map((act) => {
                 const entry = getActivityEntry(act.key, progress);
@@ -237,7 +259,9 @@ export default function TopicHubPage({
                       onNavigate(act.route);
                     }}
                   >
-                    <ActivityIcon id={act.id} />
+                    <span className="sth-act-icon-wrap" aria-hidden="true">
+                      <ActivityIcon id={act.id} />
+                    </span>
                     <span className="sth-act-meta">
                       <strong>{de ? act.de : act.tr}</strong>
                       <small>{act.hint?.[lang] || ''}</small>
