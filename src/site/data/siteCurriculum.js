@@ -421,17 +421,11 @@ export const SITE_ACTIVE_LESSONS = SITE_SECTIONS.flatMap((sec) =>
 const ACTIVITY_ACCENTS = {
   squirrel: 'coral',
   makhraj: 'sky',
-  recognize: 'gold',
-  listen: 'emerald',
   pairs: 'gold',
   trace: 'emerald',
   quiz: 'gold',
-  similar: 'coral',
-  grid: 'sky',
   train: 'sky',
   chameleon: 'coral',
-  detective: 'gold',
-  puzzle: 'emerald',
 };
 
 function buildPlannedActivities() {
@@ -442,7 +436,21 @@ function buildPlannedActivities() {
   const items = [];
   const seenIds = new Set();
   for (const page of pages) {
-    if (page === 15) {
+    for (const act of PAGE_ACTIVITIES[page]) {
+      if (seenIds.has(act.id)) continue;
+      seenIds.add(act.id);
+      items.push({
+        key: `act-${page}-${act.id}`,
+        id: act.id,
+        tr: act.tr,
+        de: act.de,
+        hint: act.hint,
+        accent: ACTIVITY_ACCENTS[act.id] || 'emerald',
+        route: `/etkinlik/${page}/${act.id}`,
+        active: true,
+      });
+    }
+    if (page === 14) {
       seenIds.add('quiz');
       items.push({
         key: 'quiz-letters',
@@ -455,20 +463,6 @@ function buildPlannedActivities() {
         },
         accent: ACTIVITY_ACCENTS.quiz,
         route: '/etkinlik/harf-testi',
-        active: true,
-      });
-    }
-    for (const act of PAGE_ACTIVITIES[page]) {
-      if (seenIds.has(act.id)) continue;
-      seenIds.add(act.id);
-      items.push({
-        key: `act-${page}-${act.id}`,
-        id: act.id,
-        tr: act.tr,
-        de: act.de,
-        hint: act.hint,
-        accent: ACTIVITY_ACCENTS[act.id] || 'emerald',
-        route: `/etkinlik/${page}/${act.id}`,
         active: true,
       });
     }

@@ -4,8 +4,6 @@ import { CardConfetti, Feedback, Glyph } from './ActivityPrimitives';
 import {
   createTrainQuestions,
   createChameleonQuestions,
-  createDetectiveQuestions,
-  createPuzzleQuestions,
   POSITION_META,
 } from '../../data/letterPositions';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer';
@@ -130,8 +128,6 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
   const [questions, setQuestions] = useState(() => {
     if (mode === 'train') return createTrainQuestions(Math.random, 6);
     if (mode === 'chameleon') return createChameleonQuestions(Math.random, 6);
-    if (mode === 'detective') return createDetectiveQuestions(Math.random, 6);
-    if (mode === 'puzzle') return createPuzzleQuestions(Math.random, 6);
     return [];
   });
 
@@ -229,21 +225,13 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
 
     if (mode === 'train') setQuestions(createTrainQuestions(Math.random, 6));
     else if (mode === 'chameleon') setQuestions(createChameleonQuestions(Math.random, 6));
-    else if (mode === 'detective') setQuestions(createDetectiveQuestions(Math.random, 6));
-    else if (mode === 'puzzle') setQuestions(createPuzzleQuestions(Math.random, 6));
   };
 
   const handleChoose = option => {
     if (isResolved || wrongOption) return;
 
-    let isCorrect = false;
-    let optKey = option;
-    if (mode === 'detective') {
-      optKey = option.id || option;
-      isCorrect = optKey === currentQ.correctId;
-    } else {
-      isCorrect = option === currentQ.correctForm;
-    }
+    const optKey = option;
+    const isCorrect = option === currentQ.correctForm;
 
     if (isCorrect) {
       // Correct!
@@ -479,8 +467,6 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
           <h3 className="all-letters-title">
             {mode === 'train' && (de ? 'Buchstaben-Zug' : 'Harf Treni')}
             {mode === 'chameleon' && (de ? 'Buchstaben-Chamäleon' : 'Harf Bukalemunu')}
-            {mode === 'detective' && (de ? 'Formen-Detektiv' : 'Harf Dedektifi')}
-            {mode === 'puzzle' && (de ? 'Buchstaben-Puzzle' : 'Eksik Parçayı Tamamla')}
           </h3>
         </div>
         <div className="all-letters-top-right">
@@ -828,145 +814,6 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                     onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}
                     aria-label={`Bukalemun kıyafeti: ${opt}`}
-                  >
-                    <span className="activity-glyph">{opt}</span>
-                    {isThisCorrect && (
-                      <span className="answer-check">
-                        <Check size={16} />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* MODE 3: HARF DEDEKTİFİ (POZİSYONU BUL) */}
-        {mode === 'detective' && (
-          <div className="detective-game-container">
-            <div className="detective-clue-card">
-              <div className="detective-badge-top">
-                🔍 {de ? 'Dedektiv-Aufgabe: Wo steht dieser Buchstabe?' : 'Dedektif Görevi: Bu harf nerede duruyor?'}
-              </div>
-              <div className="detective-lens-row">
-                <div className="detective-lens">
-                  <span className="activity-glyph detective-glyph">{currentQ.displayedGlyph}</span>
-                  {confetti && <CardConfetti />}
-                </div>
-                <button
-                  className="activity-btn detective-audio-btn"
-                  onClick={playLetterAudio}
-                  aria-label={de ? 'Aussprache anhören' : 'Harfin sesini dinle'}
-                  title={de ? 'Aussprache anhören' : 'Harfin sesini dinle'}
-                >
-                  <Volume2 size={20} />
-                </button>
-              </div>
-            </div>
-
-            {/* 4 Position Buttons */}
-            <div className="detective-buttons-grid">
-              {currentQ.options.map(opt => {
-                const isThisWrong = wrongOption === opt.id;
-                const isThisCorrect = isResolved && selectedCorrect === opt.id;
-                let btnCls = 'detective-pos-btn';
-                if (isThisCorrect) btnCls += ' is-correct';
-                else if (isThisWrong) btnCls += ' is-incorrect shake-wrong';
-
-                const meta = POSITION_META[opt.id];
-                return (
-                  <button
-                    key={opt.id}
-                    className={btnCls}
-                    disabled={isResolved || wrongOption !== null}
-                    onClick={() => handleChoose(opt)}
-                  >
-                    <span className="detective-btn-icon">{meta.icon}</span>
-                    <strong className="detective-btn-title">{opt[lang] || opt.tr}</strong>
-                    <span className="detective-btn-sub">{opt.subtitle}</span>
-                    {isThisCorrect && (
-                      <span className="answer-check">
-                        <Check size={16} />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* MODE 4: EKSİK PARÇAYI TAMAMLA (HARF YAPBOZU) */}
-        {mode === 'puzzle' && (
-          <div className="puzzle-game-container">
-            <div className="puzzle-word-card">
-              <div className="puzzle-word-header">
-                🧩{' '}
-                <span>
-                  {de ? 'Vervollständige das Wort:' : 'Kelime yapbozunu tamamla:'}{' '}
-                  <strong>{currentQ.wordItem.word}</strong> ({de ? currentQ.wordItem.meaningDe : currentQ.wordItem.meaningTr})
-                </span>
-              </div>
-
-              {/* Connected Word Slots (RTL) */}
-              <div
-                className="puzzle-word-slots rtl-flow"
-                ref={dropTargetRef}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-              >
-                {currentQ.wordItem.letters.map((slot, i) => {
-                  const isMissing = i === currentQ.missingIndex;
-                  return (
-                    <div
-                      key={i}
-                      className={`puzzle-slot ${isMissing ? 'is-missing-slot' : ''} ${
-                        isMissing && isResolved ? 'is-solved' : ''
-                      } ${isMissing && isDragOver ? 'is-drag-hover' : ''}`}
-                    >
-                      <span className="puzzle-slot-role">{POSITION_META[slot.pos]?.[lang] || POSITION_META[slot.pos]?.tr}</span>
-                      <div className="puzzle-slot-content">
-                        {isMissing ? (
-                          isResolved ? (
-                            <span className="activity-glyph">{currentQ.correctForm}</span>
-                          ) : (
-                            <div className="puzzle-missing-mark">?</div>
-                          )
-                        ) : (
-                          <span className="activity-glyph">{slot.form}</span>
-                        )}
-                        {confetti && isMissing && <CardConfetti />}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Puzzle Options */}
-            <div className="position-options-grid">
-              {currentQ.options.map((opt, i) => {
-                const isThisWrong = wrongOption === opt;
-                const isThisCorrect = isResolved && selectedCorrect === opt;
-                let btnCls = 'activity-letter position-option-card draggable-card';
-                if (isThisCorrect) btnCls += ' is-correct';
-                else if (isThisWrong) btnCls += ' is-incorrect shake-wrong';
-
-                return (
-                  <button
-                    key={i}
-                    className={btnCls}
-                    disabled={isResolved || wrongOption !== null}
-                    onClick={() => handleChoose(opt)}
-                    draggable={!isResolved && wrongOption === null}
-                    onDragStart={e => handleDragStart(e, opt)}
-                    onDragEnd={handleDragEnd}
-                    onTouchStart={e => handleTouchStart(e, opt)}
-                    onTouchMove={handleTouchMove}
-                    onTouchEnd={handleTouchEnd}
-                    aria-label={`Yapboz parçası: ${opt}`}
                   >
                     <span className="activity-glyph">{opt}</span>
                     {isThisCorrect && (

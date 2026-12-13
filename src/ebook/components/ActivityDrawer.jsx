@@ -1,7 +1,6 @@
 import React, { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Headphones, Layers, Pencil, Puzzle, RotateCcw, Search, Sparkles, Star, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Layers, RotateCcw, Sparkles, Star, Timer, Trophy, Volume2, X } from 'lucide-react';
 import ReaderDialog from './ReaderDialog';
-import ActivityRound from './ActivityRound';
 import AllLettersBoard from './AllLettersBoard';
 import PositionWorkshop from './PositionWorkshop';
 import SquirrelWorkshop from './SquirrelWorkshop';
@@ -238,7 +237,6 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
   useEffect(()=>()=>stopCurrentAudio(),[]);
   const back=()=>{stopCurrentAudio();setSession(null);};
   const list=activitiesForPage(page),active=list.find(a=>a.id===session);
-  const resolvedTarget = typeof targetId === 'number' ? targetId : LETTERS[Math.floor(Math.random() * LETTERS.length)].id;
   const hasOwnUnifiedHeader = active && (session === 'makhraj' || session === 'squirrel');
   const modalActions = (
     <button
@@ -266,17 +264,6 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
           <div>
             <h2 id="activity-drawer-title">{active ? active[lang] : (de ? 'Aktivitäten & Spiele' : 'Etkinlikler ve Oyunlar')}</h2>
           </div>
-          {active && session === 'recognize' && (
-            <label className="activity-letter-picker">
-              <span className="sr-only">{de ? 'Übungsbuchstabe' : 'Çalışacağın harf'}</span>
-              <select aria-label={de ? 'Übungsbuchstabe' : 'Çalışacağın harf'} value={targetId} onChange={e => { stopCurrentAudio(); const val = e.target.value; setTargetId(val === 'random' ? val : Number(val)); }}>
-                <option value="random">🎲 {de ? 'Zufällige Buchstaben' : 'Rastgele Harfler'}</option>
-                <optgroup label={de ? 'Buchstaben' : 'Harfler'}>
-                  {LETTERS.map(l => <option key={l.id} value={l.id}>{l.char} · {letterName(l, lang)}</option>)}
-                </optgroup>
-              </select>
-            </label>
-          )}
         </div>
         <div className="activity-header-actions">{modalActions}</div>
       </header>
@@ -306,7 +293,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
             headerActions={modalActions}
             onFinish={result => onFinish(page, session, result)}
           />
-        ) : ['train', 'chameleon', 'detective', 'puzzle'].includes(session) ? (
+        ) : ['train', 'chameleon'].includes(session) ? (
           <PositionWorkshop
             key={`pos-${page}-${session}-${run}`}
             mode={session}
@@ -318,46 +305,20 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
           />
         ) : session === 'trace' ? (
           <AllLettersBoard key={`all-${page}-${run}`} lang={lang} speed={speed} onBack={back} onFinish={result => onFinish(page, session, result)} />
-        ) : session === 'pairs' ? (
-          <Pairs key={`${page}-${run}`} page={page} lang={lang} speed={speed} onFinish={result => onFinish(page, session, result)} />
         ) : (
-          <ActivityRound
-            key={`${page}-${run}-${targetId}`}
-            page={page}
-            targetId={resolvedTarget}
-            onNextLetter={() => {
-              if (targetId === 'random') {
-                setRun(n => n + 1);
-              } else {
-                setTargetId(LETTERS[(LETTERS.findIndex(l => l.id === targetId) + 1) % LETTERS.length].id);
-              }
-            }}
-            mode={session}
-            lang={lang}
-            speed={speed}
-            onBack={back}
-            onReplay={() => setRun(n => n + 1)}
-            onFinish={result => onFinish(page, session, result)}
-          />
+          <Pairs key={`${page}-${run}`} page={page} lang={lang} speed={speed} onFinish={result => onFinish(page, session, result)} />
         )
       ) : (
         <div className="activity-cards">
           {list.map(a => {
             const Icon = a.id === 'squirrel' ? Sparkles
               : a.id === 'makhraj' ? Volume2
-              : a.id === 'listen' ? Headphones
               : a.id === 'pairs' ? Copy
-              : a.id === 'trace' ? Sparkles
-              : a.id === 'puzzle' ? Puzzle
               : a.id === 'train' ? Layers
-              : a.id === 'chameleon' ? Sparkles
-              : Search;
-            const accent = a.id === 'squirrel' ? 'berry'
-              : a.id === 'makhraj' ? 'sky'
-              : a.id === 'listen' || a.id === 'train' ? 'sky'
-              : a.id === 'pairs' || a.id === 'chameleon' ? 'berry'
-              : a.id === 'trace' || a.id === 'puzzle' ? 'mint'
-              : 'sun';
+              : Sparkles;
+            const accent = a.id === 'squirrel' || a.id === 'pairs' || a.id === 'chameleon' ? 'berry'
+              : a.id === 'makhraj' || a.id === 'train' ? 'sky'
+              : 'mint';
             const complete = progress.completed?.includes(activityKey(page, a.id));
             return (
               <button
