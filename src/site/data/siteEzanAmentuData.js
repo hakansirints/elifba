@@ -1,12 +1,12 @@
 /**
- * 2. Bölüm — Ezan Duası ve Âmentü verileri (Diyanet / DITIB kaynağı).
+ * 2. Bölüm — Tekil Namaz Duaları verileri (Diyanet / DITIB kaynağı).
  */
 
-export const PRAYER49_STEPS = [
-  {
+export const SITE_PRAYERS = {
+  'ezan-duasi': {
     id: 'ezan-duasi',
-    tabTr: '1. Ezan Duası',
-    tabDe: '1. Ezan-Bittgebet',
+    titleTr: 'Ezan Duası',
+    titleDe: 'Ezan-Bittgebet',
     noteTr: 'Ezan bittikten hemen sonra okunan dua. Önce okunuşunu takip et, sonra Arapçasını dinleyip tekrarla.',
     noteDe: 'Das Bittgebet direkt nach dem Gebetsruf (Ezan). Folge zuerst der Aussprache und höre dann den arabischen Text.',
     audio: {
@@ -62,10 +62,10 @@ export const PRAYER49_STEPS = [
     fullMeaningDe:
       'O Allah, Herr dieses vollendeten Aufrufs und des bevorstehenden Ritualgebets, gib Muhammed Rang und Stellung. Und erhöhe ihn auf den rühmlichen Rang, den Du ihm versprochen hast. Du brichst dein Versprechen nie.',
   },
-  {
+  amentu: {
     id: 'amentu',
-    tabTr: '2. Âmentü Duası',
-    tabDe: '2. Âmentu',
+    titleTr: 'Âmentü Duası',
+    titleDe: 'Âmentu',
     noteTr: 'İmanın 6 şartını ve Kelime-i Şehâdet’i bir arada öğreten iman duası. Alttaki şartlara dokunarak duadaki yerini görebilirsin.',
     noteDe: 'Das Glaubensbekenntnis (Âmentu) mit den 6 Glaubensartikeln und der Schahâda. Tippe unten auf einen Artikel, um ihn im Text zu markieren.',
     audio: {
@@ -137,4 +137,461 @@ export const PRAYER49_STEPS = [
       { id: 'p-7', tr: 'Şehâdet', de: 'Schahâda', cardIdx: 5 },
     ],
   },
-];
+  subhaneke: {
+    id: 'subhaneke',
+    titleTr: 'Sübhâneke',
+    titleDe: 'Subhâneke',
+    noteTr: 'Namaza başlarken ilk rekâtta iftitah tekbirinden sonra okunan açılış duası.',
+    noteDe: 'Das Eröffnungsbittgebet im ersten Gebetsabschnitt direkt nach dem Eröffnungstekbir.',
+    audio: {
+      video: 'assets/videos/subhaneke.mp4',
+      meaningTr: 'assets/audio/turkish/subhaneketr.mp3',
+      meaningDe: 'assets/audio/german/subhanekede.mp3',
+    },
+    phrases: [
+      {
+        id: 'sb-1',
+        okunusTr: 'Sübhânekellâhümme ve bi-hamdik.',
+        okunusDe: 'Subhânekellâhumme we bi-hamdik.',
+        ar: 'سُبْحَانَكَ اللّٰهُمَّ وَبِحَمْدِكَ',
+        meanTr: 'Allah’ım! Sen her türlü noksanlıklardan uzaksın. Seni daima böyle anar ve sana hamd ederim.',
+        meanDe: 'O Allah! Du bist fern von aller Unvollkommenheit. Im Wissen um diese Deine Eigenschaft lobpreise ich Dich.',
+      },
+      {
+        id: 'sb-2',
+        okunusTr: 'Ve tebârekesmük.',
+        okunusDe: 'We tebârekesmuk.',
+        ar: 'وَتَبَارَكَ اسْمُكَ',
+        meanTr: 'Senin adın pek mübarektir.',
+        meanDe: 'Dein Name ist gesegnet.',
+      },
+      {
+        id: 'sb-3',
+        okunusTr: 'Ve te‘âlâ ceddük.',
+        okunusDe: 'We te‘âlâ dschedduk.',
+        ar: 'وَتَعَالٰى جَدُّكَ',
+        meanTr: 'Varlığın her şeyden yücedir.',
+        meanDe: 'Erhaben ist Deine Existenz.',
+      },
+      {
+        id: 'sb-4',
+        okunusTr: '(Ve celle senâük.)*',
+        okunusDe: '(We dschelle senâuk.)*',
+        ar: '(وَجَلَّ ثَنَآؤُكَ)',
+        meanTr: '(Seni övmek ne yücedir.)*',
+        meanDe: '(Wie prächtig ist es Dich zu lobpreisen.)*',
+        cenaze: true,
+      },
+      {
+        id: 'sb-5',
+        okunusTr: 'Ve lâ ilâhe ğayrük.',
+        okunusDe: 'We lâ ilâhe ghayruk.',
+        ar: 'وَلَآ اِلٰهَ غَيْرُكَ',
+        meanTr: 'Senden başka ilah yoktur.',
+        meanDe: 'Es gibt keine Gottheit außer Dir.',
+        span2: true,
+      },
+    ],
+    fullMeaningTr:
+      'Allah’ım! Sen her türlü noksanlıklardan uzaksın. Seni daima böyle anar ve sana hamd ederim. Senin adın pek mübarektir. Varlığın her şeyden yücedir. (Seni övmek ne yücedir.)* Senden başka ilah yoktur.',
+    fullMeaningDe:
+      'O Allah! Du bist fern von aller Unvollkommenheit. Im Wissen um diese Deine Eigenschaft lobpreise ich Dich. Dein Name ist gesegnet. Erhaben ist Deine Existenz. (Wie prächtig ist es Dich zu lobpreisen.)* Es gibt keine Gottheit außer Dir.',
+    footnoteTr: '* “(Ve celle senâük)” bölümü sadece cenaze namazında okunur.',
+    footnoteDe: '* Der Zusatz „(We dschelle senâuk)“ wird nur im Totengebet gesprochen.',
+  },
+  ettahiyyatu: {
+    id: 'ettahiyyatu',
+    titleTr: 'Et-Tahiyyâtu',
+    titleDe: 'Et-Tahiyyâtu',
+    noteTr: 'Namazın oturuşlarında (ka‘de) okunan dua. Allah’a övgü, selamlaşma ve şehâdetten oluşur.',
+    noteDe: 'Das Bittgebet im Sitzen während des Ritualgebets: Lobpreis, Friedensgruß und Glaubensbekenntnis.',
+    audio: {
+      video: 'assets/videos/tahiyyat.mp4',
+      meaningTr: 'assets/audio/turkish/ettahiyyatutr.mp3',
+      meaningDe: 'assets/audio/german/ettahiyyatude.mp3',
+    },
+    phrases: [
+      {
+        id: 'th-1',
+        okunusTr: 'Et-tahiyyâtü lillâhi ve’s-salavâtü ve’t-tayyibât.',
+        okunusDe: 'Et-tahiyyâtu lillâhi we s-salawâtu we t-tayyibât.',
+        ar: 'اَلتَّحِيَّاتُ لِلّٰهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ',
+        meanTr: 'Her türlü dil, beden ya da mal ile yapılan ibadetler Allah içindir.',
+        meanDe: 'Alle gottesdienstlichen Handlungen, die wir mit unserer Zunge, unserem Körper oder mit unserem Vermögen verrichten, sind für Allah.',
+        group: 0,
+      },
+      {
+        id: 'th-2',
+        okunusTr: 'Es-selâmü aleyke eyyühe’n-nebiyyü ve rahmetullâhi ve berakâtüh.',
+        okunusDe: 'Es-selâmu aleyke eyyuhe n-nebiyyu we rahmetullâhi we berekâtuh.',
+        ar: 'اَلسَّلَامُ عَلَيْكَ اَيُّهَا النَّبِىُّ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ',
+        meanTr: 'Ey Peygamber! Allah’ın selamı, rahmeti ve bereketi senin üzerine olsun.',
+        meanDe: 'Friede sei mit dir o Prophet sowie Allahs Barmherzigkeit und Segen.',
+        group: 1,
+      },
+      {
+        id: 'th-3',
+        okunusTr: 'Es-selâmü aleynâ ve alâ ibâdillâhi’s-sâlihîn.',
+        okunusDe: 'Es-selâmu aleynâ we alâ ibâdillâhi s-sâlihîn.',
+        ar: 'اَلسَّلَامُ عَلَيْنَا وَعَلٰى عِبَادِ اللّٰهِ الصَّالِحِينَ',
+        meanTr: 'Selam, bizlere ve Allah’ın salih kullarına da olsun.',
+        meanDe: 'Friede sei auf uns und auf die rechtschaffenen Diener Allahs.',
+        group: 1,
+      },
+      {
+        id: 'th-4',
+        okunusTr: 'Eşhedü en lâ ilâhe illallâh.',
+        okunusDe: 'Eschhedu en lâ ilâhe illallâh.',
+        ar: 'اَشْهَدُ اَنْ لَآ اِلٰهَ اِلَّا اللّٰهُ',
+        meanTr: 'Ben şehadet ederim ki, Allah’tan başka ilah yoktur.',
+        meanDe: 'Ich bezeuge, dass es keine Gottheit außer Allah gibt,',
+        group: 2,
+      },
+      {
+        id: 'th-5',
+        okunusTr: 'Ve eşhedü enne Muhammeden abdühû ve rasûlüh.',
+        okunusDe: 'We eschhedu enne Muhammeden abduhû we rasûluh.',
+        ar: 'وَاَشْهَدُ اَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
+        meanTr: 've Muhammed O’nun kulu ve elçisidir.',
+        meanDe: 'und ich bezeuge, dass Muhammed Sein Diener und Gesandter ist.',
+        span2: true,
+        group: 2,
+      },
+    ],
+    fullMeaningTr:
+      'Her türlü dil, beden ya da mal ile yapılan ibadetler Allah içindir. Ey Peygamber! Allah’ın selamı, rahmeti ve bereketi senin üzerine olsun. Selam, bizlere ve Allah’ın salih kullarına da olsun. Ben şehadet ederim ki, Allah’tan başka ilah yoktur ve Muhammed O’nun kulu ve elçisidir.',
+    fullMeaningDe:
+      'Alle gottesdienstlichen Handlungen, die wir mit unserer Zunge, unserem Körper oder aber mit unserem Vermögen verrichten, sind für Allah. Friede sei mit dir o Prophet sowie Allahs Barmherzigkeit und Segen. Friede sei auf uns und auf die rechtschaffenen Diener Allahs. Ich bezeuge, dass es keine Gottheit außer Allah gibt, und ich bezeuge, dass Muhammed Sein Diener und Gesandter ist.',
+    groups: [
+      { id: 0, tr: '1. Allah’a Övgü', de: '1. Lobpreis Allahs' },
+      { id: 1, tr: '2. Selamlaşma', de: '2. Friedensgruß' },
+      { id: 2, tr: '3. Şehâdet', de: '3. Schahâda' },
+    ],
+  },
+  salli: {
+    id: 'salli',
+    titleTr: 'Allâhumme Salli',
+    titleDe: 'Allâhumme Salli',
+    noteTr: 'Namazın son oturuşunda Et-Tahiyyâtu’dan sonra okunan salavat duası.',
+    noteDe: 'Das Segensgebet im letzten Sitzen des Ritualgebets direkt nach Et-Tahiyyâtu.',
+    audio: {
+      video: 'assets/videos/sallison2.mp4',
+      meaningTr: 'assets/audio/turkish/sallitr.mp3',
+      meaningDe: 'assets/audio/german/sallide.mp3',
+    },
+    phrases: [
+      {
+        id: 'sl-1',
+        okunusTr: 'Allâhümme salli alâ Muhammedin ve alâ âli Muhammed.',
+        okunusDe: 'Allâhumme salli alâ Muhammedin we alâ âli Muhammed.',
+        ar: 'اَللّٰهُمَّ صَلِّ عَلٰى مُحَمَّدٍ وَعَلٰى اٰلِ مُحَمَّدٍ',
+        meanTr: 'Allah’ım! Hazreti Muhammed’e ve yakınlarına (ümmetine) rahmet et.',
+        meanDe: 'O Allah! Schenke Muhammed und seiner Familie (der muslimischen Gemeinschaft) Heil,',
+      },
+      {
+        id: 'sl-2',
+        okunusTr: 'Kemâ salleyte alâ İbrâhîme ve alâ âli İbrâhîm.',
+        okunusDe: 'Kemâ salleyte alâ İbrâhîme we alâ âli İbrâhîm.',
+        ar: 'كَمَا صَلَّيْتَ عَلٰى اِبْرٰهِيمَ وَعَلٰى اٰلِ اِبْرٰهِيمَ',
+        meanTr: 'Hazreti İbrahim’e ve yakınlarına (ümmetine) rahmet ettiğin gibi.',
+        meanDe: 'so wie du Ibrahim und seiner Familie (seiner Glaubensgemeinschaft) Heil geschenkt hast.',
+      },
+      {
+        id: 'sl-3',
+        okunusTr: 'İnneke hamîdün mecîd.',
+        okunusDe: 'İnneke hamîdun medschîd.',
+        ar: 'اِنَّكَ حَمِيدٌ مَجِيدٌ',
+        meanTr: 'Şüphesiz övgüye ve yüceliklere layık olan ancak sensin.',
+        meanDe: 'Wahrlich, Du bist der zu Lobende, der Ruhmreiche.',
+        span2: true,
+      },
+    ],
+    fullMeaningTr:
+      'Allah’ım! Hazreti İbrahim’e ve yakınlarına (ümmetine) rahmet ettiğin gibi, Hazreti Muhammed’e ve yakınlarına da (ümmetine de) rahmet et. Şüphesiz övgüye ve yüceliklere layık olan ancak sensin.',
+    fullMeaningDe:
+      'O Allah! Schenke Muhammed und seiner Familie (der muslimischen Gemeinschaft) Heil, so wie du Ibrahim und seiner Familie (seiner Glaubensgemeinschaft) Heil geschenkt hast. Wahrlich, Du bist der zu Lobende, der Ruhmreiche.',
+    footnoteTr:
+      'İpucu: Allâhumme Salli’de “salli / salleyte” (rahmet et), Allâhumme Bârik’te ise “bârik / bârekte” (bereket ver) okunur; geri kalanı aynıdır.',
+    footnoteDe:
+      'Tipp: In Salli heißt es „salli / salleyte“ (Heil schenken), in Bârik „bârik / bârekte“ (segnen) — der Rest ist identisch.',
+  },
+  barik: {
+    id: 'barik',
+    titleTr: 'Allâhumme Bârik',
+    titleDe: 'Allâhumme Bârik',
+    noteTr: 'Namazın son oturuşunda Allâhumme Salli’den hemen sonra okunan bereket duası.',
+    noteDe: 'Das Segensgebet im letzten Sitzen des Ritualgebets direkt nach Allâhumme Salli.',
+    audio: {
+      video: 'assets/videos/barikson2.mp4',
+      meaningTr: 'assets/audio/turkish/bariktr.mp3',
+      meaningDe: 'assets/audio/german/barikde.mp3',
+    },
+    phrases: [
+      {
+        id: 'br-1',
+        okunusTr: 'Allâhümme bârik alâ Muhammedin ve alâ âli Muhammed.',
+        okunusDe: 'Allâhumme bârik alâ Muhammedin we alâ âli Muhammed.',
+        ar: 'اَللّٰهُمَّ بَارِكْ عَلٰى مُحَمَّدٍ وَعَلٰى اٰلِ مُحَمَّدٍ',
+        meanTr: 'Allah’ım! Hazreti Muhammed’e ve yakınlarına (ümmetine) bereket ver.',
+        meanDe: 'O Allah! Segne Muhammed und seine Familie (die muslimische Gemeinschaft),',
+      },
+      {
+        id: 'br-2',
+        okunusTr: 'Kemâ bârekte alâ İbrâhîme ve alâ âli İbrâhîm.',
+        okunusDe: 'Kemâ bârekte alâ İbrâhîme we alâ âli İbrâhîm.',
+        ar: 'كَمَا بَارَكْتَ عَلٰى اِبْرٰهِيمَ وَعَلٰى اٰلِ اِبْرٰهِيمَ',
+        meanTr: 'Hazreti İbrahim’e ve yakınlarına (ümmetine) bereket verdiğin gibi.',
+        meanDe: 'so wie du Ibrahim und seine Familie (die Glaubensgemeinschaft) gesegnet hast.',
+      },
+      {
+        id: 'br-3',
+        okunusTr: 'İnneke hamîdün mecîd.',
+        okunusDe: 'İnneke hamîdun medschîd.',
+        ar: 'اِنَّكَ حَمِيدٌ مَجِيدٌ',
+        meanTr: 'Şüphesiz övgüye ve yüceliklere layık olan ancak sensin.',
+        meanDe: 'Wahrlich, Du bist der zu Lobende, der Ruhmreiche.',
+        span2: true,
+      },
+    ],
+    fullMeaningTr:
+      'Allah’ım! Hazreti İbrahim’e ve yakınlarına (ümmetine) bereket verdiğin gibi, Hazreti Muhammed’e ve yakınlarına da (ümmetine de) bereket ver. Şüphesiz övgüye ve yüceliklere layık olan ancak sensin.',
+    fullMeaningDe:
+      'O Allah! Segne Muhammed und seine Familie (die muslimische Gemeinschaft), so wie du Ibrahim und seine Familie (die Glaubensgemeinschaft) gesegnet hast. Wahrlich, Du bist der zu Lobende, der Ruhmreiche.',
+    footnoteTr:
+      'İpucu: Salli duasını ezberlediğinde sadece “bârik” ve “bârekte” kelimelerini değiştirerek Bârik duasını da hemen okuyabilirsin.',
+    footnoteDe:
+      'Tipp: Wenn du Salli kannst, brauchst du für Bârik nur „bârik“ und „bârekte“ zu tauschen.',
+  },
+  'rabbena-atina': {
+    id: 'rabbena-atina',
+    titleTr: 'Rabbenâ Âtinâ',
+    titleDe: 'Rabbenâ Âtinâ',
+    noteTr: 'Namazın son oturuşunda selam vermeden önce okunan, dünya ve ahiret iyiliği isteyen Kur’an duası.',
+    noteDe: 'Ein Koran-Bittgebet vor dem Friedensgruß im Ritualgebet für Gutes im Diesseits und Jenseits.',
+    audio: {
+      video: 'assets/videos/rabbenaatina.mp4',
+      meaningTr: 'assets/audio/turkish/rabbenaatinatr.mp3',
+      meaningDe: 'assets/audio/german/rabbenaatinade.mp3',
+    },
+    phrases: [
+      {
+        id: 'ra-1',
+        okunusTr: 'Rabbenâ âtinâ fi’d-dünyâ haseneh.',
+        okunusDe: 'Rabbenâ âtinâ fi d-dunyâ haseneh.',
+        ar: 'رَبَّنَا اٰتِنَا فِى الدُّنْيَا حَسَنَةً',
+        meanTr: 'Ey Rabbimiz! Bize dünyada iyilik ver.',
+        meanDe: 'O unser Herr! Gib uns im Diesseits Gutes',
+      },
+      {
+        id: 'ra-2',
+        okunusTr: 'Ve fi’l-âhirati haseneh.',
+        okunusDe: 'We fi l-âchirati haseneh.',
+        ar: 'وَفِى الْاٰخِرَةِ حَسَنَةً',
+        meanTr: 'Ve ahirette de iyilik ver.',
+        meanDe: 'und im Jenseits Gutes',
+      },
+      {
+        id: 'ra-3',
+        okunusTr: 'Ve kınâ azâbe’n-nâr.',
+        okunusDe: 'We qinâ azâbe n-nâr.',
+        ar: 'وَقِنَا عَذَابَ النَّارِ',
+        meanTr: 'Ve bizi cehennem azabından koru.',
+        meanDe: 'und bewahre uns vor der Qual des Feuers.',
+      },
+      {
+        id: 'ra-4',
+        okunusTr: 'Bi-rahmetike yâ erhame’r-râhimîn.',
+        okunusDe: 'Bi-rahmetike yâ erhame r-râhimîn.',
+        ar: 'بِرَحْمَتِكَ يَآ اَرْحَمَ الرَّاحِمِينَ',
+        meanTr: 'Rahmetinle, ey merhametlilerin en merhametlisi.',
+        meanDe: 'Mit Deiner Barmherzigkeit, o Du Barmherzigster aller Barmherzigen.',
+      },
+    ],
+    fullMeaningTr:
+      'Ey Rabbimiz! Bize dünyada ve ahirette iyilik ver. Rahmetinle bizi cehennem azabından koru.',
+    fullMeaningDe:
+      'O unser Herr! Gib uns im Diesseits und im Jenseits Gutes und bewahre uns mit Deiner Barmherzigkeit vor der Qual des Feuers.',
+    footnoteTr:
+      '3 temel istek: Dünyada iyilik · Ahirette iyilik · Cehennem azabından korunma.',
+    footnoteDe:
+      '3 Bitten: Gutes im Diesseits · Gutes im Jenseits · Schutz vor der Qual des Feuers.',
+  },
+  rabbenagfirli: {
+    id: 'rabbenagfirli',
+    titleTr: 'Rabbenağfirlî',
+    titleDe: 'Rabbenaghfirlî',
+    noteTr: 'Rabbenâ Âtinâ’dan hemen sonra okunan, kendimiz, anne-babamız ve tüm müminler için bağışlanma duası.',
+    noteDe: 'Das Vergebungsbittgebet direkt nach Rabbenâ Âtinâ für uns selbst, unsere Eltern und alle Gläubigen.',
+    audio: {
+      video: 'assets/videos/rabbenafirlii.mp4',
+      meaningTr: 'assets/audio/turkish/rabbenegfirlitr.mp3',
+      meaningDe: 'assets/audio/german/rabbenegfirlide.mp3',
+    },
+    phrases: [
+      {
+        id: 'rg-1',
+        okunusTr: 'Rabbenağfirlî',
+        okunusDe: 'Rabbenaghfirlî',
+        ar: 'رَبَّنَا اغْفِرْ لِى',
+        meanTr: 'Ey Rabbimiz! Beni bağışla,',
+        meanDe: 'O unser Herr! Vergib mir,',
+      },
+      {
+        id: 'rg-2',
+        okunusTr: 've li-vâlideyye',
+        okunusDe: 'we li-wâlideyye',
+        ar: 'وَلِوَالِدَىَّ',
+        meanTr: 'annemi ve babamı,',
+        meanDe: 'meinen Eltern',
+      },
+      {
+        id: 'rg-3',
+        okunusTr: 've li’l-mü’minîne',
+        okunusDe: 'we li l-mu’minîne',
+        ar: 'وَلِلْمُؤْمِنِينَ',
+        meanTr: 've bütün müminleri bağışla,',
+        meanDe: 'und den Gläubigen',
+      },
+      {
+        id: 'rg-4',
+        okunusTr: 'yevme yekûmü’l-hisâb.',
+        okunusDe: 'yewme yeqûmu l-hisâb.',
+        ar: 'يَوْمَ يَقُومُ الْحِسَابُ',
+        meanTr: 'herkesin hesaba çekildiği gün.',
+        meanDe: 'am Tage, an dem das Jüngste Gericht abgehalten wird.',
+      },
+    ],
+    fullMeaningTr:
+      'Ey Rabbimiz! Herkesin hesaba çekildiği gün beni, annemi, babamı ve bütün müminleri bağışla. Ey merhametlilerin en merhametlisi.',
+    fullMeaningDe:
+      'O unser Herr! Vergib mir am Tage, an dem das Jüngste Gericht abgehalten (und jeder zur Rechenschaft gezogen) wird, und vergib an diesem Tag auch meinen Eltern und den Gläubigen! O Du Barmherzigster aller Barmherzigen!',
+    footnoteTr:
+      'Kimler için dua ediyoruz: Kendimiz (lî) · Anne-babamız (li-vâlideyye) · Bütün müminler (li’l-mü’minîn).',
+    footnoteDe:
+      'Für wen bitten wir: Für uns selbst · Für unsere Eltern · Für alle Gläubigen.',
+  },
+  'kunut-1': {
+    id: 'kunut-1',
+    titleTr: 'Kunût Duası 1',
+    titleDe: 'Qunût-Gebet 1',
+    noteTr: 'Vitir namazının 3. rekâtında rükûdan önce tekbir alınarak okunan ilk Kunût duası.',
+    noteDe: 'Das erste Qunût-Bittgebet im 3. Abschnitt des Witr-Gebets vor der Verbeugung.',
+    audio: {
+      video: 'assets/videos/Kunut_1_1.mp4',
+      meaningTr: 'assets/audio/turkish/kunut1tr.mp3',
+      meaningDe: 'assets/audio/german/kunut1de.mp3',
+    },
+    phrases: [
+      {
+        id: 'k1-1',
+        okunusTr: 'Allâhümme innâ nesteînüke ve nestağfirüke ve nestehdîk.',
+        okunusDe: 'Allâhumme innâ nesteînuke we nestaghfiruke we nestehdîk.',
+        ar: 'اَللّٰهُمَّ اِنَّا نَسْتَعِينُكَ وَنَسْتَغْفِرُكَ وَنَسْتَهْدِيكَ',
+        meanTr: 'Allah’ım! Ancak senden yardım dileriz, senden bağışlanmamızı ve bizi doğru yola iletmeni isteriz.',
+        meanDe: 'O Allah! Dich ersuchen wir um Hilfe, Dich bitten wir um Vergebung und um Rechtleitung.',
+      },
+      {
+        id: 'k1-2',
+        okunusTr: 'Ve nü’minü bike ve netûbü ileyk.',
+        okunusDe: 'We nu’minu bike we netûbu ileyk.',
+        ar: 'وَنُؤْمِنُ بِكَ وَنَتُوبُ اِلَيْكَ',
+        meanTr: 'Sana inanır ve sana tövbe ederiz.',
+        meanDe: 'An Dich glauben wir und Dir wenden wir uns in reumütiger Abkehr zu.',
+      },
+      {
+        id: 'k1-3',
+        okunusTr: 'Ve netevekkelü aleyk.',
+        okunusDe: 'We netewekkelu aleyk.',
+        ar: 'وَنَتَوَكَّلُ عَلَيْكَ',
+        meanTr: 'Sana güveniriz.',
+        meanDe: 'Und Dir vertrauen wir.',
+      },
+      {
+        id: 'k1-4',
+        okunusTr: 'Ve nüsnî aleyke’l-hayra külleh.',
+        okunusDe: 'We nusnî aleyke l-chayra kulleh.',
+        ar: 'وَنُثْنِى عَلَيْكَ الْخَيْرَ كُلَّهُ',
+        meanTr: 'Seni över, bütün hayırları senden biliriz.',
+        meanDe: 'Dich preisen wir und auf Dich führen wir alles Gute zurück.',
+      },
+      {
+        id: 'k1-5',
+        okunusTr: 'Neşkürüke ve lâ nekfürük.',
+        okunusDe: 'Neschkuruke we lâ nekfuruk.',
+        ar: 'نَشْكُرُكَ وَلَا نَكْفُرُكَ',
+        meanTr: 'Sana şükrederiz, nankörlük etmeyiz.',
+        meanDe: 'Dir danken wir wegen all Deiner Gaben und leugnen Dich nicht.',
+      },
+      {
+        id: 'k1-6',
+        okunusTr: 'Ve nahle‘u ve netrükü men yefcürük.',
+        okunusDe: 'We nachle‘u we netruku men yefdschuruk.',
+        ar: 'وَنَخْلَعُ وَنَتْرُكُ مَنْ يَفْجُرُكَ',
+        meanTr: 'Sana karşı gelenlerle ilişkimizi keser ve onları terk ederiz.',
+        meanDe: 'Wir wenden uns ab und verlassen denjenigen, der sich gegen Dich versündigt.',
+      },
+    ],
+    fullMeaningTr:
+      'Allah’ım! Ancak senden yardım dileriz, senden bağışlanmamızı ve bizi doğru yola iletmeni isteriz. Sana inanır ve sana tövbe ederiz. Sana güvenir ve seni överiz. Bütün hayırları senden bilir ve sana şükrederiz. Nankörlük etmeyiz. Sana karşı gelenlerle ilişkimizi keser ve onları terk ederiz.',
+    fullMeaningDe:
+      'O Allah! Dich ersuchen wir um Hilfe, Dich bitten wir um Vergebung und um Rechtleitung. An Dich glauben wir und Dir wenden wir uns in reumütiger Abkehr zu. Und Dir vertrauen wir. Dich preisen wir und auf Dich führen wir alles Gute zurück. Dir danken wir wegen all Deiner Gaben und leugnen Dich nicht. Wir wenden uns ab und verlassen denjenigen, der sich gegen Dich versündigt.',
+    footnoteTr:
+      '6 kısa cümle sırası: Yardım ve bağışlanma → İman ve tövbe → Tevekkül → Övgü → Şükür → Kötülükten uzaklaşma.',
+    footnoteDe:
+      '6 kurze Sätze: Hilfe & Vergebung → Glaube & Reue → Vertrauen → Lobpreis → Dank → Abkehr vom Schlechten.',
+  },
+  'kunut-2': {
+    id: 'kunut-2',
+    titleTr: 'Kunût Duası 2',
+    titleDe: 'Qunût-Gebet 2',
+    noteTr: 'Vitir namazında Kunût Duası 1’den hemen sonra okunan ikinci Kunût duası.',
+    noteDe: 'Das zweite Qunût-Bittgebet im Witr-Gebet direkt nach dem ersten Qunût-Gebet.',
+    audio: {
+      video: 'assets/videos/kunut2.mp4',
+      meaningTr: 'assets/audio/turkish/kunut2tr.mp3',
+      meaningDe: 'assets/audio/german/kunut2de.mp3',
+    },
+    phrases: [
+      {
+        id: 'k2-1',
+        okunusTr: 'Allâhümme iyyâke na‘büdü ve leke nüsallî ve nescüd.',
+        okunusDe: 'Allâhumme iyyâke na‘budu we leke nusallî we nesdschud.',
+        ar: 'اَللّٰهُمَّ اِيَّاكَ نَعْبُدُ وَلَكَ نُصَلِّى وَنَسْجُدُ',
+        meanTr: 'Allah’ım! Ancak sana ibadet ederiz. Yalnız senin için namaz kılar ve sana secde ederiz.',
+        meanDe: 'O Allah! Nur Dich beten wir an, nur für Dich verrichten wir das Ritualgebet und werfen uns dabei vor Dir nieder.',
+      },
+      {
+        id: 'k2-2',
+        okunusTr: 'Ve ileyke nes‘â ve nahfid.',
+        okunusDe: 'We ileyke nes‘â we nahfid.',
+        ar: 'وَاِلَيْكَ نَسْعٰى وَنَحْفِدُ',
+        meanTr: 'Yalnız sana (senin rızana ulaştıracak işlere) koşar ve senin hizmetinde oluruz.',
+        meanDe: 'Dein Wohlgefallen wollen wir erlangen. Mit Freude erfüllen wir unsere Gottesdienste.',
+      },
+      {
+        id: 'k2-3',
+        okunusTr: 'Nercû rahmeteke ve nahşâ azâbek.',
+        okunusDe: 'Nerdschû rahmeteke we nachschâ azâbek.',
+        ar: 'نَرْجُو رَحْمَتَكَ وَنَخْشٰى عَذَابَكَ',
+        meanTr: 'Rahmetini umar, azabından korkarız.',
+        meanDe: 'Wir bitten Dich um Deine Barmherzigkeit, und fürchten uns vor Deiner Strafe.',
+      },
+      {
+        id: 'k2-4',
+        okunusTr: 'İnne azâbeke bi’l-küffâri mülhık.',
+        okunusDe: 'İnne azâbeke bi l-kuffâri mulhiq.',
+        ar: 'اِنَّ عَذَابَكَ بِالْكُفَّارِ مُلْحِقٌ',
+        meanTr: 'Şüphe yok ki senin azabın kâfirlere ulaşır.',
+        meanDe: 'Wahrlich, Du bestrafst diejenigen, die leugnen.',
+      },
+    ],
+    fullMeaningTr:
+      'Allah’ım! Ancak sana ibadet ederiz. Yalnız senin için namaz kılar ve sana secde ederiz. Yalnız sana (senin rızana ulaştıracak işlere) koşar ve senin hizmetinde oluruz. Rahmetini umar, azabından korkarız. Şüphe yok ki senin azabın kâfirlere ulaşır.',
+    fullMeaningDe:
+      'O Allah! Nur Dich beten wir an, nur für Dich verrichten wir das Ritualgebet und werfen uns dabei vor Dir nieder. Dein Wohlgefallen wollen wir erlangen. Mit Freude erfüllen wir unsere Gottesdienste. Wir bitten Dich um Deine Barmherzigkeit, und fürchten uns vor Deiner Strafe. Wahrlich, Du bestrafst diejenigen, die leugnen.',
+    footnoteTr:
+      '4 dengeli cümle: İbadet ve secde → Hizmete koşma → Rahmeti umma ve azaptan korkma → İlahî adalet.',
+    footnoteDe:
+      '4 klare Sätze: Anbetung & Niederwerfung → Gottesdienst mit Freude → Hoffnung & Ehrfurcht → Göttliche Gerechtigkeit.',
+  },
+};

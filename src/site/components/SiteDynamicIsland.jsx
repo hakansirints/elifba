@@ -86,28 +86,31 @@ export default function SiteDynamicIsland({
             aria-label={de ? 'Lektion wechseln' : 'Ders değiştir'}
           >
             <div className="sdi-search-row">
-              <Search size={15} className="sdi-search-ic" aria-hidden="true" />
-              <input
-                ref={inputRef}
-                type="search"
-                className="sdi-search-input"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && filtered.length > 0) {
-                    e.preventDefault();
-                    go(filtered[0].route);
-                  } else if (e.key === 'Escape') {
-                    e.preventDefault();
-                    onOpenChange?.(false);
+              <label className="site-search-field">
+                <Search size={15} className="sdi-search-ic" aria-hidden="true" />
+                <input
+                  ref={inputRef}
+                  type="search"
+                  aria-label={de ? 'Lektion suchen' : 'Ders ara'}
+                  className="sdi-search-input"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && filtered.length > 0) {
+                      e.preventDefault();
+                      go(filtered[0].route);
+                    } else if (e.key === 'Escape') {
+                      e.preventDefault();
+                      onOpenChange?.(false);
+                    }
+                  }}
+                  placeholder={
+                    de
+                      ? 'Lektion suchen und Enter drücken...'
+                      : 'Ders ara ve Enter’a bas...'
                   }
-                }}
-                placeholder={
-                  de
-                    ? 'Lektion suchen und Enter drücken...'
-                    : 'Ders ara ve Enter’a bas...'
-                }
-              />
+                />
+              </label>
               <button
                 type="button"
                 className="sdi-close-btn"

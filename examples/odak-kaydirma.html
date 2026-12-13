@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="tr" data-theme="rose" data-scheme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elif-Ba Bahçesi · Odak ve kaydırma</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Konsept 1 — Güneşli Bahçe (Playful Storybook & Tactile Joy)
+   Two harmonized color modes: Güneşli Bahçe (aqua default) & Gece Bahçesi (dark). */
+:root {
+  --site-bg: #fffbf0;
+  --site-bg-stage: #fbf4e2;
+  --site-ink: #14533c;
+  --site-muted: #506f62;
+  --site-surface: #ffffff;
+  --site-tint: #e6f7f1;
+  --site-line: #efe2c2;
+  --site-edge: #e9dab6;
+  --site-shadow: rgba(94, 66, 15, 0.12);
+  --site-accent: #16805c;
+  --site-accent-dark: #0e5a40;
+  --site-accent-rgb: 22, 128, 92;
+  --site-cta-bg: linear-gradient(135deg, #16805c 0%, #0e5a40 100%);
+  --site-cta-ink: #ffffff;
+  --site-cta-shadow: rgba(14, 90, 64, 0.28);
+  --site-gold: #f5a623;
+  --site-gold-dark: #c27808;
+  --site-gold-soft: #fef3c7;
+  --site-gold-ink: #422006;
+  --site-coral: #f26457;
+  --site-coral-dark: #c23d31;
+  --site-coral-soft: #fff1f0;
+  --site-sky: #0ea5e9;
+  --site-sky-dark: #0284c7;
+  --site-sky-soft: #ebf7ff;
+  --site-plum: #9333ea;
+  --site-plum-soft: #fceeff;
+  --site-thick: #b42336;
+  --font-display: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-arabic: 'Amiri', 'Scheherazade New', 'Traditional Arabic', serif;
+  color-scheme: light;
+}
+
+:root[data-theme="sky"] {
+  --site-bg: #f3f9ff;
+  --site-bg-stage: #e6f3ff;
+  --site-ink: #0f3d5e;
+  --site-muted: #4b6c85;
+  --site-surface: #ffffff;
+  --site-tint: #dff2ff;
+  --site-line: #cbe3f5;
+  --site-edge: #b9daf2;
+  --site-shadow: rgba(15, 61, 94, 0.12);
+  --site-accent: #0284c7;
+  --site-accent-dark: #0369a1;
+  --site-accent-rgb: 2, 132, 199;
+  --site-cta-bg: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  --site-cta-ink: #ffffff;
+  --site-cta-shadow: rgba(3, 105, 161, 0.28);
+  color-scheme: light;
+}
+
+:root[data-theme="rose"] {
+  --site-bg: #fff6f8;
+  --site-bg-stage: #fdebf0;
+  --site-ink: #641b39;
+  --site-muted: #845468;
+  --site-surface: #ffffff;
+  --site-tint: #fce7f3;
+  --site-line: #f6d4e1;
+  --site-edge: #f0bfd2;
+  --site-shadow: rgba(100, 27, 57, 0.12);
+  --site-accent: #d9467a;
+  --site-accent-dark: #b32d5d;
+  --site-accent-rgb: 217, 70, 122;
+  --site-cta-bg: linear-gradient(135deg, #d9467a 0%, #b32d5d 100%);
+  --site-cta-ink: #ffffff;
+  --site-cta-shadow: rgba(179, 45, 93, 0.28);
+  color-scheme: light;
+}
+
+:root[data-theme="lavender"] {
+  --site-bg: #f8f5ff;
+  --site-bg-stage: #efe8ff;
+  --site-ink: #3b1d6a;
+  --site-muted: #6b588f;
+  --site-surface: #ffffff;
+  --site-tint: #ede9fe;
+  --site-line: #ddd2fb;
+  --site-edge: #cbbcf8;
+  --site-shadow: rgba(59, 29, 106, 0.12);
+  --site-accent: #7c3aed;
+  --site-accent-dark: #5b21b6;
+  --site-accent-rgb: 124, 58, 237;
+  --site-cta-bg: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+  --site-cta-ink: #ffffff;
+  --site-cta-shadow: rgba(91, 33, 182, 0.28);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --site-bg: #111e1a;
+  --site-bg-stage: #0d1815;
+  --site-ink: #f3e8d2;
+  --site-muted: #a9bfb5;
+  --site-surface: #1a2d27;
+  --site-tint: #233d35;
+  --site-line: rgba(243, 232, 210, 0.16);
+  --site-edge: rgba(245, 196, 81, 0.24);
+  --site-shadow: rgba(0, 0, 0, 0.48);
+  --site-accent: #22a87b;
+  --site-accent-dark: #147555;
+  --site-accent-rgb: 34, 168, 123;
+  --site-cta-bg: linear-gradient(135deg, #28c28e 0%, #19946b 100%);
+  --site-cta-ink: #072219;
+  --site-cta-shadow: rgba(0, 0, 0, 0.36);
+  --site-gold: #f5a623;
+  --site-gold-dark: #b97507;
+  --site-gold-soft: rgba(245, 166, 35, 0.2);
+  --site-gold-ink: #2b1502;
+  --site-coral: #f26457;
+  --site-coral-dark: #b93b30;
+  --site-coral-soft: rgba(242, 100, 87, 0.2);
+  --site-sky: #38bdf8;
+  --site-sky-dark: #0284c7;
+  --site-sky-soft: rgba(56, 189, 248, 0.18);
+  --site-plum: #c084fc;
+  --site-plum-soft: rgba(192, 132, 252, 0.18);
+  --site-thick: #f87171;
+  color-scheme: dark;
+}
+
+:root[data-theme="midnight"] {
+  --site-bg: #0e1729;
+  --site-bg-stage: #0b1222;
+  --site-ink: #eaf2ff;
+  --site-muted: #9eb3d1;
+  --site-surface: #152238;
+  --site-tint: #1d3150;
+  --site-line: rgba(234, 242, 255, 0.15);
+  --site-edge: rgba(56, 189, 248, 0.24);
+  --site-shadow: rgba(0, 0, 0, 0.52);
+  --site-accent: #38bdf8;
+  --site-accent-dark: #0284c7;
+  --site-accent-rgb: 56, 189, 248;
+  --site-cta-bg: linear-gradient(135deg, #56ccf9 0%, #0ea5e9 100%);
+  --site-cta-ink: #07192b;
+  --site-cta-shadow: rgba(0, 0, 0, 0.38);
+  --site-gold: #fbbf24;
+  --site-gold-dark: #b45309;
+  --site-gold-soft: rgba(251, 191, 36, 0.18);
+  --site-gold-ink: #2b1502;
+  --site-coral: #fb7185;
+  --site-coral-dark: #be123c;
+  --site-coral-soft: rgba(251, 113, 133, 0.18);
+  --site-sky: #38bdf8;
+  --site-sky-dark: #0284c7;
+  --site-sky-soft: rgba(56, 189, 248, 0.18);
+  --site-plum: #c084fc;
+  --site-plum-soft: rgba(192, 132, 252, 0.18);
+  --site-thick: #f87171;
+  color-scheme: dark;
+}
+
+:root[data-theme="candle"] {
+  --site-bg: #1c1611;
+  --site-bg-stage: #17120e;
+  --site-ink: #f5ead6;
+  --site-muted: #c2b098;
+  --site-surface: #261e18;
+  --site-tint: #352920;
+  --site-line: rgba(245, 234, 214, 0.15);
+  --site-edge: rgba(245, 158, 11, 0.26);
+  --site-shadow: rgba(0, 0, 0, 0.54);
+  --site-accent: #f59e0b;
+  --site-accent-dark: #b45309;
+  --site-accent-rgb: 245, 158, 11;
+  --site-cta-bg: linear-gradient(135deg, #fbbf24 0%, #e08605 100%);
+  --site-cta-ink: #241304;
+  --site-cta-shadow: rgba(0, 0, 0, 0.4);
+  --site-gold: #fbbf24;
+  --site-gold-dark: #b45309;
+  --site-gold-soft: rgba(245, 158, 11, 0.2);
+  --site-gold-ink: #2b1502;
+  --site-coral: #fb7185;
+  --site-coral-dark: #be123c;
+  --site-coral-soft: rgba(251, 113, 133, 0.18);
+  --site-sky: #38bdf8;
+  --site-sky-dark: #0284c7;
+  --site-sky-soft: rgba(56, 189, 248, 0.18);
+  --site-plum: #c084fc;
+  --site-plum-soft: rgba(192, 132, 252, 0.18);
+  --site-thick: #f87171;
+  color-scheme: dark;
+}
+
+:root[data-theme="plum-dark"] {
+  --site-bg: #181326;
+  --site-bg-stage: #130f1e;
+  --site-ink: #f2ecff;
+  --site-muted: #b7a8d6;
+  --site-surface: #211a33;
+  --site-tint: #2d2346;
+  --site-line: rgba(242, 236, 255, 0.15);
+  --site-edge: rgba(167, 139, 250, 0.26);
+  --site-shadow: rgba(0, 0, 0, 0.54);
+  --site-accent: #a78bfa;
+  --site-accent-dark: #7c3aed;
+  --site-accent-rgb: 167, 139, 250;
+  --site-cta-bg: linear-gradient(135deg, #c4b5fd 0%, #9b7bf7 100%);
+  --site-cta-ink: #1a0f33;
+  --site-cta-shadow: rgba(0, 0, 0, 0.4);
+  --site-gold: #fbbf24;
+  --site-gold-dark: #b45309;
+  --site-gold-soft: rgba(251, 191, 36, 0.18);
+  --site-gold-ink: #2b1502;
+  --site-coral: #fb7185;
+  --site-coral-dark: #be123c;
+  --site-coral-soft: rgba(251, 113, 133, 0.18);
+  --site-sky: #38bdf8;
+  --site-sky-dark: #0284c7;
+  --site-sky-soft: rgba(56, 189, 248, 0.18);
+  --site-plum: #c084fc;
+  --site-plum-soft: rgba(192, 132, 252, 0.2);
+  --site-thick: #f87171;
+  color-scheme: dark;
+}
+
+* {box-sizing:border-box}
+:root{--accent:var(--site-accent);--paper:var(--site-surface);--ink:var(--site-ink);--muted:var(--site-muted);--line:var(--site-line);--alt:#9860db;--faint:rgba(var(--site-accent-rgb),.07);--soft:rgba(var(--site-accent-rgb),.14);--strong:color-mix(in srgb,var(--accent) 83%,var(--ink));}
+body {margin:0;background:linear-gradient(170deg,var(--site-bg) 22%,var(--site-bg-stage));min-height:100dvh;color:var(--ink);font:600 15px/1.4 var(--font-body)}
+button,input {font:inherit;color:inherit}
+button {border:0;background:none;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.2}
+button:focus-visible, .list:focus-visible{outline:2px solid var(--strong);outline-offset:3px}
+svg{display:block;flex-shrink:0}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.bar,main {width:min(1420px,93%);margin:auto}
+.bar,.brand,.themes,.palette,.intro,.top,.row,.field,.switch,.controls,.choice,.identity{display:flex;align-items:center}
+.bar{min-height:78px;justify-content:space-between;gap:15px}
+.brand{gap:10px;font:800 21px/1 var(--font-display)}
+.brand svg {width:39px;height:39px}
+.themes{gap:16px}
+.themes b{font-size:14px}
+.themes b span{color:var(--muted);font-weight:600;margin-right:6px}
+.palette{gap:5px}
+.palette button{width:32px;height:32px;border-radius:100%;position:relative}
+.palette button:before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--tone);transition:transform .15s}
+.palette button:is(:hover,[aria-pressed=true]):before{transform:scale(1.09)}
+.palette button[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
+.palette button svg{color:white;position:relative;stroke-width:3;width:16px}
+.palette button[aria-pressed=false] svg {visibility:hidden}
+.palette button:nth-child(5){margin-left:10px}
+main{padding:clamp(20px,4.2dvh,52px) 0}
+.intro,.top{justify-content:space-between;gap:10px}
+.intro{margin-bottom:clamp(21px,4dvh,43px)}
+h1,h2,p{margin:0}
+h1,h2{font-family:var(--font-display);font-weight:800;line-height:1.18}
+h1{font-size:clamp(27px,2.7vw,40px);letter-spacing:-.7px}
+.intro p{color:var(--muted);margin-top:5px}
+.switch{font-size:14px;font-weight:800;gap:10px}
+.switch i{width:40px;height:23px;background:var(--muted);border-radius:16px;padding:3px;display:block}
+.switch i:before{content:"";display:block;width:17px;height:17px;background:white;border-radius:100%;transition:transform .18s;box-shadow:0 1px 3px #0002}
+.switch[aria-checked=true] i{background:var(--accent)}
+.switch[aria-checked=true] i:before{transform:translateX(17px)}
+.models {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,34px)}
+.top{margin:0 2px 14px}
+.identity{gap:12px}
+h2{font-size:clamp(19px,1.65vw,25px)}
+.identity p{font-size:13px;color:var(--muted);margin-top:2px}
+.letter{font:800 21px var(--font-display);background:var(--soft);display:grid;place-items:center;border-radius:13px;width:43px;height:43px;color:var(--strong)}
+.expand,.clear,.done{height:34px;width:34px;border-radius:11px;border:1px solid var(--line);background:var(--paper);color:var(--muted);flex-shrink:0}
+.expand:hover,.clear:hover,.done:hover{color:var(--ink);background:var(--site-tint)}
+.expand svg,.clear svg{width:16px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:23px;box-shadow:0 10px 24px -8px var(--site-shadow),0 2px 4px -3px var(--site-shadow);overflow:hidden;container-type:inline-size}
+.row{gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.field{width:100%;min-width:0;height:44px;gap:9px;color:var(--muted);padding:0 12px;border:2px solid transparent;border-radius:12px;background:var(--faint);transition:box-shadow .16s,border-color .16s,background-color .16s}
+.field input{padding:0;border:0;outline:0;background:none;width:100%;min-width:0;font:700 15px var(--font-body);color:var(--ink);caret-color:var(--strong);height:100%}
+input::placeholder{font-weight:600;color:var(--muted);opacity:1}
+.field:focus-within,.show .field{color:var(--strong)}
+[data-focus=A] .field:focus-within,.show [data-focus=A] .field{background:var(--paper);border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+[data-focus=B] .field{border-radius:11px 11px 3px 3px}
+[data-focus=B] .field:focus-within,.show [data-focus=B] .field{box-shadow:inset 0 -3px var(--accent)}
+[data-focus=C] .field{border-radius:24px;padding-inline:15px}
+[data-focus=C] .field:focus-within,.show [data-focus=C] .field{background:linear-gradient(var(--paper),var(--paper)) padding-box,linear-gradient(115deg,var(--accent) 12%,var(--alt)) border-box;box-shadow:0 3px 10px var(--soft)}
+.show .field:focus-within svg{stroke-width:3}
+.viewport{position:relative;margin:7px 0 10px}
+.list{height:clamp(302px,calc(100dvh - 380px),505px);overflow:auto;scrollbar-width:none;overscroll-behavior:contain;padding:0 21px 0 9px}
+.list::-webkit-scrollbar{display:none}
+.list:focus-visible{outline-offset:-3px;border-radius:10px}
+.lesson{width:100%;border-radius:11px;min-height:53px;padding:7px 8px;display:flex;justify-content:flex-start;gap:11px;text-align:left}
+.lesson:hover,.lesson:focus-visible,.lesson[aria-pressed=true]{background:var(--faint)}
+.lesson:focus-visible{outline-offset:-2px}
+.lesson .number{font:800 13px var(--font-body);min-width:28px;height:28px;border-radius:9px;background:rgba(var(--site-accent-rgb),.12);color:var(--strong);display:grid;place-items:center}
+.lesson[aria-pressed=true] .number{background:var(--accent);color:var(--site-cta-ink)}
+.lesson span:last-child{display:flex;flex-direction:column;gap:3px;flex:1}
+.lesson b{font-size:14px;font-weight:800}
+.lesson small{font-size:12px;color:var(--muted);font-weight:600}
+.empty{padding:42px 10px;text-align:center;color:var(--muted)}
+.rail{position:absolute;inset:5px 1px 6px auto;width:20px;touch-action:none;user-select:none;cursor:pointer}
+.rail:before,.thumb:before,.thumb:after{content:"";position:absolute;left:50%;transform:translateX(-50%);border-radius:99px;top:0;bottom:0}
+.thumb{position:absolute;top:0;width:100%;cursor:grab}
+.drag .thumb{cursor:grabbing}
+.thumb:before{width:6px;background:var(--accent);transition:width .15s}
+.rail:is(:hover,.drag) .thumb:before{width:9px;background:var(--strong)}
+[data-bar=B] .rail:before{width:2px;background:var(--soft)}
+[data-bar=B] .thumb:before{width:4px;background:var(--strong)}
+[data-bar=B] .rail:is(:hover,.drag) .thumb:before{width:7px}
+[data-bar=C] .rail:before{width:12px;background:var(--faint)}
+[data-bar=C] .thumb:before{width:10px;background:linear-gradient(var(--accent),var(--alt))}
+[data-bar=C] .thumb:after{width:6px;top:calc(50% - 3px);height:1.5px;background:white;box-shadow:0 3px white,0 6px white}
+[data-bar=C] .rail:is(:hover,.drag) .thumb:before{width:12px}
+dialog{background:transparent;padding:0;color:var(--ink);width:min(574px,94%);border:0;overflow:visible}
+dialog::backdrop{background:rgba(35,22,32,.39);backdrop-filter:blur(8px)}
+dialog .list{height:min(380px,55dvh)}
+dialog .row{padding:13px 15px}
+dialog .field input{font-size:16px}
+.controls{margin-top:12px;padding:12px 16px;justify-content:space-between;border-radius:18px;background:var(--paper);gap:10px;flex-wrap:wrap}
+.choice{gap:5px;font-weight:800;font-size:14px}
+.choice b{padding-right:7px}
+.choice button{padding:8px 11px;background:var(--faint);border-radius:9px;font-weight:800}
+.choice [aria-pressed=true]{background:var(--strong);color:var(--site-cta-ink)}
+.done{width:auto;padding:0 10px;font-size:14px}
+@container (min-width:510px){
+ .lesson span:last-child{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+ .lesson b{font-size:15px}.lesson small{font-size:13px;font-weight:700;text-align:right}
+ .lesson{padding-inline:12px}
+}
+@media(max-width:1050px){.bar,main{width:95%}.models{gap:12px}.identity{gap:8px}.letter{width:34px;height:36px}.row{gap:8px;padding:13px 10px}.field{gap:6px;padding:0 8px}.field input{font-size:14px}.identity p{font-size:12px}.intro p{font-size:14px}}
+@media(max-width:930px){
+ .models{grid-template-columns:1fr;gap:30px}
+ .bar,main{width:min(92%,590px)}
+ .bar,.intro{align-items:flex-start;flex-direction:column}
+ .bar{padding:15px 0}.brand{font-size:19px}.brand svg{width:32px;height:32px}
+ .themes{width:100%;justify-content:space-between;gap:6px}.palette{gap:3px}
+ .list{height:292px}.row{padding:12px}.field input{font-size:16px}
+ h2{font-size:22px}.letter{height:42px;width:42px}.identity{gap:11px}.identity p{font-size:13px}.top{margin-bottom:11px}
+ .intro{gap:15px}.themes b span{display:none}
+}
+@media(max-width:480px){.palette button{width:28px;height:28px}.palette{gap:2px}.themes b{font-size:13px}.palette button:nth-child(5){margin-left:2px}.choice{width:100%;justify-content:flex-end}.choice b{margin-right:auto}.done{width:100%}.controls{gap:7px}.field input,dialog .field input{font-size:14px}}
+@media(max-height:520px){dialog .list{height:32dvh}dialog{max-height:97dvh;overflow:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(forced-colors:active){.field:focus-within,.show .field{outline:2px solid Highlight}.rail{display:none}.list{scrollbar-width:auto}.list::-webkit-scrollbar{display:block}}
+</style></head>
+<body>
+<header><div class="bar"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect x="5" y="9" width="118" height="114" rx="34" fill="#155D52"/>
+  <rect x="5" y="4" width="118" height="114" rx="34" fill="#208471"/>
+  <path d="M89 18a18 18 0 1 0 17 26A18 18 0 0 1 89 18Z" fill="#FFD477"/>
+  <path d="m39 22 2.5 6.5L48 31l-6.5 2.5L39 40l-2.5-6.5L30 31l6.5-2.5L39 22ZM108 62l1.5 4.5L114 68l-4.5 1.5L108 74l-1.5-4.5L102 68l4.5-1.5L108 62Z" fill="#FFD477"/>
+  <path d="M20 57c16-4 30-1 44 7 14-8 28-11 44-7v42c-16-4-30-1-44 7-14-8-28-11-44-7V57Z" fill="#123F3B"/>
+  <path d="M23 50c16-3 29 1 41 9 12-8 25-12 41-9v42c-15-2-28 2-41 10-13-8-26-12-41-10V50Z" fill="#FFF6D8"/>
+  <path d="M64 59v43c-13-8-26-12-41-10V50c16-3 29 1 41 9Z" fill="#FFE4A3"/>
+  <path d="M64 60v38" stroke="#C39A49" stroke-width="3" stroke-linecap="round"/>
+  <path d="M33 64c7 0 14 2 21 6M33 75c7 0 14 2 21 6M75 70c7-4 14-6 20-6M75 81c7-4 14-6 20-6" stroke="#4B8571" stroke-width="4" stroke-linecap="round"/>
+  <path d="m59 100 5 3 5-3v14l-5-3-5 3v-14Z" fill="#FFD477"/>
+</svg>
+ Elif-Ba Bahçesi</div>
+<div class="themes"><b><span>Tema</span><strong id="theme">Gül</strong></b><div class="palette" role="group" aria-label="Tema seç"></div></div></div></header>
+<main>
+<div class="intro"><div><h1>Arama alanı ve kaydırma çubuğu</h1><p>Ders ara, listeyi kaydır veya bir modeli büyütüp farklı seçenekleri birleştir.</p></div>
+<button class="switch" role="switch" aria-checked="true"><i></i>Odakları göster</button></div>
+<div class="models show"></div>
+</main>
+<dialog aria-label="Modeli özelleştir">
+<div id="detail"></div>
+<div class="controls"><div class="choice" data-kind="focus" role="group" aria-label="Odak stili"><b>Odak</b></div>
+<div class="choice" data-kind="bar" role="group" aria-label="Kaydırma çubuğu stili"><b>Çubuk</b></div>
+<button class="done">Kapat</button></div>
+</dialog>
+<template id="example"><div class="panel">
+<div class="row"><label class="field"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input type="text" placeholder="Ders ara ve Enter’a bas..." autocomplete="off" spellcheck="false"></label><button class="clear" title="Aramayı temizle" aria-label="Aramayı temizle"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
+<div class="viewport"><div tabindex="0" role="region" aria-label="Dersler" class="list"></div><div class="rail" aria-hidden="true"><div class="thumb"></div></div></div>
+</div></template>
+<script>
+const themes=[{"id":"aqua","tr":"Bahçe","de":"Garten","swatch":"#16805c","isDark":false},{"id":"sky","tr":"Gökyüzü","de":"Himmel","swatch":"#0284c7","isDark":false},{"id":"rose","tr":"Gül","de":"Rose","swatch":"#d9467a","isDark":false},{"id":"lavender","tr":"Lavanta","de":"Lavendel","swatch":"#7c3aed","isDark":false},{"id":"dark","tr":"Zümrüt","de":"Smaragd","swatch":"#185c45","isDark":true},{"id":"midnight","tr":"Yıldızlı","de":"Sternennacht","swatch":"#1e3a5f","isDark":true},{"id":"candle","tr":"Kandil","de":"Laterne","swatch":"#784414","isDark":true},{"id":"plum-dark","tr":"Mürdüm","de":"Pflaume","swatch":"#4c287a","isDark":true}], lessons=[["Kur’an Harfleri Tablosu","Kur'an Harfleri (Alfabe)"],["Harf Kuralları (5 Adım)","Kur'an Harfleri (Alfabe)"],["Karışık Okuma","Kur'an Harfleri (Alfabe)"],["Harflerin Kelime İçindeki Biçimleri","Kur'an Harfleri (Alfabe)"],["Üstün (Fetha) ve Harfler","Harekeler (Üstün, Esre, Ötre)"],["Üstün ile Okuma Örnekleri","Harekeler (Üstün, Esre, Ötre)"],["Esre (Kesra) ve Harfler","Harekeler (Üstün, Esre, Ötre)"],["Esre ile Okuma Örnekleri","Harekeler (Üstün, Esre, Ötre)"],["Ötre (Damme) ve Harfler","Harekeler (Üstün, Esre, Ötre)"],["Ötre ile Okuma Örnekleri","Harekeler (Üstün, Esre, Ötre)"],["1. Harekesiz ا","Med (Uzatma) Harfleri"],["2. Harekesiz ى","Med (Uzatma) Harfleri"],["3. Harekesiz و","Med (Uzatma) Harfleri"],["Med ile Okuma Örnekleri","Med (Uzatma) Harfleri"],["Cezim (Tutar)","Cezim (Sükun)"],["Cezim ile Okuma Örnekleri","Cezim (Sükun)"],["Şedde (Çift Okuma)","Şedde (Çift Okuma)"],["Şedde ile Okuma Örnekleri","Şedde (Çift Okuma)"],["1. İki Üstün ( ً )","Tenvin (İki Üstün, İki Esre, İki Ötre)"],["2. İki Esre ( ٍ )","Tenvin (İki Üstün, İki Esre, İki Ötre)"],["3. İki Ötre ( ٌ )","Tenvin (İki Üstün, İki Esre, İki Ötre)"],["Yuvarlak Te (ة)","1. Bölüm: Elifba ve Kur'an Harfleri"],["Uzatma / Çeker İşareti","1. Bölüm: Elifba ve Kur'an Harfleri"],["Uzatan Harfler","1. Bölüm: Elifba ve Kur'an Harfleri"],["Hemze (ء)","1. Bölüm: Elifba ve Kur'an Harfleri"],["Uzun He (Zamîr) Kuralı","Uzun He (Zamîr)"],["Uzun He · Okuma Örnekleri","Uzun He (Zamîr)"],["Uzatma (Med) İşareti","1. Bölüm: Elifba ve Kur'an Harfleri"],["Lafzatullah'ın Okunuşu","1. Bölüm: Elifba ve Kur'an Harfleri"],["Hurûf-u Mukatta'a","1. Bölüm: Elifba ve Kur'an Harfleri"],["El-Takısı (Şemsî & Kamerî)","El-Takısı (Lâm-ı Tarif)"],["Bölüm Finali · Okuma Örnekleri","El-Takısı (Lâm-ı Tarif)"],["Ezan ve Kâmet","2. Bölüm: Namaz Duaları ve Tesbihât"],["Ezan Duası","2. Bölüm: Namaz Duaları ve Tesbihât"],["Âmentü Duası","2. Bölüm: Namaz Duaları ve Tesbihât"],["Sübhâneke","2. Bölüm: Namaz Duaları ve Tesbihât"],["Et-Tahiyyâtu","2. Bölüm: Namaz Duaları ve Tesbihât"],["Allâhumme Salli","2. Bölüm: Namaz Duaları ve Tesbihât"],["Allâhumme Bârik","2. Bölüm: Namaz Duaları ve Tesbihât"],["Rabbenâ Âtinâ","2. Bölüm: Namaz Duaları ve Tesbihât"],["Rabbenağfirlî","2. Bölüm: Namaz Duaları ve Tesbihât"],["Kunût Duası 1","2. Bölüm: Namaz Duaları ve Tesbihât"],["Kunût Duası 2","2. Bölüm: Namaz Duaları ve Tesbihât"],["Namaz Tesbihâtı","2. Bölüm: Namaz Duaları ve Tesbihât"]];
+const variants=[['A','Yumuşak halka','İnce, yuvarlak çubuk'],['B','Alt çizgi','İnce ray üzerinde çubuk'],['C','Renk geçişi','Tutma çizgili geniş çubuk']];
+const second={aqua:'#059eb0',sky:'#7558e2',rose:'#9257da',lavender:'#db498b',dark:'#56c3ff',midnight:'#bf92ff',candle:'#fd716e','plum-dark':'#f277bf'};
+const $=s=>document.querySelector(s), dialog=$('dialog'), grid=$('.models');
+for(const t of themes){
+ const sw=document.createElement('button');
+ sw.title=t.tr;sw.setAttribute('aria-label',t.tr);sw.style.setProperty('--tone',t.swatch);sw.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>';
+ sw.setAttribute('aria-pressed',String(t.id==='rose'));
+ sw.onclick=()=>{
+  const root=document.documentElement;
+  root.dataset.theme=t.id;root.dataset.scheme=t.isDark?'dark':'light';
+  root.style.setProperty('--alt',second[t.id]);$('#theme').textContent=t.tr;
+  for(const btn of $('.palette').children)btn.setAttribute('aria-pressed',String(btn===sw));
+ };
+ $('.palette').append(sw);
+}
+$('.switch').onclick=e=>e.currentTarget.setAttribute('aria-checked',String(grid.classList.toggle('show')));
+function normalize(text){return text.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f’']/g,'').replaceAll('ı','i').trim()}
+function setUp(container,id){
+ const panel=$('#example').content.firstElementChild.cloneNode(true);
+ panel.dataset.focus=panel.dataset.bar=id;
+ container.append(panel);
+ const get=s=>panel.querySelector(s), input=get('input'), list=get('.list'), rail=get('.rail'), thumb=get('.thumb'), clear=get('.clear');
+ input.setAttribute('aria-label',id+' modeli ders arama');
+ let range=0,travel=0,grab=0;
+ function sync(){
+  range=list.scrollHeight-list.clientHeight;rail.hidden=range<=1;
+  if(rail.hidden)return;
+  const h=rail.clientHeight, size=Math.min(h,Math.max(46,h*list.clientHeight/list.scrollHeight));
+  travel=h-size;thumb.style.height=size+'px';thumb.style.transform='translateY('+travel*list.scrollTop/range+'px)';
+ }
+ list.onscroll=sync;
+ const observer=new ResizeObserver(sync);observer.observe(list);
+ function move(e){if(!travel)return;list.scrollTop=(e.clientY-rail.getBoundingClientRect().top-grab)*range/travel}
+ rail.onpointerdown=e=>{
+  if(e.button!==0)return;e.preventDefault();
+  grab=e.target===thumb?e.clientY-thumb.getBoundingClientRect().top:thumb.clientHeight/2;
+  rail.setPointerCapture(e.pointerId);rail.classList.add('drag');move(e);
+ };
+ rail.onpointermove=e=>{if(rail.hasPointerCapture(e.pointerId))move(e)};
+ rail.onlostpointercapture=()=>rail.classList.remove('drag');
+ rail.onwheel=e=>{e.preventDefault();list.scrollTop+=e.deltaY*(e.deltaMode===1?20:1)};
+ function render(){
+  const q=normalize(input.value);list.replaceChildren();
+  lessons.forEach(([name,group],i)=>{
+    if(!normalize((i+1)+' '+name+' '+group).includes(q))return;
+    const lesson=document.createElement('button');
+    lesson.className='lesson';lesson.setAttribute('aria-pressed','false');
+    lesson.innerHTML='<span class="number">'+(i+1)+'</span><span><b></b><small></small></span>';
+    lesson.querySelector('b').textContent=name;lesson.querySelector('small').textContent=group;
+    lesson.onclick=()=>{for(const other of list.children)other.setAttribute('aria-pressed',String(other===lesson));lesson.focus({preventScroll:true})};
+    list.append(lesson);
+  });
+  if(!list.children.length)list.innerHTML='<div class="empty" role="status">Bu aramayla eşleşen ders yok.</div>';
+  list.scrollTop=0;sync();
+ }
+ input.oninput=render;input.onkeydown=e=>{
+  if(e.key==='Escape'&&input.value){e.preventDefault();clear.click()}
+  if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();const first=list.querySelector('button');if(first){first.focus();if(e.key==='Enter')first.click()}}
+ };
+ list.onkeydown=e=>{
+  if(!e.target.matches('button'))return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const target=e.key==='ArrowDown'?e.target.nextElementSibling:e.target.previousElementSibling||input;target?.focus()}
+ };
+ clear.onclick=()=>{input.value='';render();input.focus()};
+ render();return {panel,input,render,sync};
+}
+const detail=setUp($('#detail'),'A');
+detail.input.setAttribute('aria-label','Ders ara');
+function change(kind,id){
+ detail.panel.dataset[kind]=id;
+ document.querySelectorAll('[data-kind="'+kind+'"] button').forEach(button=>button.setAttribute('aria-pressed',String(button.textContent===id)));
+}
+for(const choice of document.querySelectorAll('.choice')){
+ for(const [id,title,sub] of variants){
+  const button=document.createElement('button');button.textContent=id;button.title=choice.dataset.kind==='focus'?title:sub;
+  button.setAttribute('aria-label',id+' · '+button.title);button.onclick=()=>{change(choice.dataset.kind,id);detail.input.focus({preventScroll:true})};choice.append(button);
+ }
+}
+for(const [id,title,sub] of variants){
+ const article=document.createElement('article');
+ article.innerHTML='<div class="top"><div class="identity"><span class="letter">'+id+'</span><div><h2>'+title+'</h2><p>'+sub+'</p></div></div><button class="expand" aria-label="'+id+' modelini büyüt" title="Büyüt ve özelleştir"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-maximize-2" aria-hidden="true"><path d="M15 3h6v6"></path><path d="m21 3-7 7"></path><path d="m3 21 7-7"></path><path d="M9 21H3v-6"></path></svg></button></div>';
+ grid.append(article);const view=setUp(article,id);
+ article.querySelector('.expand').onclick=()=>{
+  change('focus',id);change('bar',id);detail.input.value=view.input.value;dialog.showModal();detail.render();detail.input.focus();
+ };
+}
+$('.done').onclick=()=>dialog.close();
+dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+</script></body></html>

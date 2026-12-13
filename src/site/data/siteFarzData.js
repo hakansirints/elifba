@@ -1,0 +1,298 @@
+/**
+ * 4. Bölüm — Temel Dini Bilgiler (32 Farz) verileri (Diyanet / DITIB kaynağı, 16 orijinal ses).
+ */
+
+export const SITE_FARZ_TOPICS = {
+  'islam-iman': {
+    id: 'islam-iman',
+    titleTr: 'İslam’ın ve İmanın Şartları',
+    titleDe: 'Säulen des Islam & Glaubensartikel',
+    formulaTr: '5 İslam + 6 İman = 11 / 32 Farz',
+    formulaDe: '5 Säulen + 6 Glaubensartikel = 11 / 32',
+    guideTr: 'Kartlara dokun, öğren ve tüm yıldızları topla — sonra Mini Oyunla kendini dene!',
+    guideDe: 'Tippe auf die Karten, sammle alle Sterne und teste dich danach im Mini-Spiel!',
+    cols: 2,
+    groups: [
+      {
+        id: 'islam',
+        tone: 'teal',
+        titleTr: 'İslâm’ın Şartı Beştir',
+        titleDe: 'Der Islam hat fünf Säulen',
+        shortTr: 'İslam’ın Şartı',
+        shortDe: 'Säule des Islam',
+        audioTr: 'assets/audio/turkish/islam.mp3',
+        audioDe: 'assets/audio/german/islamde.mp3',
+        items: [
+          {
+            icon: '☝️',
+            tr: 'Kelime-i şehâdet getirmek',
+            de: 'Das Aufsagen des Glaubensbekenntnisses (Schehâde, Şehadet)',
+          },
+          {
+            icon: '🕌',
+            tr: 'Namaz kılmak',
+            de: 'Das Verrichten des Ritualgebets (Salât, Namaz)',
+          },
+          {
+            icon: '🌙',
+            tr: 'Oruç tutmak',
+            de: 'Das Fasten im Ramadan (Sawm, Oruç)',
+          },
+          {
+            icon: '🤝',
+            tr: 'Zekât vermek',
+            de: 'Die Pflichtabgabe auf Vermögen (Zekat)',
+          },
+          {
+            icon: '🕋',
+            tr: 'Hacca gitmek',
+            de: 'Die Pilgerfahrt (Hadsch)',
+          },
+        ],
+      },
+      {
+        id: 'iman',
+        tone: 'purple',
+        titleTr: 'İmânın Şartı Altıdır',
+        titleDe: 'Die sechs Voraussetzungen des Glaubens',
+        shortTr: 'İmanın Şartı',
+        shortDe: 'Glaubensartikel',
+        audioTr: 'assets/audio/turkish/iman.mp3',
+        audioDe: 'assets/audio/german/imande.mp3',
+        items: [
+          {
+            icon: '✨',
+            tr: 'Allah’ın varlığına ve birliğine inanmak',
+            de: 'An Allah glauben sowie daran, dass Er „Einzig“ ist und keine Teilhaber hat',
+          },
+          {
+            icon: '🕊️',
+            tr: 'Meleklerine inanmak',
+            de: 'An Seine Engel glauben',
+          },
+          {
+            icon: '📖',
+            tr: 'Kitaplarına inanmak',
+            de: 'An Seine Offenbarungsschriften (Seine Bücher) glauben',
+          },
+          {
+            icon: '🌟',
+            tr: 'Peygamberlerine inanmak',
+            de: 'An Seine Gesandten glauben',
+          },
+          {
+            icon: '⚖️',
+            tr: 'Âhiret gününe inanmak',
+            de: 'An das Jüngste Gericht glauben',
+          },
+          {
+            icon: '🧭',
+            tr: 'Kadere, hayır ve şerrin Allah’tan olduğuna inanmak',
+            de: 'An die Vorherbestimmung (kader) und daran, dass alles Gute und Üble von Allah ist',
+          },
+        ],
+      },
+    ],
+  },
+  temizlik: {
+    id: 'temizlik',
+    titleTr: 'Abdest, Gusül ve Teyemmümün Farzları',
+    titleDe: 'Pflichten der Gebetswaschung',
+    formulaTr: '4 Abdest + 3 Gusül + 2 Teyemmüm = 9 / 32 Farz',
+    formulaDe: '4 Wudû + 3 Ghusl + 2 Teyemmüm = 9 / 32',
+    guideTr: 'Temizlik adımlarını sırayla keşfet, sonra hangisinin hangi temizliğe ait olduğunu bil!',
+    guideDe: 'Entdecke die Reinigungsschritte und ordne sie im Mini-Spiel richtig zu!',
+    cols: 3,
+    groups: [
+      {
+        id: 'abdest',
+        tone: 'sky',
+        titleTr: 'Abdestin Farzı Dörttür',
+        titleDe: 'Gebetswaschung (Wudû · 4)',
+        shortTr: 'Abdest',
+        shortDe: 'Wudû (Abdest)',
+        audioTr: 'assets/audio/turkish/abdest.mp3',
+        audioDe: 'assets/audio/german/abdestde.mp3',
+        items: [
+          {
+            icon: '😊',
+            tr: 'Yüzü yıkamak',
+            de: 'Das Gesicht waschen',
+          },
+          {
+            icon: '💪',
+            tr: 'Kolları dirseklerle beraber yıkamak',
+            de: 'Die Arme bis einschließlich der Ellbogen waschen',
+          },
+          {
+            icon: '💧',
+            tr: 'Başın dörtte birini meshetmek',
+            de: 'Mit der feuchten Hand über ein Viertel des Kopfes streichen',
+          },
+          {
+            icon: '🦶',
+            tr: 'Ayakları topuklarla beraber yıkamak',
+            de: 'Die Füße einschließlich der Fersen bis zu den Knöcheln waschen',
+          },
+        ],
+      },
+      {
+        id: 'gusul',
+        tone: 'teal',
+        titleTr: 'Guslün Farzı Üçtür',
+        titleDe: 'Ganzkörperwaschung (Ghusl · 3)',
+        shortTr: 'Gusül',
+        shortDe: 'Ghusl (Gusül)',
+        audioTr: 'assets/audio/turkish/gusul.mp3',
+        audioDe: 'assets/audio/german/gusulde.mp3',
+        items: [
+          {
+            icon: '🫧',
+            tr: 'Ağza su almak',
+            de: 'Den Mund mit Wasser ausspülen',
+          },
+          {
+            icon: '🌬️',
+            tr: 'Burna su çekmek',
+            de: 'Wasser in die Nase ziehen und wieder ausspülen',
+          },
+          {
+            icon: '🚿',
+            tr: 'Bütün vücûdu yıkamak',
+            de: 'Den ganzen Körper waschen',
+          },
+        ],
+      },
+      {
+        id: 'teyemmum',
+        tone: 'amber',
+        titleTr: 'Teyemmümün Farzı İkidir',
+        titleDe: 'Ersatzreinigung (Teyemmüm · 2)',
+        shortTr: 'Teyemmüm',
+        shortDe: 'Teyemmüm',
+        audioTr: 'assets/audio/turkish/teyemmum.mp3',
+        audioDe: 'assets/audio/german/teyemmumde.mp3',
+        items: [
+          {
+            icon: '💛',
+            tr: 'Niyet (Teyemmüme niyet etmek)',
+            de: 'Die Absicht fassen, die Ersatzreinigung vorzunehmen',
+          },
+          {
+            icon: '🪨',
+            tr: 'Elleri temiz toprağa vurarak yüz ve kolları meshetmek',
+            de: 'Mit den Händen auf sauberen Boden oder Stein klopfen und über Gesicht und Arme streichen',
+          },
+        ],
+      },
+    ],
+  },
+  namaz: {
+    id: 'namaz',
+    titleTr: 'Namazın Farzları (Dışındakiler & İçindekiler)',
+    titleDe: 'Pflichten des Ritualgebets (12)',
+    formulaTr: '6 Dışında (Hazırlık) + 6 İçinde (Namazda) = 12 / 32 Farz',
+    formulaDe: '6 Äußere + 6 Innere = 12 / 32',
+    guideTr: 'Önce namazın hazırlık ve ibadet adımlarını keşfet, sonra “Önce mi, İçinde mi?” oyununu oyna!',
+    guideDe: 'Entdecke äußere und innere Pflichten und spiele dann das Zuordnungsspiel!',
+    cols: 2,
+    groups: [
+      {
+        id: 'dis',
+        tone: 'amber',
+        titleTr: 'A. Namazın Dışındaki Farzlar',
+        titleDe: 'A. Äußere Pflichten (6)',
+        shortTr: 'Namazdan Önce (Dışında)',
+        shortDe: 'Vor dem Gebet (Äußere)',
+        audioTr: 'assets/audio/arabic/namaz1.mp3',
+        audioDe: 'assets/audio/german/namaz1de.mp3',
+        items: [
+          {
+            icon: '💧',
+            tr: 'Hadesten tahâret',
+            subTr: 'Gusül ve abdest almak',
+            de: 'Die Gebetswaschung vorzunehmen',
+          },
+          {
+            icon: '👕',
+            tr: 'Necâsetten tahâret',
+            subTr: 'Namaz kılınacak elbiseyi ve yeri temiz tutmak',
+            de: 'Darauf achten, dass Ort und Kleidung rein sind',
+          },
+          {
+            icon: '🧣',
+            tr: 'Setr-i avret',
+            subTr: 'Namazda gerekli yerleri örtmek',
+            de: 'Sich für das Gebet zu bedecken',
+          },
+          {
+            icon: '🧭',
+            tr: 'İstikbal-i kıble',
+            subTr: 'Namaz kılarken kıbleye dönmek',
+            de: 'Sich in Gebetsrichtung (Qibla / Kaaba) aufzustellen',
+          },
+          {
+            icon: '⏰',
+            tr: 'Vakit',
+            subTr: 'Namazı vaktinde kılmak',
+            de: 'Darauf achten, dass die Gebetszeit eingetreten ist',
+          },
+          {
+            icon: '💛',
+            tr: 'Niyet',
+            subTr: 'Namaza niyetle başlamak',
+            de: 'Die Absicht fassen für das zu verrichtende Gebet',
+          },
+        ],
+      },
+      {
+        id: 'ic',
+        tone: 'purple',
+        titleTr: 'B. Namazın İçindeki Farzlar',
+        titleDe: 'B. Innere Pflichten (6)',
+        shortTr: 'Namaz İçinde (İçinde)',
+        shortDe: 'Im Gebet (Innere)',
+        audioTr: 'assets/audio/arabic/namaz2.mp3',
+        audioDe: 'assets/audio/german/namaz2de.mp3',
+        items: [
+          {
+            icon: '🙌',
+            tr: 'İftitâh tekbîri',
+            subTr: 'Namaza “Allah-u Ekber” diyerek başlamak',
+            de: 'Zur Einleitung des Gebets den Tekbir sprechen',
+          },
+          {
+            icon: '🧍',
+            tr: 'Kıyâm',
+            subTr: 'Namazda ayakta durmak',
+            de: 'Beim Gebet den aufrechten Stand (Qiyâm) einnehmen',
+          },
+          {
+            icon: '📖',
+            tr: 'Kırâ’at',
+            subTr: 'Namazda Kur’ân okumak',
+            de: 'Beim Gebet aus dem Koran vortragen (Qira’at)',
+          },
+          {
+            icon: '🙇',
+            tr: 'Rükû',
+            subTr: 'Ellerini dizlerine koyarak eğilmek',
+            de: 'Sich verbeugen und die Hände auf die Knie legen (Ruku’)',
+          },
+          {
+            icon: '🧎',
+            tr: 'Secde',
+            subTr: 'Ayakları, dizleri, elleri, burnu ve alnı yere değdirmek',
+            de: 'Sich niederwerfen und mit der Stirn den Boden berühren (Sedschde)',
+          },
+          {
+            icon: '🪷',
+            tr: 'Kâde-i âhire',
+            subTr: 'Son oturuşta et-Tahiyyâtu’yu okuyacak kadar oturmak',
+            de: 'Abschließend so lange sitzen, dass man das Tahiyyât-Bittgebet sprechen kann',
+          },
+        ],
+      },
+    ],
+  },
+};

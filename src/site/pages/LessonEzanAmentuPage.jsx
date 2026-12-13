@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, EyeOff, Home, Volume2 } from 'lucide-react';
-import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
+import { Eye, EyeOff, Film, Home, Volume2, X } from 'lucide-react';
+import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
+import { assetUrl } from '../../utils/urls.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
-import { PRAYER49_STEPS } from '../data/siteEzanAmentuData.js';
+import { SITE_PRAYERS } from '../data/siteEzanAmentuData.js';
 import '../styles/site-lesson-rules.css';
 import '../styles/site-lesson-fetha.css';
 import '../styles/site-lesson-mixed.css';
@@ -26,6 +27,7 @@ function loadTileSize() {
 }
 
 export default function LessonEzanAmentuPage({
+  prayerId = 'ezan-duasi',
   lang = 'tr',
   speed = 1,
   theme = 'aqua',
@@ -36,30 +38,40 @@ export default function LessonEzanAmentuPage({
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const [step, setStep] = useState(0);
+  const current = SITE_PRAYERS[prayerId] || SITE_PRAYERS['ezan-duasi'];
   const [viewMode, setViewMode] = useState('cards');
   const [showRead, setShowRead] = useState(true);
   const [showMeaning, setShowMeaning] = useState(true);
   const [memMode, setMemMode] = useState(false);
   const [revealedIds, setRevealedIds] = useState(() => new Set());
   const [highlightedIdx, setHighlightedIdx] = useState(null);
+  const [highlightedGroup, setHighlightedGroup] = useState(null);
+  const [videoOpen, setVideoOpen] = useState(false);
   const [arSize, setArSize] = useState(() => loadTileSize());
 
-  const current = PRAYER49_STEPS[step];
-
   useEffect(() => {
+    setRevealedIds(new Set());
+    setHighlightedIdx(null);
+    setHighlightedGroup(null);
+    setVideoOpen(false);
     return () => {
       stopCurrentAudio();
     };
-  }, []);
+  }, [prayerId]);
 
   const playClip = (audioPath, label) => {
+    setVideoOpen(false);
     stopCurrentAudio();
     playAudioFile(audioPath, {
       label,
       speed,
       presentation: 'activity',
     });
+  };
+
+  const toggleVideo = () => {
+    stopCurrentAudio();
+    setVideoOpen((v) => !v);
   };
 
   const adjustSize = (delta) => {
@@ -83,21 +95,14 @@ export default function LessonEzanAmentuPage({
     }
   };
 
-  const goStep = (idx) => {
-    if (idx === step) return;
-    stopCurrentAudio();
-    sfx.playStar();
-    setStep(idx);
-    setRevealedIds(new Set());
-    setHighlightedIdx(null);
-  };
-
   const handleCardClick = (phrase) => {
     if (!memMode) {
-      playClip(
-        current.audio.arabic,
-        de ? current.tabDe : current.tabTr
-      );
+      if (current.audio.video) {
+        stopCurrentAudio();
+        setVideoOpen(true);
+      } else if (current.audio.arabic) {
+        playClip(current.audio.arabic, de ? current.titleDe : current.titleTr);
+      }
       return;
     }
     setRevealedIds((prev) => {
@@ -126,42 +131,39 @@ export default function LessonEzanAmentuPage({
               <Home size={18} aria-hidden="true" />
             </button>
             <div className="sf-titles">
-              <h1>{de ? 'Ezan-Bittgebet & Âmentu' : 'Ezan Duası ve Âmentü'}</h1>
+              <h1>{de ? current.titleDe : current.titleTr}</h1>
               <span>
                 {de ? '2. Teil · Bittgebete & Tesbihât' : '2. Bölüm · Namaz Duaları ve Tesbihât'}
               </span>
             </div>
           </div>
 
-          <div className="sez-pills" role="tablist" aria-label={de ? 'Schritte' : 'Adımlar'}>
-            {PRAYER49_STEPS.map((item, idx) => (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={step === idx}
-                className={`sez-pill ${step === idx ? 'is-active' : ''}`}
-                onClick={() => goStep(idx)}
-              >
-                {de ? item.tabDe : item.tabTr}
-              </button>
-            ))}
-          </div>
-
           <div className="sf-head-right">
-            <button
-              type="button"
-              className="sez-play-primary"
-              onClick={() =>
-                playClip(
-                  current.audio.arabic,
-                  de ? `${current.tabDe} · Arabisch` : `${current.tabTr} · Arapça`
-                )
-              }
-            >
-              <Volume2 size={15} aria-hidden="true" />
-              <span>{de ? 'Arabisch' : 'Arapça Dinle'}</span>
-            </button>
+            {current.audio.video ? (
+              <button
+                type="button"
+                className="sez-play-primary"
+                aria-expanded={videoOpen}
+                onClick={toggleVideo}
+              >
+                <Film size={15} aria-hidden="true" />
+                <span>{de ? 'Video abspielen' : 'Arapça Videolu Dinle'}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="sez-play-primary"
+                onClick={() =>
+                  playClip(
+                    current.audio.arabic,
+                    de ? `${current.titleDe} · Arabisch` : `${current.titleTr} · Arapça`
+                  )
+                }
+              >
+                <Volume2 size={15} aria-hidden="true" />
+                <span>{de ? 'Arabisch' : 'Arapça Dinle'}</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -169,7 +171,7 @@ export default function LessonEzanAmentuPage({
               onClick={() =>
                 playClip(
                   de ? current.audio.meaningDe : current.audio.meaningTr,
-                  de ? `${current.tabDe} · Bedeutung` : `${current.tabTr} · Anlamı`
+                  de ? `${current.titleDe} · Bedeutung` : `${current.titleTr} · Anlamı`
                 )
               }
             >
@@ -282,13 +284,35 @@ export default function LessonEzanAmentuPage({
             </div>
           </div>
 
+          {current.audio.video && videoOpen && (
+            <div className="spr-video-drawer">
+              <video
+                className="spr-video-player"
+                src={assetUrl(current.audio.video)}
+                controls
+                autoPlay
+                playsInline
+              />
+              <button
+                type="button"
+                className="spr-video-close"
+                onClick={() => setVideoOpen(false)}
+                aria-label={de ? 'Video schließen' : 'Videoyu kapat'}
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
           {viewMode === 'cards' ? (
             <>
               <div className="spr-grid">
                 {current.phrases.map((phrase, idx) => {
                   const isRevealed = revealedIds.has(phrase.id);
                   const isHidden = memMode && !isRevealed;
-                  const isHighlighted = highlightedIdx === idx;
+                  const isHighlighted =
+                    highlightedIdx === idx ||
+                    (highlightedGroup !== null && phrase.group === highlightedGroup);
                   return (
                     <button
                       key={phrase.id}
@@ -296,6 +320,7 @@ export default function LessonEzanAmentuPage({
                       className={[
                         'spr-card',
                         phrase.span2 ? 'is-span2' : '',
+                        phrase.cenaze ? 'is-cenaze' : '',
                         isHidden ? 'is-ezber-hidden' : '',
                         isRevealed && memMode ? 'is-revealed' : '',
                         isHighlighted ? 'is-highlighted' : '',
@@ -314,6 +339,11 @@ export default function LessonEzanAmentuPage({
                         {showRead && (
                           <span className="spr-read">
                             {de ? phrase.okunusDe : phrase.okunusTr}
+                          </span>
+                        )}
+                        {phrase.cenaze && (
+                          <span className="spr-cenaze-badge">
+                            {de ? 'Nur Totengebet' : 'Sadece Cenaze Namazı'}
                           </span>
                         )}
                       </div>
@@ -349,6 +379,34 @@ export default function LessonEzanAmentuPage({
                       </button>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {current.groups && (
+                <div className="spr-pillars">
+                  <span className="spr-pillars-label">
+                    {de ? 'Aufbau des Gebets (tippen):' : 'Duanın 3 Bölümü (dokun ve gör):'}
+                  </span>
+                  <div className="spr-pillars-list">
+                    {current.groups.map((grp) => (
+                      <button
+                        key={grp.id}
+                        type="button"
+                        className={`spr-pillar-chip ${highlightedGroup === grp.id ? 'is-active' : ''}`}
+                        onClick={() =>
+                          setHighlightedGroup((prev) => (prev === grp.id ? null : grp.id))
+                        }
+                      >
+                        {de ? grp.de : grp.tr}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {current.footnoteTr && (
+                <div className="spr-footnote">
+                  <span>{de ? current.footnoteDe : current.footnoteTr}</span>
                 </div>
               )}
             </>

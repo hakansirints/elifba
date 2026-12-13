@@ -1,0 +1,25 @@
+/* Keep the former illustrated layouts available only in the design examples. */
+.gp[data-chapter="1"] { --scene: url('../src/graphics/bahce.webp'); }
+.gp[data-chapter="2"] { --scene: url('../src/graphics/bahce-2.webp'); }
+.gp[data-chapter="3"] { --scene: url('../src/graphics/bahce-3.webp'); }
+.gp[data-chapter="4"] { --scene: url('../src/graphics/bahce-4.webp'); }
+.gp-banner {
+  background: var(--sky) var(--scene) right center / max(75%, 2.8 * var(--banner-h, 160px)) auto no-repeat;
+  flex-direction: row;
+  align-items: center;
+}
+.gp[data-chapter="1"] .gp-banner { background-size: 94% auto; }
+.gp-banner::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(90deg, var(--sky) 39%, transparent 66%);
+}
+.gp-copy { position: relative; z-index: 1; width: 50%; }
+.gp .gp-rafi { position: absolute; width: min(17%,17dvh); left: 47%; bottom: 7%; height: auto; }
+.gp-stars { position: absolute; right: 16%; top: 35%; width: 22px; transform: rotate(12deg); color: var(--site-accent); }
+@media (max-width: 900px) {
+  .gp .gp-rafi, .gp-stars { display: none; }
+  .gp-copy { width: 61%; }
+  .gp[data-chapter] .gp-banner { background-size: auto 100%; background-position: 76% center; }
+}

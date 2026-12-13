@@ -1,0 +1,113 @@
+body { font: 700 15px var(--font-body); background: var(--site-bg); color: var(--site-ink); }
+.studio {
+  --bright: #95f2d0; --mid: #209a7c; --shade: #126456; --deep: #0c403c;
+  --mist: #fcf6c6; --zenith: #80dfdb; --horizon: #c6f7df;
+  --ridge: #81c6b3; --hill: #54aa79; --leaf: #a4d663; --water: #73cfda;
+  --blossom: #ffaba2; --petal: #ff6459;
+  --path: #f9d991; --court: #efdabb; --wall: #ffe6aa; --star: #fffbe4;
+}
+[data-theme=sky] .studio {
+  --bright: #8af6ff; --mid: #268dda; --shade: #175fae; --deep: #16356b;
+  --zenith: #65bdf4; --horizon: #cff6ff; --ridge: #7fb9e6; --hill: #349ebd; --leaf: #6bdacc;
+  --water: #62c1ed; --blossom: #fff4bb; --petal: #ff7b78;
+}
+[data-theme=rose] .studio {
+  --bright: #ffbdce; --mid: #db5482; --shade: #a62e60; --deep: #5c2148;
+  --zenith: #ffb1d0; --horizon: #ffd9df; --ridge: #cc90b9; --hill: #bb6692; --leaf: #eda4bd;
+  --water: #efa1b8; --blossom: #fff0cb; --petal: #ff738c;
+}
+[data-theme=lavender] .studio {
+  --bright: #dcc2ff; --mid: #9266e3; --shade: #6633a4; --deep: #392367;
+  --zenith: #bea4ff; --horizon: #f4e3ff; --ridge: #a19bdd; --hill: #8062bc; --leaf: #c2acff;
+  --water: #9dccec; --blossom: #ffb5da; --petal: #ff739e;
+}
+[data-scheme=dark] .studio {
+  --bright: #64e9c6; --mid: #289676; --shade: #105248; --deep: #073532;
+  --mist: #ffc686; --zenith: #0e3c3b; --horizon: #2f897a;
+  --ridge: #488c80; --hill: #1d645a; --leaf: #60b78d; --water: #50a699;
+  --path: #d7a975; --wall: #f4cb94; --court: #c09075; --star: #ffdf97;
+}
+[data-theme=midnight] .studio {
+  --bright: #81dcff; --mid: #2e8cc5; --shade: #184676; --deep: #102645;
+  --zenith: #0c204b; --horizon: #375f9b; --mist: #eaa9b9; --ridge: #5c80aa;
+  --hill: #27517c; --leaf: #4ea4b7; --water: #397bb3; --petal: #e597f8;
+}
+[data-theme=candle] .studio {
+  --bright: #ffdf83; --mid: #cb7636; --shade: #803826; --deep: #462434;
+  --zenith: #542b3d; --horizon: #c8683f; --mist: #ffe08e; --ridge: #b9573a;
+  --hill: #9a4c32; --leaf: #ef9c3d; --water: #df8961; --petal: #ff785c; --blossom: #ffd69d;
+}
+[data-theme=plum-dark] .studio {
+  --bright: #d8beff; --mid: #9566d9; --shade: #5a3787; --deep: #322051;
+  --zenith: #302051; --horizon: #764e9d; --mist: #ffa391; --ridge: #976cae;
+  --hill: #684493; --leaf: #b784e9; --water: #9a76d5; --petal: #fc87ab; --blossom: #ffd6e7;
+}
+.studio header { position: sticky; top: 0; z-index: 4; background: var(--site-surface); border-bottom: 1px solid var(--site-line); }
+.studio-bar, .studio main { width: min(94%, 1100px); margin: auto; }
+.studio-bar, .studio-name, .art-modes, .choices, .studio-bar button { display: flex; align-items: center; }
+.studio-bar { justify-content: space-between; gap: 12px; min-height: 74px; }
+.studio-name { gap: 10px; font: 800 22px var(--font-display); }
+.emblem { width: 39px; height: 39px; }
+.studio-bar button:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 3px; }
+.art-modes { padding: 4px; background: var(--site-bg); border: 1px solid var(--site-line); border-radius: 15px; }
+.art-modes button { border-radius: 11px; font-weight: 800; font-size: 14px; gap: 7px; padding: 8px 16px; }
+.art-modes button[aria-pressed=true] { color: var(--site-cta-ink); background: var(--site-accent); }
+.choices { gap: 8px; }
+.choices b { margin-right: 6px; font-size: 14px; }
+.choices button { width: 27px; height: 27px; border-radius: 50%; background: var(--sample); justify-content: center; color: white; box-shadow: inset 0 0 0 1px #ffffff38; }
+.choices button:nth-of-type(5) { margin-left: 7px; }
+.choices button:hover { transform: scale(1.09); }
+.choices button[aria-pressed=true] { outline: 2px solid var(--site-accent); outline-offset: 2px; }
+.studio main { padding: 20px 0 36px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.studio .gp-top { display: block; min-width: 0; min-height: 0; margin: 0; background: none; }
+.studio .gp-banner { width: 100%; min-height: 0; height: auto; aspect-ratio: 5.2; padding: 10px 4%; }
+.vector [data-chapter="2"] { --horizon: color-mix(in srgb, var(--mid) 36%, #ffad68); --mist: #ffdd90; }
+.studio .gp-banner h2 { font-size: clamp(30px,3.55vw,45px); letter-spacing: -1px; margin: 5px 0 3px; }
+.studio .gp-copy { width: 44%; }
+.studio .gp-start { width: fit-content; margin-top: 14px; padding: 10px 20px; }
+.studio .gp-copy p { display: block; }
+.studio .gp .gp-rafi { display: block; width: 14%; left: 44%; bottom: 8%; z-index: 1; }
+.vector .gp-top .gp-banner { background: var(--sky); }
+.vector .gp-banner::before { display: none; }
+.vector .art {
+  position: absolute; right: 0; top: 0; height: 100%; width: auto; max-width: none;
+  mask-image: linear-gradient(to right, transparent, black 37%);
+}
+.vector .gp-rafi [fill="#14654f"] { fill: var(--shade); }
+.vector .gp-rafi [stroke="#14654f"] { stroke: var(--shade); }
+.vector .gp-rafi [stroke="#22c55e"] { stroke: var(--bright); }
+@media (max-width: 990px) {
+  .studio-bar { flex-wrap: wrap; padding: 10px 0; }
+  .choices { flex-basis: 100%; justify-content: center; }
+  .studio .gp-banner { min-height: 157px; }
+  .studio .gp-banner h2 { font-size: 30px; }
+  .studio .gp-start { margin-top: 9px; font-size: 14px; padding: 8px 16px; }
+  .studio .gp-copy p { font-size: 14px; }
+  .vector .art { width: auto; }
+}
+@media (max-width: 740px) {
+  .studio .gp .gp-rafi { display: none; }
+  .studio .gp-banner { padding-inline: 14px; }
+  .studio .gp-copy { width: 52%; }
+  .studio .gp-banner h2 { font-size: clamp(21px,5vw,29px); }
+  .studio .gp-label { font-size: 10px; gap: 4px; }
+  .studio .gp-copy p { font-size: 12px; }
+  .vector .art { width: auto; right: -3%; mask-image: linear-gradient(to right, transparent 19%, black 47%); }
+  .studio .gp-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--sky) 31%, transparent 62%); }
+}
+@media (max-width: 540px) {
+  .studio-bar { gap: 10px 3px; }
+  .studio-name { font-size: 16px; gap: 5px; }
+  .emblem { width: 29px; height: 29px; }
+  .art-modes button { padding: 7px; font-size: 12px; }
+  .art-modes svg { display: none; }
+  .choices { gap: 6px; justify-content: space-between; }
+  .choices b { margin-right: 0; font-size: 12px; }
+  .choices button { width: 23px; height: 23px; }
+  .studio main { gap: 12px; padding-top: 12px; }
+  .studio .gp-banner { min-height: 145px; border-radius: 18px; }
+  .studio .gp-start { font-size: 12px; padding: 7px 12px; }
+  .vector .art { right: -8%; }
+  .studio .gp-copy { width: 55%; }
+  .studio .gp-label svg { display: none; }
+}

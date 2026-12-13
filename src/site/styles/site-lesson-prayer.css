@@ -250,6 +250,226 @@
   border-color: var(--site-accent);
 }
 
+/* Video Recitation Drawer */
+.spr-video-drawer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 44px 10px 12px;
+  border-radius: 16px;
+  background: rgba(var(--site-accent-rgb), 0.08);
+  border: 1.5px solid rgba(var(--site-accent-rgb), 0.28);
+}
+
+.spr-video-player {
+  width: 100%;
+  max-width: 780px;
+  max-height: 220px;
+  border-radius: 11px;
+  background: #0c191c;
+  display: block;
+}
+
+.spr-video-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--site-lg-rim-soft);
+  background: var(--site-lg-strong);
+  color: var(--site-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* Cenaze Namazı Highlight & Footnote */
+.spr-card.is-cenaze {
+  border-style: dashed;
+  border-color: rgba(var(--site-accent-rgb), 0.45);
+  background: rgba(var(--site-accent-rgb), 0.06);
+}
+
+.spr-cenaze-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(var(--site-accent-rgb), 0.14);
+  color: var(--site-accent);
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.spr-footnote {
+  padding: 8px 13px;
+  border-radius: 13px;
+  background: rgba(var(--site-accent-rgb), 0.07);
+  border: 1px dashed rgba(var(--site-accent-rgb), 0.34);
+  color: var(--site-ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Tesbihat Card Extensions */
+.spr-tesbih-card {
+  cursor: default;
+}
+
+.spr-tesbih-card.is-ezber-hidden {
+  cursor: pointer;
+}
+
+.spr-tesbih-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.spr-tesbih-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.spr-when-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(var(--site-accent-rgb), 0.12);
+  color: var(--site-accent);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.spr-repeat-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(var(--site-accent-rgb), 0.18);
+  color: var(--site-ink);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.spr-mini-audio-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.spr-mini-audio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(var(--site-accent-rgb), 0.28);
+  background: var(--site-surface, var(--site-lg-strong));
+  color: var(--site-accent);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.spr-mini-audio:hover {
+  background: var(--site-accent);
+  color: #ffffff;
+}
+
+.spr-zikir-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--site-lg-rim-soft);
+}
+
+.spr-zikir-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 9px;
+  border: 0;
+  background: var(--site-accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.spr-zikir-btn.is-done {
+  opacity: 0.9;
+}
+
+.spr-zikir-reset {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--site-lg-rim-soft);
+  background: transparent;
+  color: var(--site-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.spr-zikir-reset:hover {
+  border-color: var(--site-accent);
+  color: var(--site-accent);
+}
+
+/* Surah Extensions (Section 3) */
+.spr-meta-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(var(--site-accent-rgb), 0.11);
+  color: var(--site-accent);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.spr-basmala-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 15px;
+  border-radius: 14px;
+  background: rgba(var(--site-accent-rgb), 0.07);
+  border: 1px solid rgba(var(--site-accent-rgb), 0.20);
+  flex-wrap: wrap;
+}
+
+.spr-basmala-read {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--site-accent);
+}
+
+.spr-basmala-ar {
+  font-size: calc(var(--sf-ar-size, 40px) * 0.64);
+  line-height: 1.45;
+  color: var(--site-ink);
+  direction: rtl;
+  margin-left: auto;
+}
+
+.spr-ayah-num {
+  border-radius: 999px;
+}
+
 @media (max-width: 760px) {
   .spr-grid {
     grid-template-columns: 1fr;

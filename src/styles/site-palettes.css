@@ -11,6 +11,7 @@
   --site-edge: #e9dab6;
   --site-shadow: rgba(94, 66, 15, 0.12);
   --site-accent: #16805c;
+  --site-scroll-end: #059eb0;
   --site-accent-dark: #0e5a40;
   --site-accent-rgb: 22, 128, 92;
   --site-cta-bg: linear-gradient(135deg, #16805c 0%, #0e5a40 100%);
@@ -46,6 +47,7 @@
   --site-edge: #b9daf2;
   --site-shadow: rgba(15, 61, 94, 0.12);
   --site-accent: #0284c7;
+  --site-scroll-end: #7558e2;
   --site-accent-dark: #0369a1;
   --site-accent-rgb: 2, 132, 199;
   --site-cta-bg: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
@@ -65,6 +67,7 @@
   --site-edge: #f0bfd2;
   --site-shadow: rgba(100, 27, 57, 0.12);
   --site-accent: #d9467a;
+  --site-scroll-end: #9257da;
   --site-accent-dark: #b32d5d;
   --site-accent-rgb: 217, 70, 122;
   --site-cta-bg: linear-gradient(135deg, #d9467a 0%, #b32d5d 100%);
@@ -84,6 +87,7 @@
   --site-edge: #cbbcf8;
   --site-shadow: rgba(59, 29, 106, 0.12);
   --site-accent: #7c3aed;
+  --site-scroll-end: #db498b;
   --site-accent-dark: #5b21b6;
   --site-accent-rgb: 124, 58, 237;
   --site-cta-bg: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
@@ -103,6 +107,7 @@
   --site-edge: rgba(245, 196, 81, 0.24);
   --site-shadow: rgba(0, 0, 0, 0.48);
   --site-accent: #22a87b;
+  --site-scroll-end: #56c3ff;
   --site-accent-dark: #147555;
   --site-accent-rgb: 34, 168, 123;
   --site-cta-bg: linear-gradient(135deg, #28c28e 0%, #19946b 100%);
@@ -135,6 +140,7 @@
   --site-edge: rgba(56, 189, 248, 0.24);
   --site-shadow: rgba(0, 0, 0, 0.52);
   --site-accent: #38bdf8;
+  --site-scroll-end: #bf92ff;
   --site-accent-dark: #0284c7;
   --site-accent-rgb: 56, 189, 248;
   --site-cta-bg: linear-gradient(135deg, #56ccf9 0%, #0ea5e9 100%);
@@ -167,6 +173,7 @@
   --site-edge: rgba(245, 158, 11, 0.26);
   --site-shadow: rgba(0, 0, 0, 0.54);
   --site-accent: #f59e0b;
+  --site-scroll-end: #fd716e;
   --site-accent-dark: #b45309;
   --site-accent-rgb: 245, 158, 11;
   --site-cta-bg: linear-gradient(135deg, #fbbf24 0%, #e08605 100%);
@@ -199,6 +206,7 @@
   --site-edge: rgba(167, 139, 250, 0.26);
   --site-shadow: rgba(0, 0, 0, 0.54);
   --site-accent: #a78bfa;
+  --site-scroll-end: #f277bf;
   --site-accent-dark: #7c3aed;
   --site-accent-rgb: 167, 139, 250;
   --site-cta-bg: linear-gradient(135deg, #c4b5fd 0%, #9b7bf7 100%);

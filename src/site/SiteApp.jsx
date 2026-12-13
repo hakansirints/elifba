@@ -21,8 +21,12 @@ import LessonTenvinPage from './pages/LessonTenvinPage.jsx';
 import LessonRuleTopicPage from './pages/LessonRuleTopicPage.jsx';
 import LessonEzanPage from './pages/LessonEzanPage.jsx';
 import LessonEzanAmentuPage from './pages/LessonEzanAmentuPage.jsx';
+import LessonTesbihatPage from './pages/LessonTesbihatPage.jsx';
+import LessonSurahPage from './pages/LessonSurahPage.jsx';
+import LessonFarzPage from './pages/LessonFarzPage.jsx';
 import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
 import SiteDynamicIsland from './components/SiteDynamicIsland.jsx';
+import { SITE_ACTIVITIES, SITE_SECTIONS } from './data/siteCurriculum.js';
 import './styles/site-base.css';
 import './styles/site-minimal-scroll.css';
 
@@ -42,6 +46,79 @@ const EXTRA_TOPIC_ROUTE_MAP = {
   '/ders/el-takisi/ornekler': 'el-takisi-ornekler',
 };
 
+const PRAYER_ROUTE_MAP = {
+  '/ders/ezan-duasi': 'ezan-duasi',
+  '/ders/ezan-duasi-amentu': 'ezan-duasi',
+  '/ders/amentu': 'amentu',
+  '/ders/subhaneke': 'subhaneke',
+  '/ders/ettahiyyatu': 'ettahiyyatu',
+  '/ders/salli': 'salli',
+  '/ders/barik': 'barik',
+  '/ders/rabbena-atina': 'rabbena-atina',
+  '/ders/rabbenagfirli': 'rabbenagfirli',
+  '/ders/kunut-1': 'kunut-1',
+  '/ders/kunut-2': 'kunut-2',
+};
+
+const SURAH_ROUTE_MAP = {
+  '/ders/fatiha': 'fatiha',
+  '/ders/fil': 'fil',
+  '/ders/kureys': 'kureys',
+  '/ders/maun': 'maun',
+  '/ders/kevser': 'kevser',
+  '/ders/kafirun': 'kafirun',
+  '/ders/nasr': 'nasr',
+  '/ders/tebbet': 'tebbet',
+  '/ders/ihlas': 'ihlas',
+  '/ders/felak': 'felak',
+  '/ders/nas': 'nas',
+  '/ders/ayetel-kursi': 'ayetel-kursi',
+};
+
+const FARZ_ROUTE_MAP = {
+  '/ders/islam-iman-sartlari': 'islam-iman',
+  '/ders/temizlik-farzlari': 'temizlik',
+  '/ders/namaz-farzlari': 'namaz',
+};
+
+const LAST_SECTION_KEY = 'elifba_site_last_section_v1';
+
+function findRouteContext(routePath) {
+  if (!routePath || routePath === '/') return null;
+  if (routePath.startsWith('/etkinlik/')) {
+    const activityKey = SITE_ACTIVITIES.find(item => item.route === routePath)?.key;
+    return { quickTab: 'activities', sectionId: 1, topicId: null, activityKey };
+  }
+  for (const sec of SITE_SECTIONS) {
+    for (const topic of sec.topics) {
+      if (topic.route === routePath || topic.subtopics?.some(sub => sub.route === routePath)) {
+        return { quickTab: 'sections', sectionId: sec.id, topicId: topic.id };
+      }
+    }
+  }
+  return null;
+}
+
+function loadLastHomeContext() {
+  try {
+    const raw = window.sessionStorage?.getItem(LAST_SECTION_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && (parsed.sectionId === 'all' || Number.isFinite(parsed.sectionId))) {
+        return {
+          quickTab: parsed.quickTab === 'activities' ? 'activities' : 'sections',
+          sectionId: parsed.sectionId,
+          topicId: parsed.topicId || null,
+          activityKey: parsed.activityKey,
+        };
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return { quickTab: 'sections', sectionId: 1, topicId: 'sec-1-topic-1' };
+}
+
 export default function SiteApp({
   path,
   store,
@@ -51,6 +128,7 @@ export default function SiteApp({
   const contentRef = useRef(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [islandOpen, setIslandOpen] = useState(false);
+  const [homeContext, setHomeContext] = useState(() => findRouteContext(path) || loadLastHomeContext());
   const lang = store.lang;
   const de = lang === 'de';
   const theme = normalizeTheme(store.theme);
@@ -61,6 +139,15 @@ export default function SiteApp({
     window.speechSynthesis?.cancel();
     setIslandOpen(false);
     contentRef.current?.focus({ preventScroll: true });
+    const ctx = findRouteContext(path);
+    if (ctx) {
+      setHomeContext(ctx);
+      try {
+        window.sessionStorage?.setItem(LAST_SECTION_KEY, JSON.stringify(ctx));
+      } catch {
+        // Ignore storage errors
+      }
+    }
   }, [path]);
 
   // Global keyboard shortcuts (active outside text inputs)
@@ -222,6 +309,10 @@ export default function SiteApp({
         theme={theme}
         effects={store.effects}
         speed={speed}
+        initialQuickTab={homeContext.quickTab}
+        initialSectionId={homeContext.sectionId}
+        initialExpandedTopicId={homeContext.topicId}
+        initialActivityKey={homeContext.activityKey}
         onNavigate={(to) => navigate(to)}
         ebookHref={routeUrl('/ekitap')}
         onOpenShortcuts={() => setShortcutsOpen(true)}
@@ -451,9 +542,57 @@ export default function SiteApp({
         onEffectsChange={handleEffectsChange}
       />
     );
-  } else if (path === '/ders/ezan-duasi-amentu') {
+  } else if (PRAYER_ROUTE_MAP[path]) {
+    const prayerId = PRAYER_ROUTE_MAP[path];
     content = (
       <LessonEzanAmentuPage
+        key={`prayer-${prayerId}`}
+        prayerId={prayerId}
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (path === '/ders/tesbihat') {
+    content = (
+      <LessonTesbihatPage
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (SURAH_ROUTE_MAP[path]) {
+    const surahId = SURAH_ROUTE_MAP[path];
+    content = (
+      <LessonSurahPage
+        key={`surah-${surahId}`}
+        surahId={surahId}
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
+        onGoHome={() => navigate('/')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (FARZ_ROUTE_MAP[path]) {
+    const topicId = FARZ_ROUTE_MAP[path];
+    content = (
+      <LessonFarzPage
+        key={`farz-${topicId}`}
+        topicId={topicId}
         lang={lang}
         speed={speed}
         theme={theme}

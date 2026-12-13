@@ -26,7 +26,6 @@ export const ACTIVE_TOPIC_ROUTES = {
   42: '/ders/mukattaa',
   43: '/ders/el-takisi',
   47: '/ders/ezan',
-  49: '/ders/ezan-duasi-amentu',
 };
 
 export const TOPIC_SUBTOPICS = {
@@ -274,36 +273,101 @@ const PARENT_TOPIC_OVERRIDES = {
     nameTr: 'Harekeler (Üstün, Esre, Ötre)',
     nameDe: 'Vokalzeichen (Fetha, Kesra, Damme)',
   },
-  47: {
-    nameTr: 'Ezan ve Kâmet',
-    nameDe: 'Der Gebetsruf (Ezan & Kâmet)',
-  },
-  49: {
-    nameTr: 'Ezan Duası ve Âmentü',
-    nameDe: 'Ezan-Bittgebet & Âmentu',
-  },
 };
+
+// 2. Bölüm konuları sitede ayrı dua başlıkları olarak sunulur (E-kitap verisi değişmez).
+const SECTION_2_SITE_TOPICS = [
+  { page: 47, nameTr: 'Ezan ve Kâmet', nameDe: 'Der Gebetsruf (Ezan & Kâmet)', route: '/ders/ezan' },
+  { page: 49, nameTr: 'Ezan Duası', nameDe: 'Ezan-Bittgebet', route: '/ders/ezan-duasi' },
+  { page: 49, nameTr: 'Âmentü Duası', nameDe: 'Âmentu', route: '/ders/amentu' },
+  { page: 50, nameTr: 'Sübhâneke', nameDe: 'Subhâneke', route: '/ders/subhaneke' },
+  { page: 50, nameTr: 'Et-Tahiyyâtu', nameDe: 'Et-Tahiyyâtu', route: '/ders/ettahiyyatu' },
+  { page: 51, nameTr: 'Allâhumme Salli', nameDe: 'Allâhumme Salli', route: '/ders/salli' },
+  { page: 51, nameTr: 'Allâhumme Bârik', nameDe: 'Allâhumme Bârik', route: '/ders/barik' },
+  { page: 52, nameTr: 'Rabbenâ Âtinâ', nameDe: 'Rabbenâ Âtinâ', route: '/ders/rabbena-atina' },
+  { page: 52, nameTr: 'Rabbenağfirlî', nameDe: 'Rabbenaghfirlî', route: '/ders/rabbenagfirli' },
+  { page: 53, nameTr: 'Kunût Duası 1', nameDe: 'Qunût-Gebet 1', route: '/ders/kunut-1' },
+  { page: 53, nameTr: 'Kunût Duası 2', nameDe: 'Qunût-Gebet 2', route: '/ders/kunut-2' },
+  { page: 54, nameTr: 'Namaz Tesbihâtı', nameDe: 'Tesbihât für das Ritualgebet', route: '/ders/tesbihat' },
+];
+
+// 3. Bölüm sureleri sitede ayrı konu başlıkları olarak sunulur (E-kitap verisi değişmez).
+const SECTION_3_SITE_TOPICS = [
+  { page: 60, nameTr: 'Fâtiha Suresi', nameDe: 'Sure Fâtiha', route: '/ders/fatiha' },
+  { page: 61, nameTr: 'Fîl Suresi', nameDe: 'Sure Fîl', route: '/ders/fil' },
+  { page: 61, nameTr: 'Kureyş Suresi', nameDe: 'Sure Quraysch', route: '/ders/kureys' },
+  { page: 62, nameTr: 'Mâûn Suresi', nameDe: 'Sure Mâ‘ûn', route: '/ders/maun' },
+  { page: 62, nameTr: 'Kevser Suresi', nameDe: 'Sure Kewser', route: '/ders/kevser' },
+  { page: 63, nameTr: 'Kâfirûn Suresi', nameDe: 'Sure Kâfirûn', route: '/ders/kafirun' },
+  { page: 63, nameTr: 'Nasr Suresi', nameDe: 'Sure Nasr', route: '/ders/nasr' },
+  { page: 64, nameTr: 'Tebbet (Mesed) Suresi', nameDe: 'Sure Tebbet (Mesed)', route: '/ders/tebbet' },
+  { page: 64, nameTr: 'İhlâs Suresi', nameDe: 'Sure Ichlâs', route: '/ders/ihlas' },
+  { page: 65, nameTr: 'Felak Suresi', nameDe: 'Sure Felaq', route: '/ders/felak' },
+  { page: 65, nameTr: 'Nâs Suresi', nameDe: 'Sure Nâs', route: '/ders/nas' },
+  { page: 66, nameTr: 'Âyetü’l-Kürsî', nameDe: 'Âyetul-Kursî', route: '/ders/ayetel-kursi' },
+];
+
+// 4. Bölüm: Temel Dini Bilgiler (32 Farz)
+const SECTION_4_SITE_TOPICS = [
+  {
+    page: 68,
+    nameTr: 'İslam’ın ve İmanın Şartları',
+    nameDe: 'Säulen des Islam & Glaubensartikel',
+    route: '/ders/islam-iman-sartlari',
+  },
+  {
+    page: 68,
+    nameTr: 'Abdest, Gusül ve Teyemmümün Farzları',
+    nameDe: 'Pflichten der Gebetswaschung',
+    route: '/ders/temizlik-farzlari',
+  },
+  {
+    page: 70,
+    nameTr: 'Namazın Farzları (Dışındakiler & İçindekiler)',
+    nameDe: 'Pflichten des Ritualgebets',
+    route: '/ders/namaz-farzlari',
+  },
+];
 
 export const SITE_SECTIONS = SECTIONS_DATA.map((sec) => {
   const meta = SITE_MAIN_SECTIONS.find((m) => m.id === sec.id);
-  const sortedTopics = [...sec.topics]
-    .filter((topic) => !MERGED_SUBTOPIC_PAGES.has(topic.page))
-    .sort((a, b) => a.page - b.page)
-    .map((topic, index) => {
-      const route = ACTIVE_TOPIC_ROUTES[topic.page] || null;
-      const subtopics = TOPIC_SUBTOPICS[topic.page] || null;
-      const override = PARENT_TOPIC_OVERRIDES[topic.page];
-      return {
+  const customList =
+    sec.id === 2
+      ? SECTION_2_SITE_TOPICS
+      : sec.id === 3
+      ? SECTION_3_SITE_TOPICS
+      : sec.id === 4
+      ? SECTION_4_SITE_TOPICS
+      : null;
+  const sortedTopics = customList
+    ? customList.map((topic, index) => ({
         id: `sec-${sec.id}-topic-${index + 1}`,
         page: topic.page,
         lessonNumber: index + 1,
-        nameTr: override?.nameTr || topic.nameTr,
-        nameDe: override?.nameDe || topic.nameDe,
-        route,
-        subtopics,
-        active: Boolean(route || subtopics?.some((st) => st.active)),
-      };
-    });
+        nameTr: topic.nameTr,
+        nameDe: topic.nameDe,
+        route: topic.route,
+        subtopics: null,
+        active: Boolean(topic.route),
+      }))
+    : [...sec.topics]
+          .filter((topic) => !MERGED_SUBTOPIC_PAGES.has(topic.page))
+          .sort((a, b) => a.page - b.page)
+          .map((topic, index) => {
+            const route = ACTIVE_TOPIC_ROUTES[topic.page] || null;
+            const subtopics = TOPIC_SUBTOPICS[topic.page] || null;
+            const override = PARENT_TOPIC_OVERRIDES[topic.page];
+            return {
+              id: `sec-${sec.id}-topic-${index + 1}`,
+              page: topic.page,
+              lessonNumber: index + 1,
+              nameTr: override?.nameTr || topic.nameTr,
+              nameDe: override?.nameDe || topic.nameDe,
+              route,
+              subtopics,
+              active: Boolean(route || subtopics?.some((st) => st.active)),
+            };
+          });
 
   return {
     id: sec.id,

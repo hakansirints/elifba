@@ -1,429 +1,327 @@
-import React, { useMemo, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  ChevronDown,
-  Clock,
-  CornerDownRight,
-  Gamepad2,
-  Layers,
-  Play,
-  Volume2,
-} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, BookOpen, ChevronDown, ChevronLeft, ChevronRight, Clock, ExternalLink, Gamepad2, GraduationCap,
+  LibraryBig, Play, RefreshCw, Search, Sun, Volume2 } from 'lucide-react';
 import ElifbaMark from '../../components/common/ElifbaMark.jsx';
-import RafiMascot from '../../components/common/RafiMascot.jsx';
+import { nextReading, readingOnEntry, rememberReading } from '../data/homeReadings.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import { SectionIcon, ActivityIcon } from '../../components/common/GardenIcons.jsx';
 import { LETTERS, letterName } from '../../data/alphabetData.js';
 import { playAudioFile, sfx } from '../../utils/audioPlayer.js';
-import {
-  SITE_MAIN_SECTIONS,
-  SITE_SECTIONS,
-  SITE_ACTIVITIES,
-  TOTAL_SITE_TOPICS,
-  ACTIVE_SITE_TOPICS,
-} from '../data/siteCurriculum.js';
+import { navigate, useRoute } from '../../utils/navigation.js';
+import { SITE_MAIN_SECTIONS, SITE_SECTIONS, SITE_ACTIVITIES, SITE_ACTIVE_LESSONS } from '../data/siteCurriculum.js';
 import '../styles/site-home.css';
+
+const chapters = SITE_MAIN_SECTIONS.map(section => ({
+  ...section,
+  topics: SITE_SECTIONS.find(item => item.id === section.id).topics,
+  first: SITE_ACTIVE_LESSONS.find(item => item.sectionId === section.id),
+}));
+
+const normalize = text => text.toLowerCase().normalize('NFD')
+  .replace(/\p{M}|['’]/gu, '').replaceAll('ı', 'i').trim();
+
+const banners = {
+  1: { tr: ['Kur’an Harfleri', 'Harfleri tanı, dinle ve tekrar et.'],
+       de: ['Koranbuchstaben', 'Hör dir die Buchstaben an und sprich nach.'] },
+  2: { tr: ['Ezan ve Kâmet', 'Ezanı dinle, metni takip et.'],
+       de: ['Ezan und Kâmet', 'Hör zu und lies den Gebetsruf mit.'] },
+  3: { tr: ['Fâtiha Suresi', 'Namaz surelerini Fâtiha ile tanı.'],
+       de: ['Sure Fâtiha', 'Lerne die erste Sure des Korans kennen.'] },
+  4: { tr: ['32 Farz', 'İslam’ın ve imanın şartlarını keşfet.'],
+       de: ['32 Pflichten', 'Entdecke die Grundlagen des Glaubens.'] },
+};
+
+function HomeReading({ de }) {
+  const [reading, setReading] = useState(readingOnEntry);
+  useEffect(() => rememberReading(reading), [reading]);
+  const label = reading.type === 'verse'
+    ? (de ? 'Koranvers' : 'Ayet meali')
+    : (de ? 'Hadith' : 'Hadis-i şerif');
+  const next = de ? 'Nächster Vers oder Hadith' : 'Başka bir ayet veya hadis';
+  return (
+    <figure className="gp-reading">
+      <div aria-live="polite" aria-atomic="true">
+        <div className="gp-label">
+          {label}{reading.excerpt && <span>{de ? 'Auszug' : 'Alıntı'}</span>}
+        </div>
+        <blockquote>{de ? '„' + reading.de + '“' : '“' + reading.tr + '”'}</blockquote>
+        <a href={reading.url} target="_blank" rel="noopener noreferrer"
+          title={de ? 'Quelle in neuem Tab öffnen' : 'Kaynağı yeni sekmede aç'}>
+          {de ? reading.source.de : reading.source.tr} <ExternalLink size={13} aria-hidden="true" />
+        </a>
+      </div>
+      <button className="gp-next-reading" aria-label={next} title={next}
+        onClick={() => setReading(current => nextReading(current.url))}>
+        <RefreshCw size={16} aria-hidden="true" />
+      </button>
+    </figure>
+  );
+}
+
+function Pager({ page, pages, onChange, de }) {
+  if (pages <= 1) return null;
+  return (
+    <div className="gp-pager">
+      <button disabled={!page} aria-label={de ? 'Vorige Seite' : 'Önceki sayfa'}
+        onClick={() => onChange(page - 1)}><ChevronLeft size={18} /></button>
+      <span aria-live="polite">{page + 1} / {pages}</span>
+      <button disabled={page + 1 >= pages} aria-label={de ? 'Nächste Seite' : 'Sonraki sayfa'}
+        onClick={() => onChange(page + 1)}><ChevronRight size={18} /></button>
+    </div>
+  );
+}
+
+function TopicBranch({ topic, de, showAll, open, onToggle, onStart }) {
+  const hasChildren = Boolean(topic.subtopics?.length);
+  const branchId = 'gp-branch-' + topic.id;
+  const soon = <span className="gp-soon"><Clock size={15} />{de ? 'Bald' : 'Yakında'}</span>;
+  return (
+    <li>
+      <button className="gp-row" disabled={!topic.active}
+        aria-expanded={hasChildren ? open : undefined}
+        aria-controls={hasChildren ? branchId : undefined}
+        onClick={() => hasChildren ? onToggle() : onStart(topic)}>
+        <span className="gp-number">
+          {showAll && topic.sectionId + '.'}{String(topic.lessonNumber).padStart(2, '0')}
+        </span>
+        <span>{de ? topic.nameDe : topic.nameTr}</span>
+        {!topic.active ? soon : hasChildren ? (
+          <span className="gp-branch-count">
+            {topic.subtopics.length} {de ? (topic.subtopics.length === 1 ? 'Lektion' : 'Lektionen') : 'ders'}
+            <ChevronDown size={17} />
+          </span>
+        ) : <ArrowRight size={17} />}
+      </button>
+      {hasChildren && (
+        <ol id={branchId} className="gp-branch" hidden={!open}>
+          {topic.subtopics.map(child => (
+            <li key={child.id}>
+              <button className="gp-row" disabled={!child.active} onClick={() => onStart(child)}>
+                <Play size={12} fill="currentColor" />
+                <span>{de ? child.nameDe : child.nameTr}</span>
+                {child.active ? <ArrowRight size={16} /> : soon}
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+    </li>
+  );
+}
+
+const ALL_TOPICS_PER_PAGE = 14;
+const SINGLE_COLUMN_LIMIT = 7;
+const GAMES_PER_PAGE = 9;
+
+function pageForItem(items, id, pageSize, field = 'id') {
+  if (!id) return 0;
+  const index = items.findIndex(item => item[field] === id);
+  return Math.floor(Math.max(0, index) / pageSize);
+}
 
 export default function HomePage({
   lang = 'tr',
-  theme = 'aqua',
-  effects = true,
   speed = 1,
   onNavigate,
   ebookHref,
-  onOpenShortcuts,
-  onLangChange,
-  onThemeChange,
-  onEffectsChange,
+  initialQuickTab = 'sections',
+  initialSectionId = 1,
+  initialExpandedTopicId,
+  initialActivityKey,
+  ...settings
 }) {
   const de = lang === 'de';
-  const topicsPanelRef = useRef(null);
-  const topicsListRef = useRef(null);
-
-  const [quickTab, setQuickTab] = useState('sections');
-  const [selectedSectionId, setSelectedSectionId] = useState(1);
-  const [expandedTopics, setExpandedTopics] = useState(() => ({
-    'sec-1-topic-1': true,
-  }));
-
-  const toggleTopicExpand = (topicId) => {
-    setExpandedTopics((prev) => ({ ...prev, [topicId]: !prev[topicId] }));
-  };
-
-  const dailyLetter = useMemo(() => {
-    const idx = new Date().getDate() % Math.min(LETTERS.length, 28);
-    return LETTERS[idx] || LETTERS[1] || LETTERS[0];
-  }, []);
-
-  const visibleSections = useMemo(() => {
-    if (selectedSectionId === 'all') return SITE_SECTIONS;
-    return SITE_SECTIONS.filter((s) => s.id === selectedSectionId);
-  }, [selectedSectionId]);
-
-  const firstActiveTopic = useMemo(
-    () => SITE_SECTIONS.flatMap((s) => s.topics).find((t) => t.active) || null,
-    []
+  const route = useRoute();
+  const params = new URLSearchParams(route.split('?')[1]);
+  const linkedChapter = chapters.find(item => item.id === Number(params.get('bolum')));
+  const chapter = linkedChapter ?? chapters.find(item => item.id === initialSectionId) ?? chapters[0];
+  const [games, setGames] = useState(!linkedChapter && initialQuickTab === 'activities');
+  const [all, setAll] = useState(!linkedChapter && initialSectionId === 'all');
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(() => all
+    ? pageForItem(SITE_SECTIONS.flatMap(section => section.topics), initialExpandedTopicId, ALL_TOPICS_PER_PAGE)
+    : 0);
+  // Undefined opens the first branch on entry. Null means the learner closed it.
+  const [expandedId, setExpandedId] = useState(() =>
+    chapter.topics.find(topic => topic.id === initialExpandedTopicId && topic.subtopics?.length)?.id
   );
-
-  const listenDailyLetter = () => {
-    if (!dailyLetter?.audio) return;
-    playAudioFile(dailyLetter.audio, {
-      label: `${letterName(dailyLetter, lang)} · ${de ? 'Buchstabe des Tages' : 'Günün harfi'}`,
-      speed,
-      presentation: 'activity',
-    });
+  const goToPage = next => {
+    setPage(next);
+    setExpandedId(undefined);
   };
-
-  const handleOpenTopic = (topic) => {
-    if (!topic?.active || !topic.route) return;
+  const [gamePage, setGamePage] = useState(() => pageForItem(SITE_ACTIVITIES, initialActivityKey, GAMES_PER_PAGE, 'key'));
+  const [letter] = useState(() => LETTERS[new Date().getDate() % Math.min(28, LETTERS.length)]);
+  const name = item => de ? item.nameDe : item.nameTr;
+  const title = item => de ? item.titleDe : item.titleTr;
+  const term = normalize(query);
+  const showAll = all || !!term;
+  const first = chapter.first;
+  const [heading, intro] = banners[chapter.id][lang];
+  const start = item => {
+    if (!item?.route || item.active === false) return;
     sfx.playStar();
-    onNavigate?.(topic.route);
+    onNavigate(item.route);
   };
+  const select = item => {
+    navigate('/?bolum=' + item.id, { replace: true });
+    goToPage(0);
+    setAll(false);
+    setQuery('');
+    sfx.playStar();
+  };
+  const visible = (showAll ? chapters : [chapter]).flatMap(section =>
+    section.topics.flatMap(topic => {
+      const row = { ...topic, sectionId: section.id };
+      if (!term) return [row];
+      const matches = topic.subtopics?.filter(sub => normalize(name(sub)).includes(term));
+      if (matches?.length) return [{ ...row, subtopics: matches }];
+      return normalize(name(topic)).includes(term) ? [row] : [];
+    })
+  );
+  // Individual chapters always expose every topic. Only combined results are paged.
+  const pages = showAll ? Math.ceil(visible.length / ALL_TOPICS_PER_PAGE) : 1;
+  const currentPage = Math.min(page, Math.max(0, pages - 1));
+  const topics = showAll
+    ? visible.slice(currentPage * ALL_TOPICS_PER_PAGE, (currentPage + 1) * ALL_TOPICS_PER_PAGE)
+    : visible;
+  const split = topics.length > SINGLE_COLUMN_LIMIT ? Math.floor(topics.length / 2) : 0;
+  const columns = split ? [topics.slice(0, split), topics.slice(split)] : [topics];
+  const expanded = expandedId === undefined
+    ? topics.find(topic => topic.subtopics?.length)
+    : topics.find(topic => topic.id === expandedId);
 
   return (
-    <div className="site-home">
-      {/* Top Navigation Bar */}
-      <header className="site-home-nav">
-        <div className="site-brand">
-          <ElifbaMark className="site-brand-mark" />
-          <div>
-            <strong className="site-brand-title">
-              {de ? 'Elif-Ba Garten' : 'Elif-Ba Bahçesi'}
-            </strong>
-            <span className="site-brand-sub">
-              {de ? 'Koranbuchstaben entdecken' : 'Kur’an Harflerini Keşfet'}
-            </span>
+    <div className="gp" data-chapter={games ? 1 : chapter.id}>
+      <header>
+        <div className="gp-width gp-bar">
+          <div className="gp-logo">
+            <ElifbaMark className="gp-mark" />
+            {de ? 'Elif-Ba Garten' : 'Elif-Ba Bahçesi'}
           </div>
-        </div>
-
-        <div className="site-nav-actions">
-          <span className="site-stat-pill">
-            {ACTIVE_SITE_TOPICS} / {TOTAL_SITE_TOPICS} {de ? 'Lektionen aktiv' : 'Ders Aktif'}
-          </span>
-
-          <SiteSettingsMenu
-            lang={lang}
-            theme={theme}
-            effects={effects}
-            onLangChange={onLangChange}
-            onThemeChange={onThemeChange}
-            onEffectsChange={onEffectsChange}
-            ebookHref={ebookHref}
-            onOpenShortcuts={onOpenShortcuts}
-          />
+          <nav aria-label={de ? 'Hauptmenü' : 'Ana menü'}>
+            <button aria-pressed={!games} onClick={() => setGames(false)}>
+              <GraduationCap />{de ? 'Lektionen' : 'Dersler'}
+            </button>
+            <button aria-pressed={games} onClick={() => setGames(true)}>
+              <Gamepad2 />{de ? 'Aktivitäten' : 'Etkinlikler'}
+            </button>
+          </nav>
+          <SiteSettingsMenu {...settings} lang={lang} ebookHref={ebookHref} />
         </div>
       </header>
 
-      {/* Two-Column Equal-Height Grid: 4 Sections + Mini Hero | Topics / Activities */}
-      <div className="site-home-grid">
-        <section
-          className="site-panel site-panel-chapters"
-          aria-label={de ? 'Lernstationen' : 'Öğrenme Durakları'}
-        >
-          <div className="site-panel-head">
-            <h2>{de ? 'Lernstationen' : 'Öğrenme Durakları'}</h2>
-            <span className="site-progress-chip">
-              {de ? '4 Hauptbereiche' : '4 Ana Bölüm'}
-            </span>
-          </div>
-
-          <div className="site-chapters">
-            {SITE_MAIN_SECTIONS.map((sec) => {
-              const isSelected = quickTab === 'sections' && selectedSectionId === sec.id;
-              return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  className={`site-chapter-card accent-${sec.accent} ${isSelected ? 'is-selected' : ''}`}
-                  aria-pressed={isSelected}
-                  onClick={() => {
-                    sfx.playStar();
-                    setSelectedSectionId(sec.id);
-                    setQuickTab('sections');
-                    requestAnimationFrame(() => {
-                      if (topicsListRef.current) topicsListRef.current.scrollTop = 0;
-                      if (typeof window !== 'undefined' && window.innerWidth <= 960) {
-                        topicsPanelRef.current?.scrollIntoView({
-                          behavior: 'smooth',
-                          block: 'start',
-                        });
-                      }
-                    });
-                  }}
-                >
-                  <div className="site-chapter-top">
-                    <span className="site-chapter-label">
-                      {de ? sec.labelDe : sec.labelTr}
-                    </span>
-                    {isSelected && (
-                      <span className="site-chapter-badge">
-                        {de ? 'Ausgewählt' : 'Seçili'}
-                      </span>
-                    )}
-                  </div>
-                  <div className="site-chapter-body">
-                    <span className="site-chapter-icon">
-                      <SectionIcon id={sec.id} />
-                    </span>
-                    <div>
-                      <strong>{de ? sec.titleDe : sec.titleTr}</strong>
-                      <span>{de ? sec.subDe : sec.subTr}</span>
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Integrated Compact Hero + Daily Letter inside Left Panel */}
-          <div className="site-hero-mini">
-            <div className="site-hero-mini-left">
-              <div className="site-hero-mascot" aria-hidden="true">
-                <RafiMascot state="idle" />
+      <div className="gp-width gp-content">
+        <div className="gp-top">
+          <section className="gp-banner">
+            <div className="gp-copy">
+              <div className="gp-label">
+                <BookOpen size={17} />
+                {games ? (de ? 'Aktivitäten' : 'Etkinlikler') : (de ? chapter.labelDe : chapter.labelTr)}
+                {!games && <span>{de ? 'Lektion 1' : '1. Ders'}</span>}
               </div>
-              <div className="site-hero-copy">
-                <h1>
-                  {de
-                    ? 'Welchen Buchstaben lernen wir heute?'
-                    : 'Bugün hangi dersi öğrenelim?'}
-                </h1>
-                {firstActiveTopic && (
-                  <button
-                    type="button"
-                    className="site-btn-theme"
-                    onClick={() => handleOpenTopic(firstActiveTopic)}
-                  >
-                    <Play size={14} fill="currentColor" aria-hidden="true" />
-                    <span>
-                      {de
-                        ? `Starten: ${firstActiveTopic.nameDe}`
-                        : `Başla: ${firstActiveTopic.nameTr}`}
-                    </span>
+              <h1>{games ? (de ? 'Spielend lernen' : 'Oynayarak öğren')
+                : heading}</h1>
+              <p>{games ? (de ? 'Wähle ein Spiel und übe die Buchstaben.' : 'Bir oyun seç ve harfleri pekiştir.')
+                : intro}</p>
+              {games || first ? (
+                <button className="gp-start" onClick={() => start(games ? SITE_ACTIVITIES[0] : first)}>
+                  <Play size={16} fill="currentColor" />
+                  {games ? (de ? SITE_ACTIVITIES[0].de : SITE_ACTIVITIES[0].tr)
+                    : (de ? 'Lektion starten' : 'Derse başla')}
+                </button>
+              ) : (
+                <span className="gp-start gp-upcoming"><Clock size={17} />{de ? 'Bald verfügbar' : 'Yakında'}</span>
+              )}
+            </div>
+            <HomeReading de={de} />
+          </section>
+          <button className="gp-daily" disabled={!letter.audio}
+            onClick={() => playAudioFile(letter.audio, {
+              label: letterName(letter, lang), speed, presentation: 'activity',
+            })}>
+            <span className="gp-daily-title"><Sun size={21} />{de ? 'Buchstabe des Tages' : 'Günün Harfi'}</span>
+            <span className="gp-glyph font-quran" lang="ar" dir="rtl">{letter.char}</span>
+            <span className="gp-listen"><Volume2 size={18} />{de ? 'Hören' : 'Dinle'}</span>
+          </button>
+        </div>
+
+        {games ? (
+          <section>
+            <div className="gp-head">
+              <h2>{de ? 'Aktivitäten' : 'Etkinlikler'} <small>{SITE_ACTIVITIES.length}</small></h2>
+              <Pager de={de} page={gamePage} pages={Math.ceil(SITE_ACTIVITIES.length / GAMES_PER_PAGE)}
+                onChange={setGamePage} />
+            </div>
+            <div className="gp-games">
+              {SITE_ACTIVITIES.slice(gamePage * GAMES_PER_PAGE, (gamePage + 1) * GAMES_PER_PAGE).map(item => (
+                <button key={item.key} disabled={!item.active} onClick={() => start(item)}>
+                  <ActivityIcon id={item.id} />
+                  <span>{item[lang]}<small>{item.hint[lang]}</small></span>
+                  <ChevronRight size={18} />
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <div className="gp-catalog">
+            <section>
+              <div className="gp-head">
+                <h2>{de ? 'Lernstationen' : 'Öğrenme Durakları'}</h2>
+              </div>
+              <div className="gp-chapters">
+                {chapters.map(item => (
+                  <button key={item.id} aria-pressed={!showAll && item.id === chapter.id}
+                    onClick={() => select(item)}>
+                    <SectionIcon id={item.id} />
+                    <span><small>{de ? item.labelDe : item.labelTr}</small>{title(item)}</span>
+                    <ChevronRight size={19} />
                   </button>
-                )}
+                ))}
               </div>
-            </div>
-
-            {dailyLetter && (
-              <button
-                type="button"
-                className="site-daily-card"
-                onClick={listenDailyLetter}
-                aria-label={de ? 'Buchstabe des Tages anhören' : 'Günün harfini dinle'}
-                title={de ? 'Buchstabe des Tages anhören' : 'Günün harfini dinle'}
-              >
-                <span className="site-daily-meta">
-                  <span className="site-daily-label">
-                    {de ? 'TAGESZEICHEN' : 'GÜNÜN HARFİ'}
-                  </span>
-                  <span className="site-daily-listen">
-                    <Volume2 size={13} aria-hidden="true" />
-                    <span>{de ? 'Hören' : 'Dinle'}</span>
-                  </span>
-                </span>
-                <span className="site-daily-glyph font-quran" lang="ar" dir="rtl">
-                  {dailyLetter.char}
-                </span>
-              </button>
-            )}
-          </div>
-        </section>
-
-        <section className="site-panel site-panel-list" ref={topicsPanelRef}>
-          <div className="site-tabs" role="tablist" aria-label={de ? 'Bereiche' : 'Sekmeler'}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={quickTab === 'sections'}
-              className={`site-tab-btn ${quickTab === 'sections' ? 'is-active' : ''}`}
-              onClick={() => setQuickTab('sections')}
-            >
-              <Layers size={15} aria-hidden="true" />
-              <span>{de ? 'Teile' : 'Bölümler'}</span>
-              <span className="site-tab-count">{TOTAL_SITE_TOPICS}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={quickTab === 'activities'}
-              className={`site-tab-btn ${quickTab === 'activities' ? 'is-active' : ''}`}
-              onClick={() => setQuickTab('activities')}
-            >
-              <Gamepad2 size={15} aria-hidden="true" />
-              <span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
-              <span className="site-tab-count">{SITE_ACTIVITIES.length}</span>
-            </button>
-          </div>
-
-          {quickTab === 'sections' ? (
-            <div
-              ref={topicsListRef}
-              className="site-scroll-list"
-              role="tabpanel"
-              aria-label={de ? 'Unterthemen der Hauptbereiche' : 'Ana bölümlerin konu başlıkları'}
-            >
-              <div className="site-filter-bar">
-                <span className="site-filter-label">
-                  {selectedSectionId === 'all'
-                    ? de
-                      ? 'Alle 4 Bereiche'
-                      : 'Tüm Bölümler (4)'
-                    : de
-                      ? `${selectedSectionId}. Teil · Themen`
-                      : `${selectedSectionId}. Bölüm · Konular`}
-                </span>
-                <button
-                  type="button"
-                  className="site-show-all-btn"
-                  onClick={() =>
-                    setSelectedSectionId((prev) => (prev === 'all' ? 1 : 'all'))
-                  }
-                >
-                  {selectedSectionId === 'all'
-                    ? de
-                      ? 'Nur 1. Teil'
-                      : 'Sadece 1. Bölüm'
-                    : de
-                      ? 'Alle zeigen'
-                      : 'Tümünü Göster'}
+            </section>
+            <section>
+              <div className="gp-head">
+                <h2>{term ? (de ? 'Suchergebnisse' : 'Sonuçlar')
+                  : showAll ? (de ? 'Alle Lektionen' : 'Tüm Dersler') : (de ? chapter.labelDe : chapter.labelTr)}
+                  {' '}<small aria-live="polite">{visible.length} {de ? (visible.length === 1 ? 'Thema' : 'Themen') : 'konu'}</small>
+                </h2>
+                <Pager page={currentPage} pages={pages} onChange={goToPage} de={de} />
+                <button className="gp-all" onClick={() => { setAll(!showAll); setQuery(''); goToPage(0); }}>
+                  <LibraryBig size={16} />
+                  {showAll ? (de ? chapter.labelDe : chapter.labelTr) : (de ? 'Alle zeigen' : 'Tümünü göster')}
                 </button>
+                <label className="gp-search site-search-field">
+                  <Search size={17} />
+                  <input type="search" data-site-search="true" value={query}
+                    placeholder={de ? 'Lektionen suchen' : 'Tüm derslerde ara'}
+                    aria-label={de ? 'Alle Lektionen durchsuchen' : 'Tüm derslerde ara'}
+                    onChange={event => {
+                      setQuery(event.target.value);
+                      goToPage(0);
+                    }} />
+                </label>
               </div>
-
-              {visibleSections.map((sec) => (
-                <div key={sec.id} className="site-sub-group">
-                  <div className={`site-sub-group-head accent-${sec.accent}`}>
-                    <span>{de ? sec.titleDe : sec.titleTr}</span>
-                    <small>{sec.topics.length}</small>
-                  </div>
-
-                  {sec.topics.map((topic) => {
-                    const hasSubs = Array.isArray(topic.subtopics) && topic.subtopics.length > 0;
-                    const isExpanded = Boolean(expandedTopics[topic.id]);
-
-                    if (hasSubs) {
-                      return (
-                        <div key={topic.id} className="site-topic-group">
-                          <button
-                            type="button"
-                            className="site-topic-row is-active-lesson is-group-toggle"
-                            aria-expanded={isExpanded}
-                            onClick={() => toggleTopicExpand(topic.id)}
-                          >
-                            <span className="site-topic-icon">
-                              <SectionIcon id={sec.id} />
-                            </span>
-                            <span className="site-topic-name">
-                              {de ? topic.nameDe : topic.nameTr}
-                            </span>
-                            <span className="site-topic-meta">
-                              <ChevronDown
-                                size={16}
-                                className={`site-chevron ${isExpanded ? 'is-open' : ''}`}
-                                aria-hidden="true"
-                              />
-                            </span>
-                          </button>
-
-                          {isExpanded && (
-                            <div className="site-subtopics-list">
-                              {topic.subtopics.map((sub, sIdx) => (
-                                <button
-                                  key={sub.id}
-                                  type="button"
-                                  disabled={!sub.active}
-                                  className={`site-subtopic-row ${
-                                    sub.active ? 'is-active-lesson' : 'is-upcoming'
-                                  }`}
-                                  onClick={() => handleOpenTopic(sub)}
-                                >
-                                  <CornerDownRight
-                                    size={14}
-                                    className="site-subtopic-branch"
-                                    aria-hidden="true"
-                                  />
-                                  <span className="site-subtopic-num">{sIdx + 1}</span>
-                                  <span className="site-topic-name">
-                                    {de ? sub.nameDe : sub.nameTr}
-                                  </span>
-                                  <span className="site-topic-meta">
-                                    {sub.active ? (
-                                      <ArrowRight size={14} aria-hidden="true" />
-                                    ) : (
-                                      <span className="site-badge-soon">
-                                        <Clock size={11} aria-hidden="true" />
-                                        <span>{de ? 'Bald' : 'Yakında'}</span>
-                                      </span>
-                                    )}
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <button
-                        key={topic.id}
-                        type="button"
-                        disabled={!topic.active}
-                        className={`site-topic-row ${
-                          topic.active ? 'is-active-lesson' : 'is-upcoming'
-                        }`}
-                        onClick={() => handleOpenTopic(topic)}
-                      >
-                        <span className="site-topic-icon">
-                          <SectionIcon id={sec.id} />
-                        </span>
-                        <span className="site-topic-name">
-                          {de ? topic.nameDe : topic.nameTr}
-                        </span>
-                        <span className="site-topic-meta">
-                          {topic.active ? (
-                            <ArrowRight size={15} aria-hidden="true" />
-                          ) : (
-                            <span className="site-badge-soon">
-                              <Clock size={11} aria-hidden="true" />
-                              <span>{de ? 'Bald' : 'Yakında'}</span>
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                    );
-                  })}
+              {!visible.length && <p role="status">{de ? 'Keine Lektion gefunden.' : 'Ders bulunamadı.'}</p>}
+              {topics.length > 0 && (
+                <div className={split ? 'gp-tree gp-tree-pair' : 'gp-tree'}>
+                  {columns.map(rows => (
+                    <ol key={rows[0].id} className="gp-topics" style={{
+                      '--parents': rows.length,
+                      '--children': rows.includes(expanded) ? expanded.subtopics.length : 0,
+                    }}>
+                      {rows.map(topic => (
+                        <TopicBranch key={topic.id} topic={topic} de={de} showAll={showAll}
+                          open={expanded?.id === topic.id}
+                          onToggle={() => setExpandedId(expanded?.id === topic.id ? null : topic.id)}
+                          onStart={start} />
+                      ))}
+                    </ol>
+                  ))}
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div
-              className="site-scroll-list"
-              role="tabpanel"
-              aria-label={de ? 'Aktivitäten und Spiele' : 'Etkinlikler ve oyunlar'}
-            >
-              {SITE_ACTIVITIES.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  disabled={!item.active}
-                  className={`site-activity-tile ${item.active ? 'is-ready' : ''}`}
-                  onClick={() => handleOpenTopic(item)}
-                >
-                  <span className="site-activity-icon">
-                    <ActivityIcon id={item.id} />
-                  </span>
-                  <span className="site-activity-copy">
-                    <strong>{de ? item.de : item.tr}</strong>
-                    <small>{item.hint[lang]}</small>
-                  </span>
-                  <span className="site-topic-meta">
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
+              )}
+            </section>
+          </div>
+        )}
       </div>
     </div>
   );

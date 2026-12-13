@@ -2,9 +2,13 @@
 
 DİTİB Kur’an Öğreniyorum kitabının orijinal sayfalarını ve seslerini kullanan Türkçe / Almanca React/Vite uygulaması.
 
+## Elif-Ba Bahçesi
+
+Site ana sayfada dersleri ve etkinlikleri gösterir. Dört bölümün her biri kendi görseliyle açılır. Konular beşerli sayfalarda listelenir. Alt dersleri görmek için konu başlığını açabilir veya tüm bölümlerde arama yapabilirsin. Dersten ya da etkinlikten ana sayfaya dönünce ilgili liste sayfası açılır. Bir bölüme doğrudan ulaşmak için `/?bolum=2` adresindeki bölüm numarasını değiştirebilirsin.
+
 ## e-Kitap ve etkinlik çekmecesi
 
-Site doğrudan e-Kitaba açılır ve bu tarayıcıdaki son sayfayı hatırlar. Yetişkin/çocuk menüleri ve ayrı öğrenme ekranları kaldırılmıştır. Eski `/yetiskin` adresleri ilgili kitap sayfasına (14, 15 veya 16), eski `/cocuk` adresleri son okunan sayfaya yönlenir.
+Geçici e-Kitap bağlantısı yalnızca ana sayfanın Ayarlar menüsündedir. `/ekitap` adresindeki okuyucu bu tarayıcıdaki son sayfayı hatırlar.
 
 İlk girişte **Etkinliklerle keşfet** veya **Sadece oku ve dinle** seçilir. **Okuma ayarları → Etkinlikleri göster** tercihi sonradan değiştirilebilir. Kapatıldığında oyun düğmeleri gizlenir; orijinal kitap, ses/video alanları, notlar ve yer imleri çalışmayı sürdürür. Sepya, Su Yeşili ve Karanlık modları ile Türkçe/Almanca dil seçimi korunur.
 
