@@ -15,9 +15,22 @@ import { sfx } from '../../utils/audioPlayer.js';
 import '../styles/site-feedback-modal.css';
 
 const FEEDBACK_EMAIL = 'hakansirints@gmail.com';
-const FORMSUBMIT_AJAX_ENDPOINT = `https://formsubmit.co/ajax/${FEEDBACK_EMAIL}`;
-const FORMSUBMIT_FILE_ENDPOINT = `https://formsubmit.co/${FEEDBACK_EMAIL}`;
+const FEEDBACK_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbzAXwSbiEwLRp68MHKB2JsBgkQCbLZHDae813bnKHbsB7Rs_Xu83RHyPlEfjCftZqLY/exec';
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const commaIdx = result.indexOf(',');
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('file-read-error'));
+    reader.readAsDataURL(file);
+  });
+}
 
 export const OPEN_FEEDBACK_EVENT = 'elifba:open-feedback';
 
@@ -135,95 +148,40 @@ export default function SiteFeedbackModal({
     setSubmitting(true);
     setErrorMsg('');
 
-    const payloadFields = {
-      _subject: `[Elif-Ba Bahçesi] ${typeLabelTr} · ${path}`,
-      _template: 'table',
-      _captcha: 'false',
-      Tur: typeLabelTr,
-      Mesaj: trimmed,
-      Gonderen: sender.trim() || 'Belirtilmedi',
-      Sayfa: `${window.location.origin}${window.location.pathname}#${path}`,
-      Ekran: viewportStr,
-      Dil: lang.toUpperCase(),
-      Tema: theme,
+    const payload = {
+      type: typeLabelTr,
+      path,
+      message: trimmed,
+      sender: sender.trim() || 'Belirtilmedi',
+      page: `${window.location.origin}${window.location.pathname}#${path}`,
+      viewport: viewportStr,
+      lang: lang.toUpperCase(),
+      theme,
     };
 
     try {
-      if (!file) {
-        // Text-only: FormSubmit official JSON AJAX endpoint (fast, 2-4s)
-        const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 18000);
-        try {
-          const res = await fetch(FORMSUBMIT_AJAX_ENDPOINT, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-            },
-            body: JSON.stringify(payloadFields),
-            signal: controller.signal,
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        } finally {
-          window.clearTimeout(timer);
-        }
-      } else {
-        // With screenshot: FormSubmit requires standard multipart POST (not /ajax/)
-        // Submit into a hidden iframe so the page never navigates away.
-        await new Promise((resolve, reject) => {
-          const frameName = `sfb_target_${Date.now()}`;
-          const iframe = document.createElement('iframe');
-          iframe.name = frameName;
-          iframe.style.display = 'none';
-          document.body.appendChild(iframe);
+      if (file) {
+        payload.fileName = file.name || 'ekran-goruntusu.png';
+        payload.fileType = file.type || 'image/png';
+        payload.fileBase64 = await fileToBase64(file);
+      }
 
-          const form = document.createElement('form');
-          form.method = 'POST';
-          form.action = FORMSUBMIT_FILE_ENDPOINT;
-          form.enctype = 'multipart/form-data';
-          form.target = frameName;
-          form.style.display = 'none';
-
-          Object.entries(payloadFields).forEach(([k, v]) => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = k;
-            input.value = v;
-            form.appendChild(input);
-          });
-
-          const fileInput = document.createElement('input');
-          fileInput.type = 'file';
-          fileInput.name = 'attachment';
-          const dt = new DataTransfer();
-          dt.items.add(file);
-          fileInput.files = dt.files;
-          form.appendChild(fileInput);
-
-          document.body.appendChild(form);
-
-          let settled = false;
-          const cleanup = () => {
-            window.clearTimeout(timer);
-            iframe.remove();
-            form.remove();
-          };
-          const timer = window.setTimeout(() => {
-            if (settled) return;
-            settled = true;
-            cleanup();
-            reject(new Error('timeout'));
-          }, 25000);
-
-          iframe.addEventListener('load', () => {
-            if (settled) return;
-            settled = true;
-            cleanup();
-            resolve();
-          });
-
-          form.submit();
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 22000);
+      try {
+        const res = await fetch(FEEDBACK_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json().catch(() => ({ ok: true }));
+        if (data && data.ok === false) {
+          throw new Error(data.error || 'send-failed');
+        }
+      } finally {
+        window.clearTimeout(timer);
       }
 
       sfx.playStar();
