@@ -1,0 +1,150 @@
+.fatiha-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--site-accent);
+}
+
+.fatiha-controls .spr-full-label { margin: 0 auto 0 0; }
+.fatiha-controls button,
+.fatiha-controls select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: var(--site-tint);
+  min-width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--site-lg-rim-soft);
+}
+
+.fatiha-controls button:disabled { opacity: .4; cursor: default; }
+.fatiha-controls button:enabled:hover { border-color: currentColor; }
+.fatiha-controls .fatiha-play {
+  min-width: 118px;
+  padding: 0 12px;
+  background: var(--site-accent);
+  color: white;
+}
+
+[data-scheme="dark"] .fatiha-controls .fatiha-play { color: #171525; }
+.fatiha-controls select { padding: 0 6px; }
+.fatiha-controls option { background: var(--site-lg-strong); }
+.fatiha-timeline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  flex: 0 1 32%;
+  min-width: 150px;
+}
+
+.fatiha-timeline input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  accent-color: var(--site-accent);
+  cursor: pointer;
+}
+
+.fatiha-text {
+  line-height: 1.5;
+  word-spacing: .07em;
+}
+
+.fatiha-unit {
+  display: inline-block;
+  white-space: nowrap;
+  padding: .1em 0 .72em;
+}
+
+.spr-ar.fatiha-text { padding: 0; margin-bottom: -.08em; }
+.fatiha-cards .fatiha-word.is-current::before { width: .45em; }
+.fatiha-text .fatiha-word {
+  display: inline-block;
+  position: relative;
+  vertical-align: baseline;
+  background: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  border: 0;
+  border-radius: .2em;
+}
+
+button.fatiha-word { cursor: pointer; }
+
+.fatiha-word.is-current::after,
+.fatiha-word.is-current::before {
+  content: '';
+  position: absolute;
+  left: var(--letter-x);
+  pointer-events: none;
+  color: var(--site-accent);
+  transition: left 85ms ease-out;
+}
+
+.fatiha-word.is-current::after {
+  width: .56em;
+  height: .46em;
+  top: calc(100% + .14em);
+  transform: translateX(-50%);
+  background: currentColor;
+  clip-path: polygon(45% 6%, 50% 3%, 55% 6%, 100% 93%, 94% 100%, 50% 83%, 6% 100%, 0 93%);
+}
+
+.fatiha-word.is-current::before {
+  top: calc(100% + .51em);
+  width: .85em;
+  height: .08em;
+  background: linear-gradient(to right, currentColor, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fatiha-word.is-current::after, .fatiha-word.is-current::before { transition: none; }
+}
+
+@media (min-width: 900px) and (max-height: 820px) {
+  .site-app .fatiha-cards { gap: 5px; }
+  .site-app .fatiha-cards .spr-card { padding-block: 5px; gap: 2px; }
+  .fatiha-cards .spr-num { width: 19px; height: 19px; margin: 0; }
+  .fatiha-cards .fatiha-unit { padding-top: .04em; }
+  .fatiha-full { gap: 7px; }
+  .fatiha-full .spr-full-box { padding-block: 8px; }
+}
+
+@media (max-width: 900px), (max-height: 600px) {
+  .fatiha-controls {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: 4px;
+    background: var(--site-lg-strong);
+    backdrop-filter: blur(14px);
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .fatiha-full .spr-full-box { padding: 10px 12px; }
+  .fatiha-controls { justify-content: center; gap: 4px; }
+  .fatiha-controls .spr-full-label { width: 100%; }
+  .fatiha-controls .fatiha-play { min-width: 0; padding: 0 9px; }
+  .fatiha-controls button, .fatiha-controls select { height: 40px; }
+  .fatiha-timeline { flex: 1 0 100%; order: 1; margin: 0; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .fatiha-controls .spr-full-label { display: none; }
+  .fatiha-timeline { flex: 1; order: 0; margin-inline: 5px; }
+}

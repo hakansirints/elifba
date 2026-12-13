@@ -4,6 +4,7 @@ import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
 import { assetUrl } from '../../utils/urls.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import SiteVideoModal from '../components/SiteVideoModal.jsx';
+import { FatihaControls, FatihaWords, useFatihaRecitation } from '../components/FatihaRecitation.jsx';
 import { SITE_SURAHS } from '../data/siteSurahsData.js';
 import { SURAH_VIDEO_SEGMENTS } from '../data/siteMediaSegments.js';
 import { playMediaSegment, stopMediaSegment } from '../utils/mediaSegmentPlayer.js';
@@ -42,6 +43,8 @@ export default function LessonSurahPage({
 }) {
   const de = lang === 'de';
   const current = SITE_SURAHS[surahId] || SITE_SURAHS.fatiha;
+  const isFatiha = current.id === 'fatiha';
+  const recitation = useFatihaRecitation(assetUrl(current.media.video), speed);
   const [viewMode, setViewMode] = useState('cards');
   const [showRead, setShowRead] = useState(true);
   const [showMeaning, setShowMeaning] = useState(true);
@@ -85,6 +88,7 @@ export default function LessonSurahPage({
   }, [surahId]);
 
   const playClip = (audioPath, key) => {
+    recitation.stop();
     setVideoOpen(false);
     if (playingKey === key) {
       stopMediaSegment();
@@ -99,6 +103,7 @@ export default function LessonSurahPage({
   };
 
   const toggleVideo = () => {
+    recitation.stop();
     stopCurrentAudio();
     stopMediaSegment();
     setPlayingKey(null);
@@ -145,6 +150,11 @@ export default function LessonSurahPage({
   const handleCardClick = (ayah, idx) => {
     if (!memMode) {
       const range = segConfig?.ayahs?.[idx] || null;
+      if (isFatiha) {
+        setPlayingKey(null);
+        recitation.play(range[0], idx);
+        return;
+      }
       playAyahAudio(`ayah-${ayah.n}`, range);
       return;
     }
@@ -154,6 +164,12 @@ export default function LessonSurahPage({
       else next.add(ayah.n);
       return next;
     });
+  };
+
+  const changeView = (mode) => {
+    if (mode === viewMode) return;
+    recitation.stop();
+    setViewMode(mode);
   };
 
   return (
@@ -236,7 +252,7 @@ export default function LessonSurahPage({
                   type="button"
                   className={`spr-view-btn ${viewMode === 'cards' ? 'is-active' : ''}`}
                   aria-pressed={viewMode === 'cards'}
-                  onClick={() => setViewMode('cards')}
+                  onClick={() => changeView('cards')}
                 >
                   {de ? 'Vers für Vers' : 'Ayet Ayet'}
                 </button>
@@ -244,7 +260,7 @@ export default function LessonSurahPage({
                   type="button"
                   className={`spr-view-btn ${viewMode === 'full' ? 'is-active' : ''}`}
                   aria-pressed={viewMode === 'full'}
-                  onClick={() => setViewMode('full')}
+                  onClick={() => changeView('full')}
                 >
                   {de ? 'Ganze Sure' : 'Tam Sure'}
                 </button>
@@ -282,6 +298,7 @@ export default function LessonSurahPage({
                   className={`sm-tool-btn ${memMode ? 'is-on' : ''}`}
                   aria-pressed={memMode}
                   onClick={() => {
+                    recitation.stop();
                     setMemMode((v) => !v);
                     setRevealedIds(new Set());
                   }}
@@ -332,12 +349,15 @@ export default function LessonSurahPage({
             onClose={() => setVideoOpen(false)}
           />
 
+          {recitation.error && (
+            <p role="alert">{de ? 'Audio konnte nicht geladen werden. Bitte erneut versuchen.' : 'Ses yüklenemedi. Lütfen tekrar dene.'}</p>
+          )}
           {viewMode === 'cards' ? (
-            <div className="spr-grid">
+            <div className={isFatiha ? 'spr-grid fatiha-cards' : 'spr-grid'}>
               {current.ayahs.map((ayah, idx) => {
                 const isRevealed = revealedIds.has(ayah.n);
                 const isHidden = memMode && !isRevealed;
-                const isPlaying = playingKey === `ayah-${ayah.n}`;
+                const isPlaying = isFatiha ? recitation.activeAyah === idx : playingKey === `ayah-${ayah.n}`;
                 return (
                   <button
                     key={ayah.n}
@@ -364,8 +384,8 @@ export default function LessonSurahPage({
                         <span className="spr-read">{de ? ayah.okDe : ayah.okTr}</span>
                       )}
                     </div>
-                    <span className="spr-ar font-quran" lang="ar">
-                      {ayah.ar}
+                    <span className={`spr-ar font-quran${isFatiha ? ' fatiha-text' : ''}`} lang="ar">
+                      {isFatiha ? <FatihaWords ayah={ayah} cue={recitation.cue} /> : ayah.ar}
                     </span>
                     {showMeaning && (
                       <span className="spr-meaning">
@@ -377,7 +397,7 @@ export default function LessonSurahPage({
               })}
             </div>
           ) : (
-            <div className="spr-full">
+            <div className={isFatiha ? 'spr-full fatiha-full' : 'spr-full'}>
               {showRead && (
                 <div className="spr-full-box">
                   <div className="spr-full-label">{de ? 'Aussprache' : 'Okunuşu'}</div>
@@ -387,9 +407,15 @@ export default function LessonSurahPage({
                 </div>
               )}
               <div className="spr-full-box">
-                <div className="spr-full-label">{de ? 'Arabischer Text' : 'Arapça Metin'}</div>
-                <p className="spr-full-ar font-quran" lang="ar">
-                  {current.ayahs.map((a) => (
+                {isFatiha ? (
+                  <FatihaControls player={recitation} de={de} />
+                ) : (
+                  <div className="spr-full-label">{de ? 'Arabischer Text' : 'Arapça Metin'}</div>
+                )}
+                <p className={`spr-full-ar font-quran${isFatiha ? ' fatiha-text' : ''}`} lang="ar">
+                  {current.ayahs.map((a) => isFatiha ? (
+                    <FatihaWords key={a.n} ayah={a} cue={recitation.cue} play={recitation.play} />
+                  ) : (
                     <React.Fragment key={a.n}>
                       {a.ar}
                       <span className="spr-rosette" aria-hidden="true">
