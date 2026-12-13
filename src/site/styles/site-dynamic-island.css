@@ -209,16 +209,58 @@
   width: 100%;
   padding: 5px 7px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--site-accent) 28%, #0b1622 72%);
+  background: color-mix(in srgb, color-mix(in srgb, var(--site-accent) 28%, #0b1622 72%) 84%, transparent);
   border: 1.5px solid color-mix(in srgb, var(--site-accent) 52%, rgba(255, 255, 255, 0.28) 48%);
   box-shadow:
-    0 18px 42px rgba(8, 16, 28, 0.36),
-    0 2px 14px rgba(var(--site-accent-rgb), 0.34),
+    0 18px 42px rgba(8, 16, 28, 0.34),
+    0 2px 14px rgba(var(--site-accent-rgb), 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.26);
   backdrop-filter: blur(22px) saturate(180%);
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   max-width: 100%;
-  transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+  transition:
+    background 0.26s ease,
+    border-color 0.26s ease,
+    box-shadow 0.26s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Desktop hover-aware True Liquid Glass idle state (Option A) */
+@media (hover: hover) {
+  .sdi-pill {
+    background: color-mix(in srgb, color-mix(in srgb, var(--site-accent) 34%, #0b1622 66%) 54%, transparent);
+    border-color: color-mix(in srgb, var(--site-accent) 44%, rgba(255, 255, 255, 0.22) 56%);
+    box-shadow:
+      0 10px 26px rgba(8, 16, 28, 0.18),
+      0 1px 8px rgba(var(--site-accent-rgb), 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  .sdi-pill .sdi-btn,
+  .sdi-pill .sdi-center {
+    opacity: 0.88;
+  }
+
+  .sdi-pill:hover,
+  .sdi-pill:focus-within,
+  .sdi-pill:has(.is-open, .is-active) {
+    background: color-mix(in srgb, color-mix(in srgb, var(--site-accent) 28%, #0b1622 72%) 92%, transparent);
+    border-color: color-mix(in srgb, var(--site-accent) 58%, rgba(255, 255, 255, 0.32) 42%);
+    box-shadow:
+      0 20px 44px rgba(8, 16, 28, 0.38),
+      0 2px 16px rgba(var(--site-accent-rgb), 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    transform: translateY(-2px);
+  }
+
+  .sdi-pill:hover .sdi-btn,
+  .sdi-pill:hover .sdi-center,
+  .sdi-pill:focus-within .sdi-btn,
+  .sdi-pill:focus-within .sdi-center,
+  .sdi-pill:has(.is-open, .is-active) .sdi-btn,
+  .sdi-pill:has(.is-open, .is-active) .sdi-center {
+    opacity: 1;
+  }
 }
 
 .sdi-btn {
