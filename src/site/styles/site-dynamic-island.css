@@ -721,7 +721,7 @@
   gap: 0 !important;
 }
 
-.site-app.has-island :is(.sf-head, .sl-head, .sr-head, .sm-head, .sp-head) {
+.site-app.has-island :is(.sf-header, .sl-header, .sr-header, .sm-header, .sp-header) {
   border-radius: var(--site-card-radius, 22px) var(--site-card-radius, 22px) 0 0 !important;
   border-bottom: 1px solid var(--site-line) !important;
   margin-bottom: 0 !important;
@@ -729,14 +729,14 @@
   background: linear-gradient(180deg, rgba(var(--site-accent-rgb), 0.08) 0%, var(--site-lg-surface, var(--site-surface)) 100%) !important;
 }
 
-.site-app.has-island :is(.sf-head, .sl-head, .sr-head, .sm-head, .sp-head) + :not(.slt-slot) {
+.site-app.has-island :is(.sf-header, .sl-header, .sr-header, .sm-header, .sp-header) + :not(.slt-slot) {
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
   border-top: 0 !important;
   margin-top: 0 !important;
 }
 
-.site-app.has-island :is(.sr-step-bar, .sp-toolbar, .sf-legend-bar) {
+.site-app.has-island :is(.sr-stepper, .sp-toolbar, .sf-legend-bar) {
   border-radius: 0 !important;
   border-top: 0 !important;
   border-bottom: 1px solid var(--site-line) !important;
@@ -744,7 +744,7 @@
   box-shadow: none !important;
 }
 
-.site-app.has-island :is(.sr-step-bar, .sp-toolbar, .sf-legend-bar) + * {
+.site-app.has-island :is(.sr-stepper, .sp-toolbar, .sf-legend-bar) + * {
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
   border-top: 0 !important;
