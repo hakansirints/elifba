@@ -13,6 +13,37 @@
   height: auto !important;
   overflow: visible !important;
   padding-left: 0 !important;
+  gap: 0 !important;
+}
+
+/* Unified single-card merge on TopicHubPage */
+.site-app .sth-container > .sf-head {
+  border-radius: var(--site-card-radius, 22px) var(--site-card-radius, 22px) 0 0 !important;
+  border-bottom: 1px solid var(--site-line) !important;
+  box-shadow: inset 0 1.5px 1px var(--site-lg-inner-top) !important;
+  background: linear-gradient(180deg, rgba(var(--site-accent-rgb), 0.08) 0%, var(--site-lg-surface) 100%) !important;
+  margin-bottom: 0 !important;
+}
+
+.site-app .sth-container > .sth-progress-banner {
+  border-radius: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--site-line) !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+
+.site-app .sth-container > .sth-section {
+  border-radius: 0 0 var(--site-card-radius, 22px) var(--site-card-radius, 22px) !important;
+  border-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+.site-app .sth-container > .sth-confirm-strip {
+  border-radius: 0 !important;
+  border-top: 0 !important;
+  border-left: 1.5px solid rgba(220, 38, 38, 0.32);
+  border-right: 1.5px solid rgba(220, 38, 38, 0.32);
 }
 
 .sth-back-btn,

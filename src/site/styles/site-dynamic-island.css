@@ -681,6 +681,46 @@
   display: none !important;
 }
 
+/* Unified Single-Card Lesson Layout:
+   Slim SiteLessonTrail sits above; <header> merges directly onto top of the content card below. */
+.site-app.has-island .slt-slot {
+  margin-bottom: 10px;
+}
+
+.site-app.has-island :is(.sf-container, .sl-container, .sr-container, .sm-container, .sp-container) {
+  gap: 0 !important;
+}
+
+.site-app.has-island :is(.sf-head, .sl-head, .sr-head, .sm-head, .sp-head) {
+  border-radius: var(--site-card-radius, 22px) var(--site-card-radius, 22px) 0 0 !important;
+  border-bottom: 1px solid var(--site-line) !important;
+  margin-bottom: 0 !important;
+  box-shadow: inset 0 1.5px 1px var(--site-lg-inner-top, rgba(255, 255, 255, 0.5)) !important;
+  background: linear-gradient(180deg, rgba(var(--site-accent-rgb), 0.08) 0%, var(--site-lg-surface, var(--site-surface)) 100%) !important;
+}
+
+.site-app.has-island :is(.sf-head, .sl-head, .sr-head, .sm-head, .sp-head) + :not(.slt-slot) {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  border-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+.site-app.has-island :is(.sr-step-bar, .sp-toolbar, .sf-legend-bar) {
+  border-radius: 0 !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--site-line) !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.site-app.has-island :is(.sr-step-bar, .sp-toolbar, .sf-legend-bar) + * {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  border-top: 0 !important;
+  margin-top: 0 !important;
+}
+
 /* Prevent overlap with audio toast and lesson footers */
 .site-app.has-island .media-status {
   bottom: 68px;

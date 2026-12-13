@@ -33,7 +33,7 @@ export default function SiteLessonTrail({ path, lang = 'tr', onNavigate }) {
 
     const container = document.createElement('div');
     container.className = 'slt-slot';
-    header.insertAdjacentElement('afterend', container);
+    header.insertAdjacentElement('beforebegin', container);
     setSlotEl(container);
 
     return () => {
