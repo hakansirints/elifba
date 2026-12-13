@@ -39,7 +39,7 @@ export default function SiteActivityPage({
           <Page15QuizWorkshop
             lang={lang}
             speed={speed}
-            backLabel={de ? 'Startseite' : 'Anasayfa'}
+            closeMode
             onBack={onGoHome}
             onFinish={(res) => onFinish?.(15, 'quiz', res)}
           />
@@ -58,7 +58,7 @@ export default function SiteActivityPage({
             initialMode={mode}
             lang={lang}
             speed={speed}
-            backLabel={de ? 'Startseite' : 'Anasayfa'}
+            closeMode
             onBack={onGoHome}
             onFinish={(res) => onFinish?.(53, `kunut_${mode}`, res)}
           />

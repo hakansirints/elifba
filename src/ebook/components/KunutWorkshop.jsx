@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, CheckCircle2, Cloud, Layers, Link2, Puzzle, RotateCcw, Sparkles, Square, Star, Volume2 } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, Cloud, Layers, Link2, Puzzle, RotateCcw, Sparkles, Square, Star, Volume2, X } from 'lucide-react';
 import { KUNUT_DUAS, getDuaWords } from '../../data/kunutData.js';
 import { shuffle } from '../../data/alphabetData.js';
 import { assetUrl } from '../../utils/urls.js';
@@ -42,6 +42,7 @@ export default function KunutWorkshop({
   onBack,
   onFinish,
   backLabel,
+  closeMode = false,
 }) {
   const de = lang === 'de';
   const [mode, setMode] = useState(initialMode);
@@ -398,10 +399,12 @@ export default function KunutWorkshop({
     <div className="activity-game-frame kunut-workshop-frame" style={{ '--kunut-ar-size': `${arabicSize}px` }}>
       {/* Top Bar: Back + 3 Mode Tabs + Arabic Toggle */}
       <div className="kunut-top-bar">
-        <button type="button" className="activity-btn" onClick={onBack} aria-label={de ? 'Zurück' : 'Geri'}>
-          <ArrowLeft size={16} />
-          <span>{backLabel || (de ? 'Zum Buch' : 'Kitaba Dön')}</span>
-        </button>
+        {!closeMode && (
+          <button type="button" className="activity-btn" onClick={onBack} aria-label={de ? 'Zurück' : 'Geri'}>
+            <ArrowLeft size={16} />
+            <span>{backLabel || (de ? 'Zum Buch' : 'Kitaba Dön')}</span>
+          </button>
+        )}
 
         <div className="kunut-mode-tabs" role="tablist" aria-label={de ? 'Lernmethoden' : 'Ezber yöntemleri'}>
           {MODES.map(m => {
@@ -459,6 +462,17 @@ export default function KunutWorkshop({
                 A+
               </button>
             </div>
+          )}
+          {closeMode && (
+            <button
+              type="button"
+              className="activity-btn"
+              onClick={onBack}
+              aria-label={de ? 'Schließen' : 'Kapat'}
+            >
+              <X size={16} aria-hidden="true" />
+              <span>{de ? 'Schließen' : 'Kapat'}</span>
+            </button>
           )}
         </div>
       </div>

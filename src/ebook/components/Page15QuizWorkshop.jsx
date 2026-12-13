@@ -6,7 +6,7 @@ import { QUIZ_15_QUESTIONS } from '../../data/page15Quiz';
 
 export { QUIZ_15_QUESTIONS };
 
-export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, backLabel }) {
+export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, backLabel, closeMode = false }) {
   const de = lang === 'de';
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
@@ -144,15 +144,17 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
     <div className="kahoot-quiz-arena">
       {/* Quiz Top Status Bar */}
       <div className="kahoot-hud-bar">
-        <button
-          type="button"
-          className="kahoot-hud-btn"
-          onClick={onBack}
-          aria-label={de ? 'Zurück' : 'Geri'}
-        >
-          <ArrowLeft size={16} />
-          <span>{backLabel || (de ? 'Buch' : 'Kitaba Dön')}</span>
-        </button>
+        {!closeMode && (
+          <button
+            type="button"
+            className="kahoot-hud-btn"
+            onClick={onBack}
+            aria-label={de ? 'Zurück' : 'Geri'}
+          >
+            <ArrowLeft size={16} />
+            <span>{backLabel || (de ? 'Buch' : 'Kitaba Dön')}</span>
+          </button>
+        )}
 
         {/* Question Counter Pill */}
         <div className="kahoot-progress-pill">
@@ -160,7 +162,7 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
           <span className="kahoot-progress-total">/ 10</span>
         </div>
 
-        {/* Score & Streak */}
+        {/* Score & Streak + Close */}
         <div className="kahoot-score-hud">
           {streak > 1 && (
             <span className="kahoot-streak-badge animate-bounce">
@@ -171,6 +173,18 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
             ⭐ {score}
           </span>
         </div>
+
+        {closeMode && (
+          <button
+            type="button"
+            className="kahoot-hud-btn"
+            onClick={onBack}
+            aria-label={de ? 'Schließen' : 'Kapat'}
+          >
+            <X size={16} aria-hidden="true" />
+            <span>{de ? 'Schließen' : 'Kapat'}</span>
+          </button>
+        )}
       </div>
 
       {/* Question Card Box */}
