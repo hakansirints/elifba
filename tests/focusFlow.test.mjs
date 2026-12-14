@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lessonFlow } from '../src/site/utils/focusFlow.js';
+import { lessonFlow, readingStride } from '../src/site/utils/focusFlow.js';
 import { SITE_ACTIVE_LESSONS } from '../src/site/data/siteCurriculum.js';
 
 test('Elifba has 32 distinct routes in curriculum order', () => {
@@ -30,4 +30,15 @@ test('practice starts on its first row and all mode needs only one screen', () =
   const table = lessonFlow({ ...options, viewMode: 'all' });
   assert.equal(table.total, 1);
   assert.equal(table.progress(2, 6).index, 0);
+});
+
+test('Only short reading rows share a desktop page', () => {
+  const rows = [[{ word: 'وَلَمْ يَكُنْ' }], [{ word: 'تَ' }]];
+  assert.equal(readingStride(rows, true, 40), 2);
+  assert.equal(readingStride(rows, false, 40), 1);
+  assert.equal(readingStride(rows, true, 44), 1);
+  for (const item of [{ word: 'وَلَمْ يَكُنْ لَهُ' }, { word: 'ب', span2: true }, { word: 'ابتثجحخدذ' }]) {
+    assert.equal(readingStride([[item], ...rows], true, 40), 1);
+    assert.equal(readingStride([...rows, [item]], true, 40), 2);
+  }
 });

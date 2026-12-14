@@ -54,8 +54,8 @@ export const TOPIC_SUBTOPICS = {
     {
       id: 'kuran-harfleri-kurallar',
       ar: 'لا',
-      nameTr: 'Harf Kuralları (5 Adım)',
-      nameDe: 'Buchstabenregeln (5 Schritte)',
+      nameTr: 'Harf Kuralları (2 Adım)',
+      nameDe: 'Buchstabenregeln (2 Schritte)',
       descTr: 'Kalın, peltek ve kendinden sonrakiyle birleşmeyen harfler.',
       descDe: 'Kräftige, sanfte und nicht verbindende Buchstaben.',
       route: '/ders/kuran-harfleri/kurallar',

@@ -190,8 +190,8 @@ export const MED_LESSONS = {
     headerDe: 'Medd-Buchstaben · 1. Dehnungs-ا',
     subTr: 'Üstünlü harfi 1 elif miktarı uzatarak okutan harekesiz ا',
     subDe: 'Verlängert das vorausgehende Fetha um eine Alif-Länge',
-    step1EyebrowTr: '1. Adım · Med (Uzatma) Harfleri',
-    step1EyebrowDe: '1. Schritt · Die Medd-Buchstaben',
+    step1EyebrowTr: 'Med (Uzatma) Harfleri',
+    step1EyebrowDe: 'Die Medd-Buchstaben',
     step1TitleTr: 'Üç Uzatma Harfi ve Harekesiz ا',
     step1TitleDe: 'Drei Dehnungsbuchstaben & das Dehnungs-ا',
     step1LeadTr:
@@ -234,8 +234,8 @@ export const MED_LESSONS = {
     headerDe: 'Medd-Buchstaben · 2. Dehnungs-ى',
     subTr: 'Esreli harfi “i” olarak 1 elif miktarı uzatarak okutan harekesiz ى',
     subDe: 'Verlängert das vorausgehende Kesra um eine Alif-Länge als langes „i“',
-    step1EyebrowTr: '1. Adım · Harekesiz ى',
-    step1EyebrowDe: '1. Schritt · Dehnungs-ى',
+    step1EyebrowTr: 'Harekesiz ى',
+    step1EyebrowDe: 'Dehnungs-ى',
     step1TitleTr: 'Esreyi Uzatan Harekesiz ى',
     step1TitleDe: 'Das Dehnungs-ى nach Kesra',
     step1LeadTr:
@@ -278,8 +278,8 @@ export const MED_LESSONS = {
     headerDe: 'Medd-Buchstaben · 3. Dehnungs-و',
     subTr: 'Ötreli harfi 1 elif miktarı uzatarak okutan harekesiz و',
     subDe: 'Verlängert das vorausgehende Damme um eine Alif-Länge',
-    step1EyebrowTr: '1. Adım · Harekesiz و',
-    step1EyebrowDe: '1. Schritt · Dehnungs-و',
+    step1EyebrowTr: 'Harekesiz و',
+    step1EyebrowDe: 'Dehnungs-و',
     step1TitleTr: 'Ötreyi Uzatan Harekesiz و',
     step1TitleDe: 'Das Dehnungs-و nach Damme',
     step1LeadTr:

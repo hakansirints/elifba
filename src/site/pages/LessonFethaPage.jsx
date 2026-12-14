@@ -37,7 +37,7 @@ export default function LessonFethaPage({
   const lesson = VOWEL_LESSONS[vowelKey] || VOWEL_LESSONS.ustun;
   const letterById = (id) => lesson.letters.find((l) => l.id === id);
 
-  const { step, flow } = useFocusSteps({ steps: 3 });
+  const { step, flow } = useFocusSteps({ steps: 2 });
   const [filterKind, setFilterKind] = useState('all'); // 'all' | 'thick' | 'ra' | 'thin'
   const [readIds, setReadIds] = useState(() => new Set());
   const [arSize, setArSize] = useState(() => loadTileSize());
@@ -148,150 +148,149 @@ export default function LessonFethaPage({
         </header>
 
         {/* Main Scrollable Stage */}
-        <section key={step} className="sr-stage" aria-live="polite">
+        <section key={step} className="sr-stage lesson-compact" aria-live="polite">
           {step === 0 && (
-            <>
-              <div className="sr-stage-head">
-                <span className="sr-eyebrow">
-                  {de ? '1. Schritt · Die Vokalzeichen' : '1. Adım · Harekeler'}
-                </span>
-                <h2>{de ? lesson.step1TitleDe : lesson.step1TitleTr}</h2>
-                <p>{de ? lesson.step1LeadDe : lesson.step1LeadTr}</p>
-              </div>
-
-              <div className="sf-vowels-strip">
-                {vowelCards.map((vc, idx) => {
-                  const isNow = idx === lesson.activeVowelIndex;
-                  return (
-                    <div key={vc.tr} className={`sf-vowel-card ${isNow ? 'is-now' : ''}`}>
-                      <span className="sf-vowel-glyph font-quran" lang="ar" dir="rtl">
-                        {vc.glyph}
-                      </span>
-                      <span className="sf-vowel-name">
-                        {de ? vc.de : vc.tr}
-                        {isNow ? (de ? ' (Jetzt)' : ' (Şimdi)') : ''}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="sf-spotlight">
-                {sampleThin && (
-                  <button
-                    type="button"
-                    className="sf-sample-btn"
-                    aria-label={sampleThin.char}
-                    onClick={() => playItem(sampleThin)}
-                  >
-                    <span className="sf-sample-tag">
-                      {de ? lesson.posTagDe : lesson.posTagTr}
-                    </span>
-                    <span className="sf-sample-ar font-quran" lang="ar" dir="rtl">
-                      {sampleThin.char}
-                    </span>
-                  </button>
-                )}
-
-                <div className="sf-spotlight-copy">
-                  <strong>{de ? lesson.ruleTitleDe : lesson.ruleTitleTr}</strong>
-                  <p>{de ? lesson.ruleDescDe : lesson.ruleDescTr}</p>
+            <div className="lesson-compare">
+              <div className="lesson-column">
+                <div className="sr-stage-head">
+                  <span className="sr-eyebrow">
+                    {de ? 'Die Vokalzeichen' : 'Harekeler'}
+                  </span>
+                  <h2>{de ? lesson.step1TitleDe : lesson.step1TitleTr}</h2>
+                  <p>{de ? lesson.step1LeadDe : lesson.step1LeadTr}</p>
                 </div>
 
-                {sampleThick && (
-                  <button
-                    type="button"
-                    className="sf-sample-btn is-thick"
-                    aria-label={sampleThick.char}
-                    onClick={() => playItem(sampleThick)}
-                  >
-                    <span className="sf-sample-tag">
-                      {de ? lesson.posTagDe : lesson.posTagTr}
-                    </span>
-                    <span className="sf-sample-ar font-quran" lang="ar" dir="rtl">
-                      {sampleThick.char}
-                    </span>
-                  </button>
+                <div className="sf-vowels-strip">
+                  {vowelCards.map((vc, idx) => {
+                    const isNow = idx === lesson.activeVowelIndex;
+                    return (
+                      <div key={vc.tr} className={`sf-vowel-card ${isNow ? 'is-now' : ''}`}>
+                        <span className="sf-vowel-glyph font-quran" lang="ar" dir="rtl">
+                          {vc.glyph}
+                        </span>
+                        <span className="sf-vowel-name">
+                          {de ? vc.de : vc.tr}
+                          {isNow ? (de ? ' (Jetzt)' : ' (Şimdi)') : ''}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="sf-spotlight">
+                  {sampleThin && (
+                    <button
+                      type="button"
+                      className="sf-sample-btn"
+                      aria-label={sampleThin.char}
+                      onClick={() => playItem(sampleThin)}
+                    >
+                      <span className="sf-sample-tag">
+                        {de ? lesson.posTagDe : lesson.posTagTr}
+                      </span>
+                      <span className="sf-sample-ar font-quran" lang="ar" dir="rtl">
+                        {sampleThin.char}
+                      </span>
+                    </button>
+                  )}
+
+                  <div className="sf-spotlight-copy">
+                    <strong>{de ? lesson.ruleTitleDe : lesson.ruleTitleTr}</strong>
+                    <p>{de ? lesson.ruleDescDe : lesson.ruleDescTr}</p>
+                  </div>
+
+                  {sampleThick && (
+                    <button
+                      type="button"
+                      className="sf-sample-btn is-thick"
+                      aria-label={sampleThick.char}
+                      onClick={() => playItem(sampleThick)}
+                    >
+                      <span className="sf-sample-tag">
+                        {de ? lesson.posTagDe : lesson.posTagTr}
+                      </span>
+                      <span className="sf-sample-ar font-quran" lang="ar" dir="rtl">
+                        {sampleThick.char}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="lesson-column">
+                <div className="sr-stage-head">
+                  <span className="sr-eyebrow is-red">
+                    {de ? 'Klangunterschied' : 'Ses Farkını Duy'}
+                  </span>
+                  <h2>{de ? lesson.contrastTitleDe : lesson.contrastTitleTr}</h2>
+                  <p>
+                    {de
+                      ? 'Tippe in jedem Paar nacheinander auf beide Buchstaben und höre den Unterschied zwischen hell und dunkel.'
+                      : 'Her çiftteki iki harfe sırayla dokun ve ince ile kalın ses farkını kulağınla ayırt et.'}
+                  </p>
+                </div>
+
+                <div className="sf-pairs-grid">
+                  {lesson.contrastPairs.map((pair) => {
+                    const thin = letterById(pair.thinId);
+                    const thick = letterById(pair.thickId);
+                    if (!thin || !thick) return null;
+                    return (
+                      <div key={pair.id} className="sf-pair-card">
+                        <button
+                          type="button"
+                          className="sf-pair-btn"
+                          aria-label={thin.char}
+                          onClick={() => playItem(thin)}
+                        >
+                          <span className="sf-pair-ar font-quran" lang="ar" dir="rtl">
+                            {thin.char}
+                          </span>
+                          <span className="sf-pair-lbl">
+                            {de ? lesson.thinChipDe : lesson.thinChipTr}
+                          </span>
+                        </button>
+                        <span className="sf-pair-vs" aria-hidden="true">↔</span>
+                        <button
+                          type="button"
+                          className="sf-pair-btn is-thick"
+                          aria-label={thick.char}
+                          onClick={() => playItem(thick)}
+                        >
+                          <span className="sf-pair-ar font-quran" lang="ar" dir="rtl">
+                            {thick.char}
+                          </span>
+                          <span className="sf-pair-lbl">
+                            {de ? lesson.thickChipDe : lesson.thickChipTr}
+                          </span>
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {sampleRa && (
+                  <div className="sr-ra-card">
+                    <button
+                      type="button"
+                      className="sr-ra-btn font-quran"
+                      lang="ar"
+                      dir="rtl"
+                      aria-label={sampleRa.char}
+                      onClick={() => playItem(sampleRa)}
+                    >
+                      {sampleRa.char}
+                    </button>
+                    <div className="sr-ra-copy">
+                      <strong>{de ? lesson.raTitleDe : lesson.raTitleTr}</strong>
+                      <span>{de ? lesson.raDescDe : lesson.raDescTr}</span>
+                    </div>
+                  </div>
                 )}
               </div>
-            </>
+            </div>
           )}
 
           {step === 1 && (
-            <>
-              <div className="sr-stage-head">
-                <span className="sr-eyebrow is-red">
-                  {de ? '2. Schritt · Klangunterschied' : '2. Adım · Ses Farkını Duy'}
-                </span>
-                <h2>{de ? lesson.contrastTitleDe : lesson.contrastTitleTr}</h2>
-                <p>
-                  {de
-                    ? 'Tippe in jedem Paar nacheinander auf beide Buchstaben und höre den Unterschied zwischen hell und dunkel.'
-                    : 'Her çiftteki iki harfe sırayla dokun ve ince ile kalın ses farkını kulağınla ayırt et.'}
-                </p>
-              </div>
-
-              <div className="sf-pairs-grid">
-                {lesson.contrastPairs.map((pair) => {
-                  const thin = letterById(pair.thinId);
-                  const thick = letterById(pair.thickId);
-                  if (!thin || !thick) return null;
-                  return (
-                    <div key={pair.id} className="sf-pair-card">
-                      <button
-                        type="button"
-                        className="sf-pair-btn"
-                        aria-label={thin.char}
-                        onClick={() => playItem(thin)}
-                      >
-                        <span className="sf-pair-ar font-quran" lang="ar" dir="rtl">
-                          {thin.char}
-                        </span>
-                        <span className="sf-pair-lbl">
-                          {de ? lesson.thinChipDe : lesson.thinChipTr}
-                        </span>
-                      </button>
-                      <span className="sf-pair-vs" aria-hidden="true">↔</span>
-                      <button
-                        type="button"
-                        className="sf-pair-btn is-thick"
-                        aria-label={thick.char}
-                        onClick={() => playItem(thick)}
-                      >
-                        <span className="sf-pair-ar font-quran" lang="ar" dir="rtl">
-                          {thick.char}
-                        </span>
-                        <span className="sf-pair-lbl">
-                          {de ? lesson.thickChipDe : lesson.thickChipTr}
-                        </span>
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {sampleRa && (
-                <div className="sr-ra-card">
-                  <button
-                    type="button"
-                    className="sr-ra-btn font-quran"
-                    lang="ar"
-                    dir="rtl"
-                    aria-label={sampleRa.char}
-                    onClick={() => playItem(sampleRa)}
-                  >
-                    {sampleRa.char}
-                  </button>
-                  <div className="sr-ra-copy">
-                    <strong>{de ? lesson.raTitleDe : lesson.raTitleTr}</strong>
-                    <span>{de ? lesson.raDescDe : lesson.raDescTr}</span>
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-
-          {step === 2 && (
             <>
               <div className="sf-grid-head">
                 <div>
@@ -357,6 +356,6 @@ export default function LessonFethaPage({
 
       </div>
     </div>
-    <FocusNavigation flow={flow} />
+    <FocusNavigation flow={flow} forwardLabel={step === 0 ? (de ? 'Üben' : 'Alıştırma') : undefined} />
   </>);
 }

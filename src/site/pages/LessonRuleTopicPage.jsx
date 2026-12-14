@@ -1,7 +1,8 @@
+import ReadingRows, { useReadingStride, useRowPlayback } from '../components/ReadingRows.jsx';
 import ReadingCell from '../components/ReadingCell.jsx';
 import FocusNavigation, { useFocusSteps } from '../components/FocusNavigation.jsx';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Grid2x2, RotateCcw, Rows3, Shuffle, Square, Volume2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Grid2x2, RotateCcw, Rows3, Shuffle, Volume2 } from 'lucide-react';
 import { shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
@@ -51,34 +52,13 @@ export default function LessonRuleTopicPage({
 
   const [rows, setRows] = useState(() => (lesson.rows || []).map((r) => [...r]));
   const [viewMode, setViewMode] = useState('row');
-  const { step, activeRow, flow } = useFocusSteps({ steps: 1, rows: isRuleOnly ? 0 : rows.length, practiceOnly: isPracticeOnly, viewMode });
-  const [readKeys, setReadKeys] = useState(() => new Set());
-  const [speakingKey, setSpeakingKey] = useState(null);
-  const [autoPlaying, setAutoPlaying] = useState(false);
   const [arSize, setArSize] = useState(() => loadTileSize());
+  const stride = useReadingStride(rows, arSize, isPracticeOnly);
+  const { activeRow, flow } = useFocusSteps({ steps: isRuleOnly ? 1 : 0, rows: rows.length, stride, viewMode });
+  const [readKeys, setReadKeys] = useState(() => new Set());
 
-  const autoTimerRef = useRef(null);
-  const speakTimerRef = useRef(null);
-
-  const stopAutoPlay = () => {
-    if (autoTimerRef.current) {
-      clearTimeout(autoTimerRef.current);
-      autoTimerRef.current = null;
-    }
-    if (speakTimerRef.current) {
-      clearTimeout(speakTimerRef.current);
-      speakTimerRef.current = null;
-    }
-    setAutoPlaying(false);
-    setSpeakingKey(null);
-  };
-
-  useEffect(() => {
-    return () => {
-      stopAutoPlay();
-      stopCurrentAudio();
-    };
-  }, []);
+  const { playingRow, speakingKey, setSpeakingKey, speakTimerRef, stopAutoPlay, toggleRow } =
+    useRowPlayback(rows, speed, stride, lesson.isPhrase ? 1850 : 1300);
 
   const playClip = (audioPath, label, presentation = 'quiet') => {
     if (!audioPath) return;
@@ -118,30 +98,6 @@ export default function LessonRuleTopicPage({
     speakTimerRef.current = setTimeout(() => {
       setSpeakingKey((curr) => (curr === key ? null : curr));
     }, 750);
-  };
-
-  const handleTogglePlayRow = () => {
-    if (autoPlaying) {
-      stopAutoPlay();
-      stopCurrentAudio();
-      return;
-    }
-    setAutoPlaying(true);
-    const currentRowWords = rows[activeRow] || [];
-    let idx = 0;
-    const stepNext = () => {
-      if (idx >= currentRowWords.length) {
-        stopAutoPlay();
-        return;
-      }
-      playCell(activeRow, idx, currentRowWords[idx], { fromAuto: true });
-      idx += 1;
-      autoTimerRef.current = setTimeout(
-        stepNext,
-        Math.round((lesson.isPhrase ? 1850 : 1300) / Math.max(0.6, speed))
-      );
-    };
-    stepNext();
   };
 
   const handleShuffle = () => {
@@ -243,12 +199,12 @@ export default function LessonRuleTopicPage({
           </div>
         </header>
 
-        <section key={step} className="sr-stage" aria-live="polite">
-          {step === 0 && !isPracticeOnly && (
+        <section key={activeRow} className="sr-stage lesson-compact lesson-topic" aria-live="polite">
+          {!isPracticeOnly && (isRuleOnly || (activeRow === 0 && viewMode === 'row')) && (
             <>
               <div className="sr-stage-head">
                 <span className="sr-eyebrow">
-                  {de ? '1. Schritt · Regel' : '1. Adım · Konu Kuralı'}
+                  {de ? 'Regel' : 'Konu Kuralı'}
                 </span>
                 <h2>{de ? lesson.ruleTitleDe : lesson.ruleTitleTr}</h2>
                 <p>{de ? lesson.ruleLeadDe : lesson.ruleLeadTr}</p>
@@ -341,7 +297,16 @@ export default function LessonRuleTopicPage({
             </>
           )}
 
-          {(step === 1 || isPracticeOnly) && !isRuleOnly && (
+          {isRuleOnly && (
+            <div className="stop-mini-samples" dir="rtl">
+              {SECTION1_EXTRA_LESSONS['uzun-he-ornekler'].rows[0].map((item, index) => (
+                <button key={index} type="button" className="stop-mini-btn font-quran" lang="ar"
+                  onClick={() => playClip(item.audio, item.word)}>{item.word}</button>
+              ))}
+            </div>
+          )}
+
+          {!isRuleOnly && (
             <>
               {lesson.introBannerTr && (
                 <div className="stop-intro-banner">
@@ -397,67 +362,9 @@ export default function LessonRuleTopicPage({
               </div>
 
               {viewMode === 'row' ? (
-                <>
-                  <div className="sm-row-head">
-                    <div className="sm-row-badge">
-                      <span className="sm-row-pill">
-                        {de ? `Zeile ${activeRow + 1} / ${rows.length}` : `${activeRow + 1}. Satır / ${rows.length}`}
-                      </span>
-                      <span className="sm-row-sub">
-                        {readKeys.size} / {allItems.length} {de ? 'gelesen' : 'okundu'}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="sm-play-row-btn"
-                      onClick={handleTogglePlayRow}
-                    >
-                      {autoPlaying ? (
-                        <>
-                          <Square size={14} aria-hidden="true" />
-                          <span>{de ? 'Stoppen' : 'Durdur'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Volume2 size={15} aria-hidden="true" />
-                          <span>{de ? 'Zeile anhören' : 'Satırı Sırayla Dinle'}</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  <div
-                    className={lesson.isPhrase || colCount === 3 ? 'stop-phrase-grid' : 'sfw-word-grid'}
-                    dir="rtl"
-                  >
-                    {(rows[activeRow] || []).map((item, c) => {
-                      const key = `${activeRow}-${c}`;
-                      const isDone = readKeys.has(key);
-                      const isSpeaking = speakingKey === key;
-
-                      return (
-                        <ReadingCell
-                          key={`${item.id}-${c}`}
-                          className={`sfw-word-card ${item.span2 ? 'stop-span-2' : ''}`}
-                          column={COLS[c]}
-                          done={isDone}
-                          speaking={isSpeaking}
-                          aria-label={item.word}
-                          onClick={() => playCell(activeRow, c, item)}
-                        >
-                          <span
-                            className={`sfw-word-ar font-quran ${lesson.isPhrase ? 'stop-phrase-card' : ''}`}
-                            lang="ar"
-                          >
-                            {item.word}
-                          </span>
-                        </ReadingCell>
-                      );
-                    })}
-                  </div>
-
-                </>
+                <ReadingRows rows={rows} activeRow={activeRow} de={de} stride={stride}
+                  readKeys={readKeys} speakingKey={speakingKey} playingRow={playingRow}
+                  onPlay={playCell} onListen={index => toggleRow(index, playCell)} phrase={lesson.isPhrase} columns={colCount} />
               ) : (
                 <div className="sm-table-wrap">
                   <div

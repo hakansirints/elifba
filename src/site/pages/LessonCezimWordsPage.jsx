@@ -1,7 +1,8 @@
+import ReadingRows, { useReadingStride, useRowPlayback } from '../components/ReadingRows.jsx';
 import ReadingCell from '../components/ReadingCell.jsx';
 import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Grid2x2, RotateCcw, Rows3, Shuffle, Square, Volume2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Grid2x2, RotateCcw, Rows3, Shuffle } from 'lucide-react';
 import { shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
@@ -51,35 +52,14 @@ export default function LessonCezimWordsPage({
   const [rows, setRows] = useState(() => CEZIM_WORD_ROWS.map((r) => [...r]));
   const [isShuffled, setIsShuffled] = useState(false);
   const [viewMode, setViewMode] = useState('row'); // 'row' | 'all'
-  const { activeRow, flow } = useFocusSteps({ rows: rows.length, viewMode });
-  const [readKeys, setReadKeys] = useState(() => new Set());
-  const [activeWord, setActiveWord] = useRowSelection(rows, activeRow, viewMode);
-  const [speakingKey, setSpeakingKey] = useState(null);
-  const [autoPlaying, setAutoPlaying] = useState(false);
   const [arSize, setArSize] = useState(() => loadTileSize());
+  const stride = useReadingStride(rows, arSize);
+  const { activeRow, flow } = useFocusSteps({ rows: rows.length, stride, viewMode });
+  const [readKeys, setReadKeys] = useState(() => new Set());
+  const [activeWord, setActiveWord] = useRowSelection(rows, activeRow, viewMode, stride);
 
-  const autoTimerRef = useRef(null);
-  const speakTimerRef = useRef(null);
-
-  const stopAutoPlay = () => {
-    if (autoTimerRef.current) {
-      clearTimeout(autoTimerRef.current);
-      autoTimerRef.current = null;
-    }
-    if (speakTimerRef.current) {
-      clearTimeout(speakTimerRef.current);
-      speakTimerRef.current = null;
-    }
-    setAutoPlaying(false);
-    setSpeakingKey(null);
-  };
-
-  useEffect(() => {
-    return () => {
-      stopAutoPlay();
-      stopCurrentAudio();
-    };
-  }, []);
+  const { playingRow, speakingKey, setSpeakingKey, speakTimerRef, stopAutoPlay, toggleRow } =
+    useRowPlayback(rows, speed, stride);
 
   const playCell = (r, c, item, { fromAuto = false } = {}) => {
     if (!item) return;
@@ -108,27 +88,6 @@ export default function LessonCezimWordsPage({
     speakTimerRef.current = setTimeout(() => {
       setSpeakingKey((curr) => (curr === key ? null : curr));
     }, 650);
-  };
-
-  const handleTogglePlayRow = () => {
-    if (autoPlaying) {
-      stopAutoPlay();
-      stopCurrentAudio();
-      return;
-    }
-    setAutoPlaying(true);
-    const currentRowWords = rows[activeRow];
-    let idx = 0;
-    const stepNext = () => {
-      if (idx >= currentRowWords.length) {
-        stopAutoPlay();
-        return;
-      }
-      playCell(activeRow, idx, currentRowWords[idx], { fromAuto: true });
-      idx += 1;
-      autoTimerRef.current = setTimeout(stepNext, Math.round(1250 / Math.max(0.6, speed)));
-    };
-    stepNext();
   };
 
   const handleShuffle = () => {
@@ -217,7 +176,7 @@ export default function LessonCezimWordsPage({
         </header>
 
         {/* Main Scrollable Practice Stage */}
-        <section className="sr-stage" aria-live="polite">
+        <section key={activeRow} className="sr-stage lesson-compact" aria-live="polite">
           <div className="smed-practice-bar">
             <div className="sm-mode-switch" role="group" aria-label={de ? 'Ansicht' : 'Görünüm'}>
               <button
@@ -295,66 +254,9 @@ export default function LessonCezimWordsPage({
           )}
 
           {viewMode === 'row' ? (
-            <>
-              <div className="sm-row-head">
-                <div className="sm-row-badge">
-                  <span className="sm-row-pill">
-                    {de ? `Zeile ${activeRow + 1} / ${rows.length}` : `${activeRow + 1}. Satır / ${rows.length}`}
-                  </span>
-                  {!isShuffled && (
-                    <span className="scez-level-pill">
-                      {getRowLevel(activeRow, de)}
-                    </span>
-                  )}
-                  <span className="sm-row-sub">
-                    {readKeys.size} / {allItems.length} {de ? 'gelesen' : 'okundu'}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  className="sm-play-row-btn"
-                  onClick={handleTogglePlayRow}
-                >
-                  {autoPlaying ? (
-                    <>
-                      <Square size={14} aria-hidden="true" />
-                      <span>{de ? 'Stoppen' : 'Durdur'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 size={15} aria-hidden="true" />
-                      <span>{de ? 'Zeile anhören' : 'Satırı Sırayla Dinle'}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <div className="sfw-word-grid" dir="rtl">
-                {rows[activeRow].map((item, c) => {
-                  const key = `${activeRow}-${c}`;
-                  const isDone = readKeys.has(key);
-                  const isSpeaking = speakingKey === key;
-
-                  return (
-                    <ReadingCell
-                      key={`${item.id}-${c}`}
-                      className="sfw-word-card"
-                      column={COLS[c]}
-                      done={isDone}
-                      speaking={isSpeaking}
-                      aria-label={item.word}
-                      onClick={() => playCell(activeRow, c, item)}
-                    >
-                      <span className="sfw-word-ar font-quran" lang="ar">
-                        {item.word}
-                      </span>
-                    </ReadingCell>
-                  );
-                })}
-              </div>
-
-            </>
+            <ReadingRows rows={rows} activeRow={activeRow} de={de} stride={stride}
+              readKeys={readKeys} speakingKey={speakingKey} playingRow={playingRow}
+              onPlay={playCell} onListen={index => toggleRow(index, playCell)} level={isShuffled ? undefined : getRowLevel} />
           ) : (
             <div className="sm-table-wrap">
               <div

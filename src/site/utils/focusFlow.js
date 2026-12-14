@@ -21,3 +21,13 @@ export function lessonFlow({ steps = 0, rows = 0, practiceOnly = false, viewMode
 
   return { position, progress, total };
 }
+
+export function readingStride(rows, desktop, size) {
+  if (!desktop || size > 40 || rows.length < 2) return 1;
+  // The final unpaired row always occupies its own page.
+  const paired = rows.slice(0, rows.length - rows.length % 2);
+  const fits = paired.every(row => row.length <= 6 && row.every(({ word, span2 }) =>
+    !span2 && word && word.replace(/\p{M}/gu, '').length <= 7
+  ));
+  return fits ? 2 : 1;
+}

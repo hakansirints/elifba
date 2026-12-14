@@ -667,8 +667,8 @@ export default function SiteApp({
           onModeChange={(mode, dua) => navigate('/etkinlik/kunut/' + mode, {
             replace: true, state: { source, defaults: { dua } },
           })}
-          onReviewRule={step => navigate('/ders/kuran-harfleri/kurallar', {
-            state: { lesson: { step } },
+          onReviewRule={reviewRule => navigate('/ders/kuran-harfleri/kurallar', {
+            state: { reviewRule },
           })}
           lang={lang}
           speed={speed}

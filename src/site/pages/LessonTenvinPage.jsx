@@ -1,7 +1,8 @@
+import ReadingRows, { useRowPlayback } from '../components/ReadingRows.jsx';
 import ReadingCell from '../components/ReadingCell.jsx';
 import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Grid2x2, RotateCcw, Rows3, Shuffle, Square, Volume2 } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Grid2x2, RotateCcw, Rows3, Shuffle, Volume2 } from 'lucide-react';
 import { shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
@@ -46,35 +47,13 @@ export default function LessonTenvinPage({
 
   const [rows, setRows] = useState(() => lesson.rows.map((r) => [...r]));
   const [viewMode, setViewMode] = useState('row');
-  const { step, activeRow, flow } = useFocusSteps({ steps: 2, rows: rows.length, viewMode });
+  const { step, activeRow, flow } = useFocusSteps({ steps: 1, rows: rows.length, viewMode });
   const [readKeys, setReadKeys] = useState(() => new Set());
   const [activeWord, setActiveWord] = useRowSelection(rows, activeRow, viewMode);
-  const [speakingKey, setSpeakingKey] = useState(null);
-  const [autoPlaying, setAutoPlaying] = useState(false);
   const [arSize, setArSize] = useState(() => loadTileSize());
 
-  const autoTimerRef = useRef(null);
-  const speakTimerRef = useRef(null);
-
-  const stopAutoPlay = () => {
-    if (autoTimerRef.current) {
-      clearTimeout(autoTimerRef.current);
-      autoTimerRef.current = null;
-    }
-    if (speakTimerRef.current) {
-      clearTimeout(speakTimerRef.current);
-      speakTimerRef.current = null;
-    }
-    setAutoPlaying(false);
-    setSpeakingKey(null);
-  };
-
-  useEffect(() => {
-    return () => {
-      stopAutoPlay();
-      stopCurrentAudio();
-    };
-  }, []);
+  const { playingRow, speakingKey, setSpeakingKey, speakTimerRef, stopAutoPlay, toggleRow } =
+    useRowPlayback(rows, speed);
 
   const playSample = (item) => {
     if (!item?.audio) return;
@@ -115,27 +94,6 @@ export default function LessonTenvinPage({
     speakTimerRef.current = setTimeout(() => {
       setSpeakingKey((curr) => (curr === key ? null : curr));
     }, 650);
-  };
-
-  const handleTogglePlayRow = () => {
-    if (autoPlaying) {
-      stopAutoPlay();
-      stopCurrentAudio();
-      return;
-    }
-    setAutoPlaying(true);
-    const currentRowWords = rows[activeRow];
-    let idx = 0;
-    const stepNext = () => {
-      if (idx >= currentRowWords.length) {
-        stopAutoPlay();
-        return;
-      }
-      playCell(activeRow, idx, currentRowWords[idx], { fromAuto: true });
-      idx += 1;
-      autoTimerRef.current = setTimeout(stepNext, Math.round(1250 / Math.max(0.6, speed)));
-    };
-    stepNext();
   };
 
   const playNarration = () => {
@@ -246,134 +204,133 @@ export default function LessonTenvinPage({
           </div>
         </header>
 
-        <section key={step} className="sr-stage" aria-live="polite">
+        <section key={step + activeRow} className="sr-stage lesson-compact" aria-live="polite">
           {step === 0 && (
-            <>
-              <div className="sr-stage-head">
-                <span className="sr-eyebrow">
-                  {de ? lesson.step1EyebrowDe : lesson.step1EyebrowTr}
-                </span>
-                <h2>{de ? lesson.step1TitleDe : lesson.step1TitleTr}</h2>
-                <p>{de ? lesson.step1LeadDe : lesson.step1LeadTr}</p>
-              </div>
-
-              <div className="sf-vowels-strip" dir="rtl">
-                {tenvinStrip.map((tv, idx) => {
-                  const isNow = idx === lesson.activeTenvinIndex;
-                  return (
-                    <div key={tv.glyph} className={`sf-vowel-card ${isNow ? 'is-now' : ''}`}>
-                      <span className="sf-vowel-glyph font-quran" lang="ar">
-                        {tv.glyph}
-                      </span>
-                      <span className="sf-vowel-name">
-                        {de ? tv.de : tv.tr}
-                        {isNow ? (de ? ' (Jetzt)' : ' (Şimdi)') : ''}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="smed-formula" dir="rtl">
-                <div className="smed-fbox">
-                  <span className="smed-fbox-lbl">
-                    {de ? lesson.formulaLeftLabelDe : lesson.formulaLeftLabelTr}
+            <div className="lesson-compare">
+              <div className="lesson-column">
+                <div className="sr-stage-head">
+                  <span className="sr-eyebrow">
+                    {de ? lesson.step1EyebrowDe : lesson.step1EyebrowTr}
                   </span>
-                  <span className="smed-fbox-ar font-quran" lang="ar">
-                    {lesson.formulaLeftGlyph}
-                  </span>
+                  <h2>{de ? lesson.step1TitleDe : lesson.step1TitleTr}</h2>
+                  <p>{de ? lesson.step1LeadDe : lesson.step1LeadTr}</p>
                 </div>
 
-                <span className="sr-eq-op" aria-hidden="true">+</span>
-
-                <div className="smed-fbox is-med">
-                  <span className="smed-fbox-lbl">
-                    {de ? lesson.formulaRightLabelDe : lesson.formulaRightLabelTr}
-                  </span>
-                  <span className="smed-fbox-ar font-quran" lang="ar">
-                    {lesson.formulaRightGlyph}
-                  </span>
+                <div className="sf-vowels-strip" dir="rtl">
+                  {tenvinStrip.map((tv, idx) => {
+                    const isNow = idx === lesson.activeTenvinIndex;
+                    return (
+                      <div key={tv.glyph} className={`sf-vowel-card ${isNow ? 'is-now' : ''}`}>
+                        <span className="sf-vowel-glyph font-quran" lang="ar">
+                          {tv.glyph}
+                        </span>
+                        <span className="sf-vowel-name">
+                          {de ? tv.de : tv.tr}
+                          {isNow ? (de ? ' (Jetzt)' : ' (Şimdi)') : ''}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
 
-                <span className="sr-eq-op" aria-hidden="true">=</span>
+                <div className="smed-formula" dir="rtl">
+                  <div className="smed-fbox">
+                    <span className="smed-fbox-lbl">
+                      {de ? lesson.formulaLeftLabelDe : lesson.formulaLeftLabelTr}
+                    </span>
+                    <span className="smed-fbox-ar font-quran" lang="ar">
+                      {lesson.formulaLeftGlyph}
+                    </span>
+                  </div>
 
-                {formulaResultItem && (
-                  <button
-                    type="button"
-                    className="smed-fresult"
-                    onClick={() => playSample(formulaResultItem)}
-                  >
-                    <span className="smed-fresult-lbl">
-                      {de ? lesson.formulaResultLabelDe : lesson.formulaResultLabelTr}
+                  <span className="sr-eq-op" aria-hidden="true">+</span>
+
+                  <div className="smed-fbox is-med">
+                    <span className="smed-fbox-lbl">
+                      {de ? lesson.formulaRightLabelDe : lesson.formulaRightLabelTr}
                     </span>
-                    <span className="smed-fresult-ar font-quran" lang="ar">
-                      {formulaResultItem.word}
+                    <span className="smed-fbox-ar font-quran" lang="ar">
+                      {lesson.formulaRightGlyph}
                     </span>
-                  </button>
+                  </div>
+
+                  <span className="sr-eq-op" aria-hidden="true">=</span>
+
+                  {formulaResultItem && (
+                    <button
+                      type="button"
+                      className="smed-fresult"
+                      onClick={() => playSample(formulaResultItem)}
+                    >
+                      <span className="smed-fresult-lbl">
+                        {de ? lesson.formulaResultLabelDe : lesson.formulaResultLabelTr}
+                      </span>
+                      <span className="smed-fresult-ar font-quran" lang="ar">
+                        {formulaResultItem.word}
+                      </span>
+                    </button>
+                  )}
+                </div>
+
+                {lesson.noteTr && (
+                  <div className="smed-rhythm-pill">
+                    {de ? lesson.noteDe : lesson.noteTr}
+                  </div>
                 )}
               </div>
-
-              {lesson.noteTr && (
-                <div className="smed-rhythm-pill">
-                  {de ? lesson.noteDe : lesson.noteTr}
+              <div className="lesson-column">
+                <div className="sr-stage-head">
+                  <span className="sr-eyebrow is-red">
+                    {de ? 'Hell ↔ Dumpf' : 'İnce ↔ Kalın Ses Farkı'}
+                  </span>
+                  <h2>{de ? lesson.step2TitleDe : lesson.step2TitleTr}</h2>
+                  <p>{de ? lesson.step2LeadDe : lesson.step2LeadTr}</p>
                 </div>
-              )}
-            </>
+
+                <div className="smed-compare-grid">
+                  <div className="smed-group-box">
+                    <span className="smed-group-title">
+                      {de ? lesson.thinGroupDe : lesson.thinGroupTr}
+                    </span>
+                    <div className="smed-sample-grid" dir="rtl">
+                      {thinSamples.map((it) => (
+                        <button
+                          key={it.id}
+                          type="button"
+                          className="smed-sample-card font-quran"
+                          lang="ar"
+                          onClick={() => playSample(it)}
+                        >
+                          {it.word}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="smed-group-box is-thick">
+                    <span className="smed-group-title">
+                      {de ? lesson.thickGroupDe : lesson.thickGroupTr}
+                    </span>
+                    <div className="smed-sample-grid" dir="rtl">
+                      {thickSamples.map((it) => (
+                        <button
+                          key={it.id}
+                          type="button"
+                          className="smed-sample-card font-quran"
+                          lang="ar"
+                          onClick={() => playSample(it)}
+                        >
+                          {it.word}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
 
           {step === 1 && (
-            <>
-              <div className="sr-stage-head">
-                <span className="sr-eyebrow is-red">
-                  {de ? '2. Schritt · Hell ↔ Dumpf' : '2. Adım · İnce ↔ Kalın Ses Farkı'}
-                </span>
-                <h2>{de ? lesson.step2TitleDe : lesson.step2TitleTr}</h2>
-                <p>{de ? lesson.step2LeadDe : lesson.step2LeadTr}</p>
-              </div>
-
-              <div className="smed-compare-grid">
-                <div className="smed-group-box">
-                  <span className="smed-group-title">
-                    {de ? lesson.thinGroupDe : lesson.thinGroupTr}
-                  </span>
-                  <div className="smed-sample-grid" dir="rtl">
-                    {thinSamples.map((it) => (
-                      <button
-                        key={it.id}
-                        type="button"
-                        className="smed-sample-card font-quran"
-                        lang="ar"
-                        onClick={() => playSample(it)}
-                      >
-                        {it.word}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="smed-group-box is-thick">
-                  <span className="smed-group-title">
-                    {de ? lesson.thickGroupDe : lesson.thickGroupTr}
-                  </span>
-                  <div className="smed-sample-grid" dir="rtl">
-                    {thickSamples.map((it) => (
-                      <button
-                        key={it.id}
-                        type="button"
-                        className="smed-sample-card font-quran"
-                        lang="ar"
-                        onClick={() => playSample(it)}
-                      >
-                        {it.word}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-
-          {step === 2 && (
             <>
               <div className="smed-practice-bar">
                 <div className="sm-mode-switch" role="group" aria-label={de ? 'Ansicht' : 'Görünüm'}>
@@ -448,61 +405,9 @@ export default function LessonTenvinPage({
               )}
 
               {viewMode === 'row' ? (
-                <>
-                  <div className="sm-row-head">
-                    <div className="sm-row-badge">
-                      <span className="sm-row-pill">
-                        {de ? `Zeile ${activeRow + 1} / ${rows.length}` : `${activeRow + 1}. Satır / ${rows.length}`}
-                      </span>
-                      <span className="sm-row-sub">
-                        {readKeys.size} / {allItems.length} {de ? 'gelesen' : 'okundu'}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      className="sm-play-row-btn"
-                      onClick={handleTogglePlayRow}
-                    >
-                      {autoPlaying ? (
-                        <>
-                          <Square size={14} aria-hidden="true" />
-                          <span>{de ? 'Stoppen' : 'Durdur'}</span>
-                        </>
-                      ) : (
-                        <>
-                          <Volume2 size={15} aria-hidden="true" />
-                          <span>{de ? 'Zeile anhören' : 'Satırı Sırayla Dinle'}</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="sfw-word-grid" dir="rtl">
-                    {rows[activeRow].map((item, c) => {
-                      const key = `${activeRow}-${c}`;
-                      const isDone = readKeys.has(key);
-                      const isSpeaking = speakingKey === key;
-
-                      return (
-                        <ReadingCell
-                          key={`${item.id}-${c}`}
-                          className="sfw-word-card"
-                          column={COLS[c]}
-                          done={isDone}
-                          speaking={isSpeaking}
-                          aria-label={item.word}
-                          onClick={() => playCell(activeRow, c, item)}
-                        >
-                          <span className="sfw-word-ar font-quran" lang="ar">
-                            {item.word}
-                          </span>
-                        </ReadingCell>
-                      );
-                    })}
-                  </div>
-
-                </>
+                <ReadingRows rows={rows} activeRow={activeRow} de={de}
+                  readKeys={readKeys} speakingKey={speakingKey} playingRow={playingRow}
+                  onPlay={playCell} onListen={index => toggleRow(index, playCell)} />
               ) : (
                 <div className="sm-table-wrap">
                   <div
@@ -551,6 +456,6 @@ export default function LessonTenvinPage({
 
       </div>
     </div>
-    <FocusNavigation flow={flow} stop={stopAutoPlay} />
+    <FocusNavigation flow={flow} forwardLabel={step === 0 ? (de ? 'Üben' : 'Alıştırma') : undefined} stop={stopAutoPlay} />
   </>);
 }

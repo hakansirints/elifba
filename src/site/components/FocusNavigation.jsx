@@ -12,24 +12,34 @@ export const FocusContext = createContext(null);
 export const focusLessons = SITE_ACTIVE_LESSONS.filter(lesson => lesson.sectionId === 1);
 
 export function useFocusSteps(options) {
-  const flow = lessonFlow(options);
+  const { stride = 1, rows = 0 } = options;
+  const flow = lessonFlow({ ...options, rows: Math.ceil(rows / stride) });
   const initial = flow.position(history.state?.focusEnd ? flow.total - 1 : 0);
   const [step, setStep] = useLessonState('step', initial.step);
-  const [activeRow, setActiveRow] = useLessonState('activeRow', initial.activeRow);
+  const [row, setActiveRow] = useLessonState('activeRow', initial.activeRow * stride);
+  const page = Math.floor(row / stride);
+  const activeRow = page * stride;
 
   function move(index) {
     const next = flow.position(index);
+    if (window.scrollY) window.scrollTo(0, 0);
     setStep(next.step);
-    setActiveRow(next.activeRow);
+    setActiveRow(next.activeRow * stride);
   }
 
-  return { step, activeRow, flow: { ...flow.progress(step, activeRow), move } };
+  const progress = flow.progress(step, page);
+  if (stride > 1 && progress.unit === 'row') {
+    progress.stride = stride;
+    progress.rowCount = rows;
+    progress.range = activeRow + 1 < rows ? `${activeRow + 1}–${activeRow + 2}` : activeRow + 1;
+  }
+  return { step, activeRow, flow: { ...progress, move } };
 }
 
-export function useRowSelection(rows, activeRow, viewMode) {
+export function useRowSelection(rows, activeRow, viewMode, stride = 1) {
   const [selected, setSelected] = React.useState(null);
   const row = rows[activeRow];
-  const visible = selected && (viewMode === 'all' || row.includes(selected));
+  const visible = selected && (viewMode === 'all' || rows.slice(activeRow, activeRow + stride).some(items => items.includes(selected)));
   return [visible ? selected : row.find(item => item && !item.placeholder), setSelected];
 }
 
@@ -38,7 +48,7 @@ const units = {
   letter: ['Harf', 'Buchstabe'], word: ['Kelime', 'Wort'], lesson: ['Ders', 'Lektion'],
 };
 
-export default function FocusNavigation({ flow, stop = stopCurrentAudio }) {
+export default function FocusNavigation({ flow, forwardLabel, stop = stopCurrentAudio }) {
   const { index, de, blocked, openActivities, onComplete, justCompleted } = useContext(FocusContext);
   const dialog = useRef(null);
   const lesson = focusLessons[index];
@@ -81,9 +91,9 @@ export default function FocusNavigation({ flow, stop = stopCurrentAudio }) {
       if (['ArrowLeft', 'ArrowRight'].includes(event.key)) {
         event.preventDefault();
         change(event.key === 'ArrowLeft' ? -1 : 1);
-      } else if (unit === 'row' && /^[1-9]$/.test(event.key) && Number(event.key) <= count) {
+      } else if (unit === 'row' && /^[1-9]$/.test(event.key) && Number(event.key) <= (flow.rowCount ?? count)) {
         stop();
-        flow.move(at - current + Number(event.key));
+        flow.move(at - current + Math.ceil(Number(event.key) / (flow.stride ?? 1)));
       }
     }
     window.addEventListener('keydown', handleKey);
@@ -107,7 +117,7 @@ export default function FocusNavigation({ flow, stop = stopCurrentAudio }) {
               <ArrowLeft /><span>{de ? 'Zurück' : 'Önceki'}</span>
             </button>
             <div className="focus-count" aria-live="polite">
-              {units[single ? 'lesson' : unit][de ? 1 : 0]} {single ? index + 1 : current}/{single ? focusLessons.length : count}
+              {units[single ? 'lesson' : unit][de ? 1 : 0]} {single ? index + 1 : flow.range ?? current}/{single ? focusLessons.length : flow.rowCount ?? count}
               <progress max={single ? focusLessons.length : total} value={single ? index + 1 : at + 1} />
             </div>
             {hasActivities && (
@@ -118,7 +128,7 @@ export default function FocusNavigation({ flow, stop = stopCurrentAudio }) {
               </button>
             )}
             <button className="focus-primary" onClick={() => change(1)}>
-              {last ? finish : de ? 'Weiter' : 'İleri'} <ArrowRight />
+              {last ? finish : forwardLabel || (de ? 'Weiter' : 'İleri')} <ArrowRight />
             </button>
           </div>
         </nav>
