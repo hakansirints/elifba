@@ -245,9 +245,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
       setWrongOption(null);
       setHint('');
       setConfetti(true);
-      try {
-        sfx.playCorrect();
-      } catch (e) {}
+      sfx.playStar();
 
       const letter = currentQ?.letter || currentQ?.baseLetter;
       if (letter?.audio) {

@@ -81,7 +81,17 @@
 .site-activity-host .mk-topbar .game-study + .mk-topbar-right { margin-left: auto; }
 .site-activity-host .squirrel-bottom-bar { display: flex; flex-direction: row; align-items: center; }
 .site-activity-host .squirrel-mode-controls { width: auto; overflow: visible; }
-.site-activity-host .squirrel-feedback-text { white-space: normal; }
+.site-activity-host .squirrel-feedback-text {
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+@media (max-width: 480px) {
+  .site-activity-host .squirrel-round-mini-track { display: none; }
+  .site-activity-host .squirrel-timer-meta { flex-wrap: wrap; gap: 4px; }
+  .site-activity-host .squirrel-round-pill { white-space: normal; padding-inline: 6px; }
+}
 .site-activity-host .memory-toolbar { flex-wrap: nowrap; }
 .site-activity-host .memory-card { min-height: 0; }
 .site-activity-host .activity-pairs { padding-bottom: 5px; }

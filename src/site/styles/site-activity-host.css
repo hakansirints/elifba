@@ -196,6 +196,41 @@
   border-color: rgba(var(--site-accent-rgb), 0.36);
 }
 
+/* The reader's game skins use raised edges, including important declarations
+   for dark mode and answer feedback. Keep their state colors on the site. */
+.site-activity-host.book-reader :is(
+  .activity-btn, .activity-card, .activity-letter, .memory-face,
+  .mk-letter-tile, .chameleon-slot, .kahoot-tile, .squirrel-letter-sign,
+  .kunut-listen-all-btn, .kunut-wagon-slot, .kunut-word-tile, .kunut-skip-btn
+) {
+  border-width: 1px;
+  box-shadow: none !important;
+}
+
+.site-activity-host .activity-letter.is-selected:not(.is-correct, .is-incorrect) {
+  background: var(--site-tint);
+  border-color: var(--site-accent);
+  color: var(--site-ink);
+}
+
+.site-activity-host.book-reader .activity-letter.is-correct {
+  background: var(--play-good);
+  border-color: var(--play-green-edge);
+}
+
+.site-activity-host.book-reader .activity-letter.is-incorrect {
+  background: var(--play-sun);
+  border-color: var(--site-ink);
+}
+
+.site-activity-host.book-reader .kahoot-tile.is-correct {
+  box-shadow: inset 0 0 0 2px #22c55e !important;
+}
+
+.site-activity-host.book-reader .squirrel-meadow-arena {
+  box-shadow: none;
+}
+
 .site-activity-host .activity-timer-badge,
 .site-activity-host .memory-best-badge,
 .site-activity-host .all-letters-counter {

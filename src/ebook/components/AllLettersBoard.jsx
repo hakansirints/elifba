@@ -256,7 +256,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
     } else {
       // Wrong answer!
       setWrongId(l.id);
-      sfx.playMismatch();
+      sfx.playTryAgain();
       clock.after(() => setWrongId(null), 500);
     }
   };
