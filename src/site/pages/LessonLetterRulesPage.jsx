@@ -371,14 +371,14 @@ export default function LessonLetterRulesPage({
                 </p>
               </div>
 
-              <div className="sr-letter-row" dir="rtl">
+              <div className="sr-letter-row sr-nonjoin" dir="rtl">
                 {nonJoinLetters.map((letter) => {
                   const isSelected = letter.id === selectedNonJoinId;
                   return (
                     <button
                       key={letter.id}
                       type="button"
-                      className={`sr-letter-tile is-gold ${isSelected ? 'is-selected-gold' : ''}`}
+                      className="sr-letter-tile is-gold"
                       aria-pressed={isSelected}
                       aria-label={letter.char}
                       onClick={() => {

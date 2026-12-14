@@ -62,10 +62,24 @@
 
 .has-focus :is(.sl-tile,.sr-mini-tile,.sf-tile,.sp-pos-card):hover,
 .has-focus :is(.sl-tile.is-selected,.sf-vowel-card.is-now,.sf-tile.is-done,
-  .sr-letter-tile.is-selected-gold,.sf-tile.is-speaking) {
+  .sf-tile.is-speaking) {
   background: var(--lesson-active);
   box-shadow: inset 0 -3px var(--site-accent);
   transform: none;
+}
+
+.has-focus :is(.sl-tile,.sr-letter-tile)[aria-pressed="true"] {
+  border-color: var(--site-accent);
+  box-shadow: inset 0 0 0 2px var(--site-accent);
+}
+
+.has-focus .sr-letter-tile[aria-pressed="true"] {
+  background: var(--site-cta-bg);
+  color: var(--site-cta-ink);
+}
+
+.has-focus .sr-letter-tile.is-gold[aria-pressed="true"] .sr-ar {
+  color: inherit;
 }
 
 .has-focus .sl-grid {

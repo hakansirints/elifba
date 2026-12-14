@@ -262,7 +262,6 @@
   border-color: var(--site-accent);
 }
 
-
 .sr-big-tile .sr-ar {
   font-size: calc(var(--sr-ar-size, 40px) * 1.15);
   line-height: 1.2;
@@ -305,6 +304,13 @@
   justify-content: center;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+@media (max-width: 440px) {
+  .sr-letter-row.sr-nonjoin {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 84px));
+  }
 }
 
 .sr-letter-tile {
@@ -351,17 +357,6 @@
 
 :root[data-scheme="dark"] .sr-letter-tile.is-gold .sr-ar {
   color: #fbbf24;
-}
-
-.sr-letter-tile.is-selected-gold {
-  background: #f59e0b;
-  border-color: #b45309;
-  color: #ffffff;
-}
-
-.sr-letter-tile.is-selected-gold .sr-ar,
-.sr-letter-tile.is-selected-gold .sr-name {
-  color: #ffffff;
 }
 
 .sr-letter-tile .sr-ar {
