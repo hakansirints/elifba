@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Clock, ExternalLink, Gamepad2, GraduationCap,
+import { BookOpen, ChevronLeft, ChevronRight, Clock, ExternalLink, Gamepad2, GraduationCap,
   LibraryBig, MessageSquarePlus, Play, RefreshCw, RotateCcw, Search, Sun, Volume2 } from 'lucide-react';
 import ElifbaMark from '../../components/common/ElifbaMark.jsx';
 import { openSiteFeedback } from '../components/SiteFeedbackModal.jsx';
@@ -12,11 +12,11 @@ import { navigate, useRoute } from '../../utils/navigation.js';
 import { SITE_MAIN_SECTIONS, SITE_SECTIONS, SITE_ACTIVITIES, SITE_ACTIVE_LESSONS, findNextResumeLesson } from '../data/siteCurriculum.js';
 import {
   getActivityEntry,
-  getLessonStatus,
-  getTopicProgressSummary,
   resetActivityProgress,
   useSiteProgress,
 } from '../utils/siteProgress.js';
+import TopicBranch from '../components/TopicBranch.jsx';
+import { normalizeSearch as normalize, searchSections } from '../utils/topicTree.js';
 import '../styles/site-home.css';
 
 const chapters = SITE_MAIN_SECTIONS.map(section => ({
@@ -24,9 +24,6 @@ const chapters = SITE_MAIN_SECTIONS.map(section => ({
   topics: SITE_SECTIONS.find(item => item.id === section.id).topics,
   first: SITE_ACTIVE_LESSONS.find(item => item.sectionId === section.id),
 }));
-
-const normalize = text => text.toLowerCase().normalize('NFD')
-  .replace(/\p{M}|['’]/gu, '').replaceAll('ı', 'i').trim();
 
 const banners = {
   1: { tr: ['Kur’an Harfleri', 'Harfleri tanı, dinle ve tekrar et.'],
@@ -80,116 +77,6 @@ function Pager({ page, pages, onChange, de }) {
   );
 }
 
-function TopicBranch({ topic, de, showAll, open, searching, progress, onToggle, onStart }) {
-  const hasChildren = Boolean(topic.subtopics?.length);
-  const summary = getTopicProgressSummary(topic, progress);
-  const soon = <span className="gp-soon"><Clock size={15} />{de ? 'Bald' : 'Yakında'}</span>;
-  const targetRoute = hasChildren && topic.hubRoute ? topic.hubRoute : topic.route;
-  const branchId = 'gp-branch-' + topic.id;
-  const isExpanded = Boolean(hasChildren && (open || searching));
-
-  if (hasChildren && topic.active) {
-    return (
-      <li>
-        <div className={`gp-row-split ${isExpanded ? 'is-open' : ''}`}>
-          <button
-            type="button"
-            className="gp-row gp-row-main"
-            data-lesson={targetRoute || undefined}
-            onClick={() => onStart({ ...topic, route: targetRoute })}
-          >
-            <span className={`gp-number ${summary.status === 'done' ? 'is-done' : ''}`}>
-              {showAll && topic.sectionId + '.'}{String(topic.lessonNumber).padStart(2, '0')}
-            </span>
-            <span>{de ? topic.nameDe : topic.nameTr}</span>
-          </button>
-          <div className="gp-row-actions">
-            <button
-              type="button"
-              className={`gp-progress-pill gp-expand-pill is-${summary.status}`}
-              aria-expanded={isExpanded}
-              aria-controls={branchId}
-              title={de ? 'Unterlektionen anzeigen' : 'Alt konuları göster/gizle'}
-              onClick={onToggle}
-            >
-              <span>
-                {summary.status === 'done'
-                  ? `✓ ${summary.done}/${summary.total}`
-                  : summary.status === 'prog'
-                    ? `● ${summary.done}/${summary.total}`
-                    : `${summary.total} ${de ? (summary.total === 1 ? 'Lektion' : 'Lektionen') : 'ders'}`}
-              </span>
-              <ChevronDown size={14} className={isExpanded ? 'is-rotated' : ''} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="gp-hub-arrow"
-              aria-label={de ? `${topic.nameDe} öffnen` : `${topic.nameTr} sayfasını aç`}
-              title={de ? 'Themenübersicht öffnen' : 'Alt konu sayfasını aç'}
-              onClick={() => onStart({ ...topic, route: targetRoute })}
-            >
-              <ArrowRight size={17} />
-            </button>
-          </div>
-        </div>
-        <ol id={branchId} className="gp-branch" hidden={!isExpanded}>
-          {topic.subtopics.map(child => {
-            const childStatus = getLessonStatus(child.route, progress);
-            return (
-              <li key={child.id}>
-                <button className="gp-row" data-lesson={child.route} disabled={!child.active} onClick={() => onStart(child)}>
-                  <Play size={12} fill="currentColor" />
-                  <span>{de ? child.nameDe : child.nameTr}</span>
-                  <span className="gp-row-meta">
-                    {childStatus === 'done' && (
-                      <span className="gp-progress-pill is-done" title={de ? 'Abgeschlossen' : 'Tamamlandı'}>
-                        <CheckCircle2 size={12} aria-hidden="true" />
-                      </span>
-                    )}
-                    {childStatus === 'prog' && (
-                      <span className="gp-progress-pill is-prog" title={de ? 'In Arbeit' : 'Devam Ediyor'}>●</span>
-                    )}
-                    {child.active ? <ArrowRight size={16} /> : soon}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </li>
-    );
-  }
-
-  return (
-    <li>
-      <button
-        className="gp-row"
-        data-lesson={targetRoute || undefined}
-        disabled={!topic.active}
-        onClick={() => onStart({ ...topic, route: targetRoute })}
-      >
-        <span className={`gp-number ${summary.status === 'done' ? 'is-done' : ''}`}>
-          {showAll && topic.sectionId + '.'}{String(topic.lessonNumber).padStart(2, '0')}
-        </span>
-        <span>{de ? topic.nameDe : topic.nameTr}</span>
-        {!topic.active ? soon : (
-          <span className="gp-row-meta">
-            {summary.status === 'done' && (
-              <span className="gp-progress-pill is-done" title={de ? 'Abgeschlossen' : 'Tamamlandı'}>
-                <CheckCircle2 size={13} aria-hidden="true" />
-              </span>
-            )}
-            {summary.status === 'prog' && (
-              <span className="gp-progress-pill is-prog" title={de ? 'In Arbeit' : 'Devam Ediyor'}>●</span>
-            )}
-            <ArrowRight size={17} />
-          </span>
-        )}
-      </button>
-    </li>
-  );
-}
-
 const ALL_TOPICS_PER_PAGE = 14;
 const SINGLE_COLUMN_LIMIT = 7;
 const GAMES_PER_PAGE = 9;
@@ -240,8 +127,7 @@ export default function HomePage({
   const [page, setPage] = useState(() => all
     ? pageForItem(SITE_SECTIONS.flatMap(section => section.topics), initialExpandedTopicId, ALL_TOPICS_PER_PAGE)
     : 0);
-  // Start collapsed on homepage so both columns stay balanced; clicking the pill opens inline subtopics.
-  const [expandedId, setExpandedId] = useState(null);
+  const [expandedId, setExpandedId] = useState(returnRoute ? initialExpandedTopicId : null);
   const goToPage = next => {
     setPage(next);
     setExpandedId(null);
@@ -270,15 +156,11 @@ export default function HomePage({
     setQuery('');
     sfx.playStar();
   };
-  const visible = (showAll ? chapters : [chapter]).flatMap(section =>
-    section.topics.flatMap(topic => {
-      const row = { ...topic, sectionId: section.id };
-      if (!term) return [row];
-      const matches = topic.subtopics?.filter(sub => normalize(name(sub)).includes(term));
-      if (matches?.length) return [{ ...row, subtopics: matches }];
-      return normalize(name(topic)).includes(term) ? [row] : [];
-    })
-  );
+  const visible = term
+    ? searchSections(SITE_SECTIONS, term).flatMap(({ section, topics }) =>
+      topics.map(({ topic, lessons }) => ({ ...topic, sectionId: section.id, matches: lessons })))
+    : (showAll ? chapters : [chapter]).flatMap(section =>
+      section.topics.map(topic => ({ ...topic, sectionId: section.id })));
   // Individual chapters always expose every topic. Only combined results are paged.
   const pages = showAll ? Math.ceil(visible.length / ALL_TOPICS_PER_PAGE) : 1;
   const currentPage = Math.min(page, Math.max(0, pages - 1));
@@ -287,7 +169,8 @@ export default function HomePage({
     : visible;
   const split = topics.length > SINGLE_COLUMN_LIMIT ? Math.floor(topics.length / 2) : 0;
   const columns = split ? [topics.slice(0, split), topics.slice(split)] : [topics];
-  const expanded = expandedId ? topics.find(topic => topic.id === expandedId) : null;
+  const expanded = expandedId ? topics.find(topic => topic.id === expandedId && topic.subtopics?.length)
+    : term && expandedId !== '' ? topics.find(topic => topic.subtopics?.length) : null;
 
   return (
     <div className="gp" data-chapter={games ? 1 : chapter.id}>
@@ -508,9 +391,8 @@ export default function HomePage({
                   {columns.map(rows => (
                     <ol key={rows[0].id} className="gp-topics" style={{
                       '--parents': rows.length,
-                      '--children': term
-                        ? rows.reduce((sum, r) => sum + (r.subtopics?.length || 0), 0)
-                        : (rows.includes(expanded) ? expanded.subtopics.length : 0),
+                      '--children': rows.includes(expanded)
+                        ? (expanded.matches || expanded.subtopics).length + (expanded.hubRoute ? 1 : 0) : 0,
                     }}>
                       {rows.map(topic => (
                         <TopicBranch
@@ -519,9 +401,9 @@ export default function HomePage({
                           de={de}
                           showAll={showAll}
                           open={expanded?.id === topic.id}
-                          searching={Boolean(term)}
+                          matches={topic.matches}
                           progress={siteProgress}
-                          onToggle={() => setExpandedId(expanded?.id === topic.id ? null : topic.id)}
+                          onToggle={() => setExpandedId(expanded?.id === topic.id ? '' : topic.id)}
                           onStart={start}
                         />
                       ))}

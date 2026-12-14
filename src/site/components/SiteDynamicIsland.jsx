@@ -23,7 +23,7 @@ import { FlagDE, FlagTR } from '../../components/common/CountryFlags.jsx';
 import { sfx } from '../../utils/audioPlayer.js';
 import { THEMES } from '../../utils/themes.js';
 import {
-  SITE_ACTIVE_LESSONS, SITE_ACTIVITIES, lessonActivityDefaults,
+  SITE_ACTIVE_LESSONS, SITE_ACTIVITIES, SITE_SECTIONS, SITE_MAIN_SECTIONS, lessonActivityDefaults,
   findLessonTrail,
   getLessonActivities,
 } from '../data/siteCurriculum.js';
@@ -36,6 +36,8 @@ import {
   useSiteProgress,
 } from '../utils/siteProgress.js';
 import { openSiteFeedback } from './SiteFeedbackModal.jsx';
+import TopicBranch from './TopicBranch.jsx';
+import { searchSections } from '../utils/topicTree.js';
 import '../styles/site-dynamic-island.css';
 
 export default function SiteDynamicIsland({
@@ -54,6 +56,9 @@ export default function SiteDynamicIsland({
 }) {
   const de = lang === 'de';
   const inputRef = useRef(null);
+  const listRef = useRef(null);
+  const [sectionId, setSectionId] = useState(1);
+  const [topicId, setTopicId] = useState(null);
   const [query, setQuery] = useState('');
   const [activeSheet, setActiveSheet] = useState(null); // null | 'search' | 'games' | 'settings'
   const [confirmReset, setConfirmReset] = useState(null);
@@ -137,10 +142,21 @@ export default function SiteDynamicIsland({
 
   useEffect(() => {
     if (activeSheet === 'search') {
+      const section = SITE_SECTIONS.find(s => s.topics.some(t => t.hubRoute === path ||
+        t.route === path || t.subtopics?.some(child => child.route === path)));
+      const parent = section?.topics.find(t => t.hubRoute === path || t.subtopics?.some(child => child.route === path));
       setQuery('');
-      requestAnimationFrame(() => inputRef.current?.focus());
+      setSectionId(section?.id || 1);
+      setTopicId(parent?.id || null);
+      const frame = requestAnimationFrame(() => {
+        if (!window.matchMedia('(pointer: coarse)').matches) inputRef.current?.focus({ preventScroll: true });
+        (listRef.current?.querySelector('[aria-current="page"]') ||
+          listRef.current?.querySelector('[aria-expanded="true"]'))
+          ?.scrollIntoView({ block: 'nearest' });
+      });
+      return () => cancelAnimationFrame(frame);
     }
-  }, [activeSheet]);
+  }, [activeSheet, path]);
 
   useEffect(() => {
     if (!activeSheet) return undefined;
@@ -154,15 +170,11 @@ export default function SiteDynamicIsland({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeSheet]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase('tr');
-    if (!q) return SITE_ACTIVE_LESSONS;
-    return SITE_ACTIVE_LESSONS.filter((item) =>
-      `${item.nameTr} ${item.nameDe} ${item.groupTr} ${item.groupDe}`
-        .toLocaleLowerCase('tr')
-        .includes(q)
-    );
-  }, [query]);
+  const results = useMemo(() => searchSections(SITE_SECTIONS, query), [query]);
+  const firstResult = results[0]?.topics[0]?.lessons[0];
+  const section = SITE_SECTIONS.find(s => s.id === sectionId);
+  const label = item => de ? item.nameDe : item.nameTr;
+  const title = item => de ? item.titleDe : item.titleTr;
 
   const go = (route) => {
     if (!route) return;
@@ -214,7 +226,7 @@ export default function SiteDynamicIsland({
         {/* 1. Quick-Search / Lesson Switcher Sheet */}
         {activeSheet === 'search' && (
           <div
-            className="sdi-sheet"
+            className="sdi-sheet sdi-catalog"
             role="dialog"
             aria-modal="true"
             aria-label={de ? 'Lektion wechseln' : 'Ders değiştir'}
@@ -228,17 +240,20 @@ export default function SiteDynamicIsland({
                   aria-label={de ? 'Lektion suchen' : 'Ders ara'}
                   className="sdi-search-input"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={e => {
+                    setQuery(e.target.value);
+                    listRef.current?.scrollTo(0, 0);
+                  }}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' && filtered.length > 0) {
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing && firstResult) {
                       e.preventDefault();
-                      go(filtered[0].route);
+                      go(firstResult.route);
                     }
                   }}
                   placeholder={
                     de
-                      ? 'Lektion suchen und Enter drücken...'
-                      : 'Ders ara ve Enter’a bas...'
+                      ? 'Teil, Thema oder Lektion suchen…'
+                      : 'Bölüm, konu veya ders ara…'
                   }
                 />
               </label>
@@ -252,34 +267,52 @@ export default function SiteDynamicIsland({
               </button>
             </div>
 
-            <div className="sdi-list">
-              {filtered.length === 0 ? (
-                <div className="sdi-empty">
+            {!query.trim() && (
+              <div className="sdi-sections" role="group" aria-label={de ? 'Teile' : 'Bölümler'}>
+                {SITE_MAIN_SECTIONS.map(s => (
+                  <button type="button" key={s.id} aria-pressed={sectionId === s.id}
+                    onClick={() => {
+                      setSectionId(s.id);
+                      setTopicId(null);
+                      listRef.current?.scrollTo(0, 0);
+                    }}>
+                    <span>{de ? s.labelDe : s.labelTr}</span>{title(s)}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="sdi-list" ref={listRef}>
+              {!query.trim() ? (
+                <ol className="sdi-topics" aria-label={title(section)}>
+                  {section.topics.map(topic => (
+                    <TopicBranch key={topic.id} topic={topic} de={de} progress={siteProgress} path={path}
+                      open={topicId === topic.id} onStart={item => go(item.route)}
+                      onToggle={() => setTopicId(topicId === topic.id ? null : topic.id)} />
+                  ))}
+                </ol>
+              ) : !firstResult ? (
+                <div className="sdi-empty" role="status">
                   {de ? 'Keine Lektion gefunden.' : 'Eşleşen ders bulunamadı.'}
                 </div>
-              ) : (
-                filtered.map((item, idx) => {
-                  const isActive = item.route === path;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={`sdi-item ${isActive ? 'is-active' : ''}`}
-                      onClick={() => go(item.route)}
-                    >
-                      <span className="sdi-item-main">
-                        <span className="sdi-item-num">{idx + 1}</span>
-                        <span className="sdi-item-name">
-                          {de ? item.nameDe : item.nameTr}
-                        </span>
-                      </span>
-                      <span className="sdi-item-group">
-                        {de ? item.groupDe : item.groupTr}
-                      </span>
-                    </button>
-                  );
-                })
-              )}
+              ) : results.map(group => (
+                <div key={group.section.id} className="sdi-matches">
+                  <h3>{title(group.section)}</h3>
+                  {group.topics.map(({ topic, lessons }) => (
+                    <div key={topic.id}>
+                      {topic.subtopics?.length > 0 && <h4>{label(topic)}</h4>}
+                      {lessons.map(item => (
+                        <button key={item.route} type="button" className="sdi-item"
+                          aria-current={item.route === path ? 'page' : undefined}
+                          onClick={() => go(item.route)}>
+                          {siteProgress.lessons[item.route]?.status === 'done'
+                            ? <Check size={16}/> : <ChevronRight size={16}/>}
+                          {label(item)}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              ))}
             </div>
           </div>
         )}
