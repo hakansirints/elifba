@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef } from 'react';
-import { ArrowLeft, ArrowRight, Home } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Gamepad2, Home } from 'lucide-react';
 import { navigate } from '../../utils/navigation.js';
 import { stopCurrentAudio } from '../../utils/audioPlayer.js';
 import { getLessonActivities, SITE_ACTIVE_LESSONS } from '../data/siteCurriculum.js';
@@ -39,12 +39,12 @@ const units = {
 };
 
 export default function FocusNavigation({ flow, stop = stopCurrentAudio }) {
-  const { index, de, blocked, onNavigate } = useContext(FocusContext);
+  const { index, de, blocked, openActivities, onComplete, justCompleted } = useContext(FocusContext);
   const dialog = useRef(null);
   const lesson = focusLessons[index];
   const previous = focusLessons[index - 1];
   const next = focusLessons[index + 1];
-  const activities = getLessonActivities(lesson.route).filter(item => item.active !== false);
+  const hasActivities = getLessonActivities(lesson.route).length > 0;
   const { index: at = 0, total = 1, unit = 'lesson', current = at + 1, count = total } = flow || {};
   const single = total === 1;
   const last = at === total - 1;
@@ -63,12 +63,14 @@ export default function FocusNavigation({ flow, stop = stopCurrentAudio }) {
       return;
     }
     markLessonCompleted(lesson.route);
-    if (!next) {
-      const { lessons } = loadSiteProgress();
-      setMissing(focusLessons.find(item => item !== lesson && lessons[item.route]?.status !== 'done'));
+    if (next) {
+      onComplete(next.route);
+      navigate(next.route);
+      return;
     }
-    if (!next || activities.length) dialog.current.showModal();
-    else navigate(next.route);
+    const { lessons } = loadSiteProgress();
+    setMissing(focusLessons.find(item => item !== lesson && lessons[item.route]?.status !== 'done'));
+    dialog.current.showModal();
   }
 
   useEffect(() => {
@@ -89,11 +91,16 @@ export default function FocusNavigation({ flow, stop = stopCurrentAudio }) {
   });
 
   const finish = next ? (de ? 'Abschließen' : 'Bitir ve ilerle') : (de ? 'Beenden' : 'Bölümü bitir');
-  const target = next || missing;
+  const activityLabel = de ? 'Aktivitäten zur Lektion' : 'Ders etkinlikleri';
   return (
     <>
       {!blocked && (
         <nav className="sdi-wrap focus-nav" aria-label={de ? 'Lektionsnavigation' : 'Ders gezinmesi'}>
+          {justCompleted && (
+            <span className="focus-toast" role="status">
+              ✓ {de ? 'Lektion abgeschlossen' : 'Ders tamamlandı'}
+            </span>
+          )}
           <div className="sdi-pill focus-bar">
             <button aria-label={home} title={home} onClick={() => { stop(); navigate('/'); }}><Home /></button>
             <button disabled={!canBack} onClick={() => change(-1)} aria-label={de ? 'Zurück' : 'Önceki'}>
@@ -103,6 +110,13 @@ export default function FocusNavigation({ flow, stop = stopCurrentAudio }) {
               {units[single ? 'lesson' : unit][de ? 1 : 0]} {single ? index + 1 : current}/{single ? focusLessons.length : count}
               <progress max={single ? focusLessons.length : total} value={single ? index + 1 : at + 1} />
             </div>
+            {hasActivities && (
+              <button type="button" className="focus-games" aria-haspopup="dialog"
+                aria-label={activityLabel} title={activityLabel}
+                onClick={() => { stop(); openActivities(); }}>
+                <Gamepad2 aria-hidden="true" />
+              </button>
+            )}
             <button className="focus-primary" onClick={() => change(1)}>
               {last ? finish : de ? 'Weiter' : 'İleri'} <ArrowRight />
             </button>
@@ -110,15 +124,11 @@ export default function FocusNavigation({ flow, stop = stopCurrentAudio }) {
         </nav>
       )}
       <dialog ref={dialog} className="focus-result" aria-labelledby="focus-title">
-        <h2 id="focus-title">{next ? (de ? 'Lektion geschafft' : 'Ders tamamlandı')
-          : missing ? (de ? 'Offene Lektionen' : 'Eksik derslerin var')
+        <h2 id="focus-title">{missing ? (de ? 'Offene Lektionen' : 'Eksik derslerin var')
           : (de ? 'Abschnitt geschafft' : 'Bölüm tamamlandı')}</h2>
-        <button className="focus-primary" onClick={() => navigate(target?.route || '/')}>
-          {target ? (de ? target.nameDe : target.nameTr) : home} <ArrowRight />
+        <button className="focus-primary" onClick={() => navigate(missing?.route || '/')}>
+          {missing ? (de ? missing.nameDe : missing.nameTr) : home} <ArrowRight />
         </button>
-        {activities.map(item => (
-          <button key={item.route} onClick={() => onNavigate(item.route)}>{de ? item.de : item.tr}</button>
-        ))}
         <button onClick={() => dialog.current.close()}>{de ? 'Hier bleiben' : 'Derste kal'}</button>
       </dialog>
     </>

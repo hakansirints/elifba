@@ -149,7 +149,18 @@ export default function SiteApp({
 }) {
   const contentRef = useRef(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const [islandOpen, setIslandOpen] = useState(false);
+  const [activeSheet, setActiveSheet] = useState(null);
+  const islandOpen = Boolean(activeSheet);
+  const [completedInto, setCompletedInto] = useState(null);
+  useEffect(() => {
+    if (!completedInto) return;
+    if (completedInto !== path) {
+      setCompletedInto(null);
+      return;
+    }
+    const timer = setTimeout(() => setCompletedInto(null), 1500);
+    return () => clearTimeout(timer);
+  }, [completedInto, path]);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const lastLesson = useRef(null);
   const lessonDraft = React.useMemo(() => ({ ...history.state?.lesson }), [path]);
@@ -173,7 +184,7 @@ export default function SiteApp({
   useEffect(() => {
     stopCurrentAudio();
     window.speechSynthesis?.cancel();
-    setIslandOpen(false);
+    setActiveSheet(null);
     contentRef.current?.focus({ preventScroll: true });
     if (path.startsWith('/ders/')) markLessonVisited(path);
     restoreScroll(contentRef.current);
@@ -199,7 +210,7 @@ export default function SiteApp({
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setShortcutsOpen(false);
-        setIslandOpen((v) => !v);
+        setActiveSheet(sheet => sheet === 'search' ? null : 'search');
         return;
       }
       if (e.ctrlKey || e.metaKey) return;
@@ -208,7 +219,7 @@ export default function SiteApp({
 
       if (e.key === 'Escape') {
         if (islandOpen) {
-          setIslandOpen(false);
+          setActiveSheet(null);
           return;
         }
         if (shortcutsOpen) {
@@ -731,7 +742,10 @@ export default function SiteApp({
       <main id="site-main-content" ref={contentRef} tabIndex={-1}>
         <LessonDraft.Provider key={path} value={lessonDraft}>
           <FocusContext.Provider value={{
-            index: focusIndex, de, onNavigate: openFromPage,
+            index: focusIndex, de,
+            openActivities: () => setActiveSheet('games'),
+            onComplete: setCompletedInto,
+            justCompleted: completedInto === path,
             blocked: islandOpen || shortcutsOpen || feedbackOpen,
           }}>
             {content}
@@ -766,8 +780,8 @@ export default function SiteApp({
         theme={theme}
         effects={store.effects}
         ebookHref={routeUrl('/ekitap')}
-        open={islandOpen}
-        onOpenChange={setIslandOpen}
+        activeSheet={activeSheet}
+        setActiveSheet={setActiveSheet}
         onNavigate={openFromPage}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}

@@ -54,6 +54,12 @@
   min-width: 0;
 }
 
+.has-focus .sr-big-tile.is-result {
+  background: var(--lesson-active);
+  border-color: var(--site-accent);
+  color: var(--site-ink);
+}
+
 .has-focus :is(.sl-tile,.sr-mini-tile,.sf-tile,.sp-pos-card):hover,
 .has-focus :is(.sl-tile.is-selected,.sf-vowel-card.is-now,.sf-tile.is-done,
   .sr-letter-tile.is-selected-gold,.sf-tile.is-speaking) {

@@ -726,7 +726,7 @@ export function lessonActivityDefaults(route) {
 export function getLessonActivities(route) {
   const keys = LESSON_ACTIVITIES[route];
   if (!Array.isArray(keys) || !keys.length) return [];
-  return keys.map((k) => ACTIVITY_BY_KEY.get(k)).filter(Boolean);
+  return keys.map(key => ACTIVITY_BY_KEY.get(key)).filter(item => item && item.active !== false);
 }
 
 export function getTopicActivities(topic) {

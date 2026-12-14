@@ -40,6 +40,23 @@
   accent-color: var(--site-accent);
 }
 
+.focus-bar .focus-games {
+  padding: 0;
+  background: #ffffff19;
+}
+.focus-games svg { width: 22px; height: 22px; }
+
+.focus-toast {
+  padding: 7px 14px;
+  border-radius: 20px;
+  background: var(--site-surface);
+  color: var(--site-ink);
+  box-shadow: 0 4px 16px #0002;
+  font-size: .85rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
 .focus-result {
   width: min(380px, 92vw);
   border: none;
@@ -66,4 +83,11 @@
   .focus-count { font-size: .78rem; }
   .focus-nav .focus-bar { gap: 2px; padding: 3px; }
   .sdi-wrap.focus-nav { bottom: max(3px, env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 380px) {
+  .focus-bar button { min-width: 38px; padding-inline: 5px; }
+  .focus-bar .focus-primary svg { display: none; }
+  .focus-bar .focus-primary { padding-inline: 9px; }
+  .focus-count { font-size: .72rem; }
 }

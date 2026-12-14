@@ -47,8 +47,8 @@ export default function SiteDynamicIsland({
   theme = 'aqua',
   effects = true,
   ebookHref,
-  open = false,
-  onOpenChange,
+  activeSheet,
+  setActiveSheet,
   onNavigate,
   onLangChange,
   onThemeChange,
@@ -61,7 +61,6 @@ export default function SiteDynamicIsland({
   const [sectionId, setSectionId] = useState(1);
   const [topicId, setTopicId] = useState(null);
   const [query, setQuery] = useState('');
-  const [activeSheet, setActiveSheet] = useState(null); // null | 'search' | 'games' | 'settings'
   const [confirmReset, setConfirmReset] = useState(null);
   const [completion, setCompletion] = useState(null);
   const completionDialog = useRef(null);
@@ -74,26 +73,15 @@ export default function SiteDynamicIsland({
   const [scrollDimmed, setScrollDimmed] = useState(false);
   const siteProgress = useSiteProgress();
 
-  // Sync external Ctrl+K open prop with 'search' sheet
-  useEffect(() => {
-    if (open) {
-      setActiveSheet('search');
-    } else if (activeSheet === 'search') {
-      setActiveSheet(null);
-    }
-  }, [open]);
-
   const setSheet = (next) => {
     const resolved = activeSheet === next ? null : next;
     setActiveSheet(resolved);
     setConfirmReset(null);
-    onOpenChange?.(resolved === 'search');
   };
 
   const closeAllSheets = () => {
     setActiveSheet(null);
     setConfirmReset(null);
-    onOpenChange?.(false);
   };
 
   const curIdx = useMemo(
@@ -116,7 +104,6 @@ export default function SiteDynamicIsland({
 
   useEffect(() => {
     setCompletion(null);
-    setActiveSheet(null);
     setConfirmReset(null);
     setScrollDimmed(false);
   }, [path]);
@@ -199,7 +186,7 @@ export default function SiteDynamicIsland({
     setCompletion('saved');
   };
 
-  if (!showDock && activeSheet !== 'search') return null;
+  if (!showDock && activeSheet !== 'search' && activeSheet !== 'games') return null;
 
   const lessonDoneCount = Object.values(siteProgress.lessons || {}).filter(
     (e) => e?.status === 'done'
@@ -220,7 +207,7 @@ export default function SiteDynamicIsland({
       )}
 
       <div
-        className={`sdi-wrap ${!showDock ? 'is-centered-palette' : ''}`}
+        className={`sdi-wrap ${!showDock && activeSheet === 'search' ? 'is-centered-palette' : ''}`}
         role="navigation"
         aria-label={de ? 'Schnellnavigation' : 'Hızlı gezinme'}
       >
@@ -334,6 +321,7 @@ export default function SiteDynamicIsland({
               <button
                 type="button"
                 className="sdi-close-btn"
+                autoFocus
                 onClick={closeAllSheets}
                 aria-label={de ? 'Schließen' : 'Kapat'}
               >
