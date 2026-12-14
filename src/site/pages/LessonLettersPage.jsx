@@ -1,3 +1,5 @@
+import LessonLayout from '../components/LessonLayout.jsx';
+import ContentProgress from '../components/ContentProgress.jsx';
 import FocusNavigation from '../components/FocusNavigation.jsx';
 import { useLessonState } from '../utils/lessonState.js';
 import React, { useEffect, useRef, useState } from 'react';
@@ -13,6 +15,10 @@ const SIZE_MAX = 54;
 const SIZE_STEP = 4;
 const SIZE_DEFAULT = 40;
 const SIZE_KEY = 'elifba_site_letters_size_v1';
+
+function matchesCategory(letter, kind) {
+  return !kind || (kind === 'lisp' ? letter.lisp : letter.kind === kind);
+}
 
 function loadTileSize() {
   try {
@@ -34,10 +40,11 @@ export default function LessonLettersPage({
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const [selectedId, setSelectedId] = useLessonState('selectedId', 1);
+  const [selectedId, setSelectedId] = useLessonState('selectedId', null);
   const [filterKind, setFilterKind] = useLessonState('filterKind', null);
   const [arSize, setArSize] = useState(() => loadTileSize());
   const [infoLetter, setInfoLetter] = useState(null);
+  const [infoHint, setInfoHint] = useState('idle');
 
   useEffect(() => {
     if (!infoLetter) return undefined;
@@ -51,14 +58,12 @@ export default function LessonLettersPage({
   const selectedTile = useRef(null);
   const [playingAll, setPlayingAll] = useState(false);
   const [heard, setHeard] = useState(() => new Set());
-  const visibleLetters = LETTERS.filter(letter =>
-    !filterKind || (filterKind === 'lisp' ? letter.lisp : letter.kind === filterKind)
-  );
-  const selected = visibleLetters.find((l) => l.id === selectedId) || visibleLetters[0];
+  const matchingLetters = LETTERS.filter(letter => matchesCategory(letter, filterKind));
+  const selected = LETTERS.find(letter => letter.id === selectedId);
 
   useEffect(() => {
     if (playingAll) selectedTile.current?.scrollIntoView({ block: 'nearest' });
-  }, [playingAll, selected.id]);
+  }, [playingAll, selectedId]);
 
   const stop = () => {
     stopCurrentAudio();
@@ -77,7 +82,7 @@ export default function LessonLettersPage({
       onError: () => setPlayingAll(false),
       onEnd: () => {
         setHeard(previous => new Set(previous).add(letter.id));
-        const next = visibleLetters[visibleLetters.indexOf(letter) + 1];
+        const next = matchingLetters[matchingLetters.indexOf(letter) + 1];
         if (sequence && next) playLetter(next, true);
         else setPlayingAll(false);
       },
@@ -86,7 +91,8 @@ export default function LessonLettersPage({
 
   const changeFilter = kind => {
     stop();
-    setFilterKind(current => current === kind ? null : kind);
+    setFilterKind(filterKind === kind ? null : kind);
+    setSelectedId(null);
   };
 
   const adjustSize = (delta) => {
@@ -121,7 +127,7 @@ export default function LessonLettersPage({
 
   const tileClasses = (letter) => {
     const cls = ['sl-tile'];
-    if (letter.id === selected.id) cls.push('is-selected');
+    if (letter.id === selectedId) cls.push('is-selected');
     if (letter.kind === 'thick') cls.push('is-thick');
     if (letter.lisp) cls.push('is-lisp');
     if (letter.kind === 'variable') cls.push('is-ra');
@@ -132,21 +138,13 @@ export default function LessonLettersPage({
   return (<>
     <div className="sl-shell" style={{ '--sl-ar-size': `${arSize}px` }}>
       <div className="sl-container">
-        {/* Top Lesson Bar */}
-        <header className="sl-header">
-          <div className="sl-head-left">
-
-            <div className="sl-titles">
-              <h1>{de ? 'Die Buchstaben des Korans' : 'Kur’an Harfleri'}</h1>
-              <span>
-                {de
-                  ? '1. Lektion · Tippe auf jeden Buchstaben, um ihn zu hören'
-                  : '1. Ders · Sesini duymak için harfe dokun'}
-              </span>
-            </div>
-          </div>
-
-          <div className="sl-head-right">
+        <LessonLayout
+          sectionId={1}
+          lang={lang}
+          title={de ? 'Koranbuchstabentabelle' : 'Kur’an Harfleri Tablosu'}
+          description={de ? 'Zum Anhören einen Buchstaben antippen' : 'Sesini duymak için harfe dokun'}
+          inlineDescription
+          settings={
             <SiteSettingsMenu
               lang={lang}
               theme={theme}
@@ -164,135 +162,159 @@ export default function LessonLettersPage({
               onThemeChange={onThemeChange}
               onEffectsChange={onEffectsChange}
             />
-          </div>
-        </header>
-
-        {/* Interactive Color Legend */}
-        <div
-          className="sl-legend-row"
-          role="group"
-          aria-label={de ? 'Farblegende' : 'Harf renk anahtarı'}
+          }
         >
-          <button type="button" className="sl-legend-pill" aria-pressed={!filterKind}
-            onClick={() => changeFilter(null)}>
-            {de ? 'Alle' : 'Tümü'}
-          </button>
-          <button
-            type="button"
-            className={`sl-legend-pill is-thick ${filterKind === 'thick' ? 'is-active' : ''}`}
-            aria-pressed={filterKind === 'thick'}
-            onClick={() => changeFilter('thick')}
-          >
-            <span className="sl-dot red" aria-hidden="true" />
-            <span>{de ? 'Dunkel (7)' : 'Kalın Harf (7)'}</span>
-          </button>
-          <button
-            type="button"
-            className={`sl-legend-pill is-lisp ${filterKind === 'lisp' ? 'is-active' : ''}`}
-            aria-pressed={filterKind === 'lisp'}
-            onClick={() => changeFilter('lisp')}
-          >
-            <span className="sl-dot blue" aria-hidden="true" />
-            <span>{de ? 'Lispelnd (3)' : 'Peltek (3)'}</span>
-          </button>
-          <button
-            type="button"
-            className={`sl-legend-pill is-ra ${filterKind === 'variable' ? 'is-active' : ''}`}
-            aria-pressed={filterKind === 'variable'}
-            onClick={() => changeFilter('variable')}
-          >
-            <span className="sl-dot green" aria-hidden="true" />
-            <span>{de ? 'ر (wechselnd)' : 'ر (Duruma göre)'}</span>
-          </button>
-        </div>
-
-        {/* Live Interactive Arabic Letters Grid (Right-to-Left) */}
-        <div
-          className="sl-grid"
-          dir="rtl"
-          role="list"
-          aria-label={de ? 'Arabische Buchstaben' : 'Kur’an harfleri tablosu'}
-        >
-          {visibleLetters.map((letter) => (
-            <div key={letter.id} role="listitem" className="sl-tile-wrap">
+          <div className="sl-filter-bar">
+            <div
+              className="sl-legend-row"
+              role="group"
+              aria-label={de ? 'Farblegende' : 'Harf renk anahtarı'}
+            >
+              <button type="button" className="sl-legend-pill" aria-pressed={!filterKind}
+                onClick={() => changeFilter(null)}>
+                {de ? 'Alle' : 'Tümü'}
+              </button>
               <button
                 type="button"
-                ref={letter.id === selected.id ? selectedTile : null}
-                className={tileClasses(letter)}
-                aria-pressed={letter.id === selected.id}
-                aria-label={`${letterName(letter, lang)} (${letter.char})`}
-                onClick={() => playLetter(letter)}
+                className={`sl-legend-pill is-thick ${filterKind === 'thick' ? 'is-active' : ''}`}
+                aria-pressed={filterKind === 'thick'}
+                onClick={() => changeFilter('thick')}
               >
-                <span className="sl-tile-ar font-quran" lang="ar" dir="rtl">
-                  {letter.char}
-                </span>
+                <span className="sl-dot red" aria-hidden="true" />
+                <span>{de ? 'Dunkel (7)' : 'Kalın Harf (7)'}</span>
+              </button>
+              <button
+                type="button"
+                className={`sl-legend-pill is-lisp ${filterKind === 'lisp' ? 'is-active' : ''}`}
+                aria-pressed={filterKind === 'lisp'}
+                onClick={() => changeFilter('lisp')}
+              >
+                <span className="sl-dot blue" aria-hidden="true" />
+                <span>{de ? 'Lispelnd (3)' : 'Peltek (3)'}</span>
+              </button>
+              <button
+                type="button"
+                className={`sl-legend-pill is-ra ${filterKind === 'variable' ? 'is-active' : ''}`}
+                aria-pressed={filterKind === 'variable'}
+                onClick={() => changeFilter('variable')}
+              >
+                <span className="sl-dot green" aria-hidden="true" />
+                <span>{de ? 'ر (wechselnd)' : 'ر (Duruma göre)'}</span>
               </button>
             </div>
-          ))}
-        </div>
-
-        <div className="sl-listen">
-          <button type="button" aria-haspopup="dialog" onClick={() => { stop(); setInfoLetter(selected); }}>
-            <Info size={16} /> {letterName(selected, lang)}
-          </button>
-          <small aria-live="polite">{visibleLetters.filter(letter => heard.has(letter.id)).length}/{visibleLetters.length} {de ? 'gehört' : 'dinlendi'}</small>
-          <button type="button" onClick={playingAll ? stop : () => playLetter(visibleLetters[0], true)}>
-            {playingAll ? <Square size={15} /> : <Volume2 size={17} />}
-            {playingAll ? (de ? 'Stopp' : 'Durdur') : (de ? 'Alle hören' : 'Sırayla dinle')}
-          </button>
-        </div>
-
-        {/* Optional Letter Info Popover */}
-        {infoLetter && (
-          <div
-            className="sl-info-backdrop"
-            role="dialog"
-            aria-modal="true"
-            aria-label={
-              de
-                ? `Info zu ${letterName(infoLetter, lang)}`
-                : `${letterName(infoLetter, lang)} harfi bilgisi`
-            }
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setInfoLetter(null);
-            }}
-          >
-            <div className="sl-info-card">
+            <div className="sl-listen sl-listen-tools">
               <button
                 type="button"
-                className="sl-info-close"
-                aria-label={de ? 'Schließen' : 'Kapat'}
-                onClick={() => setInfoLetter(null)}
+                className={`sl-info-trigger${infoHint === 'visible' && selected ? ' sl-info-highlight' : ''}`}
+                disabled={!selected}
+                aria-haspopup="dialog"
+                aria-label={selected ? (de ? `Buchstabeninfo zu ${selected.char}` : `${selected.char} harfinin bilgisi`) : (de ? 'Buchstabeninfo' : 'Harf bilgisi')}
+                onClick={() => {
+                  stop();
+                  setInfoHint('seen');
+                  setInfoLetter(selected);
+                }}
               >
-                <X size={16} aria-hidden="true" />
+                <Info size={16} aria-hidden="true" />
+                {selected
+                  ? <span className="sl-info-button-letter font-quran" lang="ar" dir="rtl">{selected.char}</span>
+                  : <span className="sl-info-button-letter" aria-hidden="true">–</span>}
               </button>
+              <ContentProgress
+                value={matchingLetters.filter(letter => heard.has(letter.id)).length}
+                total={matchingLetters.length}
+                suffix={de ? 'gehört' : 'dinlendi'}
+              />
+              <button type="button" onClick={playingAll ? stop : () => playLetter(matchingLetters[0], true)}>
+                {playingAll ? <Square size={15} /> : <Volume2 size={17} />}
+                {playingAll ? (de ? 'Stopp' : 'Durdur') : (de ? 'Alle hören' : 'Sırayla dinle')}
+              </button>
+              {infoHint === 'visible' && selected && (
+                <span className="sl-info-tip" role="status">{de ? 'Hier findest du mehr über den Buchstaben.' : 'Harf bilgisini görmek için buraya dokun.'}</span>
+              )}
+            </div>
+          </div>
 
-              <div className="sl-info-top">
-                <div className="sl-info-glyph font-quran" lang="ar" dir="rtl">
-                  {infoLetter.char}
-                </div>
-                <div className="sl-info-titles">
-                  <span className="sl-info-kind">{kindLabel(infoLetter)}</span>
-                </div>
-              </div>
-
-              <p className="sl-info-desc">
-                {infoLetter.shape?.[lang]} {infoLetter.sound?.[lang]}
-              </p>
-
-              <div className="sl-info-actions">
+          {/* Live Interactive Arabic Letters Grid (Right-to-Left) */}
+          <div
+            className="sl-grid"
+            dir="rtl"
+            role="list"
+            aria-label={de ? 'Arabische Buchstaben' : 'Kur’an harfleri tablosu'}
+          >
+            {LETTERS.map((letter) => (
+              <div key={letter.id} role="listitem" className={`sl-tile-wrap${filterKind ? (matchesCategory(letter, filterKind) ? ' is-highlighted' : ' is-dimmed') : ''}`}>
                 <button
                   type="button"
-                  className="sl-info-play-btn"
-                  onClick={() => playLetter(infoLetter)}
+                  ref={letter.id === selectedId ? selectedTile : null}
+                  className={tileClasses(letter)}
+                  aria-pressed={letter.id === selectedId}
+                  aria-label={`${letterName(letter, lang)} (${letter.char})`}
+                  onClick={() => {
+                    if (infoHint === 'idle') setInfoHint('visible');
+                    playLetter(letter);
+                  }}
                 >
-                  <Volume2 size={17} aria-hidden="true" />
-                  <span>{de ? 'Anhören' : 'Dinle'}</span>
+                  <span className="sl-tile-ar font-quran" lang="ar" dir="rtl">
+                    {letter.char}
+                  </span>
                 </button>
               </div>
-            </div>
+            ))}
           </div>
-        )}
+
+          {/* Optional Letter Info Popover */}
+          {infoLetter && (
+            <div
+              className="sl-info-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-label={
+                de
+                  ? `Info zu ${letterName(infoLetter, lang)}`
+                  : `${letterName(infoLetter, lang)} harfi bilgisi`
+              }
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setInfoLetter(null);
+              }}
+            >
+              <div className="sl-info-card">
+                <button
+                  type="button"
+                  className="sl-info-close"
+                  aria-label={de ? 'Schließen' : 'Kapat'}
+                  onClick={() => setInfoLetter(null)}
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+
+                <div className="sl-info-top">
+                  <div className="sl-info-glyph font-quran" lang="ar" dir="rtl">
+                    {infoLetter.char}
+                  </div>
+                  <div className="sl-info-titles">
+                    <span className="sl-info-kind">{kindLabel(infoLetter)}</span>
+                  </div>
+                </div>
+
+                <p className="sl-info-desc">
+                  {infoLetter.shape?.[lang]} {infoLetter.sound?.[lang]}
+                </p>
+
+                <div className="sl-info-actions">
+                  <button
+                    type="button"
+                    className="sl-info-play-btn"
+                    onClick={() => playLetter(infoLetter)}
+                  >
+                    <Volume2 size={17} aria-hidden="true" />
+                    <span>{de ? 'Anhören' : 'Dinle'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </LessonLayout>
       </div>
     </div>
     <FocusNavigation />

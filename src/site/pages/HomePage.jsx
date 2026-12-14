@@ -53,7 +53,7 @@ function HomeReading({ de, readingRef }) {
         <blockquote>{de ? '„' + reading.text + '“' : '“' + reading.text + '”'}</blockquote>
         <a href={reading.url} target="_blank" rel="noopener noreferrer"
           title={de ? 'Quelle in neuem Tab öffnen' : 'Kaynağı yeni sekmede aç'}>
-          Diyanet · {reading.source} <ExternalLink size={13} aria-hidden="true" />
+          {reading.source} <ExternalLink size={13} aria-hidden="true" />
         </a>
       </div>
       <button className="gp-next-reading" aria-label={next} title={next}
@@ -178,7 +178,7 @@ export default function HomePage({
         <div className="gp-width gp-bar">
           <div className="gp-logo">
             <ElifbaMark className="gp-mark" />
-            {de ? 'Elif-Ba Garten' : 'Elif-Ba Bahçesi'}
+            {de ? SITE_MAIN_SECTIONS[0].titleDe : SITE_MAIN_SECTIONS[0].titleTr}
           </div>
           <nav aria-label={de ? 'Hauptmenü' : 'Ana menü'}>
             <button aria-pressed={!games} onClick={() => setGames(false)}>

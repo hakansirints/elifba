@@ -217,6 +217,7 @@ export function playAudioFile(url, { onEnd, onError, speed = playbackSpeed, labe
     if (currentAudio === audio) publishAudio({ ...audioState, currentTime: audio.currentTime, duration: Number.isFinite(audio.duration) ? audio.duration : 0 });
   };
   audio.addEventListener('loadedmetadata', updateTime);
+  audio.addEventListener('durationchange', updateTime);
   audio.addEventListener('timeupdate', updateTime);
   const fail = (err) => {
     if (currentAudio !== audio) return;
@@ -263,9 +264,13 @@ export function getCurrentAudioUrl() {
 }
 
 export function toggleCurrentAudio() {
-  if (!currentAudio) return;
-  if (currentAudio.paused) currentAudio.play().catch(() => publishAudio({ ...audioState, status: 'error' }));
-  else currentAudio.pause();
+  const audio = currentAudio;
+  if (!audio) return;
+  if (audio.paused) {
+    audio.play().catch(() => {
+      if (currentAudio === audio) publishAudio({ ...audioState, status: 'error' });
+    });
+  } else audio.pause();
 }
 
 export function seekCurrentAudio(time) {

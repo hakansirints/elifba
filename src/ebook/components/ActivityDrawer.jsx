@@ -219,7 +219,11 @@ function Pairs({page,lang,speed=1,onFinish}) {
         </div>
       </div>}
       <div className="memory-stats">
-        <span className="memory-meter"><Star size={16} fill="currentColor"/>{matchedPairs} / {pairCount} <span className="memory-turns">· {state.turns} {de?'Versuche':'deneme'}</span></span>
+        <span className="memory-meter">
+          <Star size={16} fill="currentColor"/>
+          <span role="status">{matchedPairs}/{pairCount} {de ? 'Paare' : 'çift'}</span>
+          <span className="memory-turns">· {state.turns} {de?'Versuche':'deneme'}</span>
+        </span>
         <span className="activity-timer-badge" aria-label={de?`Zeit: ${formatTimer(seconds)}`:`Süre: ${formatTimer(seconds)}`}><Timer size={14}/><span>{formatTimer(seconds)}</span></span>
         {bestTimes.length > 0 && (
           <span className="memory-best-badge" title={de ? `Top 3 Zeiten: ${bestTimes.map((s, idx) => `${idx + 1}. ${formatTimer(s)}`).join(' · ')}` : `En iyi 3 süre: ${bestTimes.map((s, idx) => `${idx + 1}. ${formatTimer(s)}`).join(' · ')}`}>

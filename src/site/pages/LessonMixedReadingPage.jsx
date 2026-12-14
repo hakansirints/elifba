@@ -1,3 +1,4 @@
+import LessonLayout from '../components/LessonLayout.jsx';
 import ReadingCell from '../components/ReadingCell.jsx';
 import FocusNavigation, { useFocusSteps } from '../components/FocusNavigation.jsx';
 import { useLessonState } from '../utils/lessonState.js';
@@ -178,21 +179,12 @@ export default function LessonMixedReadingPage({
   return (<>
     <div className="sm-shell" style={{ '--sm-ar-size': `${arSize}px` }}>
       <div className="sm-container">
-        {/* Top Lesson Bar */}
-        <header className="sm-header">
-          <div className="sm-head-left">
-
-            <div className="sm-titles">
-              <h1>{de ? 'Gemischtes Lesen' : 'Kur’an Harfleri · Karışık Okuma'}</h1>
-              <span>
-                {de
-                  ? '3. Lektion · Erst selbst lesen, dann zum Prüfen antippen'
-                  : '3. Ders · Önce kendin oku, sonra harfe dokunup sesle kontrol et'}
-              </span>
-            </div>
-          </div>
-
-          <div className="sm-head-right">
+        <LessonLayout
+          sectionId={1}
+          lang={lang}
+          title={de ? 'Gemischtes Lesen' : 'Karışık Okuma'}
+          description={de ? 'Erst selbst lesen, dann zum Prüfen antippen' : 'Önce kendin oku, sonra harfe dokunup sesle kontrol et'}
+          settings={
             <SiteSettingsMenu
               lang={lang}
               theme={theme}
@@ -210,192 +202,192 @@ export default function LessonMixedReadingPage({
               onThemeChange={onThemeChange}
               onEffectsChange={onEffectsChange}
             />
-          </div>
-        </header>
-
-        {/* Mode & Pedagogical Tool Bar */}
-        <section className="sm-toolbar" aria-label={de ? 'Leseoptionen' : 'Okuma seçenekleri'}>
-          <div className="sm-mode-switch" role="group" aria-label={de ? 'Ansicht' : 'Görünüm'}>
-            <button
-              type="button"
-              className={`sm-mode-btn ${viewMode === 'row' ? 'is-active' : ''}`}
-              aria-pressed={viewMode === 'row'}
-              onClick={() => {
-                stopAutoPlay();
-                setViewMode('row');
-              }}
-            >
-              <Rows3 size={14} aria-hidden="true" />
-              <span>{de ? 'Zeile für Zeile (6)' : 'Satır Satır (6 Harf)'}</span>
-            </button>
-            <button
-              type="button"
-              className={`sm-mode-btn ${viewMode === 'all' ? 'is-active' : ''}`}
-              aria-pressed={viewMode === 'all'}
-              onClick={() => {
-                stopAutoPlay();
-                setViewMode('all');
-              }}
-            >
-              <Grid2x2 size={14} aria-hidden="true" />
-              <span>{de ? 'Gesamttabelle (10×6)' : 'Tam Tablo (10×6)'}</span>
-            </button>
-          </div>
-
-          <div className="sm-tool-actions">
-            <button
-              type="button"
-              className={`sm-tool-btn ${colorHints ? 'is-on' : ''}`}
-              aria-pressed={colorHints}
-              onClick={() => setColorHints((v) => !v)}
-            >
-              <Palette size={14} aria-hidden="true" />
-              <span>
-                {colorHints
-                  ? de
-                    ? 'Farbhilfe: An'
-                    : 'Renk İpucu: Açık'
-                  : de
-                    ? 'Farbhilfe: Aus'
-                    : 'Renk İpucu: Kapalı'}
-              </span>
-            </button>
-
-            <button type="button" className="sm-tool-btn" onClick={handleShuffle}>
-              <Shuffle size={14} aria-hidden="true" />
-              <span>{de ? 'Mischen' : 'Karıştır'}</span>
-            </button>
-
-            <button
-              type="button"
-              className="sm-tool-btn"
-              onClick={handleResetOrder}
-              aria-label={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
-              title={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
-            >
-              <RotateCcw size={14} aria-hidden="true" />
-            </button>
-          </div>
-        </section>
-
-        {/* Progress Summary */}
-        <div className="sm-progress-bar-wrap">
-          <div className="sm-progress-left">
-            <span className="sm-progress-text">
-              {readCount} / {totalCells} {de ? 'geprüft' : 'sesle kontrol edildi'}
-            </span>
-            <div className="sm-progress-track">
-              <div className="sm-progress-fill" style={{ width: `${progressPct}%` }} />
+          }
+        >
+          {/* Mode & Pedagogical Tool Bar */}
+          <section className="sm-toolbar" aria-label={de ? 'Leseoptionen' : 'Okuma seçenekleri'}>
+            <div className="sm-mode-switch" role="group" aria-label={de ? 'Ansicht' : 'Görünüm'}>
+              <button
+                type="button"
+                className={`sm-mode-btn ${viewMode === 'row' ? 'is-active' : ''}`}
+                aria-pressed={viewMode === 'row'}
+                onClick={() => {
+                  stopAutoPlay();
+                  setViewMode('row');
+                }}
+              >
+                <Rows3 size={14} aria-hidden="true" />
+                <span>{de ? 'Zeile für Zeile (6)' : 'Satır Satır (6 Harf)'}</span>
+              </button>
+              <button
+                type="button"
+                className={`sm-mode-btn ${viewMode === 'all' ? 'is-active' : ''}`}
+                aria-pressed={viewMode === 'all'}
+                onClick={() => {
+                  stopAutoPlay();
+                  setViewMode('all');
+                }}
+              >
+                <Grid2x2 size={14} aria-hidden="true" />
+                <span>{de ? 'Gesamttabelle (10×6)' : 'Tam Tablo (10×6)'}</span>
+              </button>
             </div>
-          </div>
-          <span className="sm-status-msg">
-            {statusLabel
-              ? `🔊 ${statusLabel}`
-              : de
-                ? 'Von rechts nach links (A → F) lesen'
-                : 'Sağdan sola (A → F) oku ve dokun'}
-          </span>
-        </div>
 
-        {/* Main Reading Stage */}
-        <section className="sm-stage">
-          {viewMode === 'row' ? (
-            <>
-              <div className="sm-row-head">
-                <div className="sm-row-badge">
-                  <span className="sm-row-pill">
-                    {de ? `Zeile ${activeRow + 1} / 10` : `${activeRow + 1}. Satır / 10`}
-                  </span>
-                  <span className="sm-row-sub">
-                    {activeRowReadCount} / 6 {de ? 'geprüft' : 'sesle kontrol edildi'}
-                  </span>
+            <div className="sm-tool-actions">
+              <button
+                type="button"
+                className={`sm-tool-btn ${colorHints ? 'is-on' : ''}`}
+                aria-pressed={colorHints}
+                onClick={() => setColorHints((v) => !v)}
+              >
+                <Palette size={14} aria-hidden="true" />
+                <span>
+                  {colorHints
+                    ? de
+                      ? 'Farbhilfe: An'
+                      : 'Renk İpucu: Açık'
+                    : de
+                      ? 'Farbhilfe: Aus'
+                      : 'Renk İpucu: Kapalı'}
+                </span>
+              </button>
+
+              <button type="button" className="sm-tool-btn" onClick={handleShuffle}>
+                <Shuffle size={14} aria-hidden="true" />
+                <span>{de ? 'Mischen' : 'Karıştır'}</span>
+              </button>
+
+              <button
+                type="button"
+                className="sm-tool-btn"
+                onClick={handleResetOrder}
+                aria-label={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
+                title={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+              </button>
+            </div>
+          </section>
+
+          {/* Progress Summary */}
+          <div className="sm-progress-bar-wrap">
+            <div className="sm-progress-left">
+              <span className="sm-progress-text">
+                {readCount} / {totalCells} {de ? 'geprüft' : 'sesle kontrol edildi'}
+              </span>
+              <div className="sm-progress-track">
+                <div className="sm-progress-fill" style={{ width: `${progressPct}%` }} />
+              </div>
+            </div>
+            <span className="sm-status-msg">
+              {statusLabel
+                ? `🔊 ${statusLabel}`
+                : de
+                  ? 'Von rechts nach links (A → F) lesen'
+                  : 'Sağdan sola (A → F) oku ve dokun'}
+            </span>
+          </div>
+
+          {/* Main Reading Stage */}
+          <section className="sm-stage">
+            {viewMode === 'row' ? (
+              <>
+                <div className="sm-row-head">
+                  <div className="sm-row-badge">
+                    <span className="sm-row-pill">
+                      {de ? `Zeile ${activeRow + 1} / 10` : `${activeRow + 1}. Satır / 10`}
+                    </span>
+                    <span className="sm-row-sub">
+                      {activeRowReadCount} / 6 {de ? 'geprüft' : 'sesle kontrol edildi'}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="sm-play-row-btn"
+                    onClick={handleTogglePlayRow}
+                  >
+                    {autoPlaying ? (
+                      <>
+                        <Square size={14} aria-hidden="true" />
+                        <span>{de ? 'Stoppen' : 'Durdur'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 size={15} aria-hidden="true" />
+                        <span>{de ? 'Zeile anhören' : 'Satırı Sırayla Dinle'}</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
-                <button
-                  type="button"
-                  className="sm-play-row-btn"
-                  onClick={handleTogglePlayRow}
-                >
-                  {autoPlaying ? (
-                    <>
-                      <Square size={14} aria-hidden="true" />
-                      <span>{de ? 'Stoppen' : 'Durdur'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 size={15} aria-hidden="true" />
-                      <span>{de ? 'Zeile anhören' : 'Satırı Sırayla Dinle'}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <div className="sm-row-grid" dir="rtl">
-                {rows[activeRow].map((id, c) => {
-                  const letter = letterById(id);
-                  if (!letter) return null;
-                  const key = `${activeRow}-${c}`;
-                  const isDone = checkedKeys.has(key);
-                  const isSpeaking = speakingKey === key;
-
-                  return (
-                    <ReadingCell
-                      key={key}
-                      className="sm-card"
-                      column={COLS[c]}
-                      done={isDone}
-                      speaking={isSpeaking}
-                      aria-label={letter.char}
-                      onClick={() => playCell(activeRow, c, id)}
-                    >
-                      <span
-                        className={`sm-card-ar font-quran ${glyphColorClass(letter)}`}
-                        lang="ar"
-                      >
-                        {letter.char}
-                      </span>
-                    </ReadingCell>
-                  );
-                })}
-              </div>
-
-            </>
-          ) : (
-            <div className="sm-table-wrap">
-              <div className="sm-table-head" dir="rtl" aria-hidden="true">
-                <span>#</span>
-                {COLS.map((col) => (
-                  <span key={col}>{col}</span>
-                ))}
-              </div>
-              {rows.map((rowArr, r) => (
-                <div key={r} className="sm-table-row" dir="rtl">
-                  <span className="sm-row-num">{r + 1}</span>
-                  {rowArr.map((id, c) => {
+                <div className="sm-row-grid" dir="rtl">
+                  {rows[activeRow].map((id, c) => {
                     const letter = letterById(id);
                     if (!letter) return null;
-                    const key = `${r}-${c}`;
+                    const key = `${activeRow}-${c}`;
                     const isDone = checkedKeys.has(key);
                     const isSpeaking = speakingKey === key;
 
                     return (
                       <ReadingCell
                         key={key}
-                        className={`sm-cell font-quran ${glyphColorClass(letter)}`}
+                        className="sm-card"
+                        column={COLS[c]}
                         done={isDone}
                         speaking={isSpeaking}
                         aria-label={letter.char}
-                        onClick={() => playCell(r, c, id)}
+                        onClick={() => playCell(activeRow, c, id)}
                       >
-                        <span lang="ar">{letter.char}</span>
+                        <span
+                          className={`sm-card-ar font-quran ${glyphColorClass(letter)}`}
+                          lang="ar"
+                        >
+                          {letter.char}
+                        </span>
                       </ReadingCell>
                     );
                   })}
                 </div>
-              ))}
-            </div>
-          )}
-        </section>
+
+              </>
+            ) : (
+              <div className="sm-table-wrap">
+                <div className="sm-table-head" dir="rtl" aria-hidden="true">
+                  <span>#</span>
+                  {COLS.map((col) => (
+                    <span key={col}>{col}</span>
+                  ))}
+                </div>
+                {rows.map((rowArr, r) => (
+                  <div key={r} className="sm-table-row" dir="rtl">
+                    <span className="sm-row-num">{r + 1}</span>
+                    {rowArr.map((id, c) => {
+                      const letter = letterById(id);
+                      if (!letter) return null;
+                      const key = `${r}-${c}`;
+                      const isDone = checkedKeys.has(key);
+                      const isSpeaking = speakingKey === key;
+
+                      return (
+                        <ReadingCell
+                          key={key}
+                          className={`sm-cell font-quran ${glyphColorClass(letter)}`}
+                          done={isDone}
+                          speaking={isSpeaking}
+                          aria-label={letter.char}
+                          onClick={() => playCell(r, c, id)}
+                        >
+                          <span lang="ar">{letter.char}</span>
+                        </ReadingCell>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </LessonLayout>
       </div>
     </div>
     <FocusNavigation flow={flow} stop={stopAutoPlay} />

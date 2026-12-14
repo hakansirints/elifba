@@ -160,7 +160,8 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
         )}
 
         {/* Question Counter Pill */}
-        <div className="kahoot-progress-pill">
+        <div className="kahoot-progress-pill" role="status">
+          <span className="kahoot-progress-total">{de ? 'Frage' : 'Soru'}</span>
           <span className="kahoot-progress-num">{currentIndex + 1}</span>
           <span className="kahoot-progress-total">/ 10</span>
         </div>

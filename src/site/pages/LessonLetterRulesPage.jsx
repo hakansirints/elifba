@@ -1,3 +1,4 @@
+import LessonLayout from '../components/LessonLayout.jsx';
 import LetterRulesOverview from '../components/LetterRulesOverview.jsx';
 import FocusNavigation, { useFocusSteps } from '../components/FocusNavigation.jsx';
 import { useLessonState } from '../utils/lessonState.js';
@@ -115,30 +116,13 @@ export default function LessonLetterRulesPage({
   return (<>
     <div className="sr-shell" style={{ '--sr-ar-size': `${arSize}px` }}>
       <div className="sr-container">
-        {/* Top Lesson Bar */}
-        <header className="sr-header">
-          <div className="sr-head-left">
-
-            <div className="sr-titles">
-              <h1>{de ? 'Kur’an-Buchstaben · Regeln' : 'Kur’an Harfleri · Harf Kuralları'}</h1>
-              <span>
-                {de
-                  ? '2. Lektion · Vier Regeln und Übersicht'
-                  : '2. Ders · Dört kural ve canlı özet'}
-              </span>
-            </div>
-          </div>
-
-          <div className="sr-head-right">
-            <button
-              type="button"
-              className="sr-narrate-btn"
-              onClick={playNarration}
-            >
-              <Volume2 size={15} aria-hidden="true" />
-              <span>{de ? 'Erklärung' : 'Konuyu Dinle'}</span>
-            </button>
-
+        <LessonLayout
+          sectionId={1}
+          lang={lang}
+          title={de ? 'Buchstabenregeln' : 'Harf Kuralları'}
+          description={de ? 'Vier Regeln und Übersicht' : 'Dört kural ve canlı özet'}
+          inlineDescription
+          settings={
             <SiteSettingsMenu
               lang={lang}
               theme={theme}
@@ -156,69 +140,87 @@ export default function LessonLetterRulesPage({
               onThemeChange={onThemeChange}
               onEffectsChange={onEffectsChange}
             />
+          }
+          actions={
+            <button
+              type="button"
+              className="sr-narrate-btn"
+              onClick={playNarration}
+            >
+              <Volume2 size={15} aria-hidden="true" />
+              <span>{de ? 'Erklärung' : 'Konuyu Dinle'}</span>
+            </button>
+          }
+        >
+          <div className="rules-view-switch" role="group" aria-label={de ? 'Lektionsansicht' : 'Ders görünümü'}>
+            {[de ? 'Vier Regeln' : 'Dört kural', de ? 'Übersicht' : 'Canlı özet'].map((label, index) => (
+              <button
+                key={index}
+                type="button"
+                className="sr-filter-btn"
+                aria-pressed={step === index}
+                onClick={event => {
+                  if (step === index) return;
+                  stopCurrentAudio();
+                  event.currentTarget.closest('.lesson-content-card')?.scrollTo(0, 0);
+                  flow.move(index);
+                }}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-        </header>
+          <section key={step} className="sr-stage rules-stage" aria-live="polite">
+            {step === 0 ? (
+              <LetterRulesOverview de={de} playLetter={playLetter} />
+            ) : (
+              <>
+                <div className="sr-stage-head">
+                  <p>
+                    {de
+                      ? 'Wähle unten eine Regel aus, um die passenden Buchstaben sofort hervorzuheben.'
+                      : 'Aşağıdan bir kural seçerek ilgili harflerin 28 harflik alfabede nasıl öne çıktığını gör.'}
+                  </p>
+                </div>
 
-        {/* Main Single-Focus Stage */}
-        <section key={step} className="sr-stage rules-stage" aria-live="polite">
-          {step === 0 ? (
-            <LetterRulesOverview de={de} playLetter={playLetter} />
-          ) : (
-            <>
-              <div className="sr-stage-head">
-                <span className="sr-eyebrow">
-                  {de ? '2. Schritt · Übersicht' : '2. Adım · Canlı Özet'}
-                </span>
-                <h2>
-                  {de
-                    ? 'Alle 4 Regeln im 28-Buchstaben-Alphabet'
-                    : 'Öğrendiğin 4 Kuralı 28 Harfte Canlı Gör'}
-                </h2>
-                <p>
-                  {de
-                    ? 'Wähle unten eine Regel aus, um die passenden Buchstaben sofort hervorzuheben.'
-                    : 'Aşağıdan bir kural seçerek ilgili harflerin 28 harflik alfabede nasıl öne çıktığını gör.'}
-                </p>
-              </div>
+                <div className="sr-filter-row" role="group" aria-label={de ? 'Regelfilter' : 'Kural filtresi'}>
+                  {[
+                    ['all', de ? 'Alle (28)' : 'Tümü (28)'],
+                    ['thick', de ? 'Dunkel (7)' : 'Kalın (7)'],
+                    ['lisp', de ? 'Lispelnd (3)' : 'Peltek (3)'],
+                    ['ra', 'ر (1)'],
+                    ['nonjoin', de ? 'Nicht verb. (6)' : 'Birleşmeyen (6)'],
+                  ].map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={`sr-filter-btn ${summaryFilter === key ? 'is-active' : ''}`}
+                      aria-pressed={summaryFilter === key}
+                      onClick={() => setSummaryFilter(key)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
 
-              <div className="sr-filter-row" role="group" aria-label={de ? 'Regelfilter' : 'Kural filtresi'}>
-                {[
-                  ['all', de ? 'Alle (28)' : 'Tümü (28)'],
-                  ['thick', de ? 'Dunkel (7)' : 'Kalın (7)'],
-                  ['lisp', de ? 'Lispelnd (3)' : 'Peltek (3)'],
-                  ['ra', 'ر (1)'],
-                  ['nonjoin', de ? 'Nicht verb. (6)' : 'Birleşmeyen (6)'],
-                ].map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className={`sr-filter-btn ${summaryFilter === key ? 'is-active' : ''}`}
-                    aria-pressed={summaryFilter === key}
-                    onClick={() => setSummaryFilter(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="sr-mini-grid" dir="rtl" role="list">
-                {alphabet28.map((letter) => (
-                  <button
-                    key={letter.id}
-                    type="button"
-                    role="listitem"
-                    className={miniTileClass(letter)}
-                    aria-label={letter.char}
-                    onClick={() => playLetter(letter)}
-                  >
-                    <span lang="ar">{letter.char}</span>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </section>
-
+                <div className="sr-mini-grid" dir="rtl" role="list">
+                  {alphabet28.map((letter) => (
+                    <button
+                      key={letter.id}
+                      type="button"
+                      role="listitem"
+                      className={miniTileClass(letter)}
+                      aria-label={letter.char}
+                      onClick={() => playLetter(letter)}
+                    >
+                      <span lang="ar">{letter.char}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+        </LessonLayout>
       </div>
     </div>
     <FocusNavigation flow={flow} forwardLabel={de ? 'Übersicht' : 'Canlı özet'} />
