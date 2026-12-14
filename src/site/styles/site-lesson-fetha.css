@@ -390,9 +390,7 @@
     min-height: 0;
   }
 
-  .sf-header,
-  .sf-container > .sr-stepper,
-  .sf-container > .sr-footer-nav {
+  .sf-header {
     flex-shrink: 0;
   }
 

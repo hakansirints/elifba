@@ -1,16 +1,7 @@
+import ReadingCell from '../components/ReadingCell.jsx';
+import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Grid2x2,
-  Home,
-  RotateCcw,
-  Rows3,
-  Shuffle,
-  Square,
-  Volume2,
-} from 'lucide-react';
+import { Grid2x2, RotateCcw, Rows3, Shuffle, Square, Volume2 } from 'lucide-react';
 import { shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
@@ -50,8 +41,6 @@ export default function LessonSeddePage({
   speed = 1,
   theme = 'aqua',
   effects = true,
-  onGoHome,
-  onOpenExamples,
   onLangChange,
   onThemeChange,
   onEffectsChange,
@@ -63,22 +52,14 @@ export default function LessonSeddePage({
   );
   const firstSample = allValidItems[0];
 
-  const stepMeta = [
-    { id: 'rule', tr: '1. İki Defa Okuma Kuralı', de: '1. Verdoppelungsregel' },
-    { id: 'compare', tr: '2. Cezim ↔ Şedde Farkı', de: '2. Dschezm ↔ Schedde' },
-    { id: 'practice', tr: '3. 27 Harf Üçlüsü', de: '3. 27 Buchstaben-Trios' },
-  ];
-
-  const [step, setStep] = useState(0);
   const [rows, setRows] = useState(() => SEDDE_TRIO_ROWS.map((r) => [...r]));
   const [viewMode, setViewMode] = useState('row'); // 'row' | 'all'
-  const [activeRow, setActiveRow] = useState(0);
+  const { step, activeRow, flow } = useFocusSteps({ steps: 2, rows: rows.length, viewMode });
   const [readKeys, setReadKeys] = useState(() => new Set());
-  const [activeTrio, setActiveTrio] = useState(() => SEDDE_TRIO_ROWS[0][1]);
+  const [activeTrio, setActiveTrio] = useRowSelection(rows, activeRow, viewMode);
   const [speakingKey, setSpeakingKey] = useState(null);
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [arSize, setArSize] = useState(() => loadTileSize());
-  const [lastPlayed, setLastPlayed] = useState('');
 
   const autoTimerRef = useRef(null);
   const speakTimerRef = useRef(null);
@@ -107,7 +88,7 @@ export default function LessonSeddePage({
     if (!audio) return;
     stopAutoPlay();
     stopCurrentAudio();
-    setLastPlayed(label);
+
     playAudioFile(audio, {
       label,
       speed,
@@ -130,7 +111,6 @@ export default function LessonSeddePage({
     setActiveTrio(item);
     setSpeakingKey(key);
     const label = item.trio.join(' ');
-    setLastPlayed(`${r + 1}-${COLS[c]} · ${label}`);
 
     if (item.audio) {
       playAudioFile(item.audio, {
@@ -175,7 +155,7 @@ export default function LessonSeddePage({
     stopCurrentAudio();
     const audioPath = SEDDE_NARRATION[lang] || SEDDE_NARRATION.tr;
     const label = de ? 'Das Schedde · Erklärung' : 'Şedde · Konu Anlatımı';
-    setLastPlayed(label);
+
     playAudioFile(audioPath, {
       label,
       speed,
@@ -193,8 +173,8 @@ export default function LessonSeddePage({
     );
     setRows(nextRows);
     setReadKeys(new Set());
-    setActiveTrio(nextRows[0][1]);
-    setLastPlayed(de ? 'Trios neu gemischt' : 'Üçlüler yeniden karıştırıldı');
+    setActiveTrio(null);
+
     sfx.playStar();
   };
 
@@ -204,8 +184,8 @@ export default function LessonSeddePage({
     const fresh = SEDDE_TRIO_ROWS.map((r) => [...r]);
     setRows(fresh);
     setReadKeys(new Set());
-    setActiveTrio(fresh[0][1]);
-    setLastPlayed(de ? 'Originalreihenfolge' : 'Orijinal sıraya dönüldü');
+    setActiveTrio(null);
+
     sfx.playStar();
   };
 
@@ -230,15 +210,7 @@ export default function LessonSeddePage({
     }
   };
 
-  const goStep = (nextIdx) => {
-    stopAutoPlay();
-    const clamped = Math.max(0, Math.min(stepMeta.length - 1, nextIdx));
-    if (clamped === step) return;
-    sfx.playStar();
-    setStep(clamped);
-  };
-
-  return (
+  return (<>
     <div
       className="sf-shell"
       style={{ '--sf-ar-size': `${arSize}px`, '--sm-ar-size': `${arSize}px` }}
@@ -247,15 +219,7 @@ export default function LessonSeddePage({
         {/* Top Lesson Bar */}
         <header className="sf-header">
           <div className="sf-head-left">
-            <button
-              type="button"
-              className="sf-home-btn"
-              onClick={onGoHome}
-              aria-label={de ? 'Startseite' : 'Anasayfa'}
-              title={de ? 'Startseite' : 'Anasayfa'}
-            >
-              <Home size={18} aria-hidden="true" />
-            </button>
+
             <div className="sf-titles">
               <h1>{de ? 'Das Schedde (Verdoppelung)' : 'Şedde (Çift Okuma)'}</h1>
               <span>
@@ -296,48 +260,6 @@ export default function LessonSeddePage({
           </div>
         </header>
 
-        {/* 3-Step Progress Bar */}
-        <nav className="sr-stepper" aria-label={de ? 'Lernschritte' : 'Öğrenme adımları'}>
-          <div className="sr-stepper-top">
-            <span className="sr-step-count">
-              {de ? `Schritt ${step + 1} / ${stepMeta.length}` : `Adım ${step + 1} / ${stepMeta.length}`}
-            </span>
-            <span className="sr-hint-status">
-              {lastPlayed
-                ? `🔊 ${lastPlayed}`
-                : de
-                  ? 'Tippe auf die Karten, um sie zu hören'
-                  : 'Sesini duymak için kartlara dokun'}
-            </span>
-          </div>
-
-          <div className="sr-progress-track">
-            <div
-              className="sr-progress-fill"
-              style={{ width: `${((step + 1) / stepMeta.length) * 100}%` }}
-            />
-          </div>
-
-          <div className="sr-pills">
-            {stepMeta.map((item, idx) => {
-              const isActive = idx === step;
-              const isDone = idx < step;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`sr-pill ${isActive ? 'is-active' : isDone ? 'is-done' : ''}`}
-                  aria-current={isActive ? 'step' : undefined}
-                  onClick={() => goStep(idx)}
-                >
-                  {isDone && <Check size={12} aria-hidden="true" />}
-                  <span>{de ? item.de : item.tr}</span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-
         {/* Main Scrollable Stage */}
         <section key={step} className="sr-stage" aria-live="polite">
           {step === 0 && (
@@ -366,7 +288,7 @@ export default function LessonSeddePage({
                   </span>
                 </div>
 
-                <div className="smed-formula" dir="rtl" style={{ background: 'transparent', border: 0, padding: 0 }}>
+                <div className="smed-formula" dir="rtl">
                   <div className="smed-fbox ssed-fbox-beat1">
                     <span className="smed-fbox-lbl">
                       {de ? '1. Mal (wie Dschezm)' : '1. Okunuş (Cezim gibi)'}
@@ -577,69 +499,31 @@ export default function LessonSeddePage({
                     </button>
                   </div>
 
-                  <div className="scez-trio-grid" dir="rtl" role="list">
+                  <div className="scez-trio-grid" dir="rtl">
                     {rows[activeRow].map((item, c) => {
-                      if (item.placeholder) {
-                        return (
-                          <div
-                            key={`${item.id}-${c}`}
-                            role="listitem"
-                            className="scez-trio-card is-placeholder"
-                            aria-hidden="true"
-                          >
-                            <span className="sm-col-tag">{COLS[c]}</span>
-                            <span style={{ fontSize: 15, fontWeight: 800 }}>***</span>
-                          </div>
-                        );
-                      }
+                      if (item.placeholder) return null;
                       const key = `${activeRow}-${c}`;
                       const isDone = readKeys.has(key);
                       const isSpeaking = speakingKey === key;
 
                       return (
-                        <button
+                        <ReadingCell
                           key={`${item.id}-${c}`}
-                          type="button"
-                          role="listitem"
-                          className={`scez-trio-card ${isDone ? 'is-done' : ''} ${isSpeaking ? 'is-speaking' : ''}`}
+                          className="scez-trio-card"
+                          column={COLS[c]}
+                          done={isDone}
+                          speaking={isSpeaking}
                           aria-label={item.trio.join(' ')}
                           onClick={() => playCell(activeRow, c, item)}
                         >
-                          <span className="sm-col-tag">{COLS[c]}</span>
-                          {isDone && (
-                            <span className="sm-check-tag" aria-hidden="true">
-                              <Check size={14} />
-                            </span>
-                          )}
                           <span className="scez-trio-text font-quran" lang="ar">
                             {item.trio.join(' ')}
                           </span>
-                        </button>
+                        </ReadingCell>
                       );
                     })}
                   </div>
 
-                  <div className="sm-jump-list" role="group" aria-label={de ? 'Zeilenauswahl' : 'Satır seçimi'}>
-                    {rows.map((rowArr, idx) => {
-                      const playable = rowArr
-                        .map((it, cc) => ({ it, cc }))
-                        .filter((x) => !x.it.placeholder);
-                      const doneAll = playable.every((x) => readKeys.has(`${idx}-${x.cc}`));
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          className={`sm-jump-btn ${idx === activeRow ? 'is-active' : doneAll ? 'is-done' : ''}`}
-                          onClick={() => {
-                            stopAutoPlay();
-                            setActiveRow(idx);
-                          }}
-                        >
-                          {idx + 1}
-                        </button>
-                      );
-                    })}
-                  </div>
                 </>
               ) : (
                 <div className="sm-table-wrap">
@@ -674,15 +558,16 @@ export default function LessonSeddePage({
                         const isDone = readKeys.has(key);
                         const isSpeaking = speakingKey === key;
                         return (
-                          <button
+                          <ReadingCell
                             key={`${item.id}-${c}`}
-                            type="button"
-                            className={`sfw-table-cell scez-table-trio font-quran ${isDone ? 'is-done' : ''} ${isSpeaking ? 'is-speaking' : ''}`}
+                            className="sfw-table-cell scez-table-trio font-quran"
+                            done={isDone}
+                            speaking={isSpeaking}
                             aria-label={item.trio.join(' ')}
                             onClick={() => playCell(r, c, item)}
                           >
                             <span lang="ar">{item.trio.join(' ')}</span>
-                          </button>
+                          </ReadingCell>
                         );
                       })}
                     </div>
@@ -693,53 +578,8 @@ export default function LessonSeddePage({
           )}
         </section>
 
-        {/* Bottom Step Navigation */}
-        <div className="sr-footer-nav">
-          <button
-            type="button"
-            className="sr-nav-btn sr-nav-prev"
-            disabled={step === 0}
-            onClick={() => goStep(step - 1)}
-          >
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>{de ? 'Zurück' : 'Önceki'}</span>
-          </button>
-
-          <div className="sr-dots" aria-hidden="true">
-            {stepMeta.map((item, idx) => (
-              <span
-                key={item.id}
-                className={`sr-dot ${idx === step ? 'is-active' : idx < step ? 'is-done' : ''}`}
-              />
-            ))}
-          </div>
-
-          {step < stepMeta.length - 1 ? (
-            <button
-              type="button"
-              className="sr-nav-btn sr-nav-next"
-              onClick={() => goStep(step + 1)}
-            >
-              <span>{de ? 'Weiter' : 'Devam Et'}</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="sr-nav-btn sr-nav-next"
-              onClick={() => {
-                stopAutoPlay();
-                sfx.playStar();
-                if (onOpenExamples) onOpenExamples();
-                else onGoHome?.();
-              }}
-            >
-              <span>{de ? 'Zu den Übungen' : 'Okuma Örneklerine Geç'}</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          )}
-        </div>
       </div>
     </div>
-  );
+    <FocusNavigation flow={flow} stop={stopAutoPlay} />
+  </>);
 }

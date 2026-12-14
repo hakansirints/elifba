@@ -253,13 +253,6 @@
   line-height: 1.4;
 }
 
-.sp-step-btns {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
 .sp-nav-btn {
   display: inline-flex;
   align-items: center;

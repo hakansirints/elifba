@@ -41,6 +41,7 @@ import { searchSections } from '../utils/topicTree.js';
 import '../styles/site-dynamic-island.css';
 
 export default function SiteDynamicIsland({
+  focusMode,
   path,
   lang = 'tr',
   theme = 'aqua',
@@ -104,7 +105,7 @@ export default function SiteDynamicIsland({
   const lessonActivities = useMemo(() => getLessonActivities(path), [path]);
   const isLesson = curIdx >= 0;
   const isTopicHub = path.startsWith('/konu/');
-  const showDock = isLesson || isTopicHub;
+  const showDock = !focusMode && (isLesson || isTopicHub);
 
   const current = isLesson ? SITE_ACTIVE_LESSONS[curIdx] : null;
   const prevLesson = curIdx > 0 ? SITE_ACTIVE_LESSONS[curIdx - 1] : null;

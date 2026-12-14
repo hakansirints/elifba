@@ -777,10 +777,7 @@
 }
 
 /* Declutter duplicate top-bar Home / Settings and extra bottom progress/footer bars */
-.site-app.has-island :is(.sf-home-btn, .sl-home-btn, .sr-home-btn, .sm-home-btn, .sp-home-btn, .sth-home-btn),
-.site-app.has-island .site-settings-wrap,
-.site-app.has-island .sl-next-step-bar,
-.site-app.has-island .sr-footer-nav {
+.site-app.has-island :is(.sf-home-btn, .sl-home-btn, .sr-home-btn, .sm-home-btn, .sp-home-btn, .sth-home-btn), .site-app.has-island:not(.has-focus) .site-settings-wrap {
   display: none !important;
 }
 
@@ -788,11 +785,11 @@
    1. Header on top (rounded top corners)
    2. Optional Trail (.slt-slot) + Stepper/Legend (.sr-stepper, .sl-legend, .sp-toolbar) integrated directly below header
    3. Main content stage/grid at bottom (rounded bottom corners, NO extra footer bar) */
-.site-app.has-island :is(.sf-container, .sl-container, .sr-container, .sm-container, .sp-container) {
+.site-app.has-island:not(.has-focus) :is(.sf-container, .sl-container, .sr-container, .sm-container, .sp-container) {
   gap: 0 !important;
 }
 
-.site-app.has-island :is(.sf-header, .sl-header, .sr-header, .sm-header, .sp-header) {
+.site-app.has-island:not(.has-focus) :is(.sf-header, .sl-header, .sr-header, .sm-header, .sp-header) {
   border-radius: var(--site-card-radius, 22px) var(--site-card-radius, 22px) 0 0 !important;
   border-bottom: 1px solid var(--site-line) !important;
   margin-bottom: 0 !important;
@@ -801,7 +798,7 @@
 }
 
 /* Integrated middle sub-bars (steppers, toolbars, letter color legend) */
-.site-app.has-island :is(.sr-stepper, .sp-toolbar, .sf-legend-bar, .sl-legend) {
+.site-app.has-island:not(.has-focus) :is( .sp-toolbar, .sf-legend-bar, .sl-legend) {
   width: 100% !important;
   border-radius: 0 !important;
   border-top: 0 !important;
@@ -816,15 +813,13 @@
 }
 
 /* Main content area attaches seamlessly to bottom of the single unified card */
-.site-app.has-island :is(.sl-grid, .sr-stage, .sf-stage, .sm-stage, .sp-panel, .sf-content, .sl-content) {
+.site-app.has-island:not(.has-focus) :is(.sl-grid, .sr-stage, .sf-stage, .sm-stage, .sp-panel, .sf-content, .sl-content) {
   border-radius: 0 0 var(--site-card-radius, 22px) var(--site-card-radius, 22px) !important;
   border-top: 0 !important;
   margin-top: 0 !important;
 }
 
-.site-app.has-island :is(.sf-header, .sl-header, .sr-header, .sm-header, .sp-header) + :not(.slt-slot):not(.sr-stepper):not(.sl-legend):not(.sp-toolbar):not(.sf-legend-bar),
-.site-app.has-island .slt-slot + :not(.sr-stepper):not(.sl-legend):not(.sp-toolbar):not(.sf-legend-bar),
-.site-app.has-island :is(.sr-stepper, .sp-toolbar, .sf-legend-bar, .sl-legend) + * {
+.site-app.has-island:not(.has-focus) :is( .sp-toolbar, .sf-legend-bar, .sl-legend) + * {
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
   border-top: 0 !important;

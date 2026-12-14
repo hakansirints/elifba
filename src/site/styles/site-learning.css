@@ -1,0 +1,181 @@
+/* Elifba. Layout and Arabic type sizes belong to each lesson.
+   Surfaces and interaction states are shared across the section. */
+.site-app.has-focus {
+  --lesson-paper: color-mix(in srgb, var(--site-surface) 93%, transparent);
+  --lesson-active: color-mix(in srgb, var(--site-accent) 13%, var(--site-surface));
+  --lesson-radius: clamp(12px, 1.4vw, 19px);
+  --lesson-gap: clamp(6px, 1vw, 12px);
+}
+
+.has-focus :is(.sl-container,.sm-container,.sr-container,.sf-container,.sp-container) {
+  gap: var(--lesson-gap);
+}
+
+.has-focus :is(.sl-header,.sm-header,.sr-header,.sf-header,.sp-header,
+  .sp-toolbar,.sm-toolbar,.sm-progress-bar-wrap,.sfw-breakdown-wrap,.smed-practice-bar) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding-inline: 4px;
+}
+
+.has-focus :is(.sr-stage,.sm-stage,.sp-panel) {
+  background: var(--lesson-paper);
+  box-shadow: none;
+  border: none;
+  border-radius: var(--lesson-radius);
+  min-width: 0;
+}
+
+/* Explanations use spacing and separators instead of nested panels. */
+.has-focus :is(.sr-thick-box,.sr-ra-card,.sr-demo-box,.sr-join-demo,
+  .smed-formula,.smed-fbox,.smed-group-box,.ssed-cmp-pair,.sf-pair-card,
+  .scez-hero,.sfw-breakdown-box,.sp-lab-stage,.stop-card,.sm-table-wrap) {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  min-width: 0;
+  border-radius: 0;
+}
+
+.has-focus :is(.ssed-cmp-pair,.sfw-breakdown-box,.stop-card,.smed-group-box) {
+  border-block-end: 1px solid var(--site-line);
+  padding-block: 10px;
+}
+
+/* A — individual letters and vowel shapes. */
+.has-focus :is(.sl-tile,.sr-big-tile,.sr-letter-tile,.sr-mini-tile,.sr-lisp-card,
+  .sf-tile,.sf-vowel-card,.sp-pos-card,.sp-lab-part-card,.scez-sign-card,.ssed-sign-card) {
+  background: var(--lesson-paper);
+  border: 1px solid var(--site-line);
+  border-radius: var(--lesson-radius);
+  box-shadow: none;
+  min-width: 0;
+}
+
+.has-focus :is(.sl-tile,.sr-mini-tile,.sf-tile,.sp-pos-card):hover,
+.has-focus :is(.sl-tile.is-selected,.sf-vowel-card.is-now,.sf-tile.is-done,
+  .sr-letter-tile.is-selected-gold,.sf-tile.is-speaking) {
+  background: var(--lesson-active);
+  box-shadow: inset 0 -3px var(--site-accent);
+  transform: none;
+}
+
+.has-focus .sl-grid {
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 2px;
+  gap: var(--lesson-gap);
+  align-content: start;
+  grid-auto-rows: minmax(60px, 1fr);
+  scroll-padding-block: 4px;
+}
+
+.sl-tile.is-heard::after {
+  content: '✓';
+  position: absolute;
+  inset: 5px auto auto 9px;
+  color: var(--site-accent);
+  font-size: 13px;
+}
+
+.sl-listen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--site-muted);
+}
+
+.sl-listen button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  font: inherit;
+  font-weight: 750;
+  font-size: 14px;
+  border-radius: 14px;
+  padding: 6px 12px;
+  cursor: pointer;
+  background: var(--lesson-paper);
+  color: var(--site-ink);
+  border: 1px solid var(--site-line);
+}
+
+.sl-listen button:last-child { margin-inline-start: auto; }
+.sl-listen button:hover, .has-focus .sl-legend-pill[aria-pressed=true] {
+  background: var(--lesson-active);
+  border-color: var(--site-accent);
+  box-shadow: none;
+}
+
+/* B — keep reading rows visually continuous, including the full table. */
+.has-focus :is(.sfw-word-grid,.sm-row-grid,.scez-trio-grid,.stop-phrase-grid) {
+  gap: 0;
+  align-items: stretch;
+}
+
+.has-focus :is(.reading-cell,.ssed-cmp-btn,.smed-sample-card,.scez-trio-btn,.sf-pair-btn) {
+  position: relative;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--site-line);
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  transition: background-color .15s ease;
+}
+
+.has-focus .reading-cell.is-done { background: rgba(var(--site-accent-rgb), .045); }
+.has-focus :is(.reading-cell,.ssed-cmp-btn,.smed-sample-card,.scez-trio-btn,.sf-pair-btn):is(:hover,:focus-visible,.is-speaking) {
+  background: var(--lesson-active);
+  border-radius: 12px;
+  box-shadow: inset 0 -3px var(--site-accent);
+  transform: none;
+}
+.has-focus .reading-cell, .has-focus .sl-tile { scroll-margin-block: 75px; }
+.has-focus .reading-cell [lang=ar] { max-width: 100%; }
+.has-focus .reading-cell .sm-check-tag { pointer-events: none; }
+.has-focus .reading-cell .sm-col-tag { background: transparent; color: var(--site-muted); }
+
+@media (min-height: 501px) {
+  .site-app.has-focus .sl-shell {
+    height: 100dvh;
+    min-height: 0;
+    padding-block: 10px calc(78px + env(safe-area-inset-bottom));
+  }
+  .has-focus .sl-container { height: 100%; min-height: 0; }
+  .site-app.has-focus .sl-grid {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: none;
+    overflow-y: auto;
+  }
+  .site-app.has-focus .sl-tile { height: 100%; min-height: 0; padding: 3px; }
+  .sl-grid:has(.sl-tile-wrap:only-child) { grid-auto-rows: minmax(100px, 25%); }
+}
+
+@media (max-width: 720px) {
+  .site-app.has-focus .sl-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .has-focus .sl-legend-row { gap: 4px; }
+  .has-focus .sl-legend-pill { padding: 6px 8px; gap: 4px; font-size: 12px; }
+  .sl-listen { gap: 5px; }
+  .sl-listen button { font-size: 12px; padding: 5px 8px; }
+  .sl-tile.is-heard::after { font-size: 10px; left: 3px; top: 1px; }
+  .has-focus .sl-tile-ar { font-size: min(var(--sl-ar-size), 10vw); }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .site-app.has-focus .sl-grid { grid-auto-rows: minmax(68px, auto); }
+  .site-app.has-focus .sl-tile { min-height: 0; height: 100%; padding: 2px; }
+  .site-app.has-focus .sl-shell { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .has-focus .sl-listen { gap: 6px; }
+  .sl-listen button { min-height: 32px; padding: 3px 8px; }
+  .has-focus .sl-legend-pill { padding-block: 3px; }
+}

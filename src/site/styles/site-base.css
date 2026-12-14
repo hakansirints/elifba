@@ -282,10 +282,7 @@
 
 /* High-contrast ink on bright dark-mode accent surfaces */
 :root[data-scheme="dark"] .sf-home-btn,
-:root[data-scheme="dark"] .sr-nav-next,
-:root[data-scheme="dark"] .sr-pill.is-active,
 :root[data-scheme="dark"] .sm-mode-btn.is-active,
-:root[data-scheme="dark"] .sm-jump-btn.is-active,
 :root[data-scheme="dark"] .sm-row-pill,
 :root[data-scheme="dark"] .smed-fresult,
 :root[data-scheme="dark"] .site-tab.is-active,

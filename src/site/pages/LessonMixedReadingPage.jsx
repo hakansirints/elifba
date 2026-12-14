@@ -1,18 +1,8 @@
+import ReadingCell from '../components/ReadingCell.jsx';
+import FocusNavigation, { useFocusSteps } from '../components/FocusNavigation.jsx';
 import { useLessonState } from '../utils/lessonState.js';
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Grid2x2,
-  Home,
-  Palette,
-  RotateCcw,
-  Rows3,
-  Shuffle,
-  Square,
-  Volume2,
-} from 'lucide-react';
+import { Grid2x2, Palette, RotateCcw, Rows3, Shuffle, Square, Volume2 } from 'lucide-react';
 import { BOOK_ROWS, letterById, shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
@@ -41,11 +31,6 @@ export default function LessonMixedReadingPage({
   speed = 1,
   theme = 'aqua',
   effects = true,
-  onGoHome,
-  onNext,
-  nextLabel,
-  onOpenLettersTable,
-  onOpenRules,
   onLangChange,
   onThemeChange,
   onEffectsChange,
@@ -53,7 +38,7 @@ export default function LessonMixedReadingPage({
   const de = lang === 'de';
   const [rows, setRows] = useLessonState('rows', () => BOOK_ROWS.map((r) => [...r]));
   const [viewMode, setViewMode] = useLessonState('viewMode', 'row'); // 'row' | 'all'
-  const [activeRow, setActiveRow] = useLessonState('activeRow', 0);
+  const { activeRow, flow } = useFocusSteps({ rows: rows.length, viewMode });
   const [colorHints, setColorHints] = useLessonState('colorHints', true);
   const [checkedKeys, setCheckedKeys] = useLessonState('checkedKeys', () => new Set());
   const [speakingKey, setSpeakingKey] = useState(null);
@@ -190,21 +175,13 @@ export default function LessonMixedReadingPage({
   const progressPct = Math.round((readCount / totalCells) * 100);
   const activeRowReadCount = rows[activeRow].filter((_, c) => checkedKeys.has(`${activeRow}-${c}`)).length;
 
-  return (
+  return (<>
     <div className="sm-shell" style={{ '--sm-ar-size': `${arSize}px` }}>
       <div className="sm-container">
         {/* Top Lesson Bar */}
         <header className="sm-header">
           <div className="sm-head-left">
-            <button
-              type="button"
-              className="sm-home-btn"
-              onClick={onGoHome}
-              aria-label={de ? 'Startseite' : 'Anasayfa'}
-              title={de ? 'Startseite' : 'Anasayfa'}
-            >
-              <Home size={18} aria-hidden="true" />
-            </button>
+
             <div className="sm-titles">
               <h1>{de ? 'Gemischtes Lesen' : 'Kur’an Harfleri · Karışık Okuma'}</h1>
               <span>
@@ -353,7 +330,7 @@ export default function LessonMixedReadingPage({
                 </button>
               </div>
 
-              <div className="sm-row-grid" dir="rtl" role="list">
+              <div className="sm-row-grid" dir="rtl">
                 {rows[activeRow].map((id, c) => {
                   const letter = letterById(id);
                   if (!letter) return null;
@@ -362,103 +339,26 @@ export default function LessonMixedReadingPage({
                   const isSpeaking = speakingKey === key;
 
                   return (
-                    <button
+                    <ReadingCell
                       key={key}
-                      type="button"
-                      role="listitem"
-                      className={`sm-card ${isDone ? 'is-done' : ''} ${isSpeaking ? 'is-speaking' : ''}`}
+                      className="sm-card"
+                      column={COLS[c]}
+                      done={isDone}
+                      speaking={isSpeaking}
                       aria-label={letter.char}
                       onClick={() => playCell(activeRow, c, id)}
                     >
-                      <span className="sm-col-tag">{COLS[c]}</span>
-                      {isDone && (
-                        <span className="sm-check-tag" aria-hidden="true">
-                          <Check size={14} />
-                        </span>
-                      )}
                       <span
                         className={`sm-card-ar font-quran ${glyphColorClass(letter)}`}
                         lang="ar"
                       >
                         {letter.char}
                       </span>
-                    </button>
+                    </ReadingCell>
                   );
                 })}
               </div>
 
-              <div className="sm-row-nav">
-                <button
-                  type="button"
-                  className="sm-nav-btn sm-nav-prev"
-                  disabled={activeRow === 0}
-                  onClick={() => {
-                    stopAutoPlay();
-                    setActiveRow((r) => Math.max(0, r - 1));
-                  }}
-                >
-                  <ArrowLeft size={15} aria-hidden="true" />
-                  <span>{de ? 'Vorherige' : 'Önceki Satır'}</span>
-                </button>
-
-                <div className="sm-jump-list" role="group" aria-label={de ? 'Zeilenauswahl' : 'Satır seçimi'}>
-                  {rows.map((rowArr, idx) => {
-                    const rowComplete = rowArr.every((_, cc) => checkedKeys.has(`${idx}-${cc}`));
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        className={`sm-jump-btn ${idx === activeRow ? 'is-active' : rowComplete ? 'is-done' : ''}`}
-                        aria-current={idx === activeRow ? 'step' : undefined}
-                        onClick={() => {
-                          stopAutoPlay();
-                          setActiveRow(idx);
-                        }}
-                      >
-                        {idx + 1}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {activeRow < 9 ? (
-                  <button
-                    type="button"
-                    className="sm-nav-btn sm-nav-next"
-                    onClick={() => {
-                      stopAutoPlay();
-                      sfx.playStar();
-                      setActiveRow((r) => Math.min(9, r + 1));
-                    }}
-                  >
-                    <span>{de ? 'Nächste' : 'Sonraki Satır'}</span>
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="sm-nav-btn sm-nav-next"
-                    onClick={() => {
-                      stopAutoPlay();
-                      sfx.playStar();
-                      if (onNext) onNext();
-                      else onGoHome?.();
-                    }}
-                  >
-                    {onNext ? (
-                      <>
-                        <span>{nextLabel || (de ? 'Nächste Lektion' : 'Sonraki Ders')}</span>
-                        <ArrowRight size={15} aria-hidden="true" />
-                      </>
-                    ) : (
-                      <>
-                        <Check size={15} aria-hidden="true" />
-                        <span>{de ? 'Startseite' : 'Anasayfa'}</span>
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
             </>
           ) : (
             <div className="sm-table-wrap">
@@ -479,15 +379,16 @@ export default function LessonMixedReadingPage({
                     const isSpeaking = speakingKey === key;
 
                     return (
-                      <button
+                      <ReadingCell
                         key={key}
-                        type="button"
-                        className={`sm-cell font-quran ${isDone ? 'is-done' : ''} ${isSpeaking ? 'is-speaking' : ''} ${glyphColorClass(letter)}`}
+                        className={`sm-cell font-quran ${glyphColorClass(letter)}`}
+                        done={isDone}
+                        speaking={isSpeaking}
                         aria-label={letter.char}
                         onClick={() => playCell(r, c, id)}
                       >
                         <span lang="ar">{letter.char}</span>
-                      </button>
+                      </ReadingCell>
                     );
                   })}
                 </div>
@@ -497,5 +398,6 @@ export default function LessonMixedReadingPage({
         </section>
       </div>
     </div>
-  );
+    <FocusNavigation flow={flow} stop={stopAutoPlay} />
+  </>);
 }

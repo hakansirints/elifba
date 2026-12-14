@@ -27,6 +27,7 @@ import LessonSurahPage from './pages/LessonSurahPage.jsx';
 import LessonFarzPage from './pages/LessonFarzPage.jsx';
 import TopicHubPage from './pages/TopicHubPage.jsx';
 import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
+import { FocusContext, focusLessons } from './components/FocusNavigation.jsx';
 import SiteDynamicIsland from './components/SiteDynamicIsland.jsx';
 import SiteLessonTrail from './components/SiteLessonTrail.jsx';
 import SiteFeedbackModal, { OPEN_FEEDBACK_EVENT } from './components/SiteFeedbackModal.jsx';
@@ -35,7 +36,6 @@ import {
   SITE_SECTIONS,
   findLessonTrail,
   findTopicByHubSlug,
-  getNextStepForLesson,
   lessonActivityDefaults,
 } from './data/siteCurriculum.js';
 import {
@@ -46,6 +46,7 @@ import {
 } from './utils/siteProgress.js';
 import './styles/site-base.css';
 import './styles/site-minimal-scroll.css';
+import './styles/site-learning.css';
 
 const SiteActivityPage = lazy(() => import('./pages/SiteActivityPage.jsx'));
 
@@ -242,16 +243,6 @@ export default function SiteApp({
         return;
       }
 
-      if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-        const sel = e.key === 'ArrowLeft' ? '.sr-nav-prev:not(:disabled)' : '.sr-nav-next:not(:disabled)';
-        const btn = document.querySelector(sel);
-        if (btn) {
-          e.preventDefault();
-          btn.click();
-        }
-        return;
-      }
-
       if (e.altKey) return;
 
       const lower = e.key.toLowerCase();
@@ -303,14 +294,6 @@ export default function SiteApp({
           btn.click();
         }
         return;
-      }
-      if (/^[1-9]$/.test(e.key)) {
-        const jumps = document.querySelectorAll('.sm-jump-btn');
-        const idx = Number(e.key) - 1;
-        if (jumps[idx]) {
-          e.preventDefault();
-          jumps[idx].click();
-        }
       }
     };
 
@@ -371,9 +354,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
-        onOpenRules={() => navigate('/ders/kuran-harfleri/kurallar')}
-        onOpenMixed={() => navigate('/ders/kuran-harfleri/karisik')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -386,28 +366,18 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
-        onOpenQuiz={() => openFromPage('/etkinlik/harf-testi')}
-        onOpenLettersTable={() => navigate('/ders/kuran-harfleri')}
-        onOpenMixed={() => navigate('/ders/kuran-harfleri/karisik')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
       />
     );
   } else if (path === '/ders/kuran-harfleri/karisik') {
-    const nextStep = getNextStepForLesson(path);
     content = (
       <LessonMixedReadingPage
         lang={lang}
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
-        onNext={nextStep ? () => navigate(nextStep.route) : undefined}
-        nextLabel={nextStep ? (de ? nextStep.labelDe : nextStep.labelTr) : undefined}
-        onOpenLettersTable={() => navigate('/ders/kuran-harfleri')}
-        onOpenRules={() => navigate('/ders/kuran-harfleri/kurallar')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -420,7 +390,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -436,8 +405,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
-        onOpenExamples={() => navigate(`/ders/${vowelKey}/ornekler`)}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -449,7 +416,6 @@ export default function SiteApp({
     path === '/ders/otre/ornekler'
   ) {
     const vowelKey = path.split('/')[2];
-    const nextStep = getNextStepForLesson(path);
     content = (
       <LessonFethaWordsPage
         key={`vowel-words-${vowelKey}`}
@@ -458,9 +424,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
-        onNext={nextStep ? () => navigate(nextStep.route) : undefined}
-        nextLabel={nextStep ? (de ? nextStep.labelDe : nextStep.labelTr) : undefined}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -481,7 +444,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -494,8 +456,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
-        onOpenExamples={() => navigate('/ders/cezim/ornekler')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -508,7 +468,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -521,8 +480,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
-        onOpenExamples={() => navigate('/ders/sedde/ornekler')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -535,7 +492,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -555,8 +511,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
-        onNavigate={(to) => navigate(to)}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -572,8 +526,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
-        onNavigate={(to) => navigate(to)}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -744,10 +696,11 @@ export default function SiteApp({
   }
 
   const activeTrail = path.startsWith('/ders/') ? findLessonTrail(path) : null;
-  const hasLessonTrail = Boolean(activeTrail?.siblings && activeTrail.siblings.length > 1);
+  const focusIndex = focusLessons.findIndex(lesson => lesson.route === path);
+  const hasLessonTrail = focusIndex < 0 && Boolean(activeTrail?.siblings && activeTrail.siblings.length > 1);
 
   return (
-    <div className={`site-app ${path !== '/' ? 'has-island' : ''} ${hasLessonTrail ? 'has-lesson-trail' : ''}`}>
+    <div className={`site-app ${focusIndex >= 0 ? 'has-focus' : ''} ${path !== '/' ? 'has-island' : ''} ${hasLessonTrail ? 'has-lesson-trail' : ''}`}>
       <a
         className="site-skip-link"
         href="#site-main-content"
@@ -776,7 +729,14 @@ export default function SiteApp({
       )}
 
       <main id="site-main-content" ref={contentRef} tabIndex={-1}>
-        <LessonDraft.Provider key={path} value={lessonDraft}>{content}</LessonDraft.Provider>
+        <LessonDraft.Provider key={path} value={lessonDraft}>
+          <FocusContext.Provider value={{
+            index: focusIndex, de, onNavigate: openFromPage,
+            blocked: islandOpen || shortcutsOpen || feedbackOpen,
+          }}>
+            {content}
+          </FocusContext.Provider>
+        </LessonDraft.Provider>
       </main>
 
       {path.startsWith('/ders/') && <ReadingContinuation key={path} root={contentRef} de={de} />}
@@ -800,6 +760,7 @@ export default function SiteApp({
       />
 
       <SiteDynamicIsland
+        focusMode={focusIndex >= 0}
         path={path}
         lang={lang}
         theme={theme}

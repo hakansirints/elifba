@@ -1,18 +1,7 @@
+import ReadingCell from '../components/ReadingCell.jsx';
+import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Grid2x2,
-  Home,
-  Palette,
-  RotateCcw,
-  Rows3,
-  Shuffle,
-  Sparkles,
-  Square,
-  Volume2,
-} from 'lucide-react';
+import { Grid2x2, Palette, RotateCcw, Rows3, Shuffle, Sparkles, Square, Volume2 } from 'lucide-react';
 import { shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
@@ -72,9 +61,6 @@ export default function LessonFethaWordsPage({
   speed = 1,
   theme = 'aqua',
   effects = true,
-  onGoHome,
-  onNext,
-  nextLabel,
   onLangChange,
   onThemeChange,
   onEffectsChange,
@@ -85,11 +71,11 @@ export default function LessonFethaWordsPage({
 
   const [rows, setRows] = useState(() => sourceRows.map((r) => [...r]));
   const [viewMode, setViewMode] = useState('row'); // 'row' | 'all'
-  const [activeRow, setActiveRow] = useState(0);
+  const { activeRow, flow } = useFocusSteps({ rows: rows.length, viewMode });
   const [thickHighlight, setThickHighlight] = useState(true);
   const [showSplit, setShowSplit] = useState(true);
   const [checkedKeys, setCheckedKeys] = useState(() => new Set());
-  const [activeWord, setActiveWord] = useState(() => sourceRows[0][0]);
+  const [activeWord, setActiveWord] = useRowSelection(rows, activeRow, viewMode);
   const [speakingKey, setSpeakingKey] = useState(null);
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [arSize, setArSize] = useState(() => loadTileSize());
@@ -178,7 +164,7 @@ export default function LessonFethaWordsPage({
     const nextRows = Array.from({ length: 7 }, (_, r) => flat.slice(r * 6, r * 6 + 6));
     setRows(nextRows);
     setCheckedKeys(new Set());
-    setActiveWord(nextRows[0][0]);
+    setActiveWord(null);
     setStatusLabel(de ? 'Wörter neu gemischt' : 'Kelimeler yeniden karıştırıldı');
     sfx.playStar();
   };
@@ -189,7 +175,7 @@ export default function LessonFethaWordsPage({
     const fresh = sourceRows.map((r) => [...r]);
     setRows(fresh);
     setCheckedKeys(new Set());
-    setActiveWord(fresh[0][0]);
+    setActiveWord(null);
     setStatusLabel(de ? 'Originalreihenfolge wiederhergestellt' : 'Orijinal sıraya dönüldü');
     sfx.playStar();
   };
@@ -220,21 +206,13 @@ export default function LessonFethaWordsPage({
   const progressPct = Math.round((readCount / totalWords) * 100);
   const activeRowReadCount = rows[activeRow].filter((_, c) => checkedKeys.has(`${activeRow}-${c}`)).length;
 
-  return (
+  return (<>
     <div className="sm-shell" style={{ '--sm-ar-size': `${arSize}px` }}>
       <div className="sm-container">
         {/* Top Lesson Bar */}
         <header className="sm-header">
           <div className="sm-head-left">
-            <button
-              type="button"
-              className="sm-home-btn"
-              onClick={onGoHome}
-              aria-label={de ? 'Startseite' : 'Anasayfa'}
-              title={de ? 'Startseite' : 'Anasayfa'}
-            >
-              <Home size={18} aria-hidden="true" />
-            </button>
+
             <div className="sm-titles">
               <h1>{de ? lesson.wordsTitleDe : lesson.wordsTitleTr}</h1>
               <span>
@@ -430,107 +408,30 @@ export default function LessonFethaWordsPage({
                 </button>
               </div>
 
-              <div className="sfw-word-grid" dir="rtl" role="list">
+              <div className="sfw-word-grid" dir="rtl">
                 {rows[activeRow].map((item, c) => {
                   const key = `${activeRow}-${c}`;
                   const isDone = checkedKeys.has(key);
                   const isSpeaking = speakingKey === key;
 
                   return (
-                    <button
+                    <ReadingCell
                       key={item.id + '-' + c}
-                      type="button"
-                      role="listitem"
-                      className={`sfw-word-card ${isDone ? 'is-done' : ''} ${isSpeaking ? 'is-speaking' : ''}`}
+                      className="sfw-word-card"
+                      column={COLS[c]}
+                      done={isDone}
+                      speaking={isSpeaking}
                       aria-label={item.word}
                       onClick={() => playWord(activeRow, c, item)}
                     >
-                      <span className="sm-col-tag">{COLS[c]}</span>
-                      {isDone && (
-                        <span className="sm-check-tag" aria-hidden="true">
-                          <Check size={14} />
-                        </span>
-                      )}
                       <span className="sfw-word-ar font-quran" lang="ar">
                         {renderColoredArabic(item.word, thickHighlight)}
                       </span>
-                    </button>
+                    </ReadingCell>
                   );
                 })}
               </div>
 
-              <div className="sm-row-nav">
-                <button
-                  type="button"
-                  className="sm-nav-btn sm-nav-prev"
-                  disabled={activeRow === 0}
-                  onClick={() => {
-                    stopAutoPlay();
-                    setActiveRow((r) => Math.max(0, r - 1));
-                  }}
-                >
-                  <ArrowLeft size={15} aria-hidden="true" />
-                  <span>{de ? 'Vorherige' : 'Önceki Satır'}</span>
-                </button>
-
-                <div className="sm-jump-list" role="group" aria-label={de ? 'Zeilenauswahl' : 'Satır seçimi'}>
-                  {rows.map((rowArr, idx) => {
-                    const rowComplete = rowArr.every((_, cc) => checkedKeys.has(`${idx}-${cc}`));
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        className={`sm-jump-btn ${idx === activeRow ? 'is-active' : rowComplete ? 'is-done' : ''}`}
-                        aria-current={idx === activeRow ? 'step' : undefined}
-                        onClick={() => {
-                          stopAutoPlay();
-                          setActiveRow(idx);
-                        }}
-                      >
-                        {idx + 1}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {activeRow < 6 ? (
-                  <button
-                    type="button"
-                    className="sm-nav-btn sm-nav-next"
-                    onClick={() => {
-                      stopAutoPlay();
-                      sfx.playStar();
-                      setActiveRow((r) => Math.min(6, r + 1));
-                    }}
-                  >
-                    <span>{de ? 'Nächste' : 'Sonraki Satır'}</span>
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="sm-nav-btn sm-nav-next"
-                    onClick={() => {
-                      stopAutoPlay();
-                      sfx.playStar();
-                      if (onNext) onNext();
-                      else onGoHome?.();
-                    }}
-                  >
-                    {onNext ? (
-                      <>
-                        <span>{nextLabel || (de ? 'Nächste Lektion' : 'Sonraki Ders')}</span>
-                        <ArrowRight size={15} aria-hidden="true" />
-                      </>
-                    ) : (
-                      <>
-                        <Check size={15} aria-hidden="true" />
-                        <span>{de ? 'Fertig' : 'Dersi Bitir'}</span>
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
             </>
           ) : (
             <div className="sm-table-wrap">
@@ -549,17 +450,18 @@ export default function LessonFethaWordsPage({
                     const isSpeaking = speakingKey === key;
 
                     return (
-                      <button
+                      <ReadingCell
                         key={item.id + '-' + c}
-                        type="button"
-                        className={`sfw-table-cell font-quran ${isDone ? 'is-done' : ''} ${isSpeaking ? 'is-speaking' : ''}`}
+                        className="sfw-table-cell font-quran"
+                        done={isDone}
+                        speaking={isSpeaking}
                         aria-label={item.word}
                         onClick={() => playWord(r, c, item)}
                       >
                         <span lang="ar">
                           {renderColoredArabic(item.word, thickHighlight)}
                         </span>
-                      </button>
+                      </ReadingCell>
                     );
                   })}
                 </div>
@@ -569,5 +471,6 @@ export default function LessonFethaWordsPage({
         </section>
       </div>
     </div>
-  );
+    <FocusNavigation flow={flow} stop={stopAutoPlay} />
+  </>);
 }

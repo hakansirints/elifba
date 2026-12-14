@@ -1,14 +1,7 @@
+import ReadingCell from '../components/ReadingCell.jsx';
+import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Check,
-  Grid2x2,
-  Home,
-  RotateCcw,
-  Rows3,
-  Shuffle,
-  Square,
-  Volume2,
-} from 'lucide-react';
+import { Grid2x2, RotateCcw, Rows3, Shuffle, Square, Volume2 } from 'lucide-react';
 import { shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
@@ -49,7 +42,6 @@ export default function LessonSeddeWordsPage({
   speed = 1,
   theme = 'aqua',
   effects = true,
-  onGoHome,
   onLangChange,
   onThemeChange,
   onEffectsChange,
@@ -60,9 +52,9 @@ export default function LessonSeddeWordsPage({
   const [rows, setRows] = useState(() => SEDDE_WORD_ROWS.map((r) => [...r]));
   const [isShuffled, setIsShuffled] = useState(false);
   const [viewMode, setViewMode] = useState('row'); // 'row' | 'all'
-  const [activeRow, setActiveRow] = useState(0);
+  const { activeRow, flow } = useFocusSteps({ rows: rows.length, viewMode });
   const [readKeys, setReadKeys] = useState(() => new Set());
-  const [activeWord, setActiveWord] = useState(() => SEDDE_WORD_ROWS[0][0]);
+  const [activeWord, setActiveWord] = useRowSelection(rows, activeRow, viewMode);
   const [speakingKey, setSpeakingKey] = useState(null);
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [arSize, setArSize] = useState(() => loadTileSize());
@@ -148,7 +140,7 @@ export default function LessonSeddeWordsPage({
     setRows(nextRows);
     setIsShuffled(true);
     setReadKeys(new Set());
-    setActiveWord(nextRows[0][0]);
+    setActiveWord(null);
     sfx.playStar();
   };
 
@@ -159,7 +151,7 @@ export default function LessonSeddeWordsPage({
     setRows(fresh);
     setIsShuffled(false);
     setReadKeys(new Set());
-    setActiveWord(fresh[0][0]);
+    setActiveWord(null);
     sfx.playStar();
   };
 
@@ -184,7 +176,7 @@ export default function LessonSeddeWordsPage({
     }
   };
 
-  return (
+  return (<>
     <div
       className="sf-shell"
       style={{ '--sf-ar-size': `${arSize}px`, '--sm-ar-size': `${arSize}px` }}
@@ -193,15 +185,7 @@ export default function LessonSeddeWordsPage({
         {/* Top Lesson Bar */}
         <header className="sf-header">
           <div className="sf-head-left">
-            <button
-              type="button"
-              className="sf-home-btn"
-              onClick={onGoHome}
-              aria-label={de ? 'Startseite' : 'Anasayfa'}
-              title={de ? 'Startseite' : 'Anasayfa'}
-            >
-              <Home size={18} aria-hidden="true" />
-            </button>
+
             <div className="sf-titles">
               <h1>{de ? 'Übungen mit Schedde' : 'Şedde · Okuma Örnekleri'}</h1>
               <span>
@@ -347,53 +331,30 @@ export default function LessonSeddeWordsPage({
                 </button>
               </div>
 
-              <div className="sfw-word-grid" dir="rtl" role="list">
+              <div className="sfw-word-grid" dir="rtl">
                 {rows[activeRow].map((item, c) => {
                   const key = `${activeRow}-${c}`;
                   const isDone = readKeys.has(key);
                   const isSpeaking = speakingKey === key;
 
                   return (
-                    <button
+                    <ReadingCell
                       key={`${item.id}-${c}`}
-                      type="button"
-                      role="listitem"
-                      className={`sfw-word-card ${isDone ? 'is-done' : ''} ${isSpeaking ? 'is-speaking' : ''}`}
+                      className="sfw-word-card"
+                      column={COLS[c]}
+                      done={isDone}
+                      speaking={isSpeaking}
                       aria-label={item.word}
                       onClick={() => playCell(activeRow, c, item)}
                     >
-                      <span className="sm-col-tag">{COLS[c]}</span>
-                      {isDone && (
-                        <span className="sm-check-tag" aria-hidden="true">
-                          <Check size={14} />
-                        </span>
-                      )}
                       <span className="sfw-word-ar font-quran" lang="ar">
                         {item.word}
                       </span>
-                    </button>
+                    </ReadingCell>
                   );
                 })}
               </div>
 
-              <div className="sm-jump-list" role="group" aria-label={de ? 'Zeilenauswahl' : 'Satır seçimi'}>
-                {rows.map((rowArr, idx) => {
-                  const doneAll = rowArr.every((_, cc) => readKeys.has(`${idx}-${cc}`));
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      className={`sm-jump-btn ${idx === activeRow ? 'is-active' : doneAll ? 'is-done' : ''}`}
-                      onClick={() => {
-                        stopAutoPlay();
-                        setActiveRow(idx);
-                      }}
-                    >
-                      {idx + 1}
-                    </button>
-                  );
-                })}
-              </div>
             </>
           ) : (
             <div className="sm-table-wrap">
@@ -421,15 +382,16 @@ export default function LessonSeddeWordsPage({
                     const isDone = readKeys.has(key);
                     const isSpeaking = speakingKey === key;
                     return (
-                      <button
+                      <ReadingCell
                         key={`${item.id}-${c}`}
-                        type="button"
-                        className={`sfw-table-cell font-quran ${isDone ? 'is-done' : ''} ${isSpeaking ? 'is-speaking' : ''}`}
+                        className="sfw-table-cell font-quran"
+                        done={isDone}
+                        speaking={isSpeaking}
                         aria-label={item.word}
                         onClick={() => playCell(r, c, item)}
                       >
                         <span lang="ar">{item.word}</span>
-                      </button>
+                      </ReadingCell>
                     );
                   })}
                 </div>
@@ -439,5 +401,6 @@ export default function LessonSeddeWordsPage({
         </section>
       </div>
     </div>
-  );
+    <FocusNavigation flow={flow} stop={stopAutoPlay} />
+  </>);
 }

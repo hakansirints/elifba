@@ -1,21 +1,9 @@
+import FocusNavigation, { useFocusSteps } from '../components/FocusNavigation.jsx';
 import { useLessonState } from '../utils/lessonState.js';
 import React, { useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Home,
-  Volume2,
-} from 'lucide-react';
-import {
-  LETTERS,
-  THICK_IDS,
-  LISP_IDS,
-  NON_JOIN_IDS,
-  letterById,
-  letterName,
-} from '../../data/alphabetData.js';
-import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
+import { Volume2 } from 'lucide-react';
+import { LETTERS, THICK_IDS, LISP_IDS, NON_JOIN_IDS, letterById } from '../../data/alphabetData.js';
+import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import '../styles/site-lesson-rules.css';
 
@@ -39,14 +27,6 @@ const NON_JOIN_DEMOS = {
   26: { right: 'بَـو', left: 'و ب' },
 };
 
-const STEP_META = [
-  { id: 'count', tr: '1. 28 Harf', de: '1. 28 Buchst.' },
-  { id: 'thick', tr: '2. Kalın & ر', de: '2. Dunkel & ر' },
-  { id: 'lisp', tr: '3. Peltek', de: '3. Lispeln' },
-  { id: 'nonjoin', tr: '4. Birleşmeyen', de: '4. Nicht verb.' },
-  { id: 'summary', tr: '5. Canlı Özet', de: '5. Übersicht' },
-];
-
 function loadTileSize() {
   try {
     const n = Number(window.localStorage?.getItem(SIZE_KEY));
@@ -62,20 +42,15 @@ export default function LessonLetterRulesPage({
   speed = 1,
   theme = 'aqua',
   effects = true,
-  onGoHome,
-  onOpenLettersTable,
-  onOpenMixed,
-  onOpenQuiz,
   onLangChange,
   onThemeChange,
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const [step, setStep] = useLessonState('step', 0);
+  const { step, flow } = useFocusSteps({ steps: 5 });
   const [arSize, setArSize] = useState(() => loadTileSize());
   const [selectedNonJoinId, setSelectedNonJoinId] = useLessonState('selectedNonJoinId', 8); // Dâl (د)
   const [summaryFilter, setSummaryFilter] = useLessonState('summaryFilter', 'all');
-  const [lastPlayed, setLastPlayed] = useState('');
 
   // Diyanet / DITIB kaynak verisinden doğrudan çekilen harf grupları
   const lam = letterById(23);
@@ -90,7 +65,7 @@ export default function LessonLetterRulesPage({
   const playLetter = (letter) => {
     if (!letter?.audio) return;
     stopCurrentAudio();
-    setLastPlayed(letter.char);
+
     playAudioFile(letter.audio, {
       label: letter.char,
       speed,
@@ -104,7 +79,7 @@ export default function LessonLetterRulesPage({
     const label = de
       ? 'Kur’an-Buchstaben · Erklärung'
       : 'Kur’an Harfleri · Konu Anlatımı';
-    setLastPlayed(label);
+
     playAudioFile(audioPath, {
       label,
       speed,
@@ -133,13 +108,6 @@ export default function LessonLetterRulesPage({
     }
   };
 
-  const goStep = (nextIdx) => {
-    const clamped = Math.max(0, Math.min(STEP_META.length - 1, nextIdx));
-    if (clamped === step) return;
-    sfx.playStar();
-    setStep(clamped);
-  };
-
   const activeNonJoinDemo = NON_JOIN_DEMOS[selectedNonJoinId] || NON_JOIN_DEMOS[8];
 
   const miniTileClass = (letter) => {
@@ -159,21 +127,13 @@ export default function LessonLetterRulesPage({
     return cls.join(' ');
   };
 
-  return (
+  return (<>
     <div className="sr-shell" style={{ '--sr-ar-size': `${arSize}px` }}>
       <div className="sr-container">
         {/* Top Lesson Bar */}
         <header className="sr-header">
           <div className="sr-head-left">
-            <button
-              type="button"
-              className="sr-home-btn"
-              onClick={onGoHome}
-              aria-label={de ? 'Startseite' : 'Anasayfa'}
-              title={de ? 'Startseite' : 'Anasayfa'}
-            >
-              <Home size={18} aria-hidden="true" />
-            </button>
+
             <div className="sr-titles">
               <h1>{de ? 'Kur’an-Buchstaben · Regeln' : 'Kur’an Harfleri · Harf Kuralları'}</h1>
               <span>
@@ -213,48 +173,6 @@ export default function LessonLetterRulesPage({
             />
           </div>
         </header>
-
-        {/* Progress & 5-Step Selector */}
-        <nav className="sr-stepper" aria-label={de ? 'Lernschritte' : 'Öğrenme adımları'}>
-          <div className="sr-stepper-top">
-            <span className="sr-step-count">
-              {de ? `Schritt ${step + 1} / ${STEP_META.length}` : `Adım ${step + 1} / ${STEP_META.length}`}
-            </span>
-            <span className="sr-hint-status">
-              {lastPlayed
-                ? `🔊 ${lastPlayed}`
-                : de
-                  ? 'Tippe auf jeden Buchstaben, um ihn zu hören'
-                  : 'Sesini duymak için harflere dokun'}
-            </span>
-          </div>
-
-          <div className="sr-progress-track">
-            <div
-              className="sr-progress-fill"
-              style={{ width: `${((step + 1) / STEP_META.length) * 100}%` }}
-            />
-          </div>
-
-          <div className="sr-pills">
-            {STEP_META.map((item, idx) => {
-              const isActive = idx === step;
-              const isDone = idx < step;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`sr-pill ${isActive ? 'is-active' : isDone ? 'is-done' : ''}`}
-                  aria-current={isActive ? 'step' : undefined}
-                  onClick={() => goStep(idx)}
-                >
-                  {isDone && <Check size={12} aria-hidden="true" />}
-                  <span>{de ? item.de : item.tr}</span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
 
         {/* Main Single-Focus Stage */}
         <section key={step} className="sr-stage" aria-live="polite">
@@ -557,56 +475,8 @@ export default function LessonLetterRulesPage({
           )}
         </section>
 
-        {/* Bottom Step Navigation */}
-        <div className="sr-footer-nav">
-          <button
-            type="button"
-            className="sr-nav-btn sr-nav-prev"
-            disabled={step === 0}
-            onClick={() => goStep(step - 1)}
-          >
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>{de ? 'Schritt zurück' : 'Önceki adım'}</span>
-          </button>
-
-          {step === STEP_META.length - 1 && onOpenQuiz ? (
-            <button type="button" className="sr-nav-btn sr-nav-quiz" onClick={onOpenQuiz}>
-              {de ? 'Buchstabentest' : 'Harf Testi'}
-            </button>
-          ) : <div className="sr-dots" aria-hidden="true">
-            {STEP_META.map((item, idx) => (
-              <span
-                key={item.id}
-                className={`sr-dot ${idx === step ? 'is-active' : idx < step ? 'is-done' : ''}`}
-              />
-            ))}
-          </div>}
-
-          {step < STEP_META.length - 1 ? (
-            <button
-              type="button"
-              className="sr-nav-btn sr-nav-next"
-              onClick={() => goStep(step + 1)}
-            >
-              <span>{de ? 'Nächster Schritt' : 'Sonraki adım'}</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="sr-nav-btn sr-nav-next"
-              onClick={() => {
-                sfx.playStar();
-                if (onOpenMixed) onOpenMixed();
-                else onGoHome?.();
-              }}
-            >
-              <span>{onOpenMixed ? (de ? 'Gemischtes Lesen' : 'Karışık Okumaya Geç') : (de ? 'Startseite' : 'Anasayfa')}</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          )}
-        </div>
       </div>
     </div>
-  );
+    <FocusNavigation flow={flow} />
+  </>);
 }

@@ -124,46 +124,11 @@
   position: relative;
   min-height: 92px;
   padding: 16px 14px;
-  border-radius: 20px;
-  border: 1.5px solid var(--site-lg-rim-soft);
-  background: var(--site-lg-strong);
   color: var(--site-ink);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-}
-
-.scez-trio-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--site-accent);
-}
-
-.scez-trio-card.is-done {
-  background: rgba(var(--site-accent-rgb), 0.08);
-  border-color: rgba(var(--site-accent-rgb), 0.36);
-}
-
-.scez-trio-card.is-speaking {
-  border-color: var(--site-accent);
-  box-shadow: 0 0 0 3px var(--site-tint);
-}
-
-.scez-trio-card.is-placeholder {
-  background: rgba(15, 44, 35, 0.04);
-  border-style: dashed;
-  color: var(--site-muted);
-  cursor: default;
-}
-
-:root[data-scheme="dark"] .scez-trio-card.is-placeholder {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.scez-trio-card.is-placeholder:hover {
-  transform: none;
-  border-color: var(--site-lg-rim-soft);
 }
 
 .scez-trio-text {

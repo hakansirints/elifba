@@ -1,12 +1,7 @@
+import FocusNavigation, { useFocusSteps } from '../components/FocusNavigation.jsx';
 import React, { useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Home,
-  Volume2,
-} from 'lucide-react';
-import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
+import { Check, Volume2 } from 'lucide-react';
+import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import { VOWEL_LESSONS } from '../data/siteVowelsData.js';
 import '../styles/site-lesson-rules.css';
@@ -34,8 +29,6 @@ export default function LessonFethaPage({
   speed = 1,
   theme = 'aqua',
   effects = true,
-  onGoHome,
-  onOpenExamples,
   onLangChange,
   onThemeChange,
   onEffectsChange,
@@ -44,17 +37,10 @@ export default function LessonFethaPage({
   const lesson = VOWEL_LESSONS[vowelKey] || VOWEL_LESSONS.ustun;
   const letterById = (id) => lesson.letters.find((l) => l.id === id);
 
-  const stepMeta = [
-    { id: 'intro', tr: lesson.step1LabelTr, de: lesson.step1LabelDe },
-    { id: 'contrast', tr: '2. Kalın ↔ İnce', de: '2. Dunkel ↔ Hell' },
-    { id: 'grid', tr: '3. 28 Harfi Oku', de: '3. 28 Buchstaben' },
-  ];
-
-  const [step, setStep] = useState(0);
+  const { step, flow } = useFocusSteps({ steps: 3 });
   const [filterKind, setFilterKind] = useState('all'); // 'all' | 'thick' | 'ra' | 'thin'
   const [readIds, setReadIds] = useState(() => new Set());
   const [arSize, setArSize] = useState(() => loadTileSize());
-  const [lastPlayed, setLastPlayed] = useState('');
 
   const sampleThin = letterById(2); // ب
   const sampleThick = letterById(7); // خ
@@ -63,7 +49,7 @@ export default function LessonFethaPage({
   const playItem = (item, markRead = false) => {
     if (!item?.audio) return;
     stopCurrentAudio();
-    setLastPlayed(item.char);
+
     if (markRead) {
       setReadIds((prev) => {
         if (prev.has(item.id)) return prev;
@@ -83,7 +69,7 @@ export default function LessonFethaPage({
     stopCurrentAudio();
     const audioPath = lesson.narration[lang] || lesson.narration.tr;
     const label = de ? `${lesson.headerDe} · Erklärung` : `${lesson.headerTr} · Konu Anlatımı`;
-    setLastPlayed(label);
+
     playAudioFile(audioPath, {
       label,
       speed,
@@ -112,34 +98,19 @@ export default function LessonFethaPage({
     }
   };
 
-  const goStep = (nextIdx) => {
-    const clamped = Math.max(0, Math.min(stepMeta.length - 1, nextIdx));
-    if (clamped === step) return;
-    sfx.playStar();
-    setStep(clamped);
-  };
-
   const vowelCards = [
     { glyph: 'بَ', tr: '1. Üstün', de: '1. Fetha' },
     { glyph: 'بِ', tr: '2. Esre', de: '2. Kesra' },
     { glyph: 'بُ', tr: '3. Ötre', de: '3. Damme' },
   ];
 
-  return (
+  return (<>
     <div className="sf-shell" style={{ '--sf-ar-size': `${arSize}px` }}>
       <div className="sf-container">
         {/* Top Lesson Bar */}
         <header className="sf-header">
           <div className="sf-head-left">
-            <button
-              type="button"
-              className="sf-home-btn"
-              onClick={onGoHome}
-              aria-label={de ? 'Startseite' : 'Anasayfa'}
-              title={de ? 'Startseite' : 'Anasayfa'}
-            >
-              <Home size={18} aria-hidden="true" />
-            </button>
+
             <div className="sf-titles">
               <h1>{de ? lesson.headerDe : lesson.headerTr}</h1>
               <span>{de ? lesson.subDe : lesson.subTr}</span>
@@ -175,48 +146,6 @@ export default function LessonFethaPage({
             />
           </div>
         </header>
-
-        {/* 3-Step Progress Bar */}
-        <nav className="sr-stepper" aria-label={de ? 'Lernschritte' : 'Öğrenme adımları'}>
-          <div className="sr-stepper-top">
-            <span className="sr-step-count">
-              {de ? `Schritt ${step + 1} / ${stepMeta.length}` : `Adım ${step + 1} / ${stepMeta.length}`}
-            </span>
-            <span className="sr-hint-status">
-              {lastPlayed
-                ? `🔊 ${lastPlayed}`
-                : de
-                  ? 'Tippe auf die Buchstaben, um sie zu hören'
-                  : 'Sesini duymak için harflere dokun'}
-            </span>
-          </div>
-
-          <div className="sr-progress-track">
-            <div
-              className="sr-progress-fill"
-              style={{ width: `${((step + 1) / stepMeta.length) * 100}%` }}
-            />
-          </div>
-
-          <div className="sr-pills">
-            {stepMeta.map((item, idx) => {
-              const isActive = idx === step;
-              const isDone = idx < step;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`sr-pill ${isActive ? 'is-active' : isDone ? 'is-done' : ''}`}
-                  aria-current={isActive ? 'step' : undefined}
-                  onClick={() => goStep(idx)}
-                >
-                  {isDone && <Check size={12} aria-hidden="true" />}
-                  <span>{de ? item.de : item.tr}</span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
 
         {/* Main Scrollable Stage */}
         <section key={step} className="sr-stage" aria-live="polite">
@@ -426,60 +355,8 @@ export default function LessonFethaPage({
           )}
         </section>
 
-        {/* Bottom Step Navigation */}
-        <div className="sr-footer-nav">
-          <button
-            type="button"
-            className="sr-nav-btn sr-nav-prev"
-            disabled={step === 0}
-            onClick={() => goStep(step - 1)}
-          >
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>{de ? 'Zurück' : 'Önceki'}</span>
-          </button>
-
-          <div className="sr-dots" aria-hidden="true">
-            {stepMeta.map((item, idx) => (
-              <span
-                key={item.id}
-                className={`sr-dot ${idx === step ? 'is-active' : idx < step ? 'is-done' : ''}`}
-              />
-            ))}
-          </div>
-
-          {step < stepMeta.length - 1 ? (
-            <button
-              type="button"
-              className="sr-nav-btn sr-nav-next"
-              onClick={() => goStep(step + 1)}
-            >
-              <span>{de ? 'Weiter' : 'Devam Et'}</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="sr-nav-btn sr-nav-next"
-              onClick={() => {
-                sfx.playStar();
-                if (onOpenExamples) onOpenExamples();
-                else onGoHome?.();
-              }}
-            >
-              <span>
-                {onOpenExamples
-                  ? de
-                    ? lesson.wordsTitleDe
-                    : 'Okuma Örneklerine Geç'
-                  : de
-                    ? 'Fertig'
-                    : 'Dersi Bitir'}
-              </span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          )}
-        </div>
       </div>
     </div>
-  );
+    <FocusNavigation flow={flow} />
+  </>);
 }

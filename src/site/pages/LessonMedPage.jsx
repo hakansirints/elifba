@@ -1,16 +1,7 @@
+import ReadingCell from '../components/ReadingCell.jsx';
+import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  Grid2x2,
-  Home,
-  RotateCcw,
-  Rows3,
-  Shuffle,
-  Square,
-  Volume2,
-} from 'lucide-react';
+import { Grid2x2, RotateCcw, Rows3, Shuffle, Square, Volume2 } from 'lucide-react';
 import { shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
@@ -44,7 +35,6 @@ export default function LessonMedPage({
   speed = 1,
   theme = 'aqua',
   effects = true,
-  onGoHome,
   onLangChange,
   onThemeChange,
   onEffectsChange,
@@ -57,22 +47,14 @@ export default function LessonMedPage({
   const allItems = useMemo(() => lesson.rows.flat(), [lesson]);
   const itemById = (id) => allItems.find((x) => x.id === id);
 
-  const stepMeta = [
-    { id: 'rule', tr: '1. Uzatma Kuralı', de: '1. Dehnungsregel' },
-    { id: 'compare', tr: '2. İnce ↔ Kalın', de: '2. Hell ↔ Dunkel' },
-    { id: 'practice', tr: `3. ${allItems.length} Kelimeyi Oku`, de: `3. ${allItems.length} Wörter` },
-  ];
-
-  const [step, setStep] = useState(isPracticeOnly ? 2 : 0);
   const [rows, setRows] = useState(() => lesson.rows.map((r) => [...r]));
   const [viewMode, setViewMode] = useState('row'); // 'row' | 'all'
-  const [activeRow, setActiveRow] = useState(0);
+  const { step, activeRow, flow } = useFocusSteps({ steps: 2, rows: rows.length, viewMode, practiceOnly: isPracticeOnly });
   const [readKeys, setReadKeys] = useState(() => new Set());
-  const [activeWord, setActiveWord] = useState(() => lesson.rows[0][0]);
+  const [activeWord, setActiveWord] = useRowSelection(rows, activeRow, viewMode);
   const [speakingKey, setSpeakingKey] = useState(null);
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [arSize, setArSize] = useState(() => loadTileSize());
-  const [lastPlayed, setLastPlayed] = useState('');
 
   const autoTimerRef = useRef(null);
   const speakTimerRef = useRef(null);
@@ -101,7 +83,7 @@ export default function LessonMedPage({
     if (!item?.audio) return;
     stopAutoPlay();
     stopCurrentAudio();
-    setLastPlayed(item.word);
+
     playAudioFile(item.audio, {
       label: item.word,
       speed,
@@ -123,7 +105,6 @@ export default function LessonMedPage({
     });
     setActiveWord(item);
     setSpeakingKey(key);
-    setLastPlayed(`${r + 1}-${COLS[c]} · ${item.word}`);
 
     if (item.audio) {
       playAudioFile(item.audio, {
@@ -165,7 +146,7 @@ export default function LessonMedPage({
     stopCurrentAudio();
     const audioPath = lesson.narration[lang] || lesson.narration.tr;
     const label = de ? `${lesson.headerDe} · Erklärung` : `${lesson.headerTr} · Konu Anlatımı`;
-    setLastPlayed(label);
+
     playAudioFile(audioPath, {
       label,
       speed,
@@ -182,8 +163,8 @@ export default function LessonMedPage({
     );
     setRows(nextRows);
     setReadKeys(new Set());
-    setActiveWord(nextRows[0][0]);
-    setLastPlayed(de ? 'Wörter neu gemischt' : 'Kelimeler yeniden karıştırıldı');
+    setActiveWord(null);
+
     sfx.playStar();
   };
 
@@ -193,8 +174,8 @@ export default function LessonMedPage({
     const fresh = lesson.rows.map((r) => [...r]);
     setRows(fresh);
     setReadKeys(new Set());
-    setActiveWord(fresh[0][0]);
-    setLastPlayed(de ? 'Originalreihenfolge' : 'Orijinal sıraya dönüldü');
+    setActiveWord(null);
+
     sfx.playStar();
   };
 
@@ -219,14 +200,6 @@ export default function LessonMedPage({
     }
   };
 
-  const goStep = (nextIdx) => {
-    stopAutoPlay();
-    const clamped = Math.max(0, Math.min(stepMeta.length - 1, nextIdx));
-    if (clamped === step) return;
-    sfx.playStar();
-    setStep(clamped);
-  };
-
   const medIntroCards = [
     { char: 'ا', tr: '1. Üstünü uzatır', de: '1. Dehnt Fetha' },
     { char: 'ى', tr: '2. Esreyi uzatır', de: '2. Dehnt Kesra' },
@@ -237,7 +210,7 @@ export default function LessonMedPage({
   const thinSamples = (lesson.thinSampleIds || []).map(itemById).filter(Boolean);
   const thickSamples = (lesson.thickSampleIds || []).map(itemById).filter(Boolean);
 
-  return (
+  return (<>
     <div
       className="sf-shell"
       style={{ '--sf-ar-size': `${arSize}px`, '--sm-ar-size': `${arSize}px` }}
@@ -246,15 +219,7 @@ export default function LessonMedPage({
         {/* Top Lesson Bar */}
         <header className="sf-header">
           <div className="sf-head-left">
-            <button
-              type="button"
-              className="sf-home-btn"
-              onClick={onGoHome}
-              aria-label={de ? 'Startseite' : 'Anasayfa'}
-              title={de ? 'Startseite' : 'Anasayfa'}
-            >
-              <Home size={18} aria-hidden="true" />
-            </button>
+
             <div className="sf-titles">
               <h1>{de ? lesson.headerDe : lesson.headerTr}</h1>
               <span>{de ? lesson.subDe : lesson.subTr}</span>
@@ -292,50 +257,6 @@ export default function LessonMedPage({
             />
           </div>
         </header>
-
-        {/* 3-Step Progress Bar (Hidden on Practice-Only Page 27) */}
-        {!isPracticeOnly && (
-          <nav className="sr-stepper" aria-label={de ? 'Lernschritte' : 'Öğrenme adımları'}>
-          <div className="sr-stepper-top">
-            <span className="sr-step-count">
-              {de ? `Schritt ${step + 1} / ${stepMeta.length}` : `Adım ${step + 1} / ${stepMeta.length}`}
-            </span>
-            <span className="sr-hint-status">
-              {lastPlayed
-                ? `🔊 ${lastPlayed}`
-                : de
-                  ? 'Tippe auf die Wörter, um sie zu hören'
-                  : 'Sesini duymak için kelimelere dokun'}
-            </span>
-          </div>
-
-          <div className="sr-progress-track">
-            <div
-              className="sr-progress-fill"
-              style={{ width: `${((step + 1) / stepMeta.length) * 100}%` }}
-            />
-          </div>
-
-          <div className="sr-pills">
-            {stepMeta.map((item, idx) => {
-              const isActive = idx === step;
-              const isDone = idx < step;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`sr-pill ${isActive ? 'is-active' : isDone ? 'is-done' : ''}`}
-                  aria-current={isActive ? 'step' : undefined}
-                  onClick={() => goStep(idx)}
-                >
-                  {isDone && <Check size={12} aria-hidden="true" />}
-                  <span>{de ? item.de : item.tr}</span>
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-        )}
 
         {/* Main Scrollable Stage */}
         <section key={step} className="sr-stage" aria-live="polite">
@@ -581,53 +502,30 @@ export default function LessonMedPage({
                     </button>
                   </div>
 
-                  <div className="sfw-word-grid" dir="rtl" role="list">
+                  <div className="sfw-word-grid" dir="rtl">
                     {rows[activeRow].map((item, c) => {
                       const key = `${activeRow}-${c}`;
                       const isDone = readKeys.has(key);
                       const isSpeaking = speakingKey === key;
 
                       return (
-                        <button
+                        <ReadingCell
                           key={item.id + '-' + c}
-                          type="button"
-                          role="listitem"
-                          className={`sfw-word-card ${isDone ? 'is-done' : ''} ${isSpeaking ? 'is-speaking' : ''}`}
+                          className="sfw-word-card"
+                          column={COLS[c]}
+                          done={isDone}
+                          speaking={isSpeaking}
                           aria-label={item.word}
                           onClick={() => playCell(activeRow, c, item)}
                         >
-                          <span className="sm-col-tag">{COLS[c]}</span>
-                          {isDone && (
-                            <span className="sm-check-tag" aria-hidden="true">
-                              <Check size={14} />
-                            </span>
-                          )}
                           <span className="sfw-word-ar font-quran" lang="ar">
                             {item.word}
                           </span>
-                        </button>
+                        </ReadingCell>
                       );
                     })}
                   </div>
 
-                  <div className="sm-jump-list" role="group" aria-label={de ? 'Zeilenauswahl' : 'Satır seçimi'}>
-                    {rows.map((rowArr, idx) => {
-                      const doneAll = rowArr.every((_, cc) => readKeys.has(`${idx}-${cc}`));
-                      return (
-                        <button
-                          key={idx}
-                          type="button"
-                          className={`sm-jump-btn ${idx === activeRow ? 'is-active' : doneAll ? 'is-done' : ''}`}
-                          onClick={() => {
-                            stopAutoPlay();
-                            setActiveRow(idx);
-                          }}
-                        >
-                          {idx + 1}
-                        </button>
-                      );
-                    })}
-                  </div>
                 </>
               ) : (
                 <div className="sm-table-wrap">
@@ -655,15 +553,16 @@ export default function LessonMedPage({
                         const isDone = readKeys.has(key);
                         const isSpeaking = speakingKey === key;
                         return (
-                          <button
+                          <ReadingCell
                             key={item.id + '-' + c}
-                            type="button"
-                            className={`sfw-table-cell font-quran ${isDone ? 'is-done' : ''} ${isSpeaking ? 'is-speaking' : ''}`}
+                            className="sfw-table-cell font-quran"
+                            done={isDone}
+                            speaking={isSpeaking}
                             aria-label={item.word}
                             onClick={() => playCell(r, c, item)}
                           >
                             <span lang="ar">{item.word}</span>
-                          </button>
+                          </ReadingCell>
                         );
                       })}
                     </div>
@@ -674,54 +573,8 @@ export default function LessonMedPage({
           )}
         </section>
 
-        {/* Bottom Step Navigation */}
-        {!isPracticeOnly && (
-          <div className="sr-footer-nav">
-          <button
-            type="button"
-            className="sr-nav-btn sr-nav-prev"
-            disabled={step === 0}
-            onClick={() => goStep(step - 1)}
-          >
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>{de ? 'Zurück' : 'Önceki'}</span>
-          </button>
-
-          <div className="sr-dots" aria-hidden="true">
-            {stepMeta.map((item, idx) => (
-              <span
-                key={item.id}
-                className={`sr-dot ${idx === step ? 'is-active' : idx < step ? 'is-done' : ''}`}
-              />
-            ))}
-          </div>
-
-          {step < stepMeta.length - 1 ? (
-            <button
-              type="button"
-              className="sr-nav-btn sr-nav-next"
-              onClick={() => goStep(step + 1)}
-            >
-              <span>{de ? 'Weiter' : 'Devam Et'}</span>
-              <ArrowRight size={15} aria-hidden="true" />
-            </button>
-          ) : (
-            <button
-              type="button"
-              className="sr-nav-btn sr-nav-next"
-              onClick={() => {
-                stopAutoPlay();
-                sfx.playStar();
-                onGoHome?.();
-              }}
-            >
-              <Check size={15} aria-hidden="true" />
-              <span>{de ? 'Fertig' : 'Dersi Bitir'}</span>
-            </button>
-          )}
-        </div>
-        )}
       </div>
     </div>
-  );
+    <FocusNavigation flow={flow} stop={stopAutoPlay} />
+  </>);
 }

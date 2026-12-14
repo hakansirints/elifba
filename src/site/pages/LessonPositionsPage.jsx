@@ -1,13 +1,7 @@
+import FocusNavigation from '../components/FocusNavigation.jsx';
 import { useLessonState } from '../utils/lessonState.js';
 import React, { useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Home,
-  Magnet,
-  Sparkles,
-  Volume2,
-} from 'lucide-react';
+import { Magnet, Sparkles, Volume2 } from 'lucide-react';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import {
@@ -39,7 +33,6 @@ export default function LessonPositionsPage({
   speed = 1,
   theme = 'aqua',
   effects = true,
-  onGoHome,
   onLangChange,
   onThemeChange,
   onEffectsChange,
@@ -47,7 +40,8 @@ export default function LessonPositionsPage({
   const de = lang === 'de';
   const [activeTab, setActiveTab] = useLessonState('activeTab', 'studio'); // 'studio' | 'lab' | 'table'
   const [groupFilter, setGroupFilter] = useLessonState('groupFilter', 'all'); // 'all' | 'chameleon' | 'tail' | 'nonjoin'
-  const [selectedId, setSelectedId] = useLessonState('selectedId', 18); // Başlangıçta en çok zorlanılan harf: ع
+  const [selectedId, setSelectedId] = useLessonState('selectedId', () =>
+    (history.state?.focusEnd ? SITE_LETTER_POSITIONS.at(-1) : SITE_LETTER_POSITIONS[0]).id);
   const [labWordIdx, setLabWordIdx] = useLessonState('labWordIdx', 0);
   const [labJoined, setLabJoined] = useLessonState('labJoined', true);
   const [arSize, setArSize] = useState(() => loadTileSize());
@@ -107,23 +101,34 @@ export default function LessonPositionsPage({
     </span>
   );
 
+  const letterFlow = activeTab === 'studio' ? {
+    index: currentIdx,
+    total: filteredLetters.length,
+    unit: 'letter',
+    move(index) {
+      const letter = filteredLetters[index];
+      setSelectedId(letter.id);
+      playLetterAudio(letter);
+    },
+  } : activeTab === 'lab' ? {
+    index: labWordIdx,
+    total: POSITION_LAB_WORDS.length,
+    unit: 'word',
+    move(index) {
+      setLabWordIdx(index);
+      setLabJoined(true);
+    },
+  } : undefined;
+
   const activeLabWord = POSITION_LAB_WORDS[labWordIdx] || POSITION_LAB_WORDS[0];
 
-  return (
+  return (<>
     <div className="sp-shell" style={{ '--sp-ar-size': `${arSize}px` }}>
       <div className="sp-container">
         {/* Top Lesson Bar */}
         <header className="sp-header">
           <div className="sp-head-left">
-            <button
-              type="button"
-              className="sp-home-btn"
-              onClick={onGoHome}
-              aria-label={de ? 'Startseite' : 'Anasayfa'}
-              title={de ? 'Startseite' : 'Anasayfa'}
-            >
-              <Home size={18} aria-hidden="true" />
-            </button>
+
             <div className="sp-titles">
               <h1>
                 {de ? 'Buchstabenformen im Wort' : 'Harflerin Kelime İçindeki Biçimleri'}
@@ -266,38 +271,6 @@ export default function LessonPositionsPage({
                   </div>
                 </div>
 
-                <div className="sp-step-btns">
-                  <button
-                    type="button"
-                    className="sp-nav-btn sp-nav-prev"
-                    disabled={currentIdx <= 0}
-                    onClick={() => {
-                      if (currentIdx > 0) {
-                        const prev = filteredLetters[currentIdx - 1];
-                        setSelectedId(prev.id);
-                        playLetterAudio(prev);
-                      }
-                    }}
-                  >
-                    <ArrowLeft size={14} aria-hidden="true" />
-                    <span>{de ? 'Vorheriger Buchstabe' : 'Önceki harf'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="sp-nav-btn sp-nav-next"
-                    disabled={currentIdx >= filteredLetters.length - 1}
-                    onClick={() => {
-                      if (currentIdx < filteredLetters.length - 1) {
-                        const next = filteredLetters[currentIdx + 1];
-                        setSelectedId(next.id);
-                        playLetterAudio(next);
-                      }
-                    }}
-                  >
-                    <span>{de ? 'Nächster Buchstabe' : 'Sonraki harf'}</span>
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </button>
-                </div>
               </div>
 
               {/* 4 Position Cards (RTL: Yalniz -> Basta -> Ortada -> Sonda) */}
@@ -543,5 +516,6 @@ export default function LessonPositionsPage({
         )}
       </div>
     </div>
-  );
+    <FocusNavigation flow={letterFlow} />
+  </>);
 }
