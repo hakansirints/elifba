@@ -1,9 +1,10 @@
 import LessonLayout from '../components/LessonLayout.jsx';
 import ReadingCell from '../components/ReadingCell.jsx';
-import FocusNavigation, { useFocusSteps } from '../components/FocusNavigation.jsx';
+import FocusNavigation from '../components/FocusNavigation.jsx';
+import ContentProgress from '../components/ContentProgress.jsx';
 import { useLessonState } from '../utils/lessonState.js';
 import React, { useEffect, useRef, useState } from 'react';
-import { Grid2x2, Palette, RotateCcw, Rows3, Shuffle, Square, Volume2 } from 'lucide-react';
+import { Shuffle } from 'lucide-react';
 import { BOOK_ROWS, letterById, shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
@@ -15,7 +16,7 @@ const SIZE_MAX = 54;
 const SIZE_STEP = 4;
 const SIZE_DEFAULT = 40;
 const SIZE_KEY = 'elifba_site_letters_size_v1';
-const COLS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const ROW_SIZE = BOOK_ROWS[0].length;
 
 function loadTileSize() {
   try {
@@ -38,108 +39,38 @@ export default function LessonMixedReadingPage({
 }) {
   const de = lang === 'de';
   const [rows, setRows] = useLessonState('rows', () => BOOK_ROWS.map((r) => [...r]));
-  const [viewMode, setViewMode] = useLessonState('viewMode', 'row'); // 'row' | 'all'
-  const { activeRow, flow } = useFocusSteps({ rows: rows.length, viewMode });
-  const [colorHints, setColorHints] = useLessonState('colorHints', true);
   const [checkedKeys, setCheckedKeys] = useLessonState('checkedKeys', () => new Set());
   const [speakingKey, setSpeakingKey] = useState(null);
-  const [autoPlaying, setAutoPlaying] = useState(false);
+  const [shuffleCount, setShuffleCount] = useState(0);
   const [arSize, setArSize] = useState(() => loadTileSize());
-  const [statusLabel, setStatusLabel] = useState('');
 
-  const autoTimerRef = useRef(null);
   const speakTimerRef = useRef(null);
 
-  const stopAutoPlay = () => {
-    if (autoTimerRef.current) {
-      clearTimeout(autoTimerRef.current);
-      autoTimerRef.current = null;
-    }
-    if (speakTimerRef.current) {
-      clearTimeout(speakTimerRef.current);
-      speakTimerRef.current = null;
-    }
-    setAutoPlaying(false);
+  const stopPlayback = () => {
+    clearTimeout(speakTimerRef.current);
     setSpeakingKey(null);
+    stopCurrentAudio();
   };
 
-  useEffect(() => {
-    return () => {
-      stopAutoPlay();
-      stopCurrentAudio();
-    };
+  useEffect(() => () => {
+    clearTimeout(speakTimerRef.current);
+    stopCurrentAudio();
   }, []);
 
-  const playCell = (r, c, id, { fromAuto = false } = {}) => {
-    const letter = letterById(id);
-    if (!letter) return;
-    if (!fromAuto) stopAutoPlay();
-    stopCurrentAudio();
-
-    const key = `${r}-${c}`;
-    setCheckedKeys((prev) => {
-      if (prev.has(key)) return prev;
-      const next = new Set(prev);
-      next.add(key);
-      return next;
-    });
+  const playCell = (key, letter) => {
+    stopPlayback();
+    setCheckedKeys(previous => previous.has(key) ? previous : new Set(previous).add(key));
     setSpeakingKey(key);
-    setStatusLabel(`${r + 1}-${COLS[c]} · ${letter.char}`);
-
-    if (letter.audio) {
-      playAudioFile(letter.audio, {
-        label: letter.char,
-        speed,
-        presentation: 'quiet',
-      });
-    }
-
-    if (speakTimerRef.current) clearTimeout(speakTimerRef.current);
-    speakTimerRef.current = setTimeout(() => {
-      setSpeakingKey((curr) => (curr === key ? null : curr));
-    }, 520);
-  };
-
-  const handleTogglePlayRow = () => {
-    if (autoPlaying) {
-      stopAutoPlay();
-      stopCurrentAudio();
-      return;
-    }
-    setAutoPlaying(true);
-    const currentRowLetters = rows[activeRow];
-    let idx = 0;
-
-    const stepNext = () => {
-      if (idx >= currentRowLetters.length) {
-        stopAutoPlay();
-        return;
-      }
-      playCell(activeRow, idx, currentRowLetters[idx], { fromAuto: true });
-      idx += 1;
-      autoTimerRef.current = setTimeout(stepNext, Math.round(920 / Math.max(0.6, speed)));
-    };
-
-    stepNext();
+    playAudioFile(letter.audio, { label: letter.char, speed, presentation: 'quiet' });
+    speakTimerRef.current = setTimeout(() => setSpeakingKey(null), 520);
   };
 
   const handleShuffle = () => {
-    stopAutoPlay();
-    stopCurrentAudio();
-    const flat = shuffle(rows.flat());
-    const nextRows = Array.from({ length: 10 }, (_, r) => flat.slice(r * 6, r * 6 + 6));
-    setRows(nextRows);
+    stopPlayback();
+    const mixed = shuffle(rows.flat());
+    setRows(BOOK_ROWS.map((_, row) => mixed.slice(row * ROW_SIZE, (row + 1) * ROW_SIZE)));
     setCheckedKeys(new Set());
-    setStatusLabel(de ? 'Buchstaben neu gemischt' : 'Harfler yeniden karıştırıldı');
-    sfx.playStar();
-  };
-
-  const handleResetOrder = () => {
-    stopAutoPlay();
-    stopCurrentAudio();
-    setRows(BOOK_ROWS.map((r) => [...r]));
-    setCheckedKeys(new Set());
-    setStatusLabel(de ? 'Originalreihenfolge wiederhergestellt' : 'Orijinal sıraya dönüldü');
+    setShuffleCount(count => count + 1);
     sfx.playStar();
   };
 
@@ -164,17 +95,13 @@ export default function LessonMixedReadingPage({
     }
   };
 
-  const glyphColorClass = (letter) => {
-    if (!colorHints || !letter) return '';
+  const letters = rows.flat();
+  const colorClass = letter => {
+    if (letter.lisp) return letter.kind === 'thick' ? 'mixed-glyph-both' : 'mixed-glyph-lisp';
     if (letter.kind === 'thick') return 'sm-ar-thick';
     if (letter.kind === 'variable') return 'sm-ar-ra';
     return '';
   };
-
-  const totalCells = 60;
-  const readCount = checkedKeys.size;
-  const progressPct = Math.round((readCount / totalCells) * 100);
-  const activeRowReadCount = rows[activeRow].filter((_, c) => checkedKeys.has(`${activeRow}-${c}`)).length;
 
   return (<>
     <div className="sm-shell" style={{ '--sm-ar-size': `${arSize}px` }}>
@@ -184,6 +111,7 @@ export default function LessonMixedReadingPage({
           lang={lang}
           title={de ? 'Gemischtes Lesen' : 'Karışık Okuma'}
           description={de ? 'Erst selbst lesen, dann zum Prüfen antippen' : 'Önce kendin oku, sonra harfe dokunup sesle kontrol et'}
+          inlineDescription
           settings={
             <SiteSettingsMenu
               lang={lang}
@@ -204,192 +132,47 @@ export default function LessonMixedReadingPage({
             />
           }
         >
-          {/* Mode & Pedagogical Tool Bar */}
-          <section className="sm-toolbar" aria-label={de ? 'Leseoptionen' : 'Okuma seçenekleri'}>
-            <div className="sm-mode-switch" role="group" aria-label={de ? 'Ansicht' : 'Görünüm'}>
-              <button
-                type="button"
-                className={`sm-mode-btn ${viewMode === 'row' ? 'is-active' : ''}`}
-                aria-pressed={viewMode === 'row'}
-                onClick={() => {
-                  stopAutoPlay();
-                  setViewMode('row');
-                }}
-              >
-                <Rows3 size={14} aria-hidden="true" />
-                <span>{de ? 'Zeile für Zeile (6)' : 'Satır Satır (6 Harf)'}</span>
-              </button>
-              <button
-                type="button"
-                className={`sm-mode-btn ${viewMode === 'all' ? 'is-active' : ''}`}
-                aria-pressed={viewMode === 'all'}
-                onClick={() => {
-                  stopAutoPlay();
-                  setViewMode('all');
-                }}
-              >
-                <Grid2x2 size={14} aria-hidden="true" />
-                <span>{de ? 'Gesamttabelle (10×6)' : 'Tam Tablo (10×6)'}</span>
-              </button>
-            </div>
-
-            <div className="sm-tool-actions">
-              <button
-                type="button"
-                className={`sm-tool-btn ${colorHints ? 'is-on' : ''}`}
-                aria-pressed={colorHints}
-                onClick={() => setColorHints((v) => !v)}
-              >
-                <Palette size={14} aria-hidden="true" />
-                <span>
-                  {colorHints
-                    ? de
-                      ? 'Farbhilfe: An'
-                      : 'Renk İpucu: Açık'
-                    : de
-                      ? 'Farbhilfe: Aus'
-                      : 'Renk İpucu: Kapalı'}
-                </span>
-              </button>
-
-              <button type="button" className="sm-tool-btn" onClick={handleShuffle}>
-                <Shuffle size={14} aria-hidden="true" />
-                <span>{de ? 'Mischen' : 'Karıştır'}</span>
-              </button>
-
-              <button
-                type="button"
-                className="sm-tool-btn"
-                onClick={handleResetOrder}
-                aria-label={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
-                title={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
-              >
-                <RotateCcw size={14} aria-hidden="true" />
-              </button>
-            </div>
-          </section>
-
-          {/* Progress Summary */}
-          <div className="sm-progress-bar-wrap">
-            <div className="sm-progress-left">
-              <span className="sm-progress-text">
-                {readCount} / {totalCells} {de ? 'geprüft' : 'sesle kontrol edildi'}
-              </span>
-              <div className="sm-progress-track">
-                <div className="sm-progress-fill" style={{ width: `${progressPct}%` }} />
-              </div>
-            </div>
-            <span className="sm-status-msg">
-              {statusLabel
-                ? `🔊 ${statusLabel}`
-                : de
-                  ? 'Von rechts nach links (A → F) lesen'
-                  : 'Sağdan sola (A → F) oku ve dokun'}
-            </span>
+          <div className="mixed-reading-toolbar">
+            <ContentProgress
+              value={checkedKeys.size}
+              total={letters.length}
+              suffix={de ? 'geprüft' : 'sesle kontrol edildi'}
+            />
+            <button type="button" className="sm-tool-btn" onClick={handleShuffle}>
+              <Shuffle size={14} aria-hidden="true" />
+              {de ? 'Mischen' : 'Karıştır'}
+            </button>
           </div>
-
-          {/* Main Reading Stage */}
-          <section className="sm-stage">
-            {viewMode === 'row' ? (
-              <>
-                <div className="sm-row-head">
-                  <div className="sm-row-badge">
-                    <span className="sm-row-pill">
-                      {de ? `Zeile ${activeRow + 1} / 10` : `${activeRow + 1}. Satır / 10`}
-                    </span>
-                    <span className="sm-row-sub">
-                      {activeRowReadCount} / 6 {de ? 'geprüft' : 'sesle kontrol edildi'}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="sm-play-row-btn"
-                    onClick={handleTogglePlayRow}
+          <div className="mixed-reading-board">
+            <div className="mixed-reading-grid" dir="rtl" role="group"
+              aria-label={de ? 'Von rechts nach links lesen' : 'Harfleri sağdan sola oku'}>
+              {letters.map((id, index) => {
+                const letter = letterById(id);
+                const key = `${Math.floor(index / ROW_SIZE)}-${index % ROW_SIZE}`;
+                return (
+                  <ReadingCell
+                    key={key}
+                    className="mixed-reading-cell"
+                    done={checkedKeys.has(key)}
+                    speaking={speakingKey === key}
+                    aria-label={letter.char}
+                    onClick={() => playCell(key, letter)}
                   >
-                    {autoPlaying ? (
-                      <>
-                        <Square size={14} aria-hidden="true" />
-                        <span>{de ? 'Stoppen' : 'Durdur'}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 size={15} aria-hidden="true" />
-                        <span>{de ? 'Zeile anhören' : 'Satırı Sırayla Dinle'}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <div className="sm-row-grid" dir="rtl">
-                  {rows[activeRow].map((id, c) => {
-                    const letter = letterById(id);
-                    if (!letter) return null;
-                    const key = `${activeRow}-${c}`;
-                    const isDone = checkedKeys.has(key);
-                    const isSpeaking = speakingKey === key;
-
-                    return (
-                      <ReadingCell
-                        key={key}
-                        className="sm-card"
-                        column={COLS[c]}
-                        done={isDone}
-                        speaking={isSpeaking}
-                        aria-label={letter.char}
-                        onClick={() => playCell(activeRow, c, id)}
-                      >
-                        <span
-                          className={`sm-card-ar font-quran ${glyphColorClass(letter)}`}
-                          lang="ar"
-                        >
-                          {letter.char}
-                        </span>
-                      </ReadingCell>
-                    );
-                  })}
-                </div>
-
-              </>
-            ) : (
-              <div className="sm-table-wrap">
-                <div className="sm-table-head" dir="rtl" aria-hidden="true">
-                  <span>#</span>
-                  {COLS.map((col) => (
-                    <span key={col}>{col}</span>
-                  ))}
-                </div>
-                {rows.map((rowArr, r) => (
-                  <div key={r} className="sm-table-row" dir="rtl">
-                    <span className="sm-row-num">{r + 1}</span>
-                    {rowArr.map((id, c) => {
-                      const letter = letterById(id);
-                      if (!letter) return null;
-                      const key = `${r}-${c}`;
-                      const isDone = checkedKeys.has(key);
-                      const isSpeaking = speakingKey === key;
-
-                      return (
-                        <ReadingCell
-                          key={key}
-                          className={`sm-cell font-quran ${glyphColorClass(letter)}`}
-                          done={isDone}
-                          speaking={isSpeaking}
-                          aria-label={letter.char}
-                          onClick={() => playCell(r, c, id)}
-                        >
-                          <span lang="ar">{letter.char}</span>
-                        </ReadingCell>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
+                    <span
+                      key={shuffleCount}
+                      className={`mixed-reading-glyph font-quran ${colorClass(letter)}${shuffleCount ? ' is-shuffled' : ''}`}
+                      lang="ar"
+                    >
+                      {letter.char}
+                    </span>
+                  </ReadingCell>
+                );
+              })}
+            </div>
+          </div>
         </LessonLayout>
       </div>
     </div>
-    <FocusNavigation flow={flow} stop={stopAutoPlay} />
+    <FocusNavigation stop={stopPlayback} />
   </>);
 }

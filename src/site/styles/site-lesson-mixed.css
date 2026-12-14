@@ -3,6 +3,85 @@
    E-kitaptan tamamen bagimsiz, Gunesli Bahce + Liquid Glass tasarim dili.
    ========================================================================== */
 
+.site-app .lesson-content-card:has(.mixed-reading-board) {
+  gap: 7px;
+}
+
+.mixed-reading-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--lesson-gap);
+  flex-wrap: wrap;
+}
+
+.mixed-reading-toolbar .content-progress {
+  text-align: start;
+  justify-items: start;
+}
+
+.mixed-reading-board { container-type: inline-size; }
+
+.mixed-reading-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(4px, .55cqi, 6px);
+}
+
+@container (min-width: 680px) {
+  .mixed-reading-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+}
+
+.site-app.has-focus .mixed-reading-cell {
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  min-height: 48px;
+  min-width: 0;
+  padding-inline: 3px;
+  border: 1px solid var(--site-line);
+  border-radius: 10px;
+  background: var(--site-surface);
+  color: var(--site-ink);
+  cursor: pointer;
+}
+
+.site-app.has-focus .mixed-reading-cell:is(:hover, :focus-visible, .is-speaking) {
+  border-color: var(--site-accent);
+  background: var(--lesson-active);
+  box-shadow: none;
+}
+
+.mixed-reading-glyph {
+  font-size: min(calc(var(--sm-ar-size) * var(--mixed-reading-density, 1)), 78cqi);
+  font-weight: 700;
+}
+
+@media (max-height: 850px) {
+  .mixed-reading-board { --mixed-reading-density: .88; }
+}
+
+@media (max-width: 520px) and (max-height: 850px),
+       (orientation: landscape) and (max-height: 520px) {
+  .mixed-reading-board { --mixed-reading-density: .78; }
+}
+
+.mixed-glyph-lisp { color: #2563eb; }
+.mixed-glyph-both { color: #7c3aed; }
+:root[data-scheme="dark"] .mixed-glyph-lisp { color: #60a5fa; }
+:root[data-scheme="dark"] .mixed-glyph-both { color: #c084fc; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mixed-reading-glyph.is-shuffled {
+    animation: mixed-reading-shuffle 180ms ease-out both;
+  }
+  .mixed-reading-cell:nth-child(even) .mixed-reading-glyph { --mixed-shuffle-offset: -3px; }
+}
+
+@keyframes mixed-reading-shuffle {
+  from { opacity: .35; transform: translateX(var(--mixed-shuffle-offset, 3px)); }
+}
+
 .sm-shell {
   width: 100%;
   min-height: 100dvh;

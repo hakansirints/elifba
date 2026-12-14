@@ -47,6 +47,7 @@ import {
 import './styles/site-base.css';
 import './styles/site-minimal-scroll.css';
 import './styles/site-learning.css';
+import './styles/site-arabic-cards.css';
 
 const SiteActivityPage = lazy(() => import('./pages/SiteActivityPage.jsx'));
 

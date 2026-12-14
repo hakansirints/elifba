@@ -308,11 +308,10 @@
   flex: 0 1 clamp(44px, 4.7vw, 68px);
   min-width: 44px;
   min-height: 44px;
-  padding: 1px 3px;
+  padding-inline: 3px;
   border: 1px solid transparent;
   cursor: pointer;
   font-size: min(var(--sr-ar-size), 42px);
-  line-height: 1.25;
 }
 
 .rules-letter:hover, .rules-equation .rules-letter:last-child { border-color: var(--tone); }

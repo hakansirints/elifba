@@ -1,0 +1,61 @@
+/* Keep ink above and below the baseline inside the card. Let the card grow
+   with its contents, including when a word wraps or the Arabic size changes. */
+.site-app {
+  --arabic-card-padding: 8px;
+  --arabic-card-line-height: 1.5;
+}
+
+.site-app :is(.rules-letter, .sr-mini-tile, .reading-cell, .sp-pos-card),
+.site-app .lesson-content-card .sl-tile,
+.site-app .site-activity-host :is(.mk-letter-tile, .squirrel-letter-sign) {
+  padding-block: var(--arabic-card-padding);
+}
+
+.site-app :is(.rules-letter, .sr-mini-tile, .sl-tile-ar, .sp-pos-glyph),
+.site-app .reading-cell [lang="ar"],
+.site-app .site-activity-host :is(.mk-tile-ar, .squirrel-letter-sign .activity-glyph) {
+  line-height: var(--arabic-card-line-height);
+}
+
+.site-app .rules-letter {
+  flex-basis: calc(min(var(--sr-ar-size), 42px) + 10px);
+}
+
+.site-app .reading-cell [lang="ar"] {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.site-app .lesson-content-card .sl-grid {
+  --alphabet-card-size: var(--sl-ar-size);
+  grid-auto-rows: minmax(max(52px, calc(var(--alphabet-card-size) * var(--arabic-card-line-height) + 2 * var(--arabic-card-padding) + 2px)), 1fr);
+}
+
+.site-app .lesson-content-card .sl-tile {
+  overflow: visible;
+}
+
+.site-app .site-activity-host .mk-tile-ar {
+  transform: none;
+}
+
+.site-app .site-activity-host .squirrel-letter-sign {
+  height: auto;
+  min-height: 48px;
+}
+
+.site-app .site-activity-host .squirrel-letter-sign .activity-glyph {
+  padding-bottom: 0;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .site-app .lesson-content-card .sl-grid {
+    --alphabet-card-size: min(var(--sl-ar-size), 30px);
+  }
+
+  .site-app .site-activity-host .squirrel-letter-sign .activity-glyph {
+    font-size: clamp(20px, 7dvh, 30px);
+  }
+}
