@@ -1,4 +1,4 @@
-import{c as q,r as c,j as e,f as P,a7 as R,X as I,a8 as G,b as O,a9 as $,z as B,m as V,$ as M}from"./index-DVmHRoYD.js";import{l as Q,d as X,e as Y,F as Z,f as J,c as U,K as F,A as ee}from"./page15-quiz-BrbD2f8m.js";import"./pointerDrag-DaMesNto.js";/**
+import{c as q,r as c,j as e,f as P,a7 as R,X as I,a8 as G,b as O,a9 as $,z as B,m as V,$ as M}from"./index-DO-LcRxy.js";import{l as Q,d as X,e as Y,F as Z,f as J,c as U,K as F,A as ee}from"./page15-quiz-BN0X8KJp.js";import"./pointerDrag-DaMesNto.js";/**
  * @license lucide-react v1.61.0 - ISC
  *
  * This source code is licensed under the ISC license.
