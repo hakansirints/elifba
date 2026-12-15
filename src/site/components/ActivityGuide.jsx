@@ -38,7 +38,9 @@ export default function ActivityGuide({ activity, lang, paused, onStart, onClose
     lang, value: options[key], onChange: value => setOptions(prev => ({ ...prev, [key]: value })),
   });
   const study = id === 'makhraj' || id.startsWith('kunut_');
-  const closeLabel = de ? 'Schließen' : 'Kapat';
+  const startActivity = () => onStart(options);
+  const closeLabel = paused ? (de ? 'Schließen' : 'Kapat')
+    : (de ? 'Anleitung schließen und starten' : 'Kılavuzu kapat ve başlat');
   const dialog = useRef(null);
   useLayoutEffect(() => {
     const node = dialog.current;
@@ -55,7 +57,7 @@ export default function ActivityGuide({ activity, lang, paused, onStart, onClose
             ? (de ? 'So übst du' : 'Nasıl çalışılır?') : (de ? 'So spielst du' : 'Nasıl oynanır?')}</span>
           <h1 id="game-guide-title">{activityTitle(activity, lang)}</h1>
         </div>
-        <button type="button" className="activity-btn game-guide-close" onClick={onClose} aria-label={closeLabel} title={closeLabel}>
+        <button type="button" className="activity-btn game-guide-close" onClick={paused ? onClose : startActivity} aria-label={closeLabel} title={closeLabel}>
           <X size={20} aria-hidden="true" />
         </button>
       </div>
@@ -78,7 +80,7 @@ export default function ActivityGuide({ activity, lang, paused, onStart, onClose
             items={FADE_LEVELS} {...choice('fade')} />}
         </div>
       )}
-      <button type="button" className="activity-btn activity-primary game-start" onClick={() => onStart(options)}>
+      <button type="button" className="activity-btn activity-primary game-start" onClick={startActivity}>
         <Play size={18} fill="currentColor" />
         {paused ? (de ? 'Weiter' : 'Devam et') : (de ? 'Starten' : 'Başlat')}
       </button>
