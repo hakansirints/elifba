@@ -1,0 +1,1 @@
+function c(t,{x:n,y:o}){const e=t.getBoundingClientRect(),i=t.viewBox.baseVal,h=Math.min(e.width/i.width,e.height/i.height);return h?{x:i.x+(n-e.left-(e.width-i.width*h)/2)/h,y:i.y+(o-e.top-(e.height-i.height*h)/2)/h}:null}function r({x:t,y:n},o,e,i,h){return t>=o&&t<=i&&n>=e&&n<=h}function a(t,n){return Math.hypot(n.x-t.x,n.y-t.y)>=6}export{c as a,r as i,a as p};
