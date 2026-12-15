@@ -2,7 +2,7 @@ import LessonLayout from '../components/LessonLayout.jsx';
 import LetterRulesOverview from '../components/LetterRulesOverview.jsx';
 import FocusNavigation, { useFocusSteps } from '../components/FocusNavigation.jsx';
 import { useLessonState } from '../utils/lessonState.js';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import { LETTERS } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
@@ -41,9 +41,15 @@ export default function LessonLetterRulesPage({
 }) {
   const de = lang === 'de';
   const { step, flow } = useFocusSteps({ steps: 2 });
-  useEffect(() => {
-    if (step === 1) window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [step]);
+  const containerRef = useRef(null);
+  const views = de ? ['Vier Regeln', 'Übersicht'] : ['Dört kural', 'Canlı özet'];
+
+  function chooseStep(index) {
+    if (step === index) return;
+    stopCurrentAudio();
+    containerRef.current?.querySelector('.lesson-content-card')?.scrollTo(0, 0);
+    flow.move(index);
+  }
 
   const [arSize, setArSize] = useState(() => loadTileSize());
   const [summaryFilter, setSummaryFilter] = useLessonState('summaryFilter', 'all');
@@ -115,7 +121,7 @@ export default function LessonLetterRulesPage({
 
   return (<>
     <div className="sr-shell" style={{ '--sr-ar-size': `${arSize}px` }}>
-      <div className="sr-container">
+      <div className="sr-container" ref={containerRef}>
         <LessonLayout
           sectionId={1}
           lang={lang}
@@ -152,18 +158,13 @@ export default function LessonLetterRulesPage({
           }
         >
           <div className="rules-view-switch" role="group" aria-label={de ? 'Lektionsansicht' : 'Ders görünümü'}>
-            {[de ? 'Vier Regeln' : 'Dört kural', de ? 'Übersicht' : 'Canlı özet'].map((label, index) => (
+            {views.map((label, index) => (
               <button
                 key={index}
                 type="button"
                 className="sr-filter-btn"
                 aria-pressed={step === index}
-                onClick={event => {
-                  if (step === index) return;
-                  stopCurrentAudio();
-                  event.currentTarget.closest('.lesson-content-card')?.scrollTo(0, 0);
-                  flow.move(index);
-                }}
+                onClick={() => chooseStep(index)}
               >
                 {label}
               </button>
@@ -222,6 +223,6 @@ export default function LessonLetterRulesPage({
         </LessonLayout>
       </div>
     </div>
-    <FocusNavigation />
+    <FocusNavigation steps={{ index: step, labels: views, move: chooseStep }} />
   </>);
 }

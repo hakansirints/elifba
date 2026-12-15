@@ -105,7 +105,7 @@ export default function FocusNavigation({ stop = stopCurrentAudio, steps }) {
             <button disabled={!previous && !previousStep} onClick={() => change(-1)}
               aria-label={previousStep ? (de ? `Zurück: ${previousStep}` : `Önceki görünüm: ${previousStep}`) : (de ? 'Vorherige Lektion' : 'Önceki ders')}
               title={previousStep ?? (previous && (de ? previous.nameDe : previous.nameTr))}>
-              <ArrowLeft /><span>{previousStep ? (de ? 'Zurück' : 'Önceki') : (de ? 'Zurück' : 'Önceki ders')}</span>
+              <ArrowLeft /><span>{previousStep ?? (de ? 'Zurück' : 'Önceki ders')}</span>
             </button>
             {hasActivities && (
               <button type="button" className="focus-games" aria-haspopup="dialog"

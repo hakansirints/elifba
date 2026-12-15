@@ -5,10 +5,16 @@ import outlines from '../data/positionLabOutlines.json';
 import { blend, bounds, clamp, ease, paths, transition } from '../utils/positionLabMorph.js';
 
 const slotOffset = 24;
+const slotTop = 156 + slotOffset;
+const slotWidth = 94;
+const slotHeight = 130;
 const viewBox = { left: 102, top: 0, width: 416, height: 292 + slotOffset };
 const tones = ['sp-hl-ini', 'sp-hl-med', 'sp-hl-fin'];
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const contains = (mask, index) => Boolean(mask & (1 << index));
+const canDrop = (drag) => drag.draggingOut
+  ? drag.held.y >= (drag.from.y + drag.to.y) / 2 && Math.abs(drag.held.x - drag.to.x) <= 68
+  : distance(drag.to, drag.held) < 60;
 const placedOutlines = Object.fromEntries(Object.entries(outlines).map(([id, states]) => [
   id,
   states.map((letters, mask) => letters.map((letter, index) => (
@@ -98,7 +104,7 @@ export default function PositionWordLab({ word, mask, onChange, lang, effects, c
       limits: bounds([...from.body, ...from.marks, ...to.body, ...to.marks]),
     };
     svgRef.current.setPointerCapture(event.pointerId);
-    setPreview({ scene, active: index, target: states[next][index] });
+    setPreview({ scene, active: index, target: to, joining: !contains(mask, index) });
   }
 
   function moveDrag(event) {
@@ -117,15 +123,13 @@ export default function PositionWordLab({ word, mask, onChange, lang, effects, c
       : clamp(1 - (distance(drag.held, drag.to) - 18) / 132);
     const shapeProgress = motionAllowed() ? ease(progress) : Number(progress >= 0.7);
     drag.scene = blend(drag.plan, shapeProgress, drag.index, drag.held);
-    setPreview({ scene: drag.scene, active: drag.index, target: drag.to });
+    setPreview({ scene: drag.scene, active: drag.index, target: drag.to, joining: !drag.draggingOut, ready: canDrop(drag) });
   }
 
   function finishDrag(event, cancelled = false) {
     const drag = gesture.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    const accepted = !cancelled && (!drag.moved || (drag.draggingOut
-      ? distance(drag.from, drag.held) > 44
-      : distance(drag.to, drag.held) < 60));
+    const accepted = !cancelled && (!drag.moved || canDrop(drag));
     const label = accepted
       ? describe(drag.next, drag.index)
       : de ? 'Buchstabe zurückgesetzt.' : 'Harf başlangıç konumuna döndü.';
@@ -157,8 +161,8 @@ export default function PositionWordLab({ word, mask, onChange, lang, effects, c
           as="h2"
           title={de ? 'Im Wort' : 'Kelimede Gör'}
           description={de
-            ? 'Ziehe einen Buchstaben nach unten und dann an seinen Platz zurück.'
-            : 'Harfi tutup aşağı çek. Birleştirmek için kelimedeki yerine geri sürükle.'}
+            ? 'Ziehe die Buchstaben nach oben, um das Wort zu bilden.'
+            : 'Kelimeyi oluşturmak için harfleri yukarı taşı.'}
         />
         <button type="button" className="sp-lab-switch-btn" onClick={toggleAll} aria-disabled={busy}>
           {mask === all ? <Sparkles size={15} aria-hidden="true" /> : <Magnet size={15} aria-hidden="true" />}
@@ -167,7 +171,7 @@ export default function PositionWordLab({ word, mask, onChange, lang, effects, c
       </div>
       {children}
       <div className="sp-lab-board">
-        <div className="sp-lab-band">{de ? 'Im Wort' : 'Kelimedeki biçim'}</div>
+        <div className="sp-lab-band">{de ? 'Hier verbinden' : 'Burada birleştir'}</div>
         <svg
           ref={svgRef}
           className="sp-lab-canvas"
@@ -179,20 +183,29 @@ export default function PositionWordLab({ word, mask, onChange, lang, effects, c
           onPointerCancel={(event) => finishDrag(event, true)}
           onLostPointerCapture={(event) => finishDrag(event, true)}
         >
+          <rect
+            className={`sp-lab-join-zone${preview?.joining ? ' is-target' : ''}${preview?.joining && preview.ready ? ' is-ready' : ''}`}
+            x="128" y="2" width="364" height="162" rx="14"
+          />
           <line className="sp-lab-baseline" x1="144" x2="476" y1="102" y2="102" />
           <text className="sp-lab-slot-label" x="310" y="172" textAnchor="middle" opacity={preview ? 0 : 1}>
             {de ? 'Einzelne Buchstaben' : 'Tek başına'}
           </text>
           {states[0].map((letter, index) => (
-            <rect key={index} className="sp-lab-slot" x={letter.x - 47} y={156 + slotOffset} width="94" height="130" rx="14" />
+            <rect
+              key={index}
+              className={`sp-lab-slot${preview?.target && !preview.joining && preview.active === index ? (preview.ready ? ' is-target is-ready' : ' is-target') : ''}`}
+              x={letter.x - slotWidth / 2} y={slotTop} width={slotWidth} height={slotHeight} rx="14"
+            />
           ))}
-          {preview?.target && (
+          {preview?.target && preview.joining && (
             <ellipse className={`sp-lab-target ${tones[preview.active]}`} cx={preview.target.x + 12} cy={preview.target.y - 12} rx="27" ry="20" />
           )}
           {current.map((letter, index) => {
             const [left, top, right, bottom] = bounds([...letter.body, ...letter.marks]);
             const width = Math.max(22, right - left + 6);
             const hitTop = Math.min(-34, top - 4);
+            const inSlot = !contains(mask, index) && !preview;
             const verb = contains(mask, index) ? (de ? 'trennen' : 'ayır') : (de ? 'verbinden' : 'birleştir');
             return (
               <g
@@ -205,7 +218,14 @@ export default function PositionWordLab({ word, mask, onChange, lang, effects, c
                 onPointerDown={(event) => startDrag(event, index)}
                 onKeyDown={(event) => keyboardToggle(event, index)}
               >
-                <rect className="sp-lab-hit" x={(left + right - width) / 2} y={hitTop} width={width} height={Math.max(46, bottom - hitTop + 6)} rx="7" />
+                <rect
+                  className="sp-lab-hit"
+                  x={inSlot ? -slotWidth / 2 : (left + right - width) / 2}
+                  y={inSlot ? slotTop - letter.y : hitTop}
+                  width={inSlot ? slotWidth : width}
+                  height={inSlot ? slotHeight : Math.max(46, bottom - hitTop + 6)}
+                  rx="7"
+                />
                 <path d={paths(letter.body)} />
                 <path d={paths(letter.marks)} opacity={letter.markOpacity ?? 1} />
               </g>

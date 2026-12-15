@@ -54,8 +54,8 @@ export default function LessonPositionsPage({
   const [groupFilter, setGroupFilter] = useLessonState('groupFilter', 'all'); // 'all' | 'chameleon' | 'tail' | 'nonjoin'
   const [selectedId, setSelectedId] = useLessonState('selectedId', SITE_LETTER_POSITIONS[0].id);
   const [labWordIdx, setLabWordIdx] = useLessonState('labWordIdx', 0);
-  const [legacyLabJoined] = useLessonState('labJoined', true);
-  const [labMask, setLabMask] = useLessonState('labMask', null);
+  const [labMask, setLabMask] = useLessonState('labMask', 0);
+  const [labRevision, setLabRevision] = useState(0);
   const [arSize, setArSize] = useState(() => loadTileSize());
   const stepIndex = views.findIndex((view) => view.id === activeTab);
 
@@ -65,6 +65,7 @@ export default function LessonPositionsPage({
     const card = containerRef.current?.querySelector(':scope > .lesson-content-card');
     if (card) card.scrollTop = 0;
     if (window.scrollY) window.scrollTo(0, 0);
+    if (next === 'lab') setLabMask(0);
     setActiveTab(next);
   }
 
@@ -119,11 +120,10 @@ export default function LessonPositionsPage({
   );
 
   const activeLabWord = POSITION_LAB_WORDS[labWordIdx] || POSITION_LAB_WORDS[0];
-  const allLabLetters = (1 << activeLabWord.parts.length) - 1;
   const selectLabWord = (index) => {
-    if (index === labWordIdx) return;
     setLabWordIdx(index);
-    setLabMask((1 << POSITION_LAB_WORDS[index].parts.length) - 1);
+    setLabMask(0);
+    setLabRevision((previous) => previous + 1);
   };
 
   const letterFlow = activeTab === 'studio' ? {
@@ -321,9 +321,9 @@ export default function LessonPositionsPage({
             <section className="sp-panel sp-lab-panel">
               <Suspense fallback={<p role="status">{de ? 'Wortlabor wird geladen …' : 'Kelime Laboratuvarı yükleniyor…'}</p>}>
                 <PositionWordLab
-                  key={activeLabWord.id}
+                  key={`${activeLabWord.id}-${labRevision}`}
                   word={activeLabWord}
-                  mask={labMask ?? (legacyLabJoined ? allLabLetters : 0)}
+                  mask={labMask ?? 0}
                   onChange={setLabMask}
                   lang={lang}
                   effects={effects}

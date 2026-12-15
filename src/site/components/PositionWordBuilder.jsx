@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ArrowDownToLine } from 'lucide-react';
 import { useLessonState } from '../utils/lessonState.js';
 import { blend, clamp, ease, paths, transition } from '../utils/positionLabMorph.js';
 import outlines from '../data/positionBuilderOutlines.json';
@@ -252,7 +253,12 @@ export default function PositionWordBuilder({ lang, effects }) {
             />
           ))}
         </svg>
-        {!visibleGlyph && <span className="sp-builder-empty">{de ? 'Füge den ersten Buchstaben hier ein' : 'İlk harfi buraya ekle'}</span>}
+        {!visibleGlyph && (
+          <span className="sp-builder-empty">
+            <ArrowDownToLine size={17} aria-hidden="true" />
+            {de ? 'Ziehe einen Buchstaben hierher' : 'Harfi buraya sürükle'}
+          </span>
+        )}
       </div>
       <span className="sp-builder-status" role="status">
         <bdi lang="ar">{wordText}</bdi>
