@@ -1,3 +1,4 @@
+import LessonContentNavigation from '../components/LessonContentNavigation.jsx';
 import ReadingRows, { useReadingStride, useRowPlayback } from '../components/ReadingRows.jsx';
 import ReadingCell from '../components/ReadingCell.jsx';
 import FocusNavigation, { useFocusSteps } from '../components/FocusNavigation.jsx';
@@ -199,6 +200,7 @@ export default function LessonRuleTopicPage({
           </div>
         </header>
 
+        <LessonContentNavigation flow={flow} stop={stopAutoPlay} />
         <section key={activeRow} className="sr-stage lesson-compact lesson-topic" aria-live="polite">
           {!isPracticeOnly && (isRuleOnly || (activeRow === 0 && viewMode === 'row')) && (
             <>
@@ -413,6 +415,6 @@ export default function LessonRuleTopicPage({
 
       </div>
     </div>
-    <FocusNavigation flow={flow} stop={stopAutoPlay} />
+    <FocusNavigation stop={stopAutoPlay} />
   </>);
 }

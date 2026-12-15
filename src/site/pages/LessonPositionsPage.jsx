@@ -1,24 +1,33 @@
-import LessonLayout from '../components/LessonLayout.jsx';
-import ContentProgress from '../components/ContentProgress.jsx';
+import LessonContentNavigation from '../components/LessonContentNavigation.jsx';
+import LessonLayout, { LessonHeading } from '../components/LessonLayout.jsx';
 import FocusNavigation from '../components/FocusNavigation.jsx';
+import PositionReferenceTable from '../components/PositionReferenceTable.jsx';
 import { useLessonState } from '../utils/lessonState.js';
-import React, { useMemo, useState } from 'react';
-import { Magnet, Sparkles, Volume2 } from 'lucide-react';
+import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { Volume2 } from 'lucide-react';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import {
   SITE_LETTER_POSITIONS,
   POSITION_LAB_WORDS,
-  SPECIAL_PAGE17_ROWS,
 } from '../data/siteLetterPositions.js';
 import '../styles/site-lesson-rules.css';
 import '../styles/site-lesson-positions.css';
+
+const PositionWordLab = lazy(() => import('../components/PositionWordLab.jsx'));
+const PositionWordBuilder = lazy(() => import('../components/PositionWordBuilder.jsx'));
 
 const SIZE_MIN = 26;
 const SIZE_MAX = 54;
 const SIZE_STEP = 4;
 const SIZE_DEFAULT = 40;
 const SIZE_KEY = 'elifba_site_letters_size_v1';
+const views = [
+  { id: 'studio', tr: 'Harf Stüdyosu', de: 'Studio' },
+  { id: 'lab', tr: 'Kelimede Gör', de: 'Im Wort' },
+  { id: 'builder', tr: 'Kelime Oluştur', de: 'Wort bilden' },
+  { id: 'table', tr: 'Tam Tablo', de: 'Tabelle' },
+];
 
 function loadTileSize() {
   try {
@@ -40,13 +49,24 @@ export default function LessonPositionsPage({
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const [activeTab, setActiveTab] = useLessonState('activeTab', 'studio'); // 'studio' | 'lab' | 'table'
+  const containerRef = useRef(null);
+  const [activeTab, setActiveTab] = useLessonState('activeTab', 'studio');
   const [groupFilter, setGroupFilter] = useLessonState('groupFilter', 'all'); // 'all' | 'chameleon' | 'tail' | 'nonjoin'
-  const [selectedId, setSelectedId] = useLessonState('selectedId', () =>
-    (history.state?.focusEnd ? SITE_LETTER_POSITIONS.at(-1) : SITE_LETTER_POSITIONS[0]).id);
+  const [selectedId, setSelectedId] = useLessonState('selectedId', SITE_LETTER_POSITIONS[0].id);
   const [labWordIdx, setLabWordIdx] = useLessonState('labWordIdx', 0);
-  const [labJoined, setLabJoined] = useLessonState('labJoined', true);
+  const [legacyLabJoined] = useLessonState('labJoined', true);
+  const [labMask, setLabMask] = useLessonState('labMask', null);
   const [arSize, setArSize] = useState(() => loadTileSize());
+  const stepIndex = views.findIndex((view) => view.id === activeTab);
+
+  function chooseTab(next) {
+    if (next === activeTab) return;
+    stopCurrentAudio();
+    const card = containerRef.current?.querySelector(':scope > .lesson-content-card');
+    if (card) card.scrollTop = 0;
+    if (window.scrollY) window.scrollTo(0, 0);
+    setActiveTab(next);
+  }
 
   const filteredLetters = useMemo(() => {
     if (groupFilter === 'all') return SITE_LETTER_POSITIONS;
@@ -65,11 +85,6 @@ export default function LessonPositionsPage({
       speed,
       presentation: 'quiet',
     });
-  };
-
-  const playById = (letterId) => {
-    const found = SITE_LETTER_POSITIONS.find((l) => l.id === letterId);
-    if (found) playLetterAudio(found);
   };
 
   const adjustSize = (delta) => {
@@ -97,14 +112,23 @@ export default function LessonPositionsPage({
     <span className="sp-pos-example font-quran" lang="ar" dir="rtl">
       {parts.map((part, idx) => (
         <span key={idx} className={idx === targetIdx ? hlClass : undefined}>
-          {part}
+          {part.replaceAll('ـ', '')}
         </span>
       ))}
     </span>
   );
 
+  const activeLabWord = POSITION_LAB_WORDS[labWordIdx] || POSITION_LAB_WORDS[0];
+  const allLabLetters = (1 << activeLabWord.parts.length) - 1;
+  const selectLabWord = (index) => {
+    if (index === labWordIdx) return;
+    setLabWordIdx(index);
+    setLabMask((1 << POSITION_LAB_WORDS[index].parts.length) - 1);
+  };
+
   const letterFlow = activeTab === 'studio' ? {
     index: currentIdx,
+    unit: 'letter',
     total: filteredLetters.length,
     move(index) {
       const letter = filteredLetters[index];
@@ -113,23 +137,20 @@ export default function LessonPositionsPage({
     },
   } : activeTab === 'lab' ? {
     index: labWordIdx,
+    unit: 'word',
     total: POSITION_LAB_WORDS.length,
-    move(index) {
-      setLabWordIdx(index);
-      setLabJoined(true);
-    },
+    move: selectLabWord,
   } : undefined;
-
-  const activeLabWord = POSITION_LAB_WORDS[labWordIdx] || POSITION_LAB_WORDS[0];
 
   return (<>
     <div className="sp-shell" style={{ '--sp-ar-size': `${arSize}px` }}>
-      <div className="sp-container">
+      <div className="sp-container" ref={containerRef}>
         <LessonLayout
           sectionId={1}
           lang={lang}
           title={de ? 'Buchstabenformen im Wort' : 'Harflerin Kelime İçindeki Biçimleri'}
           description={de ? 'Allein, Anfang, Mitte und Ende entdecken' : 'Yalnız, Başta, Ortada ve Sonda yazılışları keşfet'}
+          actionsBelow
           settings={
             <SiteSettingsMenu
               lang={lang}
@@ -150,363 +171,224 @@ export default function LessonPositionsPage({
             />
           }
           actions={
-            <div className="sl-step-tabs" role="tablist" aria-label={de ? 'Ansichten' : 'Görünümler'}>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'studio'}
-                className={`sl-step-tab ${activeTab === 'studio' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('studio')}
-              >
-                {de ? '1. Studio' : '1. Harf Stüdyosu'}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'lab'}
-                className={`sl-step-tab ${activeTab === 'lab' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('lab')}
-              >
-                {de ? '2. Im Wort' : '2. Kelimede Gör'}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'table'}
-                className={`sl-step-tab ${activeTab === 'table' ? 'is-active' : ''}`}
-                onClick={() => setActiveTab('table')}
-              >
-                {de ? '3. Tabelle' : '3. Tam Tablo'}
-              </button>
+            <div className="sl-step-tabs sp-step-tabs" role="tablist" aria-label={de ? 'Ansichten' : 'Görünümler'}>
+              {views.map((view, index) => (
+                <button
+                  type="button"
+                  role="tab"
+                  key={view.id}
+                  aria-selected={activeTab === view.id}
+                  className={`sl-step-tab ${activeTab === view.id ? 'is-active' : ''}`}
+                  onClick={() => chooseTab(view.id)}
+                >
+                  {index + 1}. {de ? view.de : view.tr}
+                </button>
+              ))}
             </div>
           }
         >
           {/* MODE 1: HARF STUDYOSU */}
           {activeTab === 'studio' && (
-            <>
-              <section className="sp-panel">
-                <div className="sp-filter-head">
-                  <span className="sp-filter-label">
-                    {de ? 'Gruppe wählen:' : 'Harf Grubu Seç:'}
-                  </span>
-                  <div className="sp-filter-pills" role="group" aria-label={de ? 'Gruppenfilter' : 'Grup filtresi'}>
-                    {[
-                      ['all', de ? 'Alle (28)' : 'Tümü (28)'],
-                      ['chameleon', de ? '⭐ Stark wechselnd (5)' : '⭐ Çok Değişenler (5)'],
-                      ['tail', de ? 'Kurzform (17)' : 'Kuyruğu Kısaltanlar'],
-                      ['nonjoin', de ? 'Nicht nach links (6)' : 'Sola Birleşmeyenler (6)'],
-                    ].map(([key, label]) => (
-                      <button
-                        key={key}
-                        type="button"
-                        className={`sp-filter-pill ${groupFilter === key ? 'is-active' : ''}`}
-                        aria-pressed={groupFilter === key}
-                        onClick={() => setGroupFilter(key)}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="sp-picker-strip" dir="rtl" role="list">
-                  {filteredLetters.map((item) => {
-                    const isSel = item.id === currentLetter.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="listitem"
-                        className={`sp-pick-btn font-quran ${item.group === 'chameleon' ? 'is-chameleon' : ''} ${isSel ? 'is-selected' : ''}`}
-                        aria-pressed={isSel}
-                        aria-label={item.isolated}
-                        onClick={() => {
-                          setSelectedId(item.id);
-                          playLetterAudio(item);
-                        }}
-                      >
-                        <span lang="ar">{item.isolated}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-
-              <section className="sp-panel">
-                <div className="sp-studio-top">
-                  <div className="sp-studio-lead">
+            <section className="sp-studio">
+              <div className="sp-filter-head">
+                <div className="sp-filter-pills" role="group" aria-label={de ? 'Gruppenfilter' : 'Grup filtresi'}>
+                  {[
+                    ['all', de ? 'Alle (28)' : 'Tümü (28)'],
+                    ['chameleon', de ? '⭐ Stark wechselnd (5)' : '⭐ Çok Değişenler (5)'],
+                    ['tail', de ? 'Kurzform (17)' : 'Kuyruğu Kısaltanlar'],
+                    ['nonjoin', de ? 'Nicht nach links (6)' : 'Sola Birleşmeyenler (6)'],
+                  ].map(([key, label]) => (
                     <button
+                      key={key}
                       type="button"
-                      className="sp-sound-badge font-quran"
-                      lang="ar"
-                      dir="rtl"
-                      aria-label={currentLetter.isolated}
-                      onClick={() => playLetterAudio(currentLetter)}
+                      className={`sp-filter-pill ${groupFilter === key ? 'is-active' : ''}`}
+                      aria-pressed={groupFilter === key}
+                      onClick={() => setGroupFilter(key)}
                     >
-                      {currentLetter.isolated}
+                      {label}
                     </button>
-                    <div className="sp-tip-copy">
-                      <span className="sp-tip-eyebrow">
-                        <Volume2 size={14} aria-hidden="true" />
-                        <span>
-                          {de
-                            ? 'Zum Anhören auf den Buchstaben tippen'
-                            : 'Sesi dinlemek için harfe dokun'}
-                        </span>
+                  ))}
+                </div>
+                <LessonContentNavigation flow={letterFlow} />
+              </div>
+
+              <div className="sp-picker-strip" dir="rtl" role="list">
+                {filteredLetters.map((item) => {
+                  const isSel = item.id === currentLetter.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="listitem"
+                      className={`sp-pick-btn font-quran ${item.group === 'chameleon' ? 'is-chameleon' : ''} ${isSel ? 'is-selected' : ''}`}
+                      aria-pressed={isSel}
+                      aria-label={item.isolated}
+                      onClick={() => {
+                        setSelectedId(item.id);
+                        playLetterAudio(item);
+                      }}
+                    >
+                      <span lang="ar">{item.isolated}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="sp-studio-top">
+                <div className="sp-studio-lead">
+                  <button
+                    type="button"
+                    className="sp-sound-badge font-quran"
+                    lang="ar"
+                    dir="rtl"
+                    aria-label={currentLetter.isolated}
+                    onClick={() => playLetterAudio(currentLetter)}
+                  >
+                    {currentLetter.isolated}
+                  </button>
+                  <div className="sp-tip-copy">
+                    <span className="sp-tip-eyebrow">
+                      <Volume2 size={14} aria-hidden="true" />
+                      <span>
+                        {de
+                          ? 'Zum Anhören auf den Buchstaben tippen'
+                          : 'Sesi dinlemek için harfe dokun'}
                       </span>
-                      <span className="sp-tip-text">
-                        {de ? currentLetter.tipDe : currentLetter.tipTr}
-                      </span>
-                    </div>
+                    </span>
+                    <span className="sp-tip-text">
+                      {de ? currentLetter.tipDe : currentLetter.tipTr}
+                    </span>
                   </div>
-                  <ContentProgress label={de ? 'Buchstabe' : 'Harf'} value={letterFlow.index + 1} total={letterFlow.total} />
                 </div>
+              </div>
 
-                {/* 4 Position Cards (RTL: Yalniz -> Basta -> Ortada -> Sonda) */}
-                <div className="sp-pos-grid" dir="rtl">
-                  <button
-                    type="button"
-                    className="sp-pos-card"
-                    onClick={() => playLetterAudio(currentLetter)}
-                  >
-                    <span className="sp-pos-label">{de ? 'Allein' : 'Yalnız'}</span>
-                    <span className="sp-pos-glyph font-quran" lang="ar">
-                      {currentLetter.isolated}
-                    </span>
-                    <span className="sp-pos-base-chip">
-                      {de ? 'Grundform' : 'Temel Şekil'}
-                    </span>
-                  </button>
+              {/* 4 Position Cards (RTL: Yalniz -> Basta -> Ortada -> Sonda) */}
+              <div className="sp-pos-grid" dir="rtl">
+                <button
+                  type="button"
+                  className="sp-pos-card"
+                  onClick={() => playLetterAudio(currentLetter)}
+                >
+                  <span className="sp-pos-label">{de ? 'Allein' : 'Yalnız'}</span>
+                  <span className="sp-pos-glyph font-quran" lang="ar">
+                    {currentLetter.isolated}
+                  </span>
+                  <span className="sp-pos-base-chip">
+                    {de ? 'Grundform' : 'Temel Şekil'}
+                  </span>
+                </button>
 
-                  <button
-                    type="button"
-                    className="sp-pos-card is-ini"
-                    onClick={() => playLetterAudio(currentLetter)}
-                  >
-                    <span className="sp-pos-label">{de ? 'Anfang' : 'Başta'}</span>
-                    <span className="sp-pos-glyph font-quran" lang="ar">
-                      {currentLetter.initial}
-                    </span>
-                    {renderHighlightedExample(currentLetter.ex.ini, 0, 'sp-hl-ini')}
-                  </button>
+                <button
+                  type="button"
+                  className="sp-pos-card is-ini"
+                  onClick={() => playLetterAudio(currentLetter)}
+                >
+                  <span className="sp-pos-label">{de ? 'Anfang' : 'Başta'}</span>
+                  <span className="sp-pos-glyph font-quran" lang="ar">
+                    {currentLetter.initial}
+                  </span>
+                  {renderHighlightedExample(currentLetter.ex.ini, 0, 'sp-hl-ini')}
+                </button>
 
-                  <button
-                    type="button"
-                    className="sp-pos-card is-med"
-                    onClick={() => playLetterAudio(currentLetter)}
-                  >
-                    <span className="sp-pos-label">{de ? 'Mitte' : 'Ortada'}</span>
-                    <span className="sp-pos-glyph font-quran" lang="ar">
-                      {currentLetter.medial}
-                    </span>
-                    {renderHighlightedExample(currentLetter.ex.med, 1, 'sp-hl-med')}
-                  </button>
+                <button
+                  type="button"
+                  className="sp-pos-card is-med"
+                  onClick={() => playLetterAudio(currentLetter)}
+                >
+                  <span className="sp-pos-label">{de ? 'Mitte' : 'Ortada'}</span>
+                  <span className="sp-pos-glyph font-quran" lang="ar">
+                    {currentLetter.medial}
+                  </span>
+                  {renderHighlightedExample(currentLetter.ex.med, 1, 'sp-hl-med')}
+                </button>
 
-                  <button
-                    type="button"
-                    className="sp-pos-card is-fin"
-                    onClick={() => playLetterAudio(currentLetter)}
-                  >
-                    <span className="sp-pos-label">{de ? 'Ende' : 'Sonda'}</span>
-                    <span className="sp-pos-glyph font-quran" lang="ar">
-                      {currentLetter.final}
-                    </span>
-                    {renderHighlightedExample(currentLetter.ex.fin, 1, 'sp-hl-fin')}
-                  </button>
-                </div>
-              </section>
-            </>
+                <button
+                  type="button"
+                  className="sp-pos-card is-fin"
+                  onClick={() => playLetterAudio(currentLetter)}
+                >
+                  <span className="sp-pos-label">{de ? 'Ende' : 'Sonda'}</span>
+                  <span className="sp-pos-glyph font-quran" lang="ar">
+                    {currentLetter.final}
+                  </span>
+                  {renderHighlightedExample(currentLetter.ex.fin, 1, 'sp-hl-fin')}
+                </button>
+              </div>
+            </section>
           )}
 
           {/* MODE 2: KELIMEDE GOR (AYRIK <-> BIRLESIK LABORATUVAR) */}
           {activeTab === 'lab' && (
-            <section className="sp-panel">
-              <div className="sp-lab-head">
-                <div>
-                  <h2>
-                    {de ? 'Wort-Labor · Getrennt oder verbunden?' : 'Kelime Laboratuvarı · Ayrı mı Birleşik mi?'}
-                  </h2>
-                  <p>
-                    {de
-                      ? 'Beobachte mit Farbcodes, wie sich Buchstaben im Wort verbinden.'
-                      : 'Harflerin kelimede nasıl birleştiğini renk kodlarıyla canlı izle.'}
-                  </p>
-                </div>
-
-                <ContentProgress label={de ? 'Wort' : 'Kelime'} value={letterFlow.index + 1} total={letterFlow.total} />
-                <div className="sp-word-pills" dir="rtl">
-                  {POSITION_LAB_WORDS.map((word, idx) => (
-                    <button
-                      key={word.id}
-                      type="button"
-                      className={`sp-word-pill font-quran ${idx === labWordIdx ? 'is-active' : ''}`}
-                      lang="ar"
-                      onClick={() => {
-                        sfx.playStar();
-                        setLabWordIdx(idx);
-                      }}
-                    >
-                      {word.joined}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="sp-lab-switch-wrap">
-                <button
-                  type="button"
-                  className="sp-lab-switch-btn"
-                  onClick={() => {
-                    sfx.playStar();
-                    setLabJoined((v) => !v);
-                  }}
+            <section className="sp-panel sp-lab-panel">
+              <Suspense fallback={<p role="status">{de ? 'Wortlabor wird geladen …' : 'Kelime Laboratuvarı yükleniyor…'}</p>}>
+                <PositionWordLab
+                  key={activeLabWord.id}
+                  word={activeLabWord}
+                  mask={labMask ?? (legacyLabJoined ? allLabLetters : 0)}
+                  onChange={setLabMask}
+                  lang={lang}
+                  effects={effects}
                 >
-                  {labJoined ? (
-                    <>
-                      <Sparkles size={16} aria-hidden="true" />
-                      <span>{de ? 'Buchstaben trennen' : 'Harfleri Ayır (Parçaları Gör)'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Magnet size={16} aria-hidden="true" />
-                      <span>{de ? 'Zum Wort verbinden' : 'Harfleri Birleştir (Kelimeyi Gör)'}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <div className="sp-lab-stage">
-                {labJoined ? (
-                  <>
-                    <div className="sp-lab-joined-word font-quran" lang="ar" dir="rtl">
-                      {activeLabWord.parts.map((part, i) => (
-                        <span
-                          key={i}
-                          className={
-                            part.pos === 'ini'
-                              ? 'sp-hl-ini'
-                              : part.pos === 'med'
-                                ? 'sp-hl-med'
-                                : 'sp-hl-fin'
-                          }
+                  <div className="sp-lab-head">
+                    <LessonContentNavigation flow={letterFlow} />
+                    <div className="sp-word-pills" dir="rtl">
+                      {POSITION_LAB_WORDS.map((word, idx) => (
+                        <button
+                          key={word.id}
+                          type="button"
+                          className={`sp-word-pill font-quran ${word.id === activeLabWord.id ? 'is-active' : ''}`}
+                          lang="ar"
+                          aria-pressed={word.id === activeLabWord.id}
+                          onClick={() => {
+                            sfx.playStar();
+                            selectLabWord(idx);
+                          }}
                         >
-                          {part.f}
-                        </span>
+                          {word.joined}
+                        </button>
                       ))}
                     </div>
-                    <div className="sp-lab-legend">
-                      <span className="sp-hl-ini">● {de ? 'Anfang' : 'Başta'}</span>
-                      <span className="sp-hl-med">● {de ? 'Mitte' : 'Ortada'}</span>
-                      <span className="sp-hl-fin">● {de ? 'Ende' : 'Sonda'}</span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="sp-lab-parts" dir="rtl">
-                    {activeLabWord.parts.map((part, i) => {
-                      const cls =
-                        part.pos === 'ini'
-                          ? 'is-ini'
-                          : part.pos === 'med'
-                            ? 'is-med'
-                            : 'is-fin';
-                      const hl =
-                        part.pos === 'ini'
-                          ? 'sp-hl-ini'
-                          : part.pos === 'med'
-                            ? 'sp-hl-med'
-                            : 'sp-hl-fin';
-                      const lbl =
-                        part.pos === 'ini'
-                          ? de
-                            ? 'Anfang'
-                            : 'Başta'
-                          : part.pos === 'med'
-                            ? de
-                              ? 'Mitte'
-                              : 'Ortada'
-                            : de
-                              ? 'Ende'
-                              : 'Sonda';
-
-                      return (
-                        <button
-                          key={i}
-                          type="button"
-                          className={`sp-lab-part-card ${cls}`}
-                          aria-label={part.c}
-                          onClick={() => playById(part.letterId)}
-                        >
-                          <span className={`sp-pos-label ${hl}`}>{lbl}</span>
-                          <span className={`sp-lab-part-char font-quran ${hl}`} lang="ar">
-                            {part.c}
-                          </span>
-                          <span className={`sp-lab-part-form font-quran ${hl}`} lang="ar">
-                            {part.f}
-                          </span>
-                        </button>
-                      );
-                    })}
                   </div>
-                )}
-              </div>
+                </PositionWordLab>
+              </Suspense>
             </section>
           )}
 
-          {/* MODE 3: TAM REFERANS TABLOSU */}
-          {activeTab === 'table' && (
-            <section className="sp-panel sp-panel-scroll">
-              <span className="sp-filter-label">
-                {de
-                  ? 'Tippe auf eine Zeile, um den Buchstaben im Studio zu öffnen.'
-                  : 'Herhangi bir satıra dokunarak o harfi Stüdyo görünümünde açabilirsin.'}
-              </span>
-
-              <div className="sp-table-head" dir="rtl">
-                <span>{de ? 'Allein' : 'Yalnız'}</span>
-                <span className="sp-hl-ini">{de ? 'Anfang' : 'Başta'}</span>
-                <span className="sp-hl-med">{de ? 'Mitte' : 'Ortada'}</span>
-                <span className="sp-hl-fin">{de ? 'Ende' : 'Sonda'}</span>
+          {activeTab === 'builder' && (
+            <section className="sp-panel sp-builder-panel" aria-label={de ? 'Wort bilden' : 'Kelime Oluştur'}>
+              <div className="lesson-content-heading">
+                <LessonHeading
+                  as="h2"
+                  title={de ? 'Wort bilden' : 'Kelime Oluştur'}
+                  description={de
+                    ? 'Tippe einen Buchstaben an oder ziehe ihn nach unten. Die Buchstaben stehen von rechts nach links.'
+                    : 'Bir harfe dokun veya aşağı sürükle. Harfler sağdan sola sıralanır.'}
+                />
               </div>
-
-              <div className="sp-table-list">
-                {SITE_LETTER_POSITIONS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="sp-table-row font-quran"
-                    dir="rtl"
-                    aria-label={item.isolated}
-                    onClick={() => {
-                      setSelectedId(item.id);
-                      setGroupFilter('all');
-                      setActiveTab('studio');
-                      playLetterAudio(item);
-                    }}
-                  >
-                    <span lang="ar">{item.isolated}</span>
-                    <span lang="ar" className="sp-hl-ini">{item.initial}</span>
-                    <span lang="ar" className="sp-hl-med">{item.medial}</span>
-                    <span lang="ar" className="sp-hl-fin">{item.final}</span>
-                  </button>
-                ))}
-
-                <p className="sp-special-title">
-                  {de ? 'Besondere Schreibweisen (ء & ة)' : 'Özel Yazılışlar (ء ve ة)'}
-                </p>
-                {SPECIAL_PAGE17_ROWS.map((row) => (
-                  <div key={row.id} className="sp-table-row is-special font-quran" dir="rtl">
-                    <span lang="ar">{row.isolated}</span>
-                    <span lang="ar" className="sp-hl-ini">{row.initial}</span>
-                    <span lang="ar" className="sp-hl-med">{row.medial}</span>
-                    <span lang="ar" className="sp-hl-fin">{row.final}</span>
-                  </div>
-                ))}
-              </div>
+              <Suspense fallback={<p role="status">{de ? 'Wortwerkstatt wird geladen …' : 'Kelime Oluştur yükleniyor…'}</p>}>
+                <PositionWordBuilder lang={lang} effects={effects} />
+              </Suspense>
             </section>
+          )}
+
+          {/* MODE 4: TAM REFERANS TABLOSU */}
+          {activeTab === 'table' && (
+            <PositionReferenceTable
+              lang={lang}
+              onOpenStudio={(item) => {
+                setSelectedId(item.id);
+                setGroupFilter('all');
+                chooseTab('studio');
+                playLetterAudio(item);
+              }}
+            />
           )}
         </LessonLayout>
       </div>
     </div>
-    <FocusNavigation flow={letterFlow} />
+    <FocusNavigation steps={{
+      index: stepIndex,
+      labels: views.map((view) => de ? view.de : view.tr),
+      move: (index) => chooseTab(views[index].id),
+    }} />
   </>);
 }

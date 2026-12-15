@@ -143,7 +143,6 @@ export default function LessonLettersPage({
           lang={lang}
           title={de ? 'Koranbuchstabentabelle' : 'Kur’an Harfleri Tablosu'}
           description={de ? 'Zum Anhören einen Buchstaben antippen' : 'Sesini duymak için harfe dokun'}
-          inlineDescription
           settings={
             <SiteSettingsMenu
               lang={lang}

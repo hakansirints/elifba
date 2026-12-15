@@ -1,3 +1,4 @@
+import LessonContentNavigation from '../components/LessonContentNavigation.jsx';
 import ReadingCell from '../components/ReadingCell.jsx';
 import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -265,6 +266,7 @@ export default function LessonCezimPage({
         </header>
 
         {/* Main Scrollable Stage */}
+        <LessonContentNavigation flow={flow} stop={stopAutoPlay} />
         <section key={step} className="sr-stage" aria-live="polite">
           {step === 0 && (
             <>
@@ -596,6 +598,6 @@ export default function LessonCezimPage({
 
       </div>
     </div>
-    <FocusNavigation flow={flow} stop={stopAutoPlay} />
+    <FocusNavigation stop={stopAutoPlay} />
   </>);
 }

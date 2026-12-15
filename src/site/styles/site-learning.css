@@ -151,14 +151,27 @@
   padding-bottom: 2px;
 }
 
+.lesson-content-heading--stacked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--lesson-gap);
+}
+
 .lesson-content-heading h1 {
   margin: 0;
   font-size: clamp(1.05rem, 1.9vw, 1.35rem);
   line-height: 1.15;
 }
 
-.lesson-content-heading p {
-  margin: 4px 0 0;
+.lesson-inline-description h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.lesson-inline-description > p {
+  margin: 0;
   color: var(--site-muted);
   font-size: .875rem;
 }
@@ -169,10 +182,6 @@
   align-items: baseline;
   gap: 4px .65em;
   font-size: clamp(1.05rem, 1.9vw, 1.35rem);
-}
-
-.lesson-content-heading .lesson-inline-description p {
-  margin: 0;
 }
 
 .sl-filter-bar {

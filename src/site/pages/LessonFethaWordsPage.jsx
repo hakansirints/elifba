@@ -1,3 +1,4 @@
+import LessonContentNavigation from '../components/LessonContentNavigation.jsx';
 import ReadingCell from '../components/ReadingCell.jsx';
 import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
 import React, { useEffect, useRef, useState } from 'react';
@@ -376,6 +377,7 @@ export default function LessonFethaWordsPage({
         </section>
 
         {/* Main Scrollable Reading Stage */}
+        <LessonContentNavigation flow={flow} stop={stopAutoPlay} />
         <section className="sm-stage">
           {viewMode === 'row' ? (
             <>
@@ -471,6 +473,6 @@ export default function LessonFethaWordsPage({
         </section>
       </div>
     </div>
-    <FocusNavigation flow={flow} stop={stopAutoPlay} />
+    <FocusNavigation stop={stopAutoPlay} />
   </>);
 }

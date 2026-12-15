@@ -111,7 +111,6 @@ export default function LessonMixedReadingPage({
           lang={lang}
           title={de ? 'Gemischtes Lesen' : 'Karışık Okuma'}
           description={de ? 'Erst selbst lesen, dann zum Prüfen antippen' : 'Önce kendin oku, sonra harfe dokunup sesle kontrol et'}
-          inlineDescription
           settings={
             <SiteSettingsMenu
               lang={lang}

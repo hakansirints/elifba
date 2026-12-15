@@ -1,3 +1,4 @@
+import LessonContentNavigation from '../components/LessonContentNavigation.jsx';
 import ReadingRows, { useReadingStride, useRowPlayback } from '../components/ReadingRows.jsx';
 import ReadingCell from '../components/ReadingCell.jsx';
 import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
@@ -218,6 +219,7 @@ export default function LessonMedPage({
         </header>
 
         {/* Main Scrollable Stage */}
+        <LessonContentNavigation flow={flow} forwardLabel={step === 0 ? (de ? 'Üben' : 'Alıştırma') : undefined} stop={stopAutoPlay} />
         <section key={step + activeRow} className="sr-stage lesson-compact" aria-live="polite">
           {step === 0 && (
             <div className="lesson-compare">
@@ -481,6 +483,6 @@ export default function LessonMedPage({
 
       </div>
     </div>
-    <FocusNavigation flow={flow} forwardLabel={step === 0 ? (de ? 'Üben' : 'Alıştırma') : undefined} stop={stopAutoPlay} />
+    <FocusNavigation stop={stopAutoPlay} />
   </>);
 }

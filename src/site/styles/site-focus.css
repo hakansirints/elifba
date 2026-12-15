@@ -7,6 +7,37 @@
 
 .focus-nav .focus-bar { width: fit-content; max-width: 100%; }
 
+.lesson-content-nav {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 7px;
+  width: fit-content;
+  max-width: 100%;
+  color: var(--site-muted);
+  font-size: .8125rem;
+  font-weight: 700;
+}
+
+.lesson-content-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 8px;
+  border: 1px solid var(--site-line);
+  border-radius: 12px;
+  background: var(--site-surface);
+  color: var(--site-ink);
+  cursor: pointer;
+}
+
+.lesson-content-nav button:not(:disabled):hover { border-color: var(--site-accent); }
+.lesson-content-nav button:disabled { opacity: .45; cursor: default; }
+.lesson-content-nav [role="status"] { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 .focus-bar button, .focus-result button {
   display: inline-flex;
   align-items: center;

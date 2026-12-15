@@ -121,7 +121,6 @@ export default function LessonLetterRulesPage({
           lang={lang}
           title={de ? 'Buchstabenregeln' : 'Harf Kuralları'}
           description={de ? 'Vier Regeln und Übersicht' : 'Dört kural ve canlı özet'}
-          inlineDescription
           settings={
             <SiteSettingsMenu
               lang={lang}
@@ -223,6 +222,6 @@ export default function LessonLetterRulesPage({
         </LessonLayout>
       </div>
     </div>
-    <FocusNavigation flow={flow} forwardLabel={de ? 'Übersicht' : 'Canlı özet'} />
+    <FocusNavigation />
   </>);
 }

@@ -14,7 +14,7 @@ export const focusLessons = SITE_ACTIVE_LESSONS.filter(lesson => lesson.sectionI
 export function useFocusSteps(options) {
   const { stride = 1, rows = 0 } = options;
   const flow = lessonFlow({ ...options, rows: Math.ceil(rows / stride) });
-  const initial = flow.position(history.state?.focusEnd ? flow.total - 1 : 0);
+  const initial = flow.position(0);
   const [step, setStep] = useLessonState('step', initial.step);
   const [row, setActiveRow] = useLessonState('activeRow', initial.activeRow * stride);
   const page = Math.floor(row / stride);
@@ -42,27 +42,26 @@ export function useRowSelection(rows, activeRow, viewMode, stride = 1) {
   return [visible ? selected : row.find(item => item && !item.placeholder), setSelected];
 }
 
-export default function FocusNavigation({ flow, forwardLabel, stop = stopCurrentAudio }) {
+export default function FocusNavigation({ stop = stopCurrentAudio, steps }) {
   const { index, de, blocked, openActivities, onComplete, justCompleted } = useContext(FocusContext);
   const dialog = useRef(null);
   const lesson = focusLessons[index];
   const previous = focusLessons[index - 1];
   const next = focusLessons[index + 1];
   const hasActivities = getLessonActivities(lesson.route).length > 0;
-  const { index: at = 0, total = 1, unit = 'lesson', current = at + 1, count = total } = flow || {};
-  const last = at === total - 1;
-  const canBack = at > 0 || Boolean(previous);
   const [missing, setMissing] = React.useState(null);
   const home = de ? 'Startseite' : 'Ana sayfa';
+  const previousStep = steps?.labels[steps.index - 1];
+  const nextStep = steps?.labels[steps.index + 1];
 
   function change(delta) {
     stop();
-    if (delta < 0 && !at) {
-      if (previous) navigate(previous.route, { state: { focusEnd: true } });
+    if (delta < 0 ? previousStep : nextStep) {
+      steps.move(steps.index + delta);
       return;
     }
-    if (delta < 0 || !last) {
-      flow.move(at + delta);
+    if (delta < 0) {
+      if (previous) navigate(previous.route);
       return;
     }
     markLessonCompleted(lesson.route);
@@ -84,9 +83,6 @@ export default function FocusNavigation({ flow, forwardLabel, stop = stopCurrent
       if (['ArrowLeft', 'ArrowRight'].includes(event.key)) {
         event.preventDefault();
         change(event.key === 'ArrowLeft' ? -1 : 1);
-      } else if (unit === 'row' && /^[1-9]$/.test(event.key) && Number(event.key) <= (flow.rowCount ?? count)) {
-        stop();
-        flow.move(at - current + Math.ceil(Number(event.key) / (flow.stride ?? 1)));
       }
     }
     window.addEventListener('keydown', handleKey);
@@ -106,8 +102,10 @@ export default function FocusNavigation({ flow, forwardLabel, stop = stopCurrent
           )}
           <div className="sdi-pill focus-bar">
             <button aria-label={home} title={home} onClick={() => { stop(); navigate('/'); }}><Home /></button>
-            <button disabled={!canBack} onClick={() => change(-1)} aria-label={de ? 'Zurück' : 'Önceki'}>
-              <ArrowLeft /><span>{de ? 'Zurück' : 'Önceki'}</span>
+            <button disabled={!previous && !previousStep} onClick={() => change(-1)}
+              aria-label={previousStep ? (de ? `Zurück: ${previousStep}` : `Önceki görünüm: ${previousStep}`) : (de ? 'Vorherige Lektion' : 'Önceki ders')}
+              title={previousStep ?? (previous && (de ? previous.nameDe : previous.nameTr))}>
+              <ArrowLeft /><span>{previousStep ? (de ? 'Zurück' : 'Önceki') : (de ? 'Zurück' : 'Önceki ders')}</span>
             </button>
             {hasActivities && (
               <button type="button" className="focus-games" aria-haspopup="dialog"
@@ -116,8 +114,9 @@ export default function FocusNavigation({ flow, forwardLabel, stop = stopCurrent
                 <Gamepad2 aria-hidden="true" />
               </button>
             )}
-            <button className="focus-primary" onClick={() => change(1)}>
-              {last ? finish : forwardLabel || (de ? 'Weiter' : 'İleri')} <ArrowRight />
+            <button className="focus-primary" onClick={() => change(1)}
+              title={nextStep ?? (next && (de ? next.nameDe : next.nameTr))}>
+              {nextStep ?? finish} <ArrowRight />
             </button>
           </div>
         </nav>

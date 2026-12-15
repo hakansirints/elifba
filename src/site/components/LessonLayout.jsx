@@ -1,8 +1,17 @@
 import React, { useId } from 'react';
 import { SITE_MAIN_SECTIONS } from '../data/siteCurriculum.js';
 
+export function LessonHeading({ title, description, id, as: Heading = 'h1' }) {
+  return (
+    <div className="lesson-inline-description">
+      <Heading id={id}>{title}</Heading>
+      {description && <p>{description}</p>}
+    </div>
+  );
+}
+
 export default function LessonLayout({
-  sectionId, lang, title, description, inlineDescription = false, settings, actions, children,
+  sectionId, lang, title, description, settings, actions, actionsBelow = false, children,
 }) {
   const titleId = useId();
   const section = SITE_MAIN_SECTIONS.find(item => item.id === sectionId);
@@ -15,11 +24,8 @@ export default function LessonLayout({
         {settings}
       </header>
       <section className="lesson-content-card" aria-labelledby={titleId}>
-        <div className="lesson-content-heading">
-          <div className={inlineDescription ? 'lesson-inline-description' : undefined}>
-            <h1 id={titleId}>{title}</h1>
-            {description && <p>{description}</p>}
-          </div>
+        <div className={`lesson-content-heading${actionsBelow ? ' lesson-content-heading--stacked' : ''}`}>
+          <LessonHeading id={titleId} title={title} description={description} />
           {actions}
         </div>
         {children}

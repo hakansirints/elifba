@@ -1,3 +1,4 @@
+import LessonContentNavigation from '../components/LessonContentNavigation.jsx';
 import ReadingRows, { useReadingStride, useRowPlayback } from '../components/ReadingRows.jsx';
 import ReadingCell from '../components/ReadingCell.jsx';
 import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
@@ -177,6 +178,7 @@ export default function LessonSeddeWordsPage({
         </header>
 
         {/* Main Scrollable Practice Stage */}
+        <LessonContentNavigation flow={flow} stop={stopAutoPlay} />
         <section key={activeRow} className="sr-stage lesson-compact" aria-live="polite">
           <div className="smed-practice-bar">
             <div className="sm-mode-switch" role="group" aria-label={de ? 'Ansicht' : 'Görünüm'}>
@@ -303,6 +305,6 @@ export default function LessonSeddeWordsPage({
         </section>
       </div>
     </div>
-    <FocusNavigation flow={flow} stop={stopAutoPlay} />
+    <FocusNavigation stop={stopAutoPlay} />
   </>);
 }
