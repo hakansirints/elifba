@@ -25,7 +25,7 @@ function loadArSize() {
   return 26;
 }
 
-export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, onExit, studiedCards, onStudy, headerActions = null }) {
+export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, onExit, studiedCards, onStudy, headerActions = null, standalone = false }) {
   const de = lang === 'de';
   const [studied, setStudied] = useState(() => new Set(studiedCards));
   const [summary, setSummary] = useState(false);
@@ -114,8 +114,8 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
       }}
     >
       {/* Top Bar */}
-      <div className="mk-topbar">
-        <div className="mk-topbar-left">
+      <div className={`mk-topbar${standalone ? ' mk-controls-bar' : ''}`}>
+        {!standalone && <div className="mk-topbar-left">
           {onBack && (
             <button
               type="button"
@@ -130,7 +130,7 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
           <span className="mk-heading">
             {de ? 'Mahradsch & Aussprache-Studio' : 'Mahreç & Telaffuz Stüdyosu'}
           </span>
-        </div>
+        </div>}
 
         {onFinish && !onBack && (
           <div className="game-study">
@@ -320,41 +320,40 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
                 ))}
               </ol>
             </div>
-          </div>
-
-          {/* Sibling Audio Comparison Bar */}
-          {compareLetters.length > 1 && (
-            <div className="mk-compare-card" role="region" aria-label={de ? 'Ähnliche Laute vergleichen' : 'Kardeş harfleri karşılaştır'}>
-              <span className="mk-compare-label">
-                <Ear size={16} aria-hidden="true" />
-                <span>{de ? 'Unterschied hören:' : 'Farkı Duy & Karşılaştır:'}</span>
-              </span>
-              <div className="mk-compare-pills" dir="rtl">
-                {compareLetters.map(cl => {
-                  const clMeta = MAKHRAJ_LETTERS[cl.id];
-                  const clZone = MAKHRAJ_ZONES[clMeta?.zone] || zoneInfo;
-                  const active = cl.id === selectedId;
-                  return (
-                    <button
-                      key={cl.id}
-                      type="button"
-                      className={`mk-compare-btn ${active ? 'is-active' : ''}`}
-                      aria-pressed={active}
-                      aria-label={cl.char}
-                      onClick={() => handleSelectLetter(cl.id)}
-                    >
-                      <span className="mk-compare-ar font-quran" lang="ar">{cl.char}</span>
-                      <span
-                        className="mk-compare-zone-dot"
-                        style={{ background: active ? '#ffffff' : clZone.color }}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  );
-                })}
+            {/* Sibling Audio Comparison Bar */}
+            {compareLetters.length > 1 && (
+              <div className="mk-compare-card" role="region" aria-label={de ? 'Ähnliche Laute vergleichen' : 'Kardeş harfleri karşılaştır'}>
+                <span className="mk-compare-label">
+                  <Ear size={16} aria-hidden="true" />
+                  <span>{de ? 'Unterschied hören:' : 'Farkı Duy & Karşılaştır:'}</span>
+                </span>
+                <div className="mk-compare-pills" dir="rtl">
+                  {compareLetters.map(cl => {
+                    const clMeta = MAKHRAJ_LETTERS[cl.id];
+                    const clZone = MAKHRAJ_ZONES[clMeta?.zone] || zoneInfo;
+                    const active = cl.id === selectedId;
+                    return (
+                      <button
+                        key={cl.id}
+                        type="button"
+                        className={`mk-compare-btn ${active ? 'is-active' : ''}`}
+                        aria-pressed={active}
+                        aria-label={cl.char}
+                        onClick={() => handleSelectLetter(cl.id)}
+                      >
+                        <span className="mk-compare-ar font-quran" lang="ar">{cl.char}</span>
+                        <span
+                          className="mk-compare-zone-dot"
+                          style={{ background: active ? '#ffffff' : clZone.color }}
+                          aria-hidden="true"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* RIGHT: Color-Dotted Compact Letter Palette */}

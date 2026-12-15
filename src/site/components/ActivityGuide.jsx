@@ -27,7 +27,7 @@ function Choices({ label, items, value, onChange, lang, caught }) {
   );
 }
 
-export default function ActivityGuide({ activity, lang, paused, onStart, onClose, defaults }) {
+export default function ActivityGuide({ activity, lang, paused, onStart, defaults }) {
   const de = lang === 'de';
   const { id } = activity;
   const [options, setOptions] = useState({
@@ -39,7 +39,7 @@ export default function ActivityGuide({ activity, lang, paused, onStart, onClose
   });
   const study = id === 'makhraj' || id.startsWith('kunut_');
   const startActivity = () => onStart(options);
-  const closeLabel = paused ? (de ? 'Schließen' : 'Kapat')
+  const closeLabel = paused ? (de ? 'Hilfe schließen' : 'Yardımı kapat')
     : (de ? 'Anleitung schließen und starten' : 'Kılavuzu kapat ve başlat');
   const dialog = useRef(null);
   useLayoutEffect(() => {
@@ -57,7 +57,7 @@ export default function ActivityGuide({ activity, lang, paused, onStart, onClose
             ? (de ? 'So übst du' : 'Nasıl çalışılır?') : (de ? 'So spielst du' : 'Nasıl oynanır?')}</span>
           <h1 id="game-guide-title">{activityTitle(activity, lang)}</h1>
         </div>
-        <button type="button" className="activity-btn game-guide-close" onClick={paused ? onClose : startActivity} aria-label={closeLabel} title={closeLabel}>
+        <button type="button" className="activity-btn game-guide-close" onClick={startActivity} aria-label={closeLabel} title={closeLabel}>
           <X size={20} aria-hidden="true" />
         </button>
       </div>

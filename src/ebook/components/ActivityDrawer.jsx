@@ -281,7 +281,10 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
   useEffect(()=>()=>stopCurrentAudio(),[]);
   const back=()=>{stopCurrentAudio();setSession(null);};
   const list=activitiesForPage(page),active=list.find(a=>a.id===session);
-  const hasOwnUnifiedHeader = active && (session === 'makhraj' || session === 'squirrel');
+  const hasOwnUnifiedHeader = active && (session === 'squirrel' || (session === 'makhraj' && !hideBack));
+  const drawerTitle = session === 'makhraj' && hideBack
+    ? (de ? 'Mahradsch & Aussprache-Studio' : 'Mahreç & Telaffuz Stüdyosu')
+    : active?.[lang] ?? (de ? 'Aktivitäten & Spiele' : 'Etkinlikler ve Oyunlar');
   const modalActions = (
     <>
     <ActivityHelp />
@@ -297,7 +300,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
   );
   const content = <>
     {hasOwnUnifiedHeader ? (
-      <h2 id="activity-drawer-title" className="sr-only">{active[lang]}</h2>
+      <h2 id="activity-drawer-title" className="sr-only">{drawerTitle}</h2>
     ) : (
       <header className="activity-drawer-header">
         <div className="activity-brand">
@@ -309,7 +312,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
             <ElifbaMark />
           ) : null}
           <div>
-            <h2 id="activity-drawer-title">{active ? active[lang] : (de ? 'Aktivitäten & Spiele' : 'Etkinlikler ve Oyunlar')}</h2>
+            <h2 id="activity-drawer-title">{drawerTitle}</h2>
           </div>
         </div>
         <div className="activity-header-actions">{modalActions}</div>
@@ -339,7 +342,8 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
             lang={lang}
             speed={speed}
             onBack={hideBack ? null : back}
-            headerActions={modalActions}
+            headerActions={hideBack ? null : modalActions}
+            standalone={hideBack}
             onFinish={result => onFinish(page, session, result)}
           />
         ) : ['train', 'chameleon'].includes(session) ? (

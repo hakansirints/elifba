@@ -92,7 +92,7 @@ export default function SiteActivityPage({
     }}>
       <Workshop key={preview ? 'preview' : 'active'} onClose={preview ? undefined : onClose} {...{ activityRoute, hostClass, onReviewRule, studiedCards, onStudy, lang, speed, effects, progress, onFinish, onEffectsChange, onModeChange }} />
       {(preview || paused) && <div className={`${hostClass} game-help-layer`}>
-        <ActivityGuide key={preview ? 'intro' : 'pause'} defaults={defaults} activity={activity} lang={lang} paused={paused} onStart={preview ? start : resume} onClose={onClose} />
+        <ActivityGuide key={preview ? 'intro' : 'pause'} defaults={defaults} activity={activity} lang={lang} paused={paused} onStart={preview ? start : resume} />
       </div>}
     </ActivitySession.Provider>
   );

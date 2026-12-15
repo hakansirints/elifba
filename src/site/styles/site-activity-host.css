@@ -142,6 +142,17 @@
   gap: 8px;
 }
 
+.site-activity-host .mk-topbar.mk-controls-bar {
+  background: transparent;
+  border: 0;
+  min-height: 0;
+  padding: 0;
+}
+
+.site-activity-host .mk-controls-bar .game-study {
+  margin-left: 0;
+}
+
 .site-activity-host .activity-game-frame {
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 9px;
@@ -255,20 +266,30 @@
 
 @media (min-width: 901px) and (min-height: 541px) {
   .site-activity-host .mk-anatomy-card {
-    align-content: center;
+    flex: none;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 12px;
+  }
+
+  .site-activity-host .mk-anatomy-card .mk-compare-card {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--site-lg-rim-soft);
+    border-radius: 0;
+    padding: 8px 0 0;
+  }
+
+  .site-activity-host .mk-head-stage {
+    align-self: stretch;
+    max-height: none;
   }
 
   .site-activity-host .mk-guide-pane {
-    /* Let the illustration size their shared row, even for long instructions. */
-    contain: size;
     align-self: stretch;
-    min-height: 0;
-    justify-content: safe center;
+    justify-content: center;
     gap: 7px;
     padding: clamp(10px, 1.1vw, 14px);
     border-radius: 20px;
-    overflow: auto;
-    scrollbar-width: thin;
   }
 
   .site-activity-host .mk-guide-pane > * {
@@ -278,6 +299,22 @@
   .site-activity-host .mk-guide-pane .mk-zone-pill {
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+}
+
+@media (min-width: 901px) and (min-height: 541px) and (max-height: 680px) {
+  .site-activity-host .mk-anatomy-card {
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+    gap: 8px;
+  }
+
+  .site-activity-host .mk-guide-top .mk-hero-glyph {
+    width: 52px;
+    height: 58px;
+  }
+
+  .site-activity-host .mk-guide-pane .mk-step-item {
+    padding-block: 4px;
   }
 }
 
