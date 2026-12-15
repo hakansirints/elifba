@@ -1,31 +1,92 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Magnet, Sparkles } from 'lucide-react';
 import { LessonHeading } from './LessonLayout.jsx';
 import outlines from '../data/positionLabOutlines.json';
-import { blend, bounds, clamp, ease, paths, transition } from '../utils/positionLabMorph.js';
+import { blend, bounds, clamp, ease, joinedGlyphScale, paths, scaleContours, transition } from '../utils/positionLabMorph.js';
+import useFeyzulGlyphs from '../utils/useFeyzulGlyphs.js';
+import { insideRect, pointerMoved, pointInSvg } from '../utils/positionDrag.js';
 
-const slotOffset = 24;
+const slotOffset = 18;
 const slotTop = 156 + slotOffset;
 const slotWidth = 94;
 const slotHeight = 130;
 const viewBox = { left: 102, top: 0, width: 416, height: 292 + slotOffset };
+const wordCenter = viewBox.left + viewBox.width / 2;
+const wordBaseline = 102;
+const joinZone = { x: 128, y: 2, width: 364, height: 162 };
 const tones = ['sp-hl-ini', 'sp-hl-med', 'sp-hl-fin'];
+const nonJoining = new Set([...'ادذرزو']);
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const contains = (mask, index) => Boolean(mask & (1 << index));
-const canDrop = (drag) => drag.draggingOut
-  ? drag.held.y >= (drag.from.y + drag.to.y) / 2 && Math.abs(drag.held.x - drag.to.x) <= 68
-  : distance(drag.to, drag.held) < 60;
 const placedOutlines = Object.fromEntries(Object.entries(outlines).map(([id, states]) => [
   id,
-  states.map((letters, mask) => letters.map((letter, index) => (
-    contains(mask, index) ? letter : { ...letter, y: letter.y + slotOffset }
-  ))),
+  states.map((letters, mask) => letters.map((letter, index) => {
+    if (!contains(mask, index)) return { ...letter, y: letter.y + slotOffset };
+
+    return {
+      ...letter,
+      x: wordCenter + (letter.x - wordCenter) * joinedGlyphScale,
+      y: wordBaseline + (letter.y - wordBaseline) * joinedGlyphScale,
+      body: scaleContours(letter.body, joinedGlyphScale),
+      marks: scaleContours(letter.marks, joinedGlyphScale),
+    };
+  })),
 ]));
+
+function localOutlines(word, glyph) {
+  const clusters = word.joined.match(/\P{M}\p{M}*/gu);
+  if (clusters?.length !== word.parts.length) return null;
+  const stored = placedOutlines[word.id];
+
+  const singles = word.parts.map(({ c }, index) => {
+    const shape = glyph(c);
+    const [left, top, right, bottom] = bounds(shape.body);
+    const scale = Math.min(1, 76 / (right - left), 108 / (bottom - top));
+    return {
+      ...shape,
+      x: stored[0][index].x - (left + right) * scale / 2,
+      y: slotTop + slotHeight / 2 - (top + bottom) * scale / 2,
+      body: scaleContours(shape.body, scale),
+    };
+  });
+
+  const states = stored.map((_, mask) => {
+    let advance = 0;
+    const active = [];
+    for (let index = 0; index < clusters.length; index++) {
+      if (!contains(mask, index)) continue;
+      const joinsBefore = index > 0 && contains(mask, index - 1) && !nonJoining.has(word.parts[index - 1].c);
+      const joinsAfter = contains(mask, index + 1) && !nonJoining.has(word.parts[index].c);
+      const shape = glyph(clusters[index], Number(joinsBefore) + 2 * Number(joinsAfter));
+      if (active.length && !joinsBefore) advance += 12;
+      advance += shape.advance;
+      active.push({ index, shape, right: advance, limits: bounds(shape.body) });
+    }
+
+    const scale = active.reduce((value, { right, limits: [left, top, end, bottom] }) => {
+      const extent = Math.max(Math.abs(advance / 2 - right + left), Math.abs(advance / 2 - right + end));
+      return Math.min(value, 160 / Math.max(1, extent), 94 / Math.max(1, -top), 54 / Math.max(1, bottom));
+    }, joinedGlyphScale);
+    const result = [...singles];
+    for (const { index, shape, right } of active) {
+      result[index] = {
+        ...shape,
+        x: wordCenter + (advance / 2 - right) * scale,
+        y: wordBaseline,
+        body: scaleContours(shape.body, scale),
+      };
+    }
+    return result;
+  });
+  return states.every((letters) => letters.every((letter) => letter.body.length)) ? states : null;
+}
 
 export default function PositionWordLab({ word, mask, onChange, lang, effects, children }) {
   const de = lang === 'de';
   const all = (1 << word.parts.length) - 1;
-  const states = placedOutlines[word.id];
+  const glyph = useFeyzulGlyphs();
+  const local = useMemo(() => glyph && localOutlines(word, glyph), [word, glyph]);
+  const states = local || placedOutlines[word.id];
   const scene = states[mask];
   const svgRef = useRef(null);
   const gesture = useRef(null);
@@ -38,16 +99,6 @@ export default function PositionWordLab({ word, mask, onChange, lang, effects, c
   useEffect(() => () => {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
   }, []);
-
-  function position(event) {
-    const svg = svgRef.current;
-    const matrix = svg.getScreenCTM();
-    if (!matrix) return null;
-    const point = svg.createSVGPoint();
-    point.x = event.clientX;
-    point.y = event.clientY;
-    return point.matrixTransform(matrix.inverse());
-  }
 
   function motionAllowed() {
     return effects !== false && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -92,44 +143,53 @@ export default function PositionWordLab({ word, mask, onChange, lang, effects, c
 
   function startDrag(event, index) {
     if (event.button !== 0 || !event.isPrimary || busy || gesture.current) return;
-    const start = position(event);
+    const origin = { x: event.clientX, y: event.clientY };
+    const start = pointInSvg(svgRef.current, origin);
     if (!start) return;
     const next = mask ^ (1 << index);
     const from = scene[index];
     const to = states[next][index];
     gesture.current = {
-      index, pointerId: event.pointerId, start, next,
+      index, pointerId: event.pointerId, origin, start, next,
       from, to, draggingOut: contains(mask, index),
-      held: from, scene, plan: transition(scene, states[next]), moved: false,
-      limits: bounds([...from.body, ...from.marks, ...to.body, ...to.marks]),
+      scene, plan: transition(scene, states[next]), moved: false, ready: false,
     };
     svgRef.current.setPointerCapture(event.pointerId);
-    setPreview({ scene, active: index, target: to, joining: !contains(mask, index) });
+    setPreview({ scene, active: index, dragging: true, joining: !contains(mask, index) });
+  }
+
+  function updateDrag(drag, client) {
+    if (!drag.moved && !pointerMoved(drag.origin, client)) return;
+    const point = pointInSvg(svgRef.current, client);
+    if (!point) return;
+    drag.moved = true;
+    const held = {
+      x: drag.from.x + point.x - drag.start.x,
+      y: drag.from.y + point.y - drag.start.y,
+    };
+    const slot = placedOutlines[word.id][0][drag.index].x;
+    drag.ready = drag.draggingOut
+      ? insideRect(point, slot - slotWidth / 2 - 8, slotTop - 8, slot + slotWidth / 2 + 8, slotTop + slotHeight + 8)
+      : insideRect(point, joinZone.x - 8, joinZone.y - 8, joinZone.x + joinZone.width + 8, joinZone.y + joinZone.height + 8);
+    const progress = drag.draggingOut
+      ? clamp((distance(held, drag.from) - 8) / 98)
+      : clamp(1 - (distance(held, drag.to) - 18) / 132);
+    const shapeProgress = motionAllowed() ? ease(progress) : Number(progress >= 0.7);
+    drag.scene = blend(drag.plan, shapeProgress, drag.index, held);
   }
 
   function moveDrag(event) {
     const drag = gesture.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    const point = position(event);
-    if (!point || (!drag.moved && distance(point, drag.start) < 5)) return;
-    drag.moved = true;
-    const [left, top, right, bottom] = drag.limits;
-    drag.held = {
-      x: Math.max(viewBox.left - left + 6, Math.min(viewBox.left + viewBox.width - right - 6, drag.from.x + point.x - drag.start.x)),
-      y: Math.max(viewBox.top - top + 6, Math.min(viewBox.height - bottom - 6, drag.from.y + point.y - drag.start.y)),
-    };
-    const progress = drag.draggingOut
-      ? clamp((distance(drag.held, drag.from) - 8) / 98)
-      : clamp(1 - (distance(drag.held, drag.to) - 18) / 132);
-    const shapeProgress = motionAllowed() ? ease(progress) : Number(progress >= 0.7);
-    drag.scene = blend(drag.plan, shapeProgress, drag.index, drag.held);
-    setPreview({ scene: drag.scene, active: drag.index, target: drag.to, joining: !drag.draggingOut, ready: canDrop(drag) });
+    updateDrag(drag, { x: event.clientX, y: event.clientY });
+    if (drag.moved) setPreview({ scene: drag.scene, active: drag.index, dragging: true, joining: !drag.draggingOut, ready: drag.ready });
   }
 
   function finishDrag(event, cancelled = false) {
     const drag = gesture.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    const accepted = !cancelled && (!drag.moved || canDrop(drag));
+    if (!cancelled) updateDrag(drag, { x: event.clientX, y: event.clientY });
+    const accepted = !cancelled && (!drag.moved || drag.ready);
     const label = accepted
       ? describe(drag.next, drag.index)
       : de ? 'Buchstabe zurückgesetzt.' : 'Harf başlangıç konumuna döndü.';
@@ -185,25 +245,20 @@ export default function PositionWordLab({ word, mask, onChange, lang, effects, c
         >
           <rect
             className={`sp-lab-join-zone${preview?.joining ? ' is-target' : ''}${preview?.joining && preview.ready ? ' is-ready' : ''}`}
-            x="128" y="2" width="364" height="162" rx="14"
+            {...joinZone} rx="14"
           />
-          <line className="sp-lab-baseline" x1="144" x2="476" y1="102" y2="102" />
-          <text className="sp-lab-slot-label" x="310" y="172" textAnchor="middle" opacity={preview ? 0 : 1}>
-            {de ? 'Einzelne Buchstaben' : 'Tek başına'}
-          </text>
+          <line className="sp-lab-baseline" x1="144" x2="476" y1={wordBaseline} y2={wordBaseline} />
           {states[0].map((letter, index) => (
             <rect
               key={index}
-              className={`sp-lab-slot${preview?.target && !preview.joining && preview.active === index ? (preview.ready ? ' is-target is-ready' : ' is-target') : ''}`}
-              x={letter.x - slotWidth / 2} y={slotTop} width={slotWidth} height={slotHeight} rx="14"
+              className={`sp-lab-slot${preview?.dragging && !preview.joining && preview.active === index ? (preview.ready ? ' is-target is-ready' : ' is-target') : ''}`}
+              x={placedOutlines[word.id][0][index].x - slotWidth / 2} y={slotTop} width={slotWidth} height={slotHeight} rx="14"
             />
           ))}
-          {preview?.target && preview.joining && (
-            <ellipse className={`sp-lab-target ${tones[preview.active]}`} cx={preview.target.x + 12} cy={preview.target.y - 12} rx="27" ry="20" />
-          )}
           {current.map((letter, index) => {
-            const [left, top, right, bottom] = bounds([...letter.body, ...letter.marks]);
-            const width = Math.max(22, right - left + 6);
+            const hitShape = preview || local ? letter : outlines[word.id][mask][index];
+            const [left, top, right, bottom] = bounds([...hitShape.body, ...hitShape.marks]);
+            const width = Math.max(32, right - left + 6);
             const hitTop = Math.min(-34, top - 4);
             const inSlot = !contains(mask, index) && !preview;
             const verb = contains(mask, index) ? (de ? 'trennen' : 'ayır') : (de ? 'verbinden' : 'birleştir');
@@ -220,7 +275,7 @@ export default function PositionWordLab({ word, mask, onChange, lang, effects, c
               >
                 <rect
                   className="sp-lab-hit"
-                  x={inSlot ? -slotWidth / 2 : (left + right - width) / 2}
+                  x={inSlot ? placedOutlines[word.id][0][index].x - letter.x - slotWidth / 2 : (left + right - width) / 2}
                   y={inSlot ? slotTop - letter.y : hitTop}
                   width={inSlot ? slotWidth : width}
                   height={inSlot ? slotHeight : Math.max(46, bottom - hitTop + 6)}

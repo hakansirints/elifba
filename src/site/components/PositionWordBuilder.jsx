@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowDownToLine } from 'lucide-react';
 import { useLessonState } from '../utils/lessonState.js';
-import { blend, clamp, ease, paths, transition } from '../utils/positionLabMorph.js';
+import { blend, bounds, clamp, ease, joinedGlyphScale, paths, scaleContours, transition } from '../utils/positionLabMorph.js';
+import { insideRect, pointerMoved, pointInSvg } from '../utils/positionDrag.js';
+import useFeyzulGlyphs from '../utils/useFeyzulGlyphs.js';
 import outlines from '../data/positionBuilderOutlines.json';
 
 const letters = [...'ابتثجحخدذرزسشصضطظعغفقكلمنهوي'];
@@ -12,13 +15,18 @@ const viewWidth = 580;
 const baseline = 89;
 const colors = ['sp-hl-ini', 'sp-hl-med', 'sp-hl-fin'];
 
-function isolated(item) {
-  return { ...outlines[item.letter][0], id: item.id, color: colors[item.id % colors.length] };
+function outline(letter, form, glyph) {
+  const native = glyph?.(letter, form);
+  return native?.body.length ? native : outlines[letter][form];
 }
 
-function layout({ items, separated }) {
+function isolated(item, glyph) {
+  return { ...outline(item.letter, 0, glyph), id: item.id, color: colors[item.id % colors.length] };
+}
+
+function layout({ items, separated }, localGlyph) {
   const glyphs = items.map((item, index) => {
-    const solo = isolated(item);
+    const solo = isolated(item, localGlyph);
     if (separated) return solo;
 
     const before = items[index - 1]?.letter;
@@ -26,25 +34,25 @@ function layout({ items, separated }) {
     const joinsBefore = Boolean(before && !nonJoining.has(before));
     const joinsAfter = Boolean(after && !nonJoining.has(item.letter));
     if (item.letter === 'ل' && after === 'ا') {
-      return { ...solo, ...outlines['لا'][Number(joinsBefore)] };
+      return { ...solo, ...outline('لا', Number(joinsBefore), localGlyph) };
     }
     if (item.letter === 'ا' && before === 'ل') {
       return { ...solo, advance: 0, body: [] };
     }
     const form = Number(joinsBefore) + 2 * Number(joinsAfter);
-    return { ...solo, ...outlines[item.letter][form] };
+    return { ...solo, ...outline(item.letter, form, localGlyph) };
   });
 
   const gap = separated ? 16 : 0;
   const width = glyphs.reduce((sum, glyph) => sum + glyph.advance, 0)
     + Math.max(0, glyphs.length - 1) * gap;
-  const scale = Math.min(1, (viewWidth - 80) / Math.max(1, width));
+  const scale = Math.min(1, (viewWidth - 80) / Math.max(1, width)) * (separated ? 1 : joinedGlyphScale);
   let right = (viewWidth + width * scale) / 2;
   return glyphs.map((glyph) => {
     right -= glyph.advance * scale;
     const result = {
       ...glyph, x: right, y: baseline,
-      body: glyph.body.map((contour) => contour.map((coordinate) => coordinate * scale)),
+      body: scaleContours(glyph.body, scale),
     };
     right -= gap * scale;
     return result;
@@ -74,6 +82,7 @@ function interpolate(plan, progress) {
 
 export default function PositionWordBuilder({ lang, effects }) {
   const de = lang === 'de';
+  const localGlyph = useFeyzulGlyphs();
   const [{ word, history, serial }, save] = useLessonState('wordBuilder', () => ({
     word: initial, history: [], serial: 0,
   }));
@@ -83,8 +92,9 @@ export default function PositionWordBuilder({ lang, effects }) {
   const svg = useRef(null);
   const gesture = useRef(null);
   const frame = useRef(null);
+  const scrollFrame = useRef(null);
   const pictured = useRef(null);
-  const current = preview ?? layout(word);
+  const current = preview ?? layout(word, localGlyph);
 
   function stopAnimation() {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
@@ -93,6 +103,7 @@ export default function PositionWordBuilder({ lang, effects }) {
 
   useEffect(() => () => {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
+    if (scrollFrame.current !== null) cancelAnimationFrame(scrollFrame.current);
   }, []);
 
   function motionAllowed() {
@@ -104,7 +115,7 @@ export default function PositionWordBuilder({ lang, effects }) {
     setPreview(scene);
   }
 
-  function animate(next, start = pictured.current ?? layout(word), nextSerial = serial, previous = [...history, word]) {
+  function animate(next, start = pictured.current ?? layout(word, localGlyph), nextSerial = serial, previous = [...history, word]) {
     stopAnimation();
     save({ word: next, history: previous, serial: nextSerial });
     if (!motionAllowed()) {
@@ -112,7 +123,7 @@ export default function PositionWordBuilder({ lang, effects }) {
       return;
     }
 
-    const plan = buildTransition(start, layout(next));
+    const plan = buildTransition(start, layout(next, localGlyph));
     render(start);
     let started;
     const tick = (now) => {
@@ -139,50 +150,89 @@ export default function PositionWordBuilder({ lang, effects }) {
     stopAnimation();
     render(null);
     const item = { id: serial + 1, letter };
-    const from = layout(word);
-    const to = layout({ ...word, items: [...word.items, item] });
-    const plan = buildTransition([...from, { ...isolated(item), x: 0, y: 0 }], to);
+    const from = layout(word, localGlyph);
+    const to = layout({ ...word, items: [...word.items, item] }, localGlyph);
+    const incoming = isolated(item, localGlyph);
+    const plan = buildTransition([...from, {
+      ...incoming,
+      body: scaleContours(incoming.body, word.separated ? 1 : joinedGlyphScale),
+      x: 0,
+      y: 0,
+    }], to);
     gesture.current = {
       id: event.pointerId, item, plan, from, to,
-      origin: { x: event.clientX, y: event.clientY }, moved: false, inside: false,
+      origin: { x: event.clientX, y: event.clientY }, moved: false,
+      scroller: board.current.closest('.lesson-content-card'),
     };
     event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function isOverBoard(client, scroller) {
+    const rect = board.current.getBoundingClientRect();
+    const clip = scroller.getBoundingClientRect();
+    return insideRect(client, rect.left, Math.max(rect.top, clip.top), rect.right, Math.min(rect.bottom, clip.bottom));
+  }
+
+  function updateDrag(drag, client) {
+    drag.client = client;
+    const inside = isOverBoard(client, drag.scroller);
+    setPointer({ ...client, letter: drag.item.letter, inside });
+    if (!inside) {
+      render(null);
+      return;
+    }
+
+    const local = pointInSvg(svg.current, client);
+    if (!local) return;
+    const target = drag.to.at(-1);
+    const [left, top, right, bottom] = bounds(target.body);
+    const distance = Math.hypot(target.x + (left + right) / 2 - local.x, target.y + (top + bottom) / 2 - local.y);
+    const progress = motionAllowed() ? ease(clamp(1 - distance / 140)) : 0;
+    const scene = interpolate(drag.plan, progress);
+    const held = scene.at(-1);
+    if (!target.body.length) held.body = drag.plan.at(-1).from.body;
+    const [heldLeft, heldTop, heldRight, heldBottom] = bounds(held.body);
+    held.x = local.x - (heldLeft + heldRight) / 2;
+    held.y = local.y - (heldTop + heldBottom) / 2;
+    render(scene);
+  }
+
+  function scrollDuringDrag() {
+    scrollFrame.current = null;
+    const drag = gesture.current;
+    if (!drag?.moved) return;
+    const { scroller, client } = drag;
+    const rect = scroller.getBoundingClientRect();
+    const edge = Math.min(48, rect.height / 4);
+    const proximity = clamp(1 - (rect.bottom - client.y) / edge) - clamp(1 - (client.y - rect.top) / edge);
+    const previous = scroller.scrollTop;
+    scroller.scrollTop += Math.round(proximity * 14);
+    if (scroller.scrollTop !== previous) updateDrag(drag, client);
+    scrollFrame.current = requestAnimationFrame(scrollDuringDrag);
   }
 
   function moveDrag(event) {
     const drag = gesture.current;
     if (!drag || drag.id !== event.pointerId) return;
-    const { clientX: x, clientY: y } = event;
-    if (!drag.moved && Math.hypot(x - drag.origin.x, y - drag.origin.y) < 6) return;
+    const client = { x: event.clientX, y: event.clientY };
+    if (!drag.moved && !pointerMoved(drag.origin, client)) return;
     drag.moved = true;
-    const rect = board.current.getBoundingClientRect();
-    drag.inside = x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
-    setPointer({ x, y, letter: drag.item.letter, inside: drag.inside });
-    if (!drag.inside) {
-      render(null);
-      return;
-    }
-
-    const matrix = svg.current.getScreenCTM();
-    if (!matrix) return;
-    const point = svg.current.createSVGPoint();
-    point.x = x;
-    point.y = y;
-    const local = point.matrixTransform(matrix.inverse());
-    const incoming = drag.plan.at(-1).from;
-    incoming.x = Math.min(518, Math.max(10, local.x - 15));
-    incoming.y = Math.min(104, Math.max(56, local.y + 12));
-    const target = drag.to.at(-1);
-    const progress = ease(clamp(1 - Math.hypot(target.x - incoming.x, target.y - incoming.y) / 140));
-    render(interpolate(drag.plan, motionAllowed() ? progress : Number(progress >= 0.7)));
+    updateDrag(drag, client);
+    if (scrollFrame.current === null) scrollFrame.current = requestAnimationFrame(scrollDuringDrag);
   }
 
   function finishDrag(event, cancelled = false) {
     const drag = gesture.current;
     if (!drag || drag.id !== event.pointerId) return;
+    const client = { x: event.clientX, y: event.clientY };
+    const moved = drag.moved || pointerMoved(drag.origin, client);
+    const accepted = !cancelled && (!moved || isOverBoard(client, drag.scroller));
+    if (accepted && moved) updateDrag(drag, client);
     gesture.current = null;
+    if (scrollFrame.current !== null) cancelAnimationFrame(scrollFrame.current);
+    scrollFrame.current = null;
     setPointer(null);
-    if (cancelled || (drag.moved && !drag.inside)) {
+    if (!accepted) {
       render(null);
       return;
     }
@@ -264,10 +314,11 @@ export default function PositionWordBuilder({ lang, effects }) {
         <bdi lang="ar">{wordText}</bdi>
         {atLimit && (de ? ' Bis zu sieben Buchstaben.' : ' En fazla yedi harf eklenebilir.')}
       </span>
-      {pointer && !pointer.inside && (
+      {pointer && !pointer.inside && createPortal(
         <span className="sp-builder-ghost font-quran" lang="ar" aria-hidden="true" style={{ left: pointer.x, top: pointer.y }}>
           {pointer.letter}
-        </span>
+        </span>,
+        board.current.closest('.site-app'),
       )}
     </div>
   );

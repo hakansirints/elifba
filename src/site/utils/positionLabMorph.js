@@ -2,6 +2,11 @@
 const mix = (from, to, progress) => from + (to - from) * progress;
 export const clamp = (value) => Math.max(0, Math.min(1, value));
 export const ease = (progress) => progress * progress * (3 - 2 * progress);
+export const joinedGlyphScale = 0.9;
+
+export function scaleContours(contours, scale) {
+  return contours.map((points) => points.map((coordinate) => Math.round(coordinate * scale * 100) / 100));
+}
 
 function measure(points) {
   let area = 0;

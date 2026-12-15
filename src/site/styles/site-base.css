@@ -71,6 +71,22 @@
   --site-lg-strong: rgba(24, 19, 38, 0.9);
 }
 
+@font-face {
+  font-family: 'Diyanet Elifba';
+  src: url('../assets/fonts/KK_Abay.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Diyanet Mushaf';
+  src: url('../assets/fonts/ShaikhHamdullahMushaf.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 .site-app {
   min-height: 100dvh;
   font-family: var(--font-body, 'Nunito', system-ui, sans-serif);
@@ -397,6 +413,20 @@
 }
 
 /* Authentic normal weight for all Quranic Arabic text (prevent faux-bold) */
+.site-app .font-quran {
+  font-family: var(--font-arabic);
+}
+
+.site-app.has-focus .font-quran,
+.site-app .site-activity-host .font-quran,
+.site-app .gp-glyph.font-quran {
+  font-family: 'Diyanet Elifba', var(--font-arabic);
+}
+
+.site-app .sr-stage--surah .font-quran {
+  font-family: 'Diyanet Mushaf', var(--font-arabic);
+}
+
 .site-app .font-quran,
 .site-app [lang="ar"] {
   font-weight: 400 !important;

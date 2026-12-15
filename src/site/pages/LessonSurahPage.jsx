@@ -242,7 +242,7 @@ export default function LessonSurahPage({
           </div>
         </header>
 
-        <section key={current.id} className="sr-stage" aria-live="polite">
+        <section key={current.id} className="sr-stage sr-stage--surah" aria-live="polite">
           <div className="sez-sub-strip">
             <span className="spr-meta-pill">{de ? current.metaDe : current.metaTr}</span>
 

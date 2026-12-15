@@ -397,7 +397,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -427,12 +427,12 @@
 
 .sp-lab-stage {
   display: grid;
-  gap: var(--lesson-gap);
+  gap: 8px;
   min-width: 0;
 }
 
-.sp-lab-panel {
-  gap: var(--lesson-gap);
+.site-app .lesson-content-card > .sp-lab-panel {
+  padding: 3px 0 6px;
 }
 
 .sp-lab-toolbar {
@@ -441,10 +441,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px 12px;
-}
-
-.sp-lab-toolbar {
-  padding-block-end: 8px;
+  padding-block-end: 6px;
   border-block-end: 1px solid var(--site-line);
 }
 
@@ -481,9 +478,9 @@
 .sp-lab-board {
   display: grid;
   justify-items: center;
-  padding: 8px;
-  gap: 5px;
-  width: min(100%, 820px);
+  padding: 6px 8px;
+  gap: 4px;
+  width: min(100%, 680px);
   margin-inline: auto;
   border-radius: 17px;
   background: var(--site-lg-card);
@@ -495,6 +492,7 @@
   width: min(100%, clamp(230px, 49dvh, 416px));
   height: auto;
   direction: ltr;
+  touch-action: none;
   user-select: none;
 }
 
@@ -502,13 +500,6 @@
   color: var(--site-ink);
   font-size: 12px;
   font-weight: 800;
-}
-
-.sp-lab-slot-label {
-  fill: var(--site-muted);
-  font-size: 16px;
-  font-weight: 750;
-  pointer-events: none;
 }
 
 .sp-lab-baseline,
@@ -548,8 +539,10 @@
   cursor: grabbing;
 }
 
-.sp-lab-letter path {
-  fill: currentColor;
+.sp-lab-letter path,
+.sp-builder-board > svg path {
+  fill: color-mix(in srgb, currentColor 77%, var(--site-ink));
+  stroke: none;
 }
 
 .sp-lab-letter:focus-visible {
@@ -562,15 +555,9 @@
 }
 
 .sp-lab-letter:focus-visible .sp-lab-hit,
-.sp-lab-letter:hover .sp-lab-hit,
-.sp-lab-target {
+.sp-lab-letter:hover .sp-lab-hit {
   stroke: currentColor;
   stroke-dasharray: 4 4;
-}
-
-.sp-lab-target {
-  fill: none;
-  pointer-events: none;
 }
 
 .sp-builder {
@@ -656,6 +643,7 @@
   place-items: center;
   min-width: 0;
   min-height: 108px;
+  overflow: clip;
   border: 2px dashed var(--sp-drop-edge);
   border-radius: var(--lesson-radius);
   background: var(--sp-drop-fill);
@@ -666,14 +654,11 @@
   background: var(--sp-drop-active);
 }
 
-.sp-builder-board svg {
+.sp-builder-board > svg {
   display: block;
   width: min(100%, 750px);
   height: auto;
-}
-
-.sp-builder-board path {
-  fill: currentColor;
+  overflow: visible;
 }
 
 .sp-builder-empty {
@@ -688,6 +673,10 @@
   font-size: 13px;
   font-weight: 750;
   pointer-events: none;
+}
+
+.sp-builder-empty > svg {
+  flex: none;
 }
 
 .sp-builder-status {
@@ -755,33 +744,31 @@
   .sp-reference-toolbar p { display: none; }
 }
 
+/* Keep the board and reference card above the lesson navigation. */
+.site-app.has-island .sp-shell:has(.sp-builder-panel, .sp-lab-panel, .sp-reference) {
+  height: 100dvh;
+  padding-block-end: calc(76px + env(safe-area-inset-bottom));
+}
+
+.sp-shell:has(.sp-builder-panel, .sp-lab-panel, .sp-reference) .sp-container {
+  height: 100%;
+  min-height: 0;
+}
+
+.sp-container .lesson-content-card:has(.sp-builder-panel, .sp-lab-panel, .sp-reference) {
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+}
+
+@media (max-width: 440px), (max-height: 520px) {
+  .site-app.has-island .sp-shell:has(.sp-builder-panel, .sp-lab-panel, .sp-reference) {
+    padding-block-end: calc(68px + env(safe-area-inset-bottom));
+  }
+}
+
 /* Mode 4: Full Reference Table */
 .sp-reference {
   gap: 8px;
-}
-
-.sp-reference-nav {
-  display: grid;
-  gap: 6px;
-}
-
-.sp-reference-range {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--site-muted);
-  font-size: .8rem;
-  font-weight: 750;
-}
-
-.sp-reference-range select {
-  min-height: 36px;
-  padding-inline: 5px;
-  border: 1px solid var(--site-line);
-  border-radius: 9px;
-  background: var(--site-surface);
-  color: var(--site-ink);
-  font: inherit;
 }
 
 .sp-reference-toolbar,
@@ -820,12 +807,6 @@
   color: #fff;
 }
 
-.sp-reference-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--sp-table-columns), minmax(0, 1fr));
-  gap: 8px;
-}
-
 .sp-reference-block {
   overflow: clip;
   border: 1px solid var(--site-line);
@@ -842,6 +823,9 @@
 }
 
 .sp-table-head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
   padding: 6px 2px;
   background: var(--lesson-active);
   font-size: 12px;
@@ -911,16 +895,8 @@ button.sp-table-row:is(:hover, :focus-visible) {
 }
 
 @media (orientation: landscape) and (max-height: 520px) and (min-width: 700px) {
-  .site-app .lesson-content-card .sp-reference,
-  .site-app .lesson-content-card .sp-lab-panel {
+  .site-app .lesson-content-card .sp-reference {
     padding-block: 4px;
-  }
-
-  .sp-reference-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
   }
 
   .sp-reference-toolbar p { display: none; }
@@ -939,6 +915,26 @@ button.sp-table-row:is(:hover, :focus-visible) {
   .sp-lab-head .sp-word-pill { padding: 2px 6px; font-size: 18px; }
   .sp-lab-head .lesson-content-nav button,
   .sp-lab-toolbar .sp-lab-switch-btn { min-height: 36px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 568px) {
+  .site-app .lesson-content-card .sp-builder-panel { padding: 4px 6px; }
+
+  .sp-builder {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'palette tools' 'palette board';
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+
+  .sp-builder-palette {
+    grid-area: palette;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .sp-builder-tools { grid-area: tools; }
+  .sp-builder-actions { gap: 4px; }
+  .sp-builder-board { grid-area: board; min-height: 96px; }
 }
 
 /* Planned Activities Bar */
