@@ -353,7 +353,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
             onFinish={result => onFinish(page, session, result)}
           />
         ) : session === 'trace' ? (
-          <AllLettersBoard key={`all-${page}-${run}`} lang={lang} speed={speed} onBack={hideBack ? null : back} onFinish={result => onFinish(page, session, result)} />
+          <AllLettersBoard key={`all-${page}-${run}`} lang={lang} speed={speed} standalone={hideBack} onBack={hideBack ? null : back} onFinish={result => onFinish(page, session, result)} />
         ) : (
           <Pairs key={`${page}-${run}`} page={page} lang={lang} speed={speed} onFinish={result => onFinish(page, session, result)} />
         )

@@ -21,7 +21,7 @@ function shuffleList(list) {
   return next;
 }
 
-export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFinish }) {
+export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFinish, standalone = false }) {
   const de = lang === 'de';
   const { options, paused, clock, replay } = useActivitySession();
   const [stage, setStage] = useState(options.stage ?? 1); // 1 = sequential cards with random targets, 2 = mixed & dynamic shuffling
@@ -276,6 +276,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
     : (stage === 1
       ? (de ? 'Finde den gehörten Buchstaben in der Reihe!' : 'Duyduğun harfi tabloda bul ve dokun!')
       : (de ? 'Finde den Buchstaben zwischen den wandernden Karten!' : 'Sesi dinle, yer değiştiren kartlar arasından bul!'));
+  const prompt = stageComplete ? (de ? 'Glückwunsch!' : 'Tebrikler!') : feedbackDetail;
 
   return (
     <div className="activity-round activity-game-frame all-letters-frame">
@@ -329,19 +330,15 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
       </div>
 
       <div className="activity-workspace all-letters-workspace">
-        {/* Compact prompt column */}
-        <section className="activity-prompt all-letters-prompt">
-          <Buddy
+        {(!standalone || !stageComplete) && <section className="activity-prompt all-letters-prompt">
+          {!standalone && <Buddy
             happy={stageComplete || Boolean(confettiCardId)}
             sad={Boolean(wrongId)}
             state={stageComplete || Boolean(confettiCardId) ? 'success' : wrongId ? 'fail' : 'idle'}
-          />
-          <h3>
-            {stageComplete
-              ? (de ? 'Glückwunsch!' : 'Tebrikler!')
-              : stage === 1
-              ? (de ? 'Sıradaki harfi bul ve dokun!' : 'Sıradaki harfi bul ve dokun!')
-              : (de ? 'Duyduğun harfi tabloda bul!' : 'Duyduğun harfi tabloda bul!')}
+          />}
+          <h3 aria-live={standalone ? 'polite' : undefined}>
+            {!standalone && !stageComplete && stage === 1
+              ? (de ? 'Finde den nächsten Buchstaben!' : 'Sıradaki harfi bul ve dokun!') : prompt}
           </h3>
           {!stageComplete && (
             <button className="activity-btn activity-primary all-letters-listen-btn" onClick={listen}>
@@ -349,7 +346,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
             </button>
           )}
           {audioError && <p className="activity-audio-error" role="alert">{de ? 'Bitte erneut anhören.' : 'Ses açılamadı, yeniden dokun.'}</p>}
-        </section>
+        </section>}
 
         {/* 29-letter grid */}
         <div className="activity-board all-letters-board-scroll">
@@ -418,7 +415,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
         </div>
       </div>
 
-      <Feedback
+      {!standalone && <Feedback
         tone={stageComplete ? 'complete' : wrongId ? 'encourage' : 'ready'}
         reward={stars}
         title={feedbackTitle}
@@ -440,7 +437,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
             </button>
           )
         ) : null}
-      </Feedback>
+      </Feedback>}
     </div>
   );
 }

@@ -253,6 +253,34 @@
   box-shadow: inset 0 1px 0 var(--site-lg-inner-top);
 }
 
+@media (min-width: 901px) and (min-height: 541px) {
+  .site-activity-host .mk-anatomy-card {
+    align-content: center;
+  }
+
+  .site-activity-host .mk-guide-pane {
+    /* Let the illustration size their shared row, even for long instructions. */
+    contain: size;
+    align-self: stretch;
+    min-height: 0;
+    justify-content: safe center;
+    gap: 7px;
+    padding: clamp(10px, 1.1vw, 14px);
+    border-radius: 20px;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  .site-activity-host .mk-guide-pane > * {
+    flex-shrink: 0;
+  }
+
+  .site-activity-host .mk-guide-pane .mk-zone-pill {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 .site-activity-host .mk-letter-btn,
 .site-activity-host .mk-step-item,
 .site-activity-host .mk-trait-chip,

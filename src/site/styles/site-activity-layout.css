@@ -162,46 +162,9 @@
   .site-activity-host .squirrel-feedback-text { font-size: 12px; }
   .site-activity-host .squirrel-stat-pill.best, .site-activity-host .squirrel-stat-pill.streak { display: none; }
   .site-activity-host .squirrel-sound-pill { flex: 0 1 auto; }
-  .site-activity-host .all-letters-frame:not(:has(.all-letters-congrats)) {
-    display: grid;
-    grid-template-columns: clamp(175px, 29vw, 245px) minmax(0,1fr);
-    grid-template-rows: auto 1fr auto;
-    gap: 6px 12px;
-    height: 100%;
-    min-height: 0;
-  }
-  .site-activity-host .all-letters-frame .all-letters-top-left,
-  .site-activity-host .all-letters-prompt .activity-buddy,
-  .site-activity-host .all-letters-frame .activity-feedback :is(.activity-buddy,.feedback-actions),
+  .site-activity-host .all-letters-stages button { min-height: 34px; padding: 3px 8px; }
+  .site-activity-host .all-letters-frame .all-letters-top-right .activity-btn span,
   .site-activity-host .position-workshop:has(.chameleon-game-container) .all-letters-top-left { display: none; }
-  .site-activity-host .all-letters-frame .all-letters-top-bar { display: grid; gap: 5px; grid-template-columns: 1fr; }
-  .site-activity-host .all-letters-stages button { flex: 1; min-height: 38px; padding: 3px; }
-  .site-activity-host .all-letters-top-right { display: flex; gap: 6px; justify-content: center; }
-  .site-activity-host .all-letters-frame .all-letters-top-right :is(.activity-stars,button span) { display:none; }
-  .site-activity-host .all-letters-frame:not(:has(.all-letters-congrats)) .all-letters-workspace { display: contents; }
-  .site-activity-host .all-letters-frame:not(:has(.all-letters-congrats)) .all-letters-board-scroll {
-    grid-area: 1 / 2 / 4 / 3;
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .site-activity-host .all-letters-grid {
-    grid-template-columns: repeat(8, minmax(0,1fr));
-    grid-template-rows: repeat(4, minmax(0,1fr));
-    gap: 6px;
-    max-height: 300px;
-    padding: 4px;
-  }
-  .site-activity-host .all-letters-grid .activity-letter {
-    min-height: 0;
-    max-height: none;
-    aspect-ratio: auto;
-    width: 100%;
-  }
-  .site-activity-host .all-letters-grid .activity-glyph { font-size: clamp(23px, 4vw, 34px); }
-  .site-activity-host .all-letters-prompt { min-height: 0; gap: 4px; padding: 0; }
-  .site-activity-host .all-letters-prompt h3 { font-size: 15px; }
-  .site-activity-host .all-letters-frame .activity-feedback { display: block; grid-column: 1; }
   .site-activity-host .position-workshop:has(.chameleon-game-container) {
     display: grid;
     grid-template-columns: minmax(140px, 24%) minmax(0,1fr);
@@ -240,16 +203,58 @@
 .site-activity-host.is-framed { padding: clamp(8px,2vw,20px); }
 .site-activity-host .all-letters-top-left { display:none; }
 .site-activity-host .all-letters-top-bar { justify-content:center; }
+.site-activity-host .all-letters-frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.site-activity-host .all-letters-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 8px;
+}
+
+.site-activity-host .all-letters-workspace:has(.all-letters-congrats) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.site-activity-host .all-letters-prompt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: start;
+  gap: 4px 10px;
+  padding: 5px 9px;
+  background: var(--site-lg-strong);
+  border: 1px solid var(--site-line);
+  border-radius: 12px;
+}
+
+.site-activity-host .all-letters-prompt h3 { font-size: clamp(13px, 2vw, 16px); }
+.site-activity-host .all-letters-prompt .activity-audio-error { grid-column: 1 / -1; }
+.site-activity-host .all-letters-prompt .all-letters-listen-btn { min-height: 44px !important; }
+
 .site-activity-host .all-letters-grid {
-  grid-template-rows:repeat(5,minmax(44px,1fr)); gap:6px; min-height:248px;
+  --all-letters-size: clamp(27px, 3.2vw, 40px);
+  flex: none;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  gap: 6px;
 }
 .site-activity-host .all-letters-grid .activity-letter {
-  width:100%; min-height:44px; max-height:58px; aspect-ratio:auto;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: auto;
 }
 .site-activity-host .all-letters-board-scroll {
   min-height:0; max-height:100%; width:100%; overflow-y:auto; justify-content:safe center;
 }
-.site-activity-host .all-letters-grid .activity-glyph { font-size:clamp(23px,4vw,36px); }
 .site-activity-host .all-letters-frame:has(.all-letters-congrats) { overflow-y:auto; }
 .site-activity-host .all-letters-congrats { flex-shrink:0; }
 .site-activity-host .position-workshop .all-letters-counter { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
@@ -325,16 +330,9 @@
   .site-activity-host .mk-tile-ar { line-height:1.2; }
 }
 @media (max-width:680px) and (orientation:portrait) {
-  .site-activity-host .all-letters-frame { display:flex; flex-direction:column; gap:8px; }
   .site-activity-host .all-letters-frame .all-letters-top-bar { flex-wrap:wrap; gap:6px; }
-  .site-activity-host .all-letters-frame .all-letters-workspace {
-    flex:1; display:flex; flex-direction:column; justify-content:safe center; gap:8px;
-  }
-  .site-activity-host .all-letters-prompt { flex:none; }
-  .site-activity-host .all-letters-board-scroll { flex:0 1 auto; }
-  .site-activity-host .all-letters-grid { flex:none; height:auto; max-height:none; grid-auto-rows:44px; }
-  .site-activity-host .position-workshop .activity-feedback,
-  .site-activity-host .all-letters-frame .activity-feedback { flex:none; min-height:0; padding:8px; }
+  .site-activity-host .all-letters-grid { --all-letters-size: 24px; }
+  .site-activity-host .position-workshop .activity-feedback { flex:none; min-height:0; padding:8px; }
   .site-activity-host .squirrel-sound-pill { width:44px; min-height:44px; }
   .site-activity-host .squirrel-chip { min-height:44px; }
   .site-activity-host .position-workshop .train-track-wrap { width:100%; margin-inline:0; }
@@ -353,8 +351,6 @@
   .site-activity-host .position-workshop .position-option-card { min-height:clamp(60px,10dvh,92px); }
   .site-activity-host .chameleon-game-container .chameleon-slot-display { min-height:clamp(60px,10dvh,96px); }
   .site-activity-host .chameleon-game-container { gap:16px; }
-  .site-activity-host .all-letters-grid .activity-letter { height:clamp(44px,6.6dvh,58px); }
-  .site-activity-host .all-letters-grid { grid-template-rows:repeat(5,auto); }
   .site-activity-host .kunut-mode-tabs { width:100%; }
   .site-activity-host .kunut-top-bar { flex-direction:row; justify-content:space-between; }
   .site-activity-host .kunut-mode-tab { flex:1; padding-inline:4px; }
@@ -362,14 +358,8 @@
   .site-activity-host .kunut-repeat-btn { min-height:40px; }
 }
 @media (max-width:680px) and (max-height:740px) and (orientation:portrait) {
-  .site-activity-host .all-letters-prompt .activity-buddy,
   .site-activity-host .all-letters-top-right .activity-btn span,
-  .site-activity-host .all-letters-frame .activity-feedback :is(.feedback-actions,.activity-reward),
   .site-activity-host .position-workshop .activity-reward { display:none; }
-  .site-activity-host .all-letters-frame:has(.all-letters-congrats) .feedback-actions { display:flex; }
-  .site-activity-host .all-letters-prompt { flex-direction:row; gap:6px; padding:0; }
-  .site-activity-host .all-letters-prompt h3 { font-size:14px; }
-  .site-activity-host .all-letters-frame .activity-feedback,
   .site-activity-host .position-workshop .activity-feedback { display:flex; gap:4px; justify-content:space-between; }
   .site-activity-host .position-workshop .feedback-copy strong { font-size:13px; }
 }
@@ -378,7 +368,7 @@
   .site-activity-host .kahoot-tile { padding:10px; }
   .site-activity-host .kahoot-tile-text { font-size:15px; overflow-wrap:anywhere; }
   .site-activity-host .kahoot-mascot-indicator { display:none; }
-  .site-activity-host .all-letters-grid { grid-template-columns:repeat(5,minmax(0,1fr)); grid-template-rows:repeat(6,44px); }
+  .site-activity-host .all-letters-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
   .site-activity-host .kunut-mode-tab svg { display:none; }
   .site-activity-host .kunut-top-bar .activity-btn { padding-inline:6px; font-size:12px; }
 }
@@ -386,9 +376,7 @@
 @media (orientation:landscape) and (max-height:540px) {
   .site-activity-host.is-framed { padding:5px max(8px,env(safe-area-inset-left)); }
   .site-activity-host .site-activity-card-shell { padding:6px 10px; }
-  .site-activity-host .all-letters-frame:not(:has(.all-letters-congrats)) .all-letters-board-scroll { overflow-y:auto; }
-  .site-activity-host .all-letters-grid { grid-template-rows:repeat(4,minmax(44px,1fr)); min-height:202px; }
-  .site-activity-host .all-letters-grid .activity-letter { max-height:none; }
+  .site-activity-host .all-letters-grid { --all-letters-size: 23px; grid-template-columns:repeat(8,minmax(0,1fr)); }
   .site-activity-host .position-workshop:has(.train-game-container) { display:grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); grid-template-rows:auto 1fr; }
   .site-activity-host .position-workspace:has(.train-game-container),.site-activity-host .train-game-container { display:contents; }
   .site-activity-host .train-game-container .train-track-wrap { grid-area:2/1; margin:0; width:100%; align-self:center; }
@@ -439,6 +427,10 @@
   .site-activity-host .kunut-step-copy { flex:1; }
   .site-activity-host .kunut-step-actions { width:auto; }
 }
+@media (orientation:landscape) and (max-height:540px) and (min-width:620px) {
+  .site-activity-host .all-letters-grid { grid-template-columns: repeat(10,minmax(0,1fr)); }
+}
+
 @media (orientation:landscape) and (max-height:540px) and (max-width:760px) {
   .site-activity-host .kunut-mode-tab svg,.site-activity-host .mk-heading { display:none; }
   .site-activity-host .kunut-mode-tab { font-size:11px; padding:4px; }

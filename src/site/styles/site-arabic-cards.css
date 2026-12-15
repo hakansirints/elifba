@@ -50,6 +50,33 @@
   padding-bottom: 0;
 }
 
+.site-app .site-activity-host .all-letters-grid .activity-letter {
+  height: auto;
+  max-height: none;
+  min-height: max(44px, calc(var(--all-letters-size) * var(--arabic-card-line-height) + 2 * var(--arabic-card-padding) + 2px));
+  padding: var(--arabic-card-padding) 3px;
+  border: 1px solid var(--site-line);
+  border-radius: clamp(10px, 1.4vw, 18px);
+  background: color-mix(in srgb, var(--site-surface) 93%, transparent);
+  box-shadow: none;
+}
+
+.site-app .site-activity-host .all-letters-grid .activity-glyph {
+  font-size: var(--all-letters-size);
+  line-height: var(--arabic-card-line-height);
+  max-height: none;
+  max-width: 100%;
+  transform: none;
+}
+
+.site-app .site-activity-host .all-letters-grid .activity-letter.is-deactivated {
+  background: color-mix(in srgb, var(--site-accent) 13%, var(--site-surface));
+}
+
+.site-app .site-activity-host .all-letters-grid .activity-letter.is-incorrect {
+  border-color: var(--reader-error, #b9344d);
+}
+
 @media (orientation: landscape) and (max-height: 520px) {
   .site-app .lesson-content-card .sl-grid {
     --alphabet-card-size: min(var(--sl-ar-size), 30px);
