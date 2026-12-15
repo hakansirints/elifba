@@ -4,7 +4,7 @@ import { LessonHeading } from './LessonLayout.jsx';
 import outlines from '../data/positionLabOutlines.json';
 import { blend, bounds, clamp, ease, joinedGlyphScale, paths, scaleContours, transition } from '../utils/positionLabMorph.js';
 import useFeyzulGlyphs from '../utils/useFeyzulGlyphs.js';
-import { insideRect, pointerMoved, pointInSvg } from '../utils/positionDrag.js';
+import { insideRect, pointerMoved, pointInSvg } from '../../utils/pointerDrag.js';
 
 const slotOffset = 18;
 const slotTop = 156 + slotOffset;

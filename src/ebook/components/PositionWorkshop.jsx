@@ -1,4 +1,5 @@
 import { useActivitySession } from './ActivitySession.jsx';
+import { ActivityTilePreview, dropTargetAt, useActivityTileDrag } from './ActivityTileDrag.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, CheckCircle2, RotateCcw, Sparkles, Star, Timer, Trophy, Volume2 } from 'lucide-react';
 import { CardConfetti, Feedback, Glyph } from './ActivityPrimitives';
@@ -148,16 +149,11 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
   const [trainDeparting, setTrainDeparting] = useState(false);
   const [trainArriving, setTrainArriving] = useState(false);
 
-  // Drag and drop state
-  const [isDragOver, setIsDragOver] = useState(false);
-  const [draggingOption, setDraggingOption] = useState(null);
-
   const audioTimer = useRef(null);
   const wrongTimerRef = useRef(null);
   const advanceTimerRef = useRef(null);
   const finishReported = useRef(false);
   const dropTargetRef = useRef(null);
-  const touchStartRef = useRef(null);
 
   const currentQ = questions[index];
   const total = questions.length;
@@ -226,7 +222,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
     setConfetti(false);
     setTrainDeparting(false);
     setTrainArriving(false);
-    setIsDragOver(false);
+    tileDrag.cancel();
 
     if (mode === 'train') setQuestions(createTrainQuestions(Math.random, 6));
     else if (mode === 'chameleon') setQuestions(createChameleonQuestions(Math.random, 6));
@@ -341,96 +337,13 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
     }
   };
 
-  // Drag & drop handlers for desktop mouse
-  const handleDragStart = (e, opt) => {
-    if (isResolved || wrongOption) return;
-    const val = typeof opt === 'object' ? opt.id : opt;
-    e.dataTransfer.setData('text/plain', val);
-    e.dataTransfer.effectAllowed = 'move';
-    setDraggingOption(val);
-  };
-
-  const handleDragEnd = () => {
-    setDraggingOption(null);
-    setIsDragOver(false);
-  };
-
-  const handleDragOver = e => {
-    e.preventDefault();
-    if (isResolved) return;
-    e.dataTransfer.dropEffect = 'move';
-    setIsDragOver(true);
-  };
-
-  const handleDragLeave = () => {
-    setIsDragOver(false);
-  };
-
-  const handleDrop = e => {
-    e.preventDefault();
-    setIsDragOver(false);
-    if (isResolved) return;
-    const val = e.dataTransfer.getData('text/plain');
-    if (val) {
-      handleChoose(val);
-    }
-  };
-
-  // Touch drag & drop support for mobile and tablets
-  const handleTouchStart = (e, opt) => {
-    if (isResolved || wrongOption) return;
-    const touch = e.touches[0];
-    const val = typeof opt === 'object' ? opt.id : opt;
-    touchStartRef.current = {
-      val,
-      startX: touch.clientX,
-      startY: touch.clientY,
-      hasMoved: false,
-    };
-  };
-
-  const handleTouchMove = e => {
-    if (!touchStartRef.current) return;
-    const touch = e.touches[0];
-    const dx = Math.abs(touch.clientX - touchStartRef.current.startX);
-    const dy = Math.abs(touch.clientY - touchStartRef.current.startY);
-    if (dx > 10 || dy > 10) {
-      touchStartRef.current.hasMoved = true;
-    }
-    // Check if hovering over drop target
-    if (dropTargetRef.current) {
-      const rect = dropTargetRef.current.getBoundingClientRect();
-      const isInside =
-        touch.clientX >= rect.left &&
-        touch.clientX <= rect.right &&
-        touch.clientY >= rect.top &&
-        touch.clientY <= rect.bottom;
-      setIsDragOver(isInside);
-    }
-  };
-
-  const handleTouchEnd = e => {
-    if (!touchStartRef.current) return;
-    const { val, hasMoved } = touchStartRef.current;
-    touchStartRef.current = null;
-    setIsDragOver(false);
-
-    const touch = e.changedTouches[0];
-    if (hasMoved && dropTargetRef.current) {
-      const rect = dropTargetRef.current.getBoundingClientRect();
-      const isInside =
-        touch.clientX >= rect.left &&
-        touch.clientX <= rect.right &&
-        touch.clientY >= rect.top &&
-        touch.clientY <= rect.bottom;
-      if (isInside) {
-        handleChoose(val);
-        return;
-      }
-    }
-
-    // If tapped without dragging, onClick handles it
-  };
+  const tileDrag = useActivityTileDrag({
+    enabled: !paused && !done && !isResolved && !wrongOption,
+    targetAt: point => dropTargetAt(point, [dropTargetRef.current]),
+    onDrop: handleChoose,
+    onTap: handleChoose,
+  });
+  const isDragOver = tileDrag.preview?.over === 0;
 
   if (!currentQ || done) {
     return (
@@ -553,9 +466,6 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                     currentQ.missingPos === 'initial' && isDragOver ? 'is-drag-hover' : ''
                   }`}
                   ref={currentQ.missingPos === 'initial' ? dropTargetRef : null}
-                  onDragOver={currentQ.missingPos === 'initial' ? handleDragOver : undefined}
-                  onDragLeave={currentQ.missingPos === 'initial' ? handleDragLeave : undefined}
-                  onDrop={currentQ.missingPos === 'initial' ? handleDrop : undefined}
                 >
                   {/* Roof position tag */}
                   <div className="wagon-roof-tag">
@@ -605,9 +515,6 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                     currentQ.missingPos === 'medial' && isDragOver ? 'is-drag-hover' : ''
                   }`}
                   ref={currentQ.missingPos === 'medial' ? dropTargetRef : null}
-                  onDragOver={currentQ.missingPos === 'medial' ? handleDragOver : undefined}
-                  onDragLeave={currentQ.missingPos === 'medial' ? handleDragLeave : undefined}
-                  onDrop={currentQ.missingPos === 'medial' ? handleDrop : undefined}
                 >
                   <div className="wagon-roof-tag">
                     <span>{de ? 'Ortada' : 'Ortada'}</span>
@@ -654,9 +561,6 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                     currentQ.missingPos === 'final' && isDragOver ? 'is-drag-hover' : ''
                   }`}
                   ref={currentQ.missingPos === 'final' ? dropTargetRef : null}
-                  onDragOver={currentQ.missingPos === 'final' ? handleDragOver : undefined}
-                  onDragLeave={currentQ.missingPos === 'final' ? handleDragLeave : undefined}
-                  onDrop={currentQ.missingPos === 'final' ? handleDrop : undefined}
                 >
                   <div className="wagon-roof-tag">
                     <span>{de ? 'Sonda' : 'Sonda'}</span>
@@ -697,11 +601,12 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
           </div>
 
             {/* Draggable & Clickable Option Cards */}
-            <div className="position-options-grid">
+            <div className="position-options-grid" {...tileDrag.handlers}>
               {currentQ.options.map((opt, i) => {
                 const isThisWrong = wrongOption === opt;
                 const isThisCorrect = isResolved && selectedCorrect === opt;
                 let btnCls = 'activity-letter position-option-card draggable-card';
+                if (tileDrag.preview?.item === opt) btnCls += ' is-dragging-source';
                 if (isThisCorrect) btnCls += ' is-correct';
                 else if (isThisWrong) btnCls += ' is-incorrect shake-wrong';
 
@@ -710,13 +615,8 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                     key={i}
                     className={btnCls}
                     disabled={isResolved || wrongOption !== null}
-                    onClick={() => handleChoose(opt)}
-                    draggable={!isResolved && wrongOption === null}
-                    onDragStart={e => handleDragStart(e, opt)}
-                    onDragEnd={handleDragEnd}
-                    onTouchStart={e => handleTouchStart(e, opt)}
-                    onTouchMove={handleTouchMove}
-                    onTouchEnd={handleTouchEnd}
+                    onPointerDown={event => tileDrag.begin(event, opt)}
+                    onClick={event => { if (event.detail === 0) handleChoose(opt); }}
                     aria-label={`Harf seçeneği: ${opt}`}
                   >
                     <span className="activity-glyph">{opt}</span>
@@ -773,9 +673,6 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                       isTarget && wrongOption ? 'shake-slot-wrong' : ''
                     }`}
                     ref={isTarget ? dropTargetRef : null}
-                    onDragOver={isTarget ? handleDragOver : undefined}
-                    onDragLeave={isTarget ? handleDragLeave : undefined}
-                    onDrop={isTarget ? handleDrop : undefined}
                   >
                     <span className="chameleon-slot-label">
                       {meta[lang] || meta.tr}
@@ -801,11 +698,12 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
             </div>
 
             {/* Draggable & Clickable Options */}
-            <div className="position-options-grid">
+            <div className="position-options-grid" {...tileDrag.handlers}>
               {currentQ.options.map((opt, i) => {
                 const isThisWrong = wrongOption === opt;
                 const isThisCorrect = isResolved && selectedCorrect === opt;
                 let btnCls = 'activity-letter position-option-card draggable-card';
+                if (tileDrag.preview?.item === opt) btnCls += ' is-dragging-source';
                 if (isThisCorrect) btnCls += ' is-correct';
                 else if (isThisWrong) btnCls += ' is-incorrect shake-wrong';
 
@@ -814,13 +712,8 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
                     key={i}
                     className={btnCls}
                     disabled={isResolved || wrongOption !== null}
-                    onClick={() => handleChoose(opt)}
-                    draggable={!isResolved && wrongOption === null}
-                    onDragStart={e => handleDragStart(e, opt)}
-                    onDragEnd={handleDragEnd}
-                    onTouchStart={e => handleTouchStart(e, opt)}
-                    onTouchMove={handleTouchMove}
-                    onTouchEnd={handleTouchEnd}
+                    onPointerDown={event => tileDrag.begin(event, opt)}
+                    onClick={event => { if (event.detail === 0) handleChoose(opt); }}
                     aria-label={(de ? 'Form ' : 'Harf biçimi ') + opt}
                   >
                     <span className="activity-glyph">{opt}</span>
@@ -836,6 +729,8 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
           </div>
         )}
       </div>
+
+      <ActivityTilePreview preview={tileDrag.preview}>{tileDrag.preview?.item}</ActivityTilePreview>
 
       {/* Bottom Feedback Area */}
       <Feedback

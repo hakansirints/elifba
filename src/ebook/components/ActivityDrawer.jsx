@@ -285,17 +285,17 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
   const modalActions = (
     <>
     <ActivityHelp />
-    <button
+    {onClose && <button
       className="activity-btn activity-exit-btn"
       onClick={onClose}
       aria-label={exitLabel || (de ? 'Aktivitäten schließen' : 'Kapat')} title={exitLabel}
     >
       <X size={18} />
       <span className="activity-close-label">{exitLabel || (de ? 'Schließen' : 'Kapat')}</span>
-    </button>
+    </button>}
     </>
   );
-  return <ReaderDialog labelledBy="activity-drawer-title" onClose={onClose} className="activity-drawer-backdrop">
+  const content = <>
     {hasOwnUnifiedHeader ? (
       <h2 id="activity-drawer-title" className="sr-only">{active[lang]}</h2>
     ) : (
@@ -335,7 +335,6 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
           <MakhrajWorkshop
             studiedCards={studiedCards}
             onStudy={onStudy}
-            onExit={hideBack ? onClose : undefined}
             key={`makhraj-${page}-${run}`}
             lang={lang}
             speed={speed}
@@ -387,5 +386,12 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
         </div>
       )}
     </div>
-  </ReaderDialog>;
+  </>;
+  return hideBack ? (
+    <div className="reader-dialog-backdrop activity-drawer-backdrop">
+      <section className="reader-dialog" aria-labelledby="activity-drawer-title">{content}</section>
+    </div>
+  ) : (
+    <ReaderDialog labelledBy="activity-drawer-title" onClose={onClose} className="activity-drawer-backdrop">{content}</ReaderDialog>
+  );
 }

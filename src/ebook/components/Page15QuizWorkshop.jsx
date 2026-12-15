@@ -130,13 +130,13 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
               <RotateCcw size={18} />
               <span>{de ? 'Nochmal spielen' : 'Yeniden Oyna'}</span>
             </button>
-            <button
+            {onBack && <button
               type="button"
               className="kahoot-btn kahoot-btn-secondary"
               onClick={onBack}
             >
               <span>{backLabel || (de ? 'Zum Buch' : 'Kitaba Dön')}</span>
-            </button>
+            </button>}
           </div>
         </div>
       </div>
@@ -179,7 +179,7 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
         </div>
 
         <ActivityHelp />
-        {closeMode && (
+        {closeMode && onBack && (
           <button
             type="button"
             className="kahoot-hud-btn"

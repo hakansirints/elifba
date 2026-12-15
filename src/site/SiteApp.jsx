@@ -167,7 +167,10 @@ export default function SiteApp({
   const lessonDraft = React.useMemo(() => ({ ...history.state?.lesson }), [path]);
   const openFromPage = to => {
     if (!to.startsWith('/etkinlik/')) return navigate(to);
-    savePracticeOrigin(contentRef.current, lessonDraft, path.startsWith('/konu/'));
+    savePracticeOrigin(contentRef.current, lessonDraft, {
+      activityList: path === '/' || path.startsWith('/konu/'),
+      activityKey: path === '/' ? findRouteContext(to)?.activityKey : undefined,
+    });
     navigate(to, { state: { source: path, defaults: lessonActivityDefaults(path) } });
   };
   const [homeContext, setHomeContext] = useState(() => findRouteContext(path) || loadLastHomeContext());
@@ -351,7 +354,7 @@ export default function SiteApp({
         returnRoute={lastLesson.current}
         initialExpandedTopicId={homeContext.topicId}
         initialActivityKey={homeContext.activityKey}
-        onNavigate={(to) => navigate(to)}
+        onNavigate={openFromPage}
         ebookHref={routeUrl('/ekitap')}
         onOpenShortcuts={() => setShortcutsOpen(true)}
         onLangChange={handleLangChange}
@@ -649,9 +652,6 @@ export default function SiteApp({
     }
   } else if (path.startsWith('/etkinlik/')) {
     const { source, defaults = {} } = history.state || {};
-    const exitLabel = source?.startsWith('/ders/') ? (de ? 'Zur Lektion' : 'Derse dön')
-      : source?.startsWith('/konu/') ? (de ? 'Zum Thema' : 'Konuya dön')
-      : (de ? 'Zu den Spielen' : 'Etkinliklere dön');
     const activityRoute = path.slice('/etkinlik/'.length);
     const currentAct = SITE_ACTIVITIES.find(item => item.route === path);
     content = (
@@ -663,7 +663,6 @@ export default function SiteApp({
           defaults={defaults}
           studiedCards={currentAct?.id === 'makhraj' ? loadSiteProgress().activities[currentAct.key]?.cards : undefined}
           onStudy={id => markCardStudied(currentAct.key, id)}
-          exitLabel={exitLabel}
           onStart={dua => currentAct && markActivityPlayed(activityProgressKey(currentAct.key, dua))}
           onModeChange={(mode, dua) => navigate('/etkinlik/kunut/' + mode, {
             replace: true, state: { source, defaults: { dua } },
@@ -687,7 +686,9 @@ export default function SiteApp({
             markActivityCompleted(activityProgressKey(currentAct.key, res?.dua), best);
           }}
           onEffectsChange={handleEffectsChange}
-          onGoHome={() => source ? history.back() : navigate('/', { replace: true })}
+          onClose={() => source ? history.back() : navigate('/', {
+            replace: true, state: { activityList: true, activityKey: currentAct?.key },
+          })}
         />
       </Suspense>
     );

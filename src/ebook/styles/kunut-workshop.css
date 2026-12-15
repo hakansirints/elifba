@@ -552,27 +552,6 @@
   transform: scale(0.96);
 }
 
-.kunut-drag-ghost {
-  position: fixed;
-  z-index: 9999;
-  width: 220px;
-  min-height: 60px;
-  padding: 8px 12px;
-  border-radius: 16px;
-  border: 2.5px solid #16805c;
-  background: #fffbeb;
-  color: #14533c;
-  font-family: var(--font-display, 'Baloo 2', sans-serif);
-  font-size: 15.5px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  pointer-events: none;
-  transform: translate(-50%, -50%) scale(1.05) rotate(-1.5deg);
-  box-shadow: 0 14px 32px rgba(20, 83, 60, 0.28);
-}
-
 .kunut-word-tile:hover {
   transform: translateY(-2px);
   background: #fffbeb;

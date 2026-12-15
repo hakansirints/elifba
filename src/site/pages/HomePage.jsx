@@ -9,7 +9,7 @@ import { SectionIcon, ActivityIcon } from '../../components/common/GardenIcons.j
 import { LETTERS, letterName } from '../../data/alphabetData.js';
 import { playAudioFile, sfx } from '../../utils/audioPlayer.js';
 import { navigate, useRoute } from '../../utils/navigation.js';
-import { SITE_MAIN_SECTIONS, SITE_SECTIONS, SITE_ACTIVITIES, SITE_ACTIVE_LESSONS, findNextResumeLesson } from '../data/siteCurriculum.js';
+import { SITE_MAIN_SECTIONS, SITE_SECTIONS, SITE_ACTIVITIES, SITE_ACTIVE_LESSONS, activityTitle, findNextResumeLesson } from '../data/siteCurriculum.js';
 import {
   getActivityEntry,
   resetActivityProgress,
@@ -121,7 +121,7 @@ export default function HomePage({
   const params = new URLSearchParams(route.split('?')[1]);
   const linkedChapter = chapters.find(item => item.id === Number(params.get('bolum')));
   const chapter = linkedChapter ?? chapters.find(item => item.id === initialSectionId) ?? chapters[0];
-  const [games, setGames] = useState(!linkedChapter && initialQuickTab === 'activities');
+  const [games, setGames] = useState(() => Boolean(history.state?.activityList) || (!linkedChapter && initialQuickTab === 'activities'));
   const [all, setAll] = useState(!linkedChapter && initialSectionId === 'all');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(() => all
@@ -132,7 +132,7 @@ export default function HomePage({
     setPage(next);
     setExpandedId(null);
   };
-  const [gamePage, setGamePage] = useState(() => pageForItem(SITE_ACTIVITIES, initialActivityKey, GAMES_PER_PAGE, 'key'));
+  const [gamePage, setGamePage] = useState(() => pageForItem(SITE_ACTIVITIES, history.state?.activityKey ?? initialActivityKey, GAMES_PER_PAGE, 'key'));
   const [confirmActReset, setConfirmActReset] = useState(false);
   const siteProgress = useSiteProgress();
   const [letter] = useState(() => LETTERS[new Date().getDate() % Math.min(28, LETTERS.length)]);
@@ -322,7 +322,7 @@ export default function HomePage({
                     >
                       <ActivityIcon id={item.id} />
                       <span>
-                        {item[lang]}
+                        {activityTitle(item, lang)}
                         <small>{item.hint[lang]}</small>
                       </span>
                       <span className="gp-game-status">

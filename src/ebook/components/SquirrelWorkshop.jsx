@@ -238,7 +238,7 @@ function CritterSVG({ critter = 'squirrel', happy = false, blushing = false, cro
 
 export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, backLabel, headerActions = null }) {
   const de = lang === 'de';
-  const { options, clock, replay } = useActivitySession();
+  const { options, clock, replay, preview } = useActivitySession();
   const [stats, setStats] = useState(() => loadStats());
   const [critter, setCritter] = useState(options.critter ?? 'squirrel');
   const [speedId, setSpeedId] = useState(options.speedId ?? 'medium');
@@ -358,6 +358,7 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
 
   // Play initial target sound on mount & cleanup on unmount
   useEffect(() => {
+    if (preview) return;
     timerStartRef.current = clock.now();
     playTargetAudio(roundDataRef.current.target);
     return () => {
@@ -367,11 +368,11 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
       if (nextTimerRef.current) clock.cancel(nextTimerRef.current);
       if (shakeTimerRef.current) clock.cancel(shakeTimerRef.current);
     };
-  }, [playTargetAudio]);
+  }, [playTargetAudio, preview]);
 
   // Smooth per-round countdown bar
   useEffect(() => {
-    if (phase !== 'playing') return;
+    if (preview || phase !== 'playing') return;
 
     timerStartRef.current = clock.now();
     const duration = speedMsRef.current;
@@ -409,7 +410,7 @@ export default function SquirrelWorkshop({ lang = 'tr', speed = 1, onBack, onFin
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [phase, roundNum, speedId, advanceToNextRound, de, lang]);
+  }, [phase, roundNum, speedId, advanceToNextRound, de, lang, preview]);
 
   const handleListen = () => {
     if (!roundData?.target) return;

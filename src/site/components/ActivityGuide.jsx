@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Play, X, LockKeyhole } from 'lucide-react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { Play, LockKeyhole, X } from 'lucide-react';
 import { ActivityIcon } from '../../components/common/GardenIcons.jsx';
 import { MEMORY_LEVELS } from '../../data/bookActivities.js';
 import { CRITTERS, SPEED_MODES, loadStats } from '../../ebook/components/SquirrelWorkshop.jsx';
 import { FADE_LEVELS } from '../../ebook/components/KunutWorkshop.jsx';
 import { activityGuides } from '../data/activityGuides.js';
+import { activityTitle } from '../data/siteCurriculum.js';
 
 function Choices({ label, items, value, onChange, lang, caught }) {
   return (
@@ -26,7 +27,7 @@ function Choices({ label, items, value, onChange, lang, caught }) {
   );
 }
 
-export default function ActivityGuide({ activity, lang, paused, onStart, onClose, defaults, exitLabel }) {
+export default function ActivityGuide({ activity, lang, paused, onStart, onClose, defaults }) {
   const de = lang === 'de';
   const { id } = activity;
   const [options, setOptions] = useState({
@@ -37,13 +38,13 @@ export default function ActivityGuide({ activity, lang, paused, onStart, onClose
     lang, value: options[key], onChange: value => setOptions(prev => ({ ...prev, [key]: value })),
   });
   const study = id === 'makhraj' || id.startsWith('kunut_');
+  const closeLabel = de ? 'Schließen' : 'Kapat';
   const dialog = useRef(null);
-  useEffect(() => {
-    if (!paused) return;
+  useLayoutEffect(() => {
     const node = dialog.current;
     node.showModal();
     return () => node.close();
-  }, [paused]);
+  }, []);
 
   const card = (
     <div className="game-guide">
@@ -52,10 +53,10 @@ export default function ActivityGuide({ activity, lang, paused, onStart, onClose
         <div>
           <span>{paused ? (de ? 'Pause' : 'Duraklatıldı') : study
             ? (de ? 'So übst du' : 'Nasıl çalışılır?') : (de ? 'So spielst du' : 'Nasıl oynanır?')}</span>
-          <h1 id="game-guide-title">{activity[lang]}</h1>
+          <h1 id="game-guide-title">{activityTitle(activity, lang)}</h1>
         </div>
-        <button type="button" className="activity-btn" onClick={onClose} aria-label={paused ? (de ? 'Spiel verlassen' : 'Oyundan çık') : (de ? 'Schließen' : 'Kapat')} title={exitLabel}>
-          <X size={20} />
+        <button type="button" className="activity-btn game-guide-close" onClick={onClose} aria-label={closeLabel} title={closeLabel}>
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
       <p>{activityGuides[id][lang]}{id === 'trace' && (de
@@ -81,13 +82,10 @@ export default function ActivityGuide({ activity, lang, paused, onStart, onClose
         <Play size={18} fill="currentColor" />
         {paused ? (de ? 'Weiter' : 'Devam et') : (de ? 'Starten' : 'Başlat')}
       </button>
-      <button type="button" className="game-exit" onClick={onClose}>
-        {paused && (de ? 'Spiel verlassen · ' : 'Oyundan çık · ')}{exitLabel}
-      </button>
     </div>
   );
-  return paused ? (
-    <dialog ref={dialog} className="game-pause" aria-labelledby="game-guide-title"
-      onCancel={e => { e.preventDefault(); onStart(); }}>{card}</dialog>
-  ) : card;
+  return (
+    <dialog ref={dialog} className={paused ? 'game-pause' : 'game-intro'} aria-labelledby="game-guide-title"
+      onCancel={e => { e.preventDefault(); if (paused) onStart(); }}>{card}</dialog>
+  );
 }

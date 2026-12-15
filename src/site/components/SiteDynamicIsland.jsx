@@ -23,7 +23,7 @@ import { FlagDE, FlagTR } from '../../components/common/CountryFlags.jsx';
 import { sfx } from '../../utils/audioPlayer.js';
 import { THEMES } from '../../utils/themes.js';
 import {
-  SITE_ACTIVE_LESSONS, SITE_ACTIVITIES, SITE_SECTIONS, SITE_MAIN_SECTIONS, lessonActivityDefaults,
+  SITE_ACTIVE_LESSONS, SITE_ACTIVITIES, SITE_SECTIONS, SITE_MAIN_SECTIONS, lessonActivityDefaults, activityTitle,
   findLessonTrail,
   getLessonActivities,
 } from '../data/siteCurriculum.js';
@@ -340,7 +340,7 @@ export default function SiteDynamicIsland({
                     onClick={() => go(act.route)}
                   >
                     <span className="sdi-game-info">
-                      <strong>{de ? act.de : act.tr}{act.id === 'trace' && (lessonActivityDefaults(path).stage === 2
+                      <strong>{activityTitle(act, lang)}{act.id === 'trace' && (lessonActivityDefaults(path).stage === 2
                         ? (de ? ' · Gemischt' : ' · Karışık') : (de ? ' · Geordnet' : ' · Sıralı'))}</strong>
                       <small>{act.hint?.[lang] || ''}</small>
                     </span>

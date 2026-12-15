@@ -199,7 +199,7 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
         <h3>{studied.size === LETTERS.length ? (de ? 'Alle Karten geschafft!' : 'Tüm kartlar tamamlandı!') : (de ? 'Übungsstand' : 'Çalışma özeti')}</h3>
         <p>{studied.size} / {LETTERS.length} {de ? 'Karten angehört' : 'kart dinlendi'}</p>
         <button type="button" className="activity-btn activity-primary" onClick={() => setSummary(false)}>{de ? 'Weiter üben' : 'Çalışmaya devam et'}</button>
-        <button type="button" className="activity-btn" onClick={onExit}>{de ? 'Verlassen' : 'Çık'}</button>
+        {onExit && <button type="button" className="activity-btn" onClick={onExit}>{de ? 'Verlassen' : 'Çık'}</button>}
       </div> : <div className="mk-studio-grid">
         {/* LEFT: Realistic Anatomical Head + 1-2-3 Guide + Sibling Compare */}
         <div className="mk-left-col">

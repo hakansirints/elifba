@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ArrowDownToLine } from 'lucide-react';
 import { useLessonState } from '../utils/lessonState.js';
 import { blend, bounds, clamp, ease, joinedGlyphScale, paths, scaleContours, transition } from '../utils/positionLabMorph.js';
-import { insideRect, pointerMoved, pointInSvg } from '../utils/positionDrag.js';
+import { insideRect, pointerMoved, pointInSvg } from '../../utils/pointerDrag.js';
 import useFeyzulGlyphs from '../utils/useFeyzulGlyphs.js';
 import outlines from '../data/positionBuilderOutlines.json';
 

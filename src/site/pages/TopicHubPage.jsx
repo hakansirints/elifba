@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, Circle, Gamepad2,
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import { ActivityIcon } from '../../components/common/GardenIcons.jsx';
 import { sfx } from '../../utils/audioPlayer.js';
-import { getTopicActivities } from '../data/siteCurriculum.js';
+import { activityTitle, getTopicActivities } from '../data/siteCurriculum.js';
 import {
   getActivityEntry,
   getLessonStatus,
@@ -267,7 +267,7 @@ export default function TopicHubPage({
                       <ActivityIcon id={act.id} />
                     </span>
                     <span className="sth-act-meta">
-                      <strong>{de ? act.de : act.tr}</strong>
+                      <strong>{activityTitle(act, lang)}</strong>
                       <small>{act.hint?.[lang] || ''}</small>
                     </span>
                     <span className="sth-act-go">

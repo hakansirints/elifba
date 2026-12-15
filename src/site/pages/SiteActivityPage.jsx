@@ -17,7 +17,7 @@ import '../styles/site-activity-layout.css';
 export default function SiteActivityPage({
   activityRoute,
   activity,
-  onStart, defaults, exitLabel, onReviewRule, studiedCards, onStudy,
+  onStart, defaults, onReviewRule, studiedCards, onStudy,
   onModeChange,
   lang = 'tr',
   speed = 1,
@@ -26,20 +26,26 @@ export default function SiteActivityPage({
   progress = {},
   onFinish,
   onEffectsChange,
-  onGoHome,
+  onClose,
 }) {
   const de = lang === 'de';
   const dark = isDarkTheme(theme);
   const hostClass = `site-activity-host book-reader${dark ? ' reader-theme-dark' : ''}`;
   const [options, setOptions] = useState(null);
   const [paused, setPaused] = useState(false);
-  const [clock] = useState(createActivityClock);
+  const [clock] = useState(() => {
+    const activityClock = createActivityClock();
+    activityClock.pause();
+    return activityClock;
+  });
   const started = useRef(false);
   const resumeAudio = useRef(false);
   const focusBeforeHelp = useRef(null);
   const start = settings => {
     if (started.current) return;
     started.current = true;
+    clock.clear();
+    clock.resume();
     setOptions(settings);
     onStart(settings.dua);
   };
@@ -76,23 +82,23 @@ export default function SiteActivityPage({
     return () => orientation.removeEventListener('change', help);
   }, [activity, options, help]);
 
-  if (!activity) return <button className="activity-btn" onClick={onGoHome}>{de ? 'Zurück' : 'Geri'}</button>;
-  if (!options) return (
-    <div className={`${hostClass} game-intro`}>
-      <ActivityGuide defaults={defaults} exitLabel={exitLabel} activity={activity} lang={lang} onStart={start} onClose={onGoHome} />
-    </div>
-  );
+  if (!activity) return <button className="activity-btn" onClick={onClose}>{de ? 'Schließen' : 'Kapat'}</button>;
+  const preview = !options;
   return (
-    <ActivitySession.Provider value={{ options, de, clock, paused, help, replay: dua => onStart(dua || options.dua) }}>
-      <Workshop {...{ activityRoute, hostClass, exitLabel, onReviewRule, studiedCards, onStudy, lang, speed, effects, progress, onFinish, onEffectsChange, onGoHome, onModeChange }} />
-      {paused && <div className={`${hostClass} game-help-layer`}>
-        <ActivityGuide defaults={defaults} exitLabel={exitLabel} activity={activity} lang={lang} paused onStart={resume} onClose={onGoHome} />
+    <ActivitySession.Provider value={{
+      options: options ?? defaults ?? {}, de, clock, preview, paused: preview || paused,
+      help: preview ? undefined : help,
+      replay: preview ? undefined : dua => onStart(dua || options.dua),
+    }}>
+      <Workshop key={preview ? 'preview' : 'active'} onClose={preview ? undefined : onClose} {...{ activityRoute, hostClass, onReviewRule, studiedCards, onStudy, lang, speed, effects, progress, onFinish, onEffectsChange, onModeChange }} />
+      {(preview || paused) && <div className={`${hostClass} game-help-layer`}>
+        <ActivityGuide key={preview ? 'intro' : 'pause'} defaults={defaults} activity={activity} lang={lang} paused={paused} onStart={preview ? start : resume} onClose={onClose} />
       </div>}
     </ActivitySession.Provider>
   );
 }
 
-function Workshop({ activityRoute, hostClass, exitLabel, onReviewRule, studiedCards, onStudy, lang, speed, effects, progress, onFinish, onEffectsChange, onGoHome, onModeChange }) {
+function Workshop({ activityRoute, hostClass, onReviewRule, studiedCards, onStudy, lang, speed, effects, progress, onFinish, onEffectsChange, onModeChange, onClose }) {
   const finish = useCallback((page, id, result) => onFinish?.(page, id, result), [onFinish]);
 
   // /etkinlik/harf-testi
@@ -104,9 +110,9 @@ function Workshop({ activityRoute, hostClass, exitLabel, onReviewRule, studiedCa
             lang={lang}
             speed={speed}
             closeMode
-            backLabel={exitLabel}
+            onBack={onClose}
+            backLabel={lang === 'de' ? 'Schließen' : 'Kapat'}
             onReviewRule={onReviewRule}
-            onBack={onGoHome}
             onFinish={(res) => onFinish?.(15, 'quiz', res)}
           />
         </div>
@@ -122,12 +128,11 @@ function Workshop({ activityRoute, hostClass, exitLabel, onReviewRule, studiedCa
         <div className="site-activity-card-shell">
           <KunutWorkshop
             initialMode={mode}
-            backLabel={exitLabel}
             onModeChange={onModeChange}
             lang={lang}
             speed={speed}
             closeMode
-            onBack={onGoHome}
+            onBack={onClose}
             onFinish={(res) => onFinish?.(53, `kunut_${mode}`, res)}
           />
         </div>
@@ -147,7 +152,6 @@ function Workshop({ activityRoute, hostClass, exitLabel, onReviewRule, studiedCa
         initialSession={actId || null}
         studiedCards={studiedCards}
         onStudy={onStudy}
-        exitLabel={exitLabel}
         hideBack
         lang={lang}
         speed={speed}
@@ -155,7 +159,7 @@ function Workshop({ activityRoute, hostClass, exitLabel, onReviewRule, studiedCa
         effects={effects}
         onEffectsChange={onEffectsChange}
         onFinish={finish}
-        onClose={onGoHome}
+        onClose={onClose}
       />
     </div>
   );

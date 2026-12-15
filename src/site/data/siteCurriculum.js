@@ -601,8 +601,6 @@ function buildPlannedActivities() {
   return items;
 }
 
-export const SITE_ACTIVITIES = buildPlannedActivities();
-
 export function findTopicByHubSlug(slug) {
   if (!slug) return null;
   for (const sec of SITE_SECTIONS) {
@@ -713,6 +711,19 @@ export const LESSON_ACTIVITIES = {
   '/ders/kunut-1': ['kunut-ladder', 'kunut-train', 'kunut-eraser'],
   '/ders/kunut-2': ['kunut-ladder', 'kunut-train', 'kunut-eraser'],
 };
+
+const activityOrder = new Map(
+  [...new Set(SITE_ACTIVE_LESSONS.flatMap(({ route }) => LESSON_ACTIVITIES[route] || []))]
+    .map((key, index) => [key, index]),
+);
+
+export const SITE_ACTIVITIES = buildPlannedActivities()
+  .sort((a, b) => (activityOrder.get(a.key) ?? activityOrder.size) - (activityOrder.get(b.key) ?? activityOrder.size))
+  .map((activity, index) => ({ ...activity, number: index + 1 }));
+
+export function activityTitle(activity, lang) {
+  return `${String(activity.number).padStart(2, '0')}. ${activity[lang]}`;
+}
 
 const ACTIVITY_BY_KEY = new Map(SITE_ACTIVITIES.map((a) => [a.key, a]));
 

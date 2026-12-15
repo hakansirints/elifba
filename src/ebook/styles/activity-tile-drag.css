@@ -1,0 +1,18 @@
+.activity-tile-preview {
+  position: fixed;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  border: 2px solid var(--site-accent, #16805c);
+  border-radius: 14px;
+  background: var(--site-bg, #fffbeb);
+  color: var(--site-ink, #14533c);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 22%);
+  pointer-events: none;
+}
+
+.activity-letter.is-dragging-source { opacity: .4; }

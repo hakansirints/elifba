@@ -16,7 +16,7 @@ export function useLessonState(key, initial) {
   return [value, setValue];
 }
 
-export function savePracticeOrigin(main, lesson, activityList) {
+export function savePracticeOrigin(main, lesson, { activityList, activityKey }) {
   const scroll = [];
   for (const node of main?.querySelectorAll('[class]') || []) {
     if (!node.scrollTop || !node.classList.length) continue;
@@ -25,7 +25,7 @@ export function savePracticeOrigin(main, lesson, activityList) {
     scroll.push({ name, index, top: node.scrollTop });
   }
   // history.state preserves Sets, including the checked cells of a shuffled board.
-  history.replaceState({ ...history.state, lesson, activityList, scroll, pageY: window.scrollY }, '');
+  history.replaceState({ ...history.state, lesson, activityList, activityKey, scroll, pageY: window.scrollY }, '');
 }
 
 export function restoreScroll(main) {

@@ -1,4 +1,5 @@
 import { useActivitySession, ActivityHelp } from './ActivitySession.jsx';
+import { ActivityTilePreview, dropTargetAt, useActivityTileDrag } from './ActivityTileDrag.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, CheckCircle2, Cloud, Layers, Link2, Puzzle, RotateCcw, Sparkles, Square, Star, Volume2, X } from 'lucide-react';
 import { KUNUT_DUAS, getDuaWords } from '../../data/kunutData.js';
@@ -86,8 +87,6 @@ export default function KunutWorkshop({
   const [trainErrors, setTrainErrors] = useState(0);
   const [trainDone, setTrainDone] = useState(false);
   const [trainMsg, setTrainMsg] = useState('');
-  const [dragState, setDragState] = useState(null); // { tile, x, y, overIdx }
-  const dragRef = useRef(null);
   const wagonElsRef = useRef([]);
 
   // Mode 3: Sihirli Silgi state
@@ -225,8 +224,7 @@ export default function KunutWorkshop({
     setTrainBank(shuffled);
     setTrainWrongIdx(null);
     setTrainMsg('');
-    setDragState(null);
-    dragRef.current = null;
+    tileDrag.cancel();
   }, [dua, trainStepIdx]);
 
   const handleSelectDua = (nextDuaId) => {
@@ -347,57 +345,15 @@ export default function KunutWorkshop({
     tryPlaceTileInSlot(tile, nextEmptyIdx);
   };
 
-  const findWagonAtPoint = (clientX, clientY) => {
-    for (let i = 0; i < currentTrainStep.chunks.length; i++) {
-      const el = wagonElsRef.current[i];
-      if (!el || trainPlaced[i]) continue;
-      const rect = el.getBoundingClientRect();
-      if (clientX >= rect.left - 8 && clientX <= rect.right + 8 && clientY >= rect.top - 8 && clientY <= rect.bottom + 8) {
-        return i;
-      }
-    }
-    return null;
-  };
-
-  const handleTilePointerDown = (tile, e) => {
-    if (trainDone || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* ignore */ }
-    dragRef.current = {
-      pointerId: e.pointerId,
-      tile,
-      startX: e.clientX,
-      startY: e.clientY,
-      moved: false,
-    };
-  };
-
-  const handleTilePointerMove = (e) => {
-    const d = dragRef.current;
-    if (!d || d.pointerId !== e.pointerId) return;
-    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 8) {
-      d.moved = true;
-    }
-    if (d.moved) {
-      const overIdx = findWagonAtPoint(e.clientX, e.clientY);
-      setDragState({ tile: d.tile, x: e.clientX, y: e.clientY, overIdx });
-    }
-  };
-
-  const handleTilePointerUp = (e, cancelled = false) => {
-    const d = dragRef.current;
-    if (!d || d.pointerId !== e.pointerId) return;
-    dragRef.current = null;
-    setDragState(null);
-    if (cancelled) return;
-    if (d.moved) {
-      const dropIdx = findWagonAtPoint(e.clientX, e.clientY);
-      if (dropIdx !== null) {
-        tryPlaceTileInSlot(d.tile, dropIdx);
-      }
-    } else {
-      handleTrainTileClick(d.tile);
-    }
-  };
+  const tileDrag = useActivityTileDrag({
+    enabled: mode === 'train' && !paused && !trainDone,
+    targetAt: point => {
+      const index = dropTargetAt(point, wagonElsRef.current);
+      return trainPlaced[index] ? -1 : index;
+    },
+    onDrop: tryPlaceTileInSlot,
+    onTap: handleTrainTileClick,
+  });
 
   // --- Mode 3 Computed Hidden Words ---
   const allWords = useMemo(() => getDuaWords(duaId), [duaId]);
@@ -498,7 +454,7 @@ export default function KunutWorkshop({
             </div>
           )}
           <ActivityHelp />
-          {closeMode && (
+          {closeMode && onBack && (
             <button
               type="button"
               className="activity-btn"
@@ -699,7 +655,7 @@ export default function KunutWorkshop({
               <div className="kunut-wagons-row" aria-label={de ? 'Reihenfolge der Wörter' : 'Kelime vagonları'}>
                 {currentTrainStep.chunks.map((_, idx) => {
                   const placed = trainPlaced[idx];
-                  const isDropTarget = dragState?.overIdx === idx && !placed;
+                  const isDropTarget = tileDrag.preview?.over === idx && !placed;
                   return (
                     <div
                       key={idx}
@@ -736,24 +692,16 @@ export default function KunutWorkshop({
                     </button>
                   </div>
                 ) : (
-                  <div className="kunut-bank-tiles">
+                  <div className="kunut-bank-tiles" {...tileDrag.handlers}>
                     {trainBank.map(tile => {
-                      const isDragging = dragState?.tile.id === tile.id;
+                      const isDragging = tileDrag.preview?.item.id === tile.id;
                       return (
                         <button
                           key={tile.id}
                           type="button"
                           className={`kunut-word-tile ${trainWrongIdx === tile.id ? 'is-wrong' : ''} ${isDragging ? 'is-dragging-source' : ''}`}
-                          onPointerDown={e => handleTilePointerDown(tile, e)}
-                          onPointerMove={handleTilePointerMove}
-                          onPointerUp={e => handleTilePointerUp(e, false)}
-                          onPointerCancel={e => handleTilePointerUp(e, true)}
-                          onKeyDown={e => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              handleTrainTileClick(tile);
-                            }
-                          }}
+                          onPointerDown={event => tileDrag.begin(event, tile)}
+                          onClick={event => { if (event.detail === 0) handleTrainTileClick(tile); }}
                         >
                           {tile.text}
                         </button>
@@ -763,15 +711,7 @@ export default function KunutWorkshop({
                 )}
               </div>
 
-              {dragState && (
-                <div
-                  className="kunut-drag-ghost"
-                  style={{ left: `${dragState.x}px`, top: `${dragState.y}px` }}
-                  aria-hidden="true"
-                >
-                  {dragState.tile.text}
-                </div>
-              )}
+              <ActivityTilePreview preview={tileDrag.preview}>{tileDrag.preview?.item.text}</ActivityTilePreview>
             </>
           )}
         </div>
