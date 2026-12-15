@@ -731,39 +731,12 @@
 }
 
 @media (max-width: 360px) {
-  .site-app .sp-step-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .sp-builder-letter {
     font-size: 21px;
   }
 
   .sp-lab-canvas { width: min(100%, 195px); }
   .sp-reference-toolbar p { display: none; }
-}
-
-/* Keep the board and reference card above the lesson navigation. */
-.site-app.has-island .sp-shell:has(.sp-builder-panel, .sp-lab-panel, .sp-reference) {
-  height: 100dvh;
-  padding-block-end: calc(76px + env(safe-area-inset-bottom));
-}
-
-.sp-shell:has(.sp-builder-panel, .sp-lab-panel, .sp-reference) .sp-container {
-  height: 100%;
-  min-height: 0;
-}
-
-.sp-container .lesson-content-card:has(.sp-builder-panel, .sp-lab-panel, .sp-reference) {
-  overflow: hidden auto;
-  overscroll-behavior-y: contain;
-}
-
-@media (max-width: 440px), (max-height: 520px) {
-  .site-app.has-island .sp-shell:has(.sp-builder-panel, .sp-lab-panel, .sp-reference) {
-    padding-block-end: calc(68px + env(safe-area-inset-bottom));
-  }
 }
 
 /* Mode 4: Full Reference Table */

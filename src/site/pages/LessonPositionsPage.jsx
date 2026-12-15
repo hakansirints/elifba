@@ -50,7 +50,7 @@ export default function LessonPositionsPage({
 }) {
   const de = lang === 'de';
   const containerRef = useRef(null);
-  const [activeTab, setActiveTab] = useLessonState('activeTab', 'studio');
+  const [activeTab, setActiveTab] = useLessonState('activeTab', () => history.state?.focusEntry === 'last' ? views.at(-1).id : views[0].id);
   const [groupFilter, setGroupFilter] = useLessonState('groupFilter', 'all'); // 'all' | 'chameleon' | 'tail' | 'nonjoin'
   const [selectedId, setSelectedId] = useLessonState('selectedId', SITE_LETTER_POSITIONS[0].id);
   const [labWordIdx, setLabWordIdx] = useLessonState('labWordIdx', 0);
@@ -149,8 +149,7 @@ export default function LessonPositionsPage({
           sectionId={1}
           lang={lang}
           title={de ? 'Buchstabenformen im Wort' : 'Harflerin Kelime İçindeki Biçimleri'}
-          description={de ? 'Allein, Anfang, Mitte und Ende entdecken' : 'Yalnız, Başta, Ortada ve Sonda yazılışları keşfet'}
-          actionsBelow
+          description={views[stepIndex]?.[lang]}
           settings={
             <SiteSettingsMenu
               lang={lang}
@@ -169,22 +168,6 @@ export default function LessonPositionsPage({
               onThemeChange={onThemeChange}
               onEffectsChange={onEffectsChange}
             />
-          }
-          actions={
-            <div className="sl-step-tabs sp-step-tabs" role="tablist" aria-label={de ? 'Ansichten' : 'Görünümler'}>
-              {views.map((view, index) => (
-                <button
-                  type="button"
-                  role="tab"
-                  key={view.id}
-                  aria-selected={activeTab === view.id}
-                  className={`sl-step-tab ${activeTab === view.id ? 'is-active' : ''}`}
-                  onClick={() => chooseTab(view.id)}
-                >
-                  {index + 1}. {de ? view.de : view.tr}
-                </button>
-              ))}
-            </div>
           }
         >
           {/* MODE 1: HARF STUDYOSU */}

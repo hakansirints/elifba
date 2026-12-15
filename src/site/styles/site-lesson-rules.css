@@ -170,8 +170,8 @@
 }
 
 @keyframes srFadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .sr-stage-head {
@@ -225,19 +225,6 @@
   justify-content: flex-start;
   padding: 0;
   gap: var(--lesson-gap);
-}
-
-.rules-view-switch {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-block: 6px;
-  border-block-start: 1px solid var(--site-line);
-}
-
-.rules-view-switch [aria-pressed="true"] {
-  background: var(--lesson-active);
-  border-color: var(--site-accent);
 }
 
 .rules-overview {

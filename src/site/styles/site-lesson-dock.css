@@ -1,0 +1,82 @@
+.site-app {
+  --lesson-dock-width: 432px;
+  --lesson-dock-height: 48px;
+  --lesson-dock-gap: 16px;
+  --lesson-dock-bottom: calc(10px + env(safe-area-inset-bottom));
+  --lesson-dock-reserve: calc(var(--lesson-dock-height) + var(--lesson-dock-gap) + var(--lesson-dock-bottom));
+}
+
+.site-app .sdi-wrap:has(> .sdi-pill) {
+  width: min(var(--lesson-dock-width), calc(100vw - 20px));
+  bottom: var(--lesson-dock-bottom);
+}
+
+.site-app .sdi-wrap > .sdi-pill {
+  box-sizing: border-box;
+  height: var(--lesson-dock-height);
+  padding-block: 1px;
+  transform: none;
+}
+
+.site-app .focus-nav > .focus-bar {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px minmax(0, 1fr);
+  gap: 4px;
+}
+
+.site-app .focus-bar button {
+  min-width: 0;
+  min-height: 42px;
+  padding-inline: 5px;
+  font-size: .875rem;
+  line-height: 1.1;
+}
+
+.focus-bar button svg { flex: none; }
+
+/* Reserve the same space below every page that has the lesson dock. */
+.site-app.has-island #site-main-content > :is(.sf-shell, .sm-shell, .sr-shell, .sl-shell, .sp-shell, .sth-shell) {
+  box-sizing: border-box;
+  padding-bottom: var(--lesson-dock-reserve);
+  height: 100dvh;
+  min-height: 0;
+}
+
+.site-app.has-island #site-main-content :is(.sf-container, .sm-container, .sr-container, .sl-container, .sp-container) {
+  height: 100%;
+  min-height: 0;
+  max-width: var(--site-content-max);
+}
+
+.site-app.has-island #site-main-content :is(.sf-container, .sm-container, .sr-container, .sl-container, .sp-container)
+  > :is(.lesson-content-card, .sr-stage, .sm-stage, .sf-stage, .sth-stage) {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+}
+
+.site-app.has-island #site-main-content :is(.sf-container, .sm-container, .sr-container, .sl-container, .sp-container)
+  > :is(header, .slt-slot, .sth-progress-banner, .sth-confirm-strip) {
+  flex: none;
+}
+
+@media (min-width: 900px) {
+  .site-app .site-activity-host.is-framed,
+  .site-app .site-activity-host .activity-drawer-backdrop {
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 640px), (orientation: landscape) and (max-height: 520px) {
+  .site-app { --lesson-dock-gap: 12px; }
+  .site-app .focus-nav > .focus-bar {
+    grid-template-columns: 34px minmax(0, 1fr) 34px minmax(0, 1fr);
+    gap: 3px;
+  }
+  .site-app .focus-bar button { font-size: .75rem; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .site-app { --lesson-dock-height: 46px; }
+}

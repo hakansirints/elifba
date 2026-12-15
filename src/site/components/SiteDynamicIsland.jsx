@@ -175,11 +175,9 @@ export default function SiteDynamicIsland({
   const isDone = siteProgress.lessons[path]?.status === 'done';
   const summary = getTrailProgress(trail, siteProgress);
   const firstMissing = summary.firstMissing;
-  const last = trail?.isLastInTopic;
-  const next = last && trail?.nextTopicRoute
-    ? { route: trail.nextTopicRoute, nameTr: trail.nextTopicNameTr, nameDe: trail.nextTopicNameDe }
-    : nextLesson;
-  const nextName = next && (de ? next.nameDe : next.nameTr);
+  const nextName = nextLesson && (de ? nextLesson.nameDe : nextLesson.nameTr);
+  const previousLabel = de ? 'Vorherige Lektion' : 'Önceki ders';
+  const nextLabel = de ? 'Nächste Lektion' : 'Sonraki ders';
   const confirmLesson = () => {
     markLessonCompleted(path);
     sfx.playStar();
@@ -593,22 +591,8 @@ export default function SiteDynamicIsland({
                 className="sdi-btn"
                 disabled={!prevLesson}
                 onClick={() => go(prevLesson?.route)}
-                aria-label={
-                  prevLesson
-                    ? de
-                      ? `Vorherige: ${prevLesson.nameDe}`
-                      : `Önceki: ${prevLesson.nameTr}`
-                    : de
-                      ? 'Erste Lektion'
-                      : 'İlk ders'
-                }
-                title={
-                  prevLesson
-                    ? de
-                      ? `Vorherige: ${prevLesson.nameDe}`
-                      : `Önceki: ${prevLesson.nameTr}`
-                    : ''
-                }
+                aria-label={previousLabel}
+                title={de ? prevLesson?.nameDe : prevLesson?.nameTr}
               >
                 <ChevronLeft size={16} aria-hidden="true" />
               </button>
@@ -652,12 +636,12 @@ export default function SiteDynamicIsland({
               <button
                 type="button"
                 className="sdi-btn sdi-next"
-                disabled={!next}
-                onClick={() => go(next?.route)}
-                aria-label={next ? (de ? 'Weiter zu ' : last ? 'Sonraki konu · ' : 'Sonraki ders · ') + nextName : (de ? 'Ende' : 'Son ders')}
+                disabled={!nextLesson}
+                onClick={() => go(nextLesson?.route)}
+                aria-label={nextLabel}
                 title={nextName || ''}
               >
-                <span className="sdi-action-label">{last ? (de ? 'Weiter' : 'Sonraki konu') : (de ? 'Weiter' : 'Sonraki ders')}</span>
+                <span className="sdi-action-label">{nextLabel}</span>
                 <ChevronRight size={16} aria-hidden="true" />
               </button>
             )}

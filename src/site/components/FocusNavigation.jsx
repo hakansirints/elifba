@@ -12,10 +12,10 @@ export const FocusContext = createContext(null);
 export const focusLessons = SITE_ACTIVE_LESSONS.filter(lesson => lesson.sectionId === 1);
 
 export function useFocusSteps(options) {
-  const { stride = 1, rows = 0 } = options;
+  const { stride = 1, rows = 0, initialStep } = options;
   const flow = lessonFlow({ ...options, rows: Math.ceil(rows / stride) });
   const initial = flow.position(0);
-  const [step, setStep] = useLessonState('step', initial.step);
+  const [step, setStep] = useLessonState('step', initialStep ?? initial.step);
   const [row, setActiveRow] = useLessonState('activeRow', initial.activeRow * stride);
   const page = Math.floor(row / stride);
   const activeRow = page * stride;
@@ -53,6 +53,8 @@ export default function FocusNavigation({ stop = stopCurrentAudio, steps }) {
   const home = de ? 'Startseite' : 'Ana sayfa';
   const previousStep = steps?.labels[steps.index - 1];
   const nextStep = steps?.labels[steps.index + 1];
+  const previousLabel = de ? 'Vorherige Lektion' : 'Önceki ders';
+  const nextLabel = de ? 'Nächste Lektion' : 'Sonraki ders';
 
   function change(delta) {
     stop();
@@ -61,7 +63,7 @@ export default function FocusNavigation({ stop = stopCurrentAudio, steps }) {
       return;
     }
     if (delta < 0) {
-      if (previous) navigate(previous.route);
+      if (previous) navigate(previous.route, { state: { focusEntry: 'last' } });
       return;
     }
     markLessonCompleted(lesson.route);
@@ -89,7 +91,7 @@ export default function FocusNavigation({ stop = stopCurrentAudio, steps }) {
     return () => window.removeEventListener('keydown', handleKey);
   });
 
-  const finish = next ? (de ? 'Abschließen' : 'Bitir ve ilerle') : (de ? 'Beenden' : 'Bölümü bitir');
+  const forwardLabel = nextStep || next ? nextLabel : (de ? 'Abschnitt beenden' : 'Bölümü bitir');
   const activityLabel = de ? 'Aktivitäten zur Lektion' : 'Ders etkinlikleri';
   return (
     <>
@@ -103,20 +105,18 @@ export default function FocusNavigation({ stop = stopCurrentAudio, steps }) {
           <div className="sdi-pill focus-bar">
             <button aria-label={home} title={home} onClick={() => { stop(); navigate('/'); }}><Home /></button>
             <button disabled={!previous && !previousStep} onClick={() => change(-1)}
-              aria-label={previousStep ? (de ? `Zurück: ${previousStep}` : `Önceki görünüm: ${previousStep}`) : (de ? 'Vorherige Lektion' : 'Önceki ders')}
+              aria-label={previousLabel}
               title={previousStep ?? (previous && (de ? previous.nameDe : previous.nameTr))}>
-              <ArrowLeft /><span>{previousStep ?? (de ? 'Zurück' : 'Önceki ders')}</span>
+              <ArrowLeft /><span>{previousLabel}</span>
             </button>
-            {hasActivities && (
-              <button type="button" className="focus-games" aria-haspopup="dialog"
-                aria-label={activityLabel} title={activityLabel}
-                onClick={() => { stop(); openActivities(); }}>
-                <Gamepad2 aria-hidden="true" />
-              </button>
-            )}
+            <button type="button" className="focus-games" aria-haspopup="dialog" disabled={!hasActivities}
+              aria-label={activityLabel} title={activityLabel}
+              onClick={() => { stop(); openActivities(); }}>
+              <Gamepad2 aria-hidden="true" />
+            </button>
             <button className="focus-primary" onClick={() => change(1)}
               title={nextStep ?? (next && (de ? next.nameDe : next.nameTr))}>
-              {nextStep ?? finish} <ArrowRight />
+              <span>{forwardLabel}</span><ArrowRight />
             </button>
           </div>
         </nav>

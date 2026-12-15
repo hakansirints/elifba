@@ -40,7 +40,7 @@ export default function LessonLetterRulesPage({
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const { step, flow } = useFocusSteps({ steps: 2 });
+  const { step, flow } = useFocusSteps({ steps: 2, initialStep: history.state?.focusEntry === 'last' ? 1 : 0 });
   const containerRef = useRef(null);
   const views = de ? ['Vier Regeln', 'Übersicht'] : ['Dört kural', 'Canlı özet'];
 
@@ -126,7 +126,7 @@ export default function LessonLetterRulesPage({
           sectionId={1}
           lang={lang}
           title={de ? 'Buchstabenregeln' : 'Harf Kuralları'}
-          description={de ? 'Vier Regeln und Übersicht' : 'Dört kural ve canlı özet'}
+          description={views[step]}
           settings={
             <SiteSettingsMenu
               lang={lang}
@@ -157,19 +157,6 @@ export default function LessonLetterRulesPage({
             </button>
           }
         >
-          <div className="rules-view-switch" role="group" aria-label={de ? 'Lektionsansicht' : 'Ders görünümü'}>
-            {views.map((label, index) => (
-              <button
-                key={index}
-                type="button"
-                className="sr-filter-btn"
-                aria-pressed={step === index}
-                onClick={() => chooseStep(index)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
           <section key={step} className="sr-stage rules-stage" aria-live="polite">
             {step === 0 ? (
               <LetterRulesOverview de={de} playLetter={playLetter} />

@@ -1,11 +1,6 @@
 .sdi-wrap.focus-nav {
-  width: max-content;
-  max-width: 96vw;
   align-items: center;
-  bottom: max(8px, env(safe-area-inset-bottom));
 }
-
-.focus-nav .focus-bar { width: fit-content; max-width: 100%; }
 
 .lesson-content-nav {
   display: inline-flex;
@@ -94,17 +89,4 @@
 .focus-bar .focus-primary:enabled:hover, .focus-result .focus-primary:hover {
   background: var(--site-cta-bg, var(--site-accent));
   color: var(--site-cta-ink, white);
-}
-
-@media (max-width: 440px), (max-height: 500px) {
-  .focus-bar button span { display: none; }
-  .focus-bar button { padding: 0 8px; font-size: .85rem; }
-  .focus-nav .focus-bar { gap: 2px; padding: 3px; }
-  .sdi-wrap.focus-nav { bottom: max(3px, env(safe-area-inset-bottom)); }
-}
-
-@media (max-width: 380px) {
-  .focus-bar button { min-width: 38px; padding-inline: 5px; }
-  .focus-bar .focus-primary svg { display: none; }
-  .focus-bar .focus-primary { padding-inline: 9px; }
 }

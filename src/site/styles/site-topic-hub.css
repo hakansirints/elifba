@@ -2,15 +2,7 @@
    ALT KONU MERKEZI SAYFASI (/konu/:slug) — Liquid Glass & 8 Tema Uyumlu
    ========================================================================== */
 
-/* Never lock vertical scrolling on TopicHubPage */
-.site-app .sth-shell {
-  height: auto !important;
-  min-height: 100dvh;
-  overflow-y: visible !important;
-}
-
 .site-app .sth-container {
-  height: auto !important;
   overflow: visible !important;
   padding-left: 0 !important;
   gap: 0 !important;

@@ -151,13 +151,6 @@
   padding-bottom: 2px;
 }
 
-.lesson-content-heading--stacked {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  gap: var(--lesson-gap);
-}
-
 .lesson-content-heading h1 {
   margin: 0;
   font-size: clamp(1.05rem, 1.9vw, 1.35rem);
