@@ -128,6 +128,7 @@
 .memory-toolbar select {min-height:34px;padding:4px 7px;}
 .memory-toolbar .activity-btn {min-height:34px;padding:6px 9px;}
 .memory-stats {display:flex;align-items:center;gap:12px;}
+.memory-round-actions {display:flex;align-items:center;gap:5px;}
 .memory-meter {display:flex;align-items:center;gap:5px;white-space:nowrap;}
 .memory-meter>svg {color:var(--play-pop);}
 .activity-timer-badge {display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--reader-ink);background:var(--activity-card,#ffffff);border:1.5px solid var(--reader-line);padding:3px 9px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,0.04);}

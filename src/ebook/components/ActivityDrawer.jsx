@@ -1,6 +1,6 @@
-import { useActivitySession, ActivityHelp } from './ActivitySession.jsx';
+import { useActivitySession, ActivityHeader, ActivityHeaderActions } from './ActivitySession.jsx';
 import React, { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Layers, RotateCcw, Sparkles, Star, Timer, Trophy, Volume2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Layers, RotateCcw, Sparkles, Star, Timer, Trophy, Volume2 } from 'lucide-react';
 import ReaderDialog from './ReaderDialog';
 import AllLettersBoard from './AllLettersBoard';
 import PositionWorkshop from './PositionWorkshop';
@@ -81,7 +81,7 @@ function recordBestTime(count, timeInSecs) {
   }
 }
 
-function Pairs({page,lang,speed=1,onFinish}) {
+function Pairs({page,lang,speed=1,onFinish,standalone=false}) {
   const { options, clock, paused, replay } = useActivitySession();
   const de = lang === 'de';
   const [pairCount, setPairCount] = useState(options.pairs ?? 6);
@@ -198,10 +198,10 @@ function Pairs({page,lang,speed=1,onFinish}) {
     dispatch({type:'flip',key});
   };
   const isCardOpen = c => intro==='reveal' || state.open.includes(c.key) || state.matched.includes(c.key);
-  return <div className="memory-game activity-game-frame" ref={rootRef}>
+  const toolbar = (
     <div className="memory-toolbar">
-      {!options.pairs && <div className="memory-level-group" role="group" aria-label={de ? 'Anzahl der Paare' : 'Çift sayısı'}>
-        <span className="memory-level-label">{de ? 'Paare:' : 'Çift sayısı:'}</span>
+      {(standalone || !options.pairs) && <div className="memory-level-group" role="group" aria-label={de ? 'Anzahl der Paare' : 'Çift sayısı'}>
+        <span className="memory-level-label">{de ? 'Paare' : 'Çift sayısı'}</span>
         <div className="memory-level-pills">
           {MEMORY_LEVELS.map(n => (
             <button
@@ -232,12 +232,15 @@ function Pairs({page,lang,speed=1,onFinish}) {
           </span>
         )}
       </div>
-      {undo && <button className="activity-btn memory-undo" onClick={restoreRound}>{de ? 'Zurück' : 'Geri al'}</button>}
-      <button ref={replayRef} className="activity-btn" onClick={()=>restart(pairCount)} aria-label={de?'Neu mischen':'Kartları yeniden karıştır'}>
-        <RotateCcw size={17}/>
-      </button>
+      <div className="memory-round-actions">
+        {undo && <button className="activity-btn memory-undo" onClick={restoreRound}>{de ? 'Zurück' : 'Geri al'}</button>}
+        <button ref={replayRef} className="activity-btn" onClick={()=>restart(pairCount)} aria-label={de?'Neu mischen':'Kartları yeniden karıştır'}>
+          <RotateCcw size={17}/>
+        </button>
+      </div>
     </div>
-    <div className={`activity-pairs pairs-${pairCount}`} style={{'--memory-cols':pairCount}} aria-label={de?'Buchstaben-Memory':'Harf hafıza kartları'}>{state.cards.map((c,i)=>{const matched=state.matched.includes(c.key),open=isCardOpen(c),hasConfetti=confettiKeys.includes(c.key);return <button className={`memory-card ${open?'is-open':''} ${intro==='reveal'?'is-intro-reveal':''} ${matched?'is-matched':''} ${hasConfetti?'has-confetti':''}`} key={c.key} style={{'--card-i':i}} aria-label={open?`${letterName(c.letter,lang)}${matched?(de?' · gefunden':' · eşleşti'):''}`:(de?`Karte ${i+1} öffnen`:`${i+1}. kartı aç`)} aria-pressed={open} aria-disabled={intro!=='ready'||state.open.length===2||open} disabled={intro!=='ready'||matched} onClick={()=>flip(c.key)}><span className="memory-card-inner"><span className="memory-face memory-back" aria-hidden="true"><RehalBookIcon/><small>{i+1}</small></span><span className="memory-face memory-front" aria-hidden={!open}><Glyph letter={c.letter}/>{matched&&<span className="memory-check"><Check size={16}/></span>}</span></span>{hasConfetti&&<CardConfetti/>}</button>;})}</div>
+  );
+  const feedback = (
     <Feedback
       tone={done?'complete':intro!=='ready'?'ready':state.feedback==='match'?'match':state.feedback==='mismatch'?'encourage':'ready'}
       reward={matchedPairs}
@@ -272,8 +275,13 @@ function Pairs({page,lang,speed=1,onFinish}) {
           : (de?'Zwei Karten nacheinander öffnen.':'Sırayla iki kartı çevir.')
       }
     >
-      {done&&<button className="activity-btn activity-primary" onClick={()=>restart(pairCount)}><RotateCcw size={17}/>{de?'Noch mal':'Yeniden'}</button>}
+      {standalone ? toolbar : done && <button className="activity-btn activity-primary" onClick={()=>restart(pairCount)}><RotateCcw size={17}/>{de?'Noch mal':'Yeniden'}</button>}
     </Feedback>
+  );
+  return <div className={`memory-game activity-game-frame${standalone ? ' memory-standalone' : ''}`} ref={rootRef}>
+    {standalone ? feedback : toolbar}
+    <div className={`activity-pairs pairs-${pairCount}`} style={{'--memory-cols':pairCount}} aria-label={de?'Buchstaben-Memory':'Harf hafıza kartları'}>{state.cards.map((c,i)=>{const matched=state.matched.includes(c.key),open=isCardOpen(c),hasConfetti=confettiKeys.includes(c.key);return <button className={`memory-card ${open?'is-open':''} ${intro==='reveal'?'is-intro-reveal':''} ${matched?'is-matched':''} ${hasConfetti?'has-confetti':''}`} key={c.key} style={{'--card-i':i}} aria-label={open?`${letterName(c.letter,lang)}${matched?(de?' · gefunden':' · eşleşti'):''}`:(de?`Karte ${i+1} öffnen`:`${i+1}. kartı aç`)} aria-pressed={open} aria-disabled={intro!=='ready'||state.open.length===2||open} disabled={intro!=='ready'||matched} onClick={()=>flip(c.key)}><span className="memory-card-inner"><span className="memory-face memory-back" aria-hidden="true"><RehalBookIcon/><small>{i+1}</small></span><span className="memory-face memory-front" aria-hidden={!open}><Glyph letter={c.letter}/>{matched&&<span className="memory-check"><Check size={16}/></span>}</span></span>{hasConfetti&&<CardConfetti/>}</button>;})}</div>
+    {!standalone && feedback}
   </div>;
 }
 export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClose,effects=true,onEffectsChange,initialSession=null,initialPage=null,hideBack=false,exitLabel,studiedCards,onStudy}) {
@@ -285,38 +293,18 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
   const drawerTitle = session === 'makhraj' && hideBack
     ? (de ? 'Mahradsch & Aussprache-Studio' : 'Mahreç & Telaffuz Stüdyosu')
     : active?.[lang] ?? (de ? 'Aktivitäten & Spiele' : 'Etkinlikler ve Oyunlar');
-  const modalActions = (
-    <>
-    <ActivityHelp />
-    {onClose && <button
-      className="activity-btn activity-exit-btn"
-      onClick={onClose}
-      aria-label={exitLabel || (de ? 'Aktivitäten schließen' : 'Kapat')} title={exitLabel}
-    >
-      <X size={18} />
-      <span className="activity-close-label">{exitLabel || (de ? 'Schließen' : 'Kapat')}</span>
-    </button>}
-    </>
-  );
+  const modalActions = <ActivityHeaderActions de={de} onClose={onClose} exitLabel={exitLabel} />;
   const content = <>
     {hasOwnUnifiedHeader ? (
       <h2 id="activity-drawer-title" className="sr-only">{drawerTitle}</h2>
     ) : (
-      <header className="activity-drawer-header">
-        <div className="activity-brand">
-          {active && !hideBack ? (
+      <ActivityHeader title={drawerTitle} titleId="activity-drawer-title" actions={modalActions}
+        leading={active && !hideBack ? (
             <button className="activity-btn" aria-label={de ? 'Aktivitäten' : 'Etkinlikler'} onClick={back}>
               <ArrowLeft size={17} /><span>{de ? 'Aktivitäten' : 'Etkinlikler'}</span>
             </button>
-          ) : !active ? (
-            <ElifbaMark />
-          ) : null}
-          <div>
-            <h2 id="activity-drawer-title">{drawerTitle}</h2>
-          </div>
-        </div>
-        <div className="activity-header-actions">{modalActions}</div>
-      </header>
+          ) : !active ? <ElifbaMark /> : null}
+      />
     )}
     <div className="activity-drawer-body">
       {!active && (
@@ -359,7 +347,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
         ) : session === 'trace' ? (
           <AllLettersBoard key={`all-${page}-${run}`} lang={lang} speed={speed} standalone={hideBack} onBack={hideBack ? null : back} onFinish={result => onFinish(page, session, result)} />
         ) : (
-          <Pairs key={`${page}-${run}`} page={page} lang={lang} speed={speed} onFinish={result => onFinish(page, session, result)} />
+          <Pairs key={`${page}-${run}`} page={page} lang={lang} speed={speed} standalone={hideBack} onFinish={result => onFinish(page, session, result)} />
         )
       ) : (
         <div className="activity-cards">

@@ -33,9 +33,10 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [isSlowMotion, setIsSlowMotion] = useState(false);
   const [isVoicing, setIsVoicing] = useState(false);
-  const [arSize, setArSize] = useState(() => loadArSize());
+  const [arSize, setArSize] = useState(() => standalone ? 26 : loadArSize());
 
   const audioToken = useRef(0);
+  const completionReported = useRef(false);
   const selectedLetter = LETTERS.find(l => l.id === selectedId) || LETTERS[0];
   const meta = MAKHRAJ_LETTERS[selectedId] || MAKHRAJ_LETTERS[1];
   const zoneInfo = MAKHRAJ_ZONES[meta.zone] || MAKHRAJ_ZONES.bogaz;
@@ -56,6 +57,11 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
         if (audioToken.current !== token) return;
         setStudied(prev => new Set(prev).add(letterObj.id));
         onStudy?.(letterObj.id);
+        const listenedCount = studied.size + Number(!studied.has(letterObj.id));
+        if (standalone && !completionReported.current && listenedCount === LETTERS.length) {
+          completionReported.current = true;
+          onFinish?.({});
+        }
         setIsVoicing(false);
       },
       onError: () => {
@@ -105,7 +111,7 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
 
   return (
     <div
-      className="activity-game-frame makhraj-workshop-frame"
+      className={`activity-game-frame makhraj-workshop-frame${standalone ? ' mk-standalone' : ''}`}
       style={{
         '--mk-ar-size': `${arSize}px`,
         '--zone-color': zoneInfo.color,
@@ -114,8 +120,8 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
       }}
     >
       {/* Top Bar */}
-      <div className={`mk-topbar${standalone ? ' mk-controls-bar' : ''}`}>
-        {!standalone && <div className="mk-topbar-left">
+      {!standalone && <div className="mk-topbar">
+        <div className="mk-topbar-left">
           {onBack && (
             <button
               type="button"
@@ -130,7 +136,7 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
           <span className="mk-heading">
             {de ? 'Mahradsch & Aussprache-Studio' : 'Mahreç & Telaffuz Stüdyosu'}
           </span>
-        </div>}
+        </div>
 
         {onFinish && !onBack && (
           <div className="game-study">
@@ -192,7 +198,7 @@ export default function MakhrajWorkshop({ lang = 'tr', speed = 1, onBack, onFini
 
           {headerActions && <div className="mk-header-actions">{headerActions}</div>}
         </div>
-      </div>
+      </div>}
 
       {/* Main Studio Grid */}
       {summary ? <div className="mk-summary" role="status">

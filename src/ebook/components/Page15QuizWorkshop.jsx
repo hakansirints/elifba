@@ -1,13 +1,13 @@
-import { useActivitySession, ActivityHelp } from './ActivitySession.jsx';
-import React, { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, ArrowRight, Check, X, RotateCcw, Trophy, Star, Volume2, Sparkles, HelpCircle } from 'lucide-react';
+import { useActivitySession } from './ActivitySession.jsx';
+import React, { useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, X, RotateCcw, Star } from 'lucide-react';
 import RafiMascot from '../../components/common/RafiMascot';
 import { sfx } from '../../utils/audioPlayer';
 import { QUIZ_15_QUESTIONS } from '../../data/page15Quiz';
 
 export { QUIZ_15_QUESTIONS };
 
-export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onFinish, backLabel, onReviewRule, closeMode = false }) {
+export default function Page15QuizWorkshop({ lang = 'tr', onBack, onFinish, backLabel, onReviewRule, closeMode = false }) {
   const de = lang === 'de';
   const { replay } = useActivitySession();
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -146,8 +146,17 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
   return (
     <div className="kahoot-quiz-arena">
       {/* Quiz Top Status Bar */}
-      <div className="kahoot-hud-bar">
-        {!closeMode && (
+      {closeMode ? (
+        <div className="kahoot-hud-bar quiz-status-bar">
+          <span className="quiz-question-count" role="status">{de ? 'Frage' : 'Soru'} {currentIndex + 1} / {QUIZ_15_QUESTIONS.length}</span>
+          <progress aria-label={de ? 'Beantwortete Fragen' : 'Cevaplanan soru sayısı'}
+            max={QUIZ_15_QUESTIONS.length} value={currentIndex + Number(isAnswered)} />
+          <span className="quiz-star-count" aria-label={de ? `${correctCount} Sterne` : `${correctCount} yıldız`}>
+            <Star size={16} fill="currentColor" aria-hidden="true" />{correctCount}
+          </span>
+        </div>
+      ) : <div className="kahoot-hud-bar">
+        {onBack && (
           <button
             type="button"
             className="kahoot-hud-btn"
@@ -178,26 +187,14 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
           </span>
         </div>
 
-        <ActivityHelp />
-        {closeMode && onBack && (
-          <button
-            type="button"
-            className="kahoot-hud-btn"
-            onClick={onBack}
-            aria-label={backLabel || (de ? 'Schließen' : 'Kapat')}
-          >
-            <X size={16} aria-hidden="true" />
-            <span>{backLabel || (de ? 'Schließen' : 'Kapat')}</span>
-          </button>
-        )}
-      </div>
+      </div>}
 
       {/* Question Card Box */}
       <div className="kahoot-question-box">
         <div className="kahoot-question-content">
-          <span className="kahoot-q-eyebrow">
+          {!closeMode && <span className="kahoot-q-eyebrow">
             {de ? `FRAGE ${currentIndex + 1}` : `SORU ${currentIndex + 1}`}
-          </span>
+          </span>}
           <h2 className="kahoot-question-text">
             {de ? currentQ.questionDe : currentQ.questionTr}
           </h2>
@@ -232,10 +229,10 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
               onClick={() => handleSelect(opt)}
               disabled={isAnswered}
             >
-              <div className="kahoot-tile-shape">{opt.shape}</div>
+              <span className="kahoot-tile-shape" aria-hidden="true">{closeMode ? opt.id : opt.shape}</span>
 
               {opt.char && (
-                <span className="kahoot-tile-arabic arabic-font">
+                <span className="kahoot-tile-arabic arabic-font" lang="ar" aria-hidden="true">
                   {opt.char}
                 </span>
               )}
@@ -262,11 +259,11 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
       {/* Bottom Feedback Banner & Next Button */}
       {isAnswered && (
         <div className={`kahoot-feedback-drawer ${selectedOption?.correct ? 'feedback-correct' : 'feedback-wrong'}`}>
-          <div className="kahoot-feedback-info">
+          <div className="kahoot-feedback-info" role="status">
             <span className="kahoot-feedback-title">
               {selectedOption?.correct
                 ? (de ? 'Richtig! Ausgezeichnet!' : 'Doğru Cevap! Harikasın!')
-                : (de ? 'Leider falsch!' : 'Yanlış Cevap!')}
+                : closeMode ? (de ? 'Schauen wir gemeinsam.' : 'Birlikte bakalım.') : (de ? 'Leider falsch!' : 'Yanlış Cevap!')}
             </span>
             <p className="kahoot-feedback-hint">
               {de ? currentQ.ruleHintDe : currentQ.ruleHintTr}
@@ -281,7 +278,7 @@ export default function Page15QuizWorkshop({ lang = 'tr', speed = 1, onBack, onF
           )}
           <button
             type="button"
-            className="kahoot-next-btn"
+            className={closeMode ? 'activity-btn activity-primary kahoot-next-btn' : 'kahoot-next-btn'}
             onClick={handleNext}
             autoFocus
           >

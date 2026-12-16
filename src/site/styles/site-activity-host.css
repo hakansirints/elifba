@@ -88,12 +88,6 @@
   box-sizing: border-box;
 }
 
-.site-activity-card-shell .kahoot-quiz-arena {
-  margin: 0 auto;
-  max-width: 100%;
-  padding: 4px 0 6px;
-}
-
 .site-activity-card-shell .kunut-workshop-frame {
   max-width: 100%;
   padding: 0;
@@ -140,17 +134,6 @@
 .site-activity-host .activity-drawer-body {
   padding: 10px 16px;
   gap: 8px;
-}
-
-.site-activity-host .mk-topbar.mk-controls-bar {
-  background: transparent;
-  border: 0;
-  min-height: 0;
-  padding: 0;
-}
-
-.site-activity-host .mk-controls-bar .game-study {
-  margin-left: 0;
 }
 
 .site-activity-host .activity-game-frame {
@@ -234,10 +217,6 @@
   border-color: var(--site-ink);
 }
 
-.site-activity-host.book-reader .kahoot-tile.is-correct {
-  box-shadow: inset 0 0 0 2px #22c55e !important;
-}
-
 .site-activity-host.book-reader .squirrel-meadow-arena {
   box-shadow: none;
 }
@@ -265,8 +244,33 @@
 }
 
 @media (min-width: 901px) and (min-height: 541px) {
+  .site-activity-host .activity-drawer-body:has(.mk-standalone) {
+    overflow-y: auto !important;
+  }
+
+  .site-activity-host .mk-standalone,
+  .site-activity-host .mk-standalone .mk-studio-grid {
+    min-height: min-content;
+    overflow: visible;
+  }
+
+  .site-activity-host .mk-standalone :is(.mk-left-col, .mk-right-col, .mk-letters-grid) {
+    overflow: visible;
+  }
+
+  .site-activity-host .mk-standalone .mk-letters-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: minmax(58px, auto);
+    align-content: start;
+  }
+
+  .site-activity-host .mk-standalone .mk-letter-tile {
+    min-height: 58px;
+  }
+
   .site-activity-host .mk-anatomy-card {
-    flex: none;
+    flex: 1 0 auto;
+    align-content: center;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 12px;
   }
@@ -461,30 +465,11 @@
 /* --------------------------------------------------------------------------
    5. HARF TESTİ (10 SORU) — LIQUID GLASS + TEMA UYUMU
    -------------------------------------------------------------------------- */
-.site-activity-host .kahoot-hud-btn,
-.site-activity-host .kahoot-progress-pill,
-.site-activity-host .kahoot-score-hud,
 .site-activity-host .kahoot-finish-card {
   background: var(--site-lg-strong);
   color: var(--site-ink);
   border: 1.5px solid var(--site-lg-rim-soft);
   box-shadow: inset 0 1px 0 var(--site-lg-inner-top);
-}
-
-.site-activity-host .kahoot-question-banner {
-  background: var(--site-cta-bg, var(--site-accent));
-  color: var(--site-cta-ink, #ffffff);
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 12px 28px var(--site-cta-shadow, rgba(var(--site-accent-rgb), 0.28));
-}
-
-.site-activity-host .kahoot-question-banner .kahoot-q-badge {
-  color: var(--site-cta-ink, #ffffff);
-  opacity: 0.85;
-}
-
-.site-activity-host .kahoot-question-banner .kahoot-q-text {
-  color: var(--site-cta-ink, #ffffff);
 }
 
 .site-activity-host .kahoot-btn-primary {

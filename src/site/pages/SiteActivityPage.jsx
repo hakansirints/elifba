@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { getAudioSnapshot, stopCurrentAudio, toggleCurrentAudio } from '../../utils/audioPlayer.js';
 import { createActivityClock } from '../../utils/activityClock.js';
-import { ActivitySession } from '../../ebook/components/ActivitySession.jsx';
+import { ActivityHeader, ActivityHeaderActions, ActivitySession } from '../../ebook/components/ActivitySession.jsx';
 import ActivityGuide from '../components/ActivityGuide.jsx';
 import { isDarkTheme } from '../../utils/themes.js';
 import ActivityDrawer from '../../ebook/components/ActivityDrawer.jsx';
@@ -103,15 +103,15 @@ function Workshop({ activityRoute, hostClass, onReviewRule, studiedCards, onStud
 
   // /etkinlik/harf-testi
   if (activityRoute === 'harf-testi') {
+    const de = lang === 'de';
     return (
       <div className={`${hostClass} is-framed`}>
-        <div className="site-activity-card-shell">
+        <div className="site-activity-card-shell quiz-card-shell">
+          <ActivityHeader title={de ? 'Buchstaben-Quiz' : 'Harf Testi'}
+            actions={<ActivityHeaderActions de={de} onClose={onClose} />} />
           <Page15QuizWorkshop
             lang={lang}
-            speed={speed}
             closeMode
-            onBack={onClose}
-            backLabel={lang === 'de' ? 'Schließen' : 'Kapat'}
             onReviewRule={onReviewRule}
             onFinish={(res) => onFinish?.(15, 'quiz', res)}
           />

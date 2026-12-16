@@ -39,6 +39,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
 
   const audioToken = useRef(0);
   const autoTimer = useRef(null);
+  const wrongFeedbackTimer = useRef(null);
   const cardRefs = useRef(new Map());
   const prevRectsRef = useRef(null);
 
@@ -63,6 +64,7 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
       audioToken.current++;
       stopCurrentAudio();
       clearTimers();
+      if (wrongFeedbackTimer.current !== null) clock.cancel(wrongFeedbackTimer.current);
     };
   }, []);
 
@@ -209,6 +211,10 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
   // Handle letter click
   const choose = l => {
     if (stageComplete || foundIds.has(l.id)) return;
+    if (wrongFeedbackTimer.current !== null) {
+      clock.cancel(wrongFeedbackTimer.current);
+      wrongFeedbackTimer.current = null;
+    }
 
     if (l.id === target.id) {
       // Correct answer!
@@ -257,7 +263,10 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
       // Wrong answer!
       setWrongId(l.id);
       sfx.playTryAgain();
-      clock.after(() => setWrongId(null), 500);
+      wrongFeedbackTimer.current = clock.after(() => {
+        wrongFeedbackTimer.current = null;
+        setWrongId(null);
+      }, 900);
     }
   };
 
@@ -277,6 +286,9 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
       ? (de ? 'Finde den gehörten Buchstaben in der Reihe!' : 'Duyduğun harfi tabloda bul ve dokun!')
       : (de ? 'Finde den Buchstaben zwischen den wandernden Karten!' : 'Sesi dinle, yer değiştiren kartlar arasından bul!'));
   const prompt = stageComplete ? (de ? 'Glückwunsch!' : 'Tebrikler!') : feedbackDetail;
+  const buddyState = wrongId ? 'fail' : stageComplete || confettiCardId ? 'success' : 'idle';
+  const answerPrompt = buddyState === 'success' ? (de ? 'Richtig!' : 'Doğru!')
+    : buddyState === 'fail' ? (de ? 'Höre noch einmal hin.' : 'Tekrar dinle ve dene.') : prompt;
 
   return (
     <div className="activity-round activity-game-frame all-letters-frame">
@@ -331,14 +343,10 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
 
       <div className="activity-workspace all-letters-workspace">
         {(!standalone || !stageComplete) && <section className="activity-prompt all-letters-prompt">
-          {!standalone && <Buddy
-            happy={stageComplete || Boolean(confettiCardId)}
-            sad={Boolean(wrongId)}
-            state={stageComplete || Boolean(confettiCardId) ? 'success' : wrongId ? 'fail' : 'idle'}
-          />}
+          <Buddy key={wrongId ?? confettiCardId ?? 'idle'} happy={buddyState === 'success'} state={buddyState} />
           <h3 aria-live={standalone ? 'polite' : undefined}>
             {!standalone && !stageComplete && stage === 1
-              ? (de ? 'Finde den nächsten Buchstaben!' : 'Sıradaki harfi bul ve dokun!') : prompt}
+              ? (de ? 'Finde den nächsten Buchstaben!' : 'Sıradaki harfi bul ve dokun!') : standalone ? answerPrompt : prompt}
           </h3>
           {!stageComplete && (
             <button className="activity-btn activity-primary all-letters-listen-btn" onClick={listen}>
@@ -352,9 +360,9 @@ export default function AllLettersBoard({ lang = 'tr', speed = 1, onBack, onFini
         <div className="activity-board all-letters-board-scroll">
           {stageComplete ? (
             <div className="all-letters-congrats">
-              <div className="congrats-trophy-badge">
+              {standalone ? <Buddy happy /> : <div className="congrats-trophy-badge">
                 <Trophy size={32} />
-              </div>
+              </div>}
               <h2>
                 {stage === 1
                   ? (de ? '1. Stufe erfolgreich beendet!' : '1. Aşama Başarıyla Tamamlandı!')
