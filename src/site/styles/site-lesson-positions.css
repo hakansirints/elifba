@@ -816,7 +816,9 @@
 }
 
 /* Mode 4: Full Reference Table */
-.sp-reference {
+.site-app.has-focus .sp-container .lesson-content-card > .sp-reference {
+  flex: 1 1 auto;
+  min-block-size: 0;
   gap: 8px;
 }
 
@@ -839,7 +841,7 @@
   font-size: .875rem;
 }
 
-.sp-reference-controls button {
+.sp-reference-controls :is(button, select) {
   min-height: 36px;
   padding: 3px 9px;
   border: 1px solid var(--site-line);
@@ -850,6 +852,19 @@
   font-weight: 750;
 }
 
+.sp-reference-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--site-muted);
+  font-size: .8rem;
+  font-weight: 750;
+}
+
+.sp-reference-jump select {
+  max-inline-size: min(36vw, 11rem);
+}
+
 .sp-reference-controls button[aria-pressed="true"] {
   background: var(--site-accent);
   border-color: var(--site-accent);
@@ -857,7 +872,9 @@
 }
 
 .sp-reference-block {
-  overflow: clip;
+  overflow: auto;
+  min-block-size: 0;
+  scroll-padding-block-start: 2rem;
   border: 1px solid var(--site-line);
   border-radius: var(--lesson-radius);
   background: var(--site-lg-card);
@@ -876,7 +893,7 @@
   inset-block-start: 0;
   z-index: 1;
   padding: 6px 2px;
-  background: var(--lesson-active);
+  background: color-mix(in srgb, var(--lesson-active), var(--site-surface) 25%);
   font-size: 12px;
   font-weight: 800;
   color: var(--site-muted);

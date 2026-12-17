@@ -29,7 +29,7 @@ const entries = groups.flatMap(([page, key, nameTr, nameDe, ar, sign, marks]) =>
     { page, key, id, route, nameTr, nameDe, ar, sign, marks, lesson, reading, tenvin,
       comparisonColumns: comparisonColumns[key], descTr: lesson.subTr, descDe: lesson.subDe, active: true },
     { page, key, id: key === 'uzun-he' ? 'uzun-he-ornekler' : id + '-okuma',
-      route: route + (key === 'uzun-he' ? '/ornekler' : '/okuma'), marks, ar, wideWords,
+      route: route + (key === 'uzun-he' ? '/ornekler' : '/okuma'), marks, ar, wideWords, groupedReading: key === 'lafzatullah',
       nameTr: (key === 'uzun-he' ? 'Uzun He' : nameTr) + ' · Okuma Örnekleri',
       nameDe: nameDe + ' · Leseübungen', reading, practice: true,
       descTr: 'Örnekleri oku ve dinle.', descDe: 'Lies die Beispiele und höre sie an.', active: true },
@@ -41,7 +41,7 @@ entries.push({
   ar: 'اَلْحَمْدُ', nameTr: 'Bölüm Finali · Okuma Örnekleri', nameDe: 'Teil 1 Abschluss · Leseübungen',
   descTr: '1. bölüm kurallarını 30 okuma örneğiyle pekiştir.',
   descDe: 'Vertiefe die Regeln aus Teil 1 mit 30 Leseübungen.',
-  practice: true, wideWords: true, active: true, reading: SECTION1_EXTRA_LESSONS['el-takisi-ornekler'],
+  practice: true, wideWords: true, groupedReading: true, active: true, reading: SECTION1_EXTRA_LESSONS['el-takisi-ornekler'],
 });
 
 export const READING_TOPICS_BY_ROUTE = new Map(entries.map(entry => [entry.route, entry]));

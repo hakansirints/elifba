@@ -124,7 +124,7 @@ export default function LessonReadingTopicPage({ topic, ...settings }) {
     return (
       <LessonWordTable {...settings} title={settings.lang === 'de' ? topic.nameDe : topic.nameTr}
         originalRows={topic.reading.rows} renderWord={item => renderArabic(item.word, topic.marks)}
-        wideWords={topic.wideWords} packRowsOnMobile />
+        wideWords={topic.wideWords} groupedReading={topic.groupedReading} packRowsOnMobile />
     );
   }
   return <Theory topic={topic} settings={settings} />;

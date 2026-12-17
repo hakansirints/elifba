@@ -16,7 +16,7 @@ const specialNames = {
 
 export default function PositionReferenceTable({ lang, onOpenStudio }) {
   const de = lang === 'de';
-  const panel = useRef(null);
+  const table = useRef(null);
   const dialog = useRef(null);
   const [detail, setDetail] = useState(null);
   const [special, setSpecial] = useState(false);
@@ -30,28 +30,49 @@ export default function PositionReferenceTable({ lang, onOpenStudio }) {
   function switchTable(next) {
     if (next === special) return;
     setSpecial(next);
-    panel.current.closest('.lesson-content-card').scrollTop = 0;
+    table.current.scrollTop = 0;
+  }
+
+  function jumpToLetter(event) {
+    const rowIndex = event.target.value;
+    if (!rowIndex) return;
+    const scroller = table.current;
+    const row = scroller.querySelector(`[data-row-index="${rowIndex}"]`);
+    const header = scroller.firstElementChild;
+    scroller.scrollTop += row.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+    row.focus({ preventScroll: true });
   }
 
   return (
-    <section ref={panel} className="sp-panel sp-reference" aria-label={de ? 'Vollständige Tabelle' : 'Tam Tablo'}>
+    <section className="sp-panel sp-reference" aria-label={de ? 'Vollständige Tabelle' : 'Tam Tablo'}>
       <div className="sp-reference-toolbar">
         <p>{de ? 'Tippe auf einen Buchstaben, um seine vier Formen zu vergrößern.' : 'Bir harfe dokun, dört yazılışını büyüt.'}</p>
         <div className="sp-reference-controls" role="group" aria-label={de ? 'Tabellenansicht' : 'Tablo görünümü'}>
+          <label className="sp-reference-jump">
+            {de ? 'Zum Buchstaben' : 'Harfe git'}
+            <select key={special} defaultValue="" onChange={jumpToLetter}>
+              <option value="" disabled>{de ? 'Auswählen' : 'Seç'}</option>
+              {data.map((item, index) => (
+                <option key={item.id} value={index}>{special ? specialNames[item.id][de ? 1 : 0] : item.isolated}</option>
+              ))}
+            </select>
+          </label>
           <button type="button" aria-pressed={!special} onClick={() => switchTable(false)}>{de ? '28 Buchstaben' : '28 harf'}</button>
           <button type="button" aria-pressed={special} onClick={() => switchTable(true)}>{de ? 'Sonderformen (4)' : 'Özel yazılışlar (4)'}</button>
         </div>
       </div>
-      <div className={`sp-reference-block${special ? ' sp-reference-block--special' : ''}`} dir="rtl">
+      <div ref={table} className={`sp-reference-block${special ? ' sp-reference-block--special' : ''}`}
+        dir="rtl" tabIndex={0} role="region" aria-label={de ? 'Schriftformen' : 'Dört yazılış tablosu'}>
         <div className="sp-table-head">
           {forms.map(([key, tr, german, tone]) => <span className={tone} key={key}>{de ? german : tr}</span>)}
         </div>
-        {data.map((item) => {
+        {data.map((item, index) => {
           const name = special ? specialNames[item.id][de ? 1 : 0] : item.isolated;
           return (
             <button
               type="button"
               key={item.id}
+              data-row-index={index}
               className="sp-table-row font-quran"
               aria-label={de ? `Formen von ${name} vergrößern` : `${name} · Yazılışlarını büyüt`}
               aria-haspopup="dialog"

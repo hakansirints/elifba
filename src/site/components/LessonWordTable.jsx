@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { RotateCcw, Shuffle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RotateCcw, Shuffle } from 'lucide-react';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import { shuffle } from '../../data/alphabetData.js';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
@@ -10,12 +10,18 @@ import useLessonLetterSize from '../utils/useLessonLetterSize.js';
 import '../styles/site-lesson-mixed.css';
 import '../styles/site-lesson-fetha-words.css';
 
+function readingGroupSize() {
+  if (window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches) return 6;
+  return window.matchMedia('(max-width: 700px)').matches ? 8 : 12;
+}
+
 export default function LessonWordTable({
   title,
   originalRows,
   renderWord,
   packRowsOnMobile = false,
   wideWords = false,
+  groupedReading = false,
   lang = 'tr',
   speed = 1,
   theme = 'aqua',
@@ -29,29 +35,54 @@ export default function LessonWordTable({
   const [rows, setRows] = useState(originalRows);
   const [checked, setChecked] = useState(() => new Set());
   const [speaking, setSpeaking] = useState(null);
+  const [showAll, setShowAll] = useState(false);
+  const [groupAnchor, setGroupAnchor] = useState(0);
+  const [groupSize, setGroupSize] = useState(() => groupedReading ? readingGroupSize() : 12);
   const speakTimer = useRef(null);
+  const table = useRef(null);
   const { size, controls } = useLessonLetterSize(de);
+  const groupIndex = Math.floor(groupAnchor / groupSize);
+  const groupCount = Math.ceil(totalWords / groupSize);
+  const showingGroups = groupedReading && !showAll;
+  const firstInGroup = groupIndex * groupSize;
+  const visibleRows = showingGroups ? [rows.flat().slice(firstInGroup, firstInGroup + groupSize)] : rows;
 
   useEffect(() => () => {
     clearTimeout(speakTimer.current);
     stopCurrentAudio();
   }, []);
 
-  function playWord(item, key) {
+  useEffect(() => {
+    if (!groupedReading) return;
+    const update = () => setGroupSize(readingGroupSize());
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [groupedReading]);
+
+  function stopWord() {
     stopCurrentAudio();
-    setChecked(previous => new Set(previous).add(key));
-    setSpeaking(key);
-    playAudioFile(item.audio, { label: item.word, speed, presentation: 'quiet' });
     clearTimeout(speakTimer.current);
+    setSpeaking(null);
+  }
+
+  function playWord(item) {
+    stopWord();
+    setChecked(previous => new Set(previous).add(item.id));
+    setSpeaking(item.id);
+    playAudioFile(item.audio, { label: item.word, speed, presentation: 'quiet' });
     speakTimer.current = setTimeout(() => setSpeaking(null), 620);
   }
 
+  function moveGroup(index) {
+    stopWord();
+    setGroupAnchor(index * groupSize);
+    table.current?.closest('.lesson-content-card')?.scrollTo({ top: 0 });
+  }
+
   function changeOrder(nextRows) {
-    stopCurrentAudio();
-    clearTimeout(speakTimer.current);
+    moveGroup(0);
     setRows(nextRows);
     setChecked(new Set());
-    setSpeaking(null);
     sfx.playStar();
   }
 
@@ -69,11 +100,12 @@ export default function LessonWordTable({
   const progressLabel = de ? 'gelesen' : 'okundu';
   const progress = (checked.size / totalWords) * 100;
   const tableClass = wideWords ? ' sfw-wide-table' : packRowsOnMobile ? ' sfw-reflow-table' : '';
+  const layoutClass = showingGroups ? ' sfw-grouped-table' : groupedReading ? '' : ' sfw-roomy-table';
 
   return (
     <>
-      <div className={'sm-shell sfw-table-only' + tableClass}
-        style={{ '--sm-ar-size': size + 'px', '--sfw-columns': originalRows[0].length }}>
+      <div className={'sm-shell sfw-table-only' + tableClass + layoutClass}
+        style={{ '--sm-ar-size': size + 'px', '--sfw-columns': originalRows[0].length, '--sfw-rows': originalRows.length }}>
         <div className="sm-container">
           <LessonLayout sectionId={1} lang={lang}
             title={title}
@@ -96,28 +128,49 @@ export default function LessonWordTable({
               </div>
             }
           >
-            <div className="sm-progress-left" role="status">
-              <span className="sm-progress-text">{checked.size} / {totalWords} {progressLabel}</span>
-              <div className="sm-progress-track" aria-hidden="true">
-                <div className="sm-progress-fill" style={{ width: progress + '%' }} />
+            <div className="sfw-reading-tools">
+              <div className="sm-progress-left" role="status">
+                <span className="sm-progress-text">{checked.size} / {totalWords} {progressLabel}</span>
+                <div className="sm-progress-track" aria-hidden="true">
+                  <div className="sm-progress-fill" style={{ width: progress + '%' }} />
+                </div>
               </div>
+              {groupedReading && (
+                <div className="sfw-group-controls" role="group" aria-label={de ? 'Leseansicht' : 'Okuma görünümü'}>
+                  {showingGroups && (
+                    <>
+                      <button type="button" className="sm-tool-btn" aria-label={de ? 'Vorherige Gruppe' : 'Önceki grup'}
+                        disabled={groupIndex === 0} onClick={() => moveGroup(groupIndex - 1)}>
+                        <ChevronLeft size={17} aria-hidden="true" />
+                      </button>
+                      <span className="sfw-group-status" aria-live="polite">
+                        {de ? 'Gruppe' : 'Grup'} {groupIndex + 1} / {groupCount}
+                      </span>
+                      <button type="button" className="sm-tool-btn" aria-label={de ? 'Nächste Gruppe' : 'Sonraki grup'}
+                        disabled={groupIndex === groupCount - 1} onClick={() => moveGroup(groupIndex + 1)}>
+                        <ChevronRight size={17} aria-hidden="true" />
+                      </button>
+                    </>
+                  )}
+                  <button type="button" className="sm-tool-btn" onClick={() => { stopWord(); setShowAll(!showAll); }}>
+                    {showingGroups ? (de ? 'Alle Beispiele' : 'Tüm örnekler') : (de ? 'Gruppenansicht' : 'Gruplu görünüm')}
+                  </button>
+                </div>
+              )}
             </div>
             <div className="sm-stage">
-              <div className="sm-table-wrap">
-                {rows.map((row, rowIndex) => (
+              <div className="sm-table-wrap" ref={table}>
+                {visibleRows.map((row, rowIndex) => (
                   <div key={rowIndex} className="sm-table-row" dir="rtl">
-                    {row.map((item, columnIndex) => {
-                      const key = rowIndex + '-' + columnIndex;
-                      return (
-                        <ReadingCell key={item.id + '-' + columnIndex}
-                          className={'sfw-table-cell font-quran' + (wideWords && item.span2 ? ' sfw-wide-cell' : '')}
-                          done={checked.has(key)}
-                          speaking={speaking === key} aria-label={item.word}
-                          onClick={() => playWord(item, key)}>
-                          <span lang="ar">{renderWord(item)}</span>
-                        </ReadingCell>
-                      );
-                    })}
+                    {row.map(item => (
+                      <ReadingCell key={item.id}
+                        className={'sfw-table-cell font-quran' + (wideWords && item.span2 ? ' sfw-wide-cell' : '')}
+                        done={checked.has(item.id)}
+                        speaking={speaking === item.id} aria-label={item.word}
+                        onClick={() => playWord(item)}>
+                        <span lang="ar">{renderWord(item)}</span>
+                      </ReadingCell>
+                    ))}
                   </div>
                 ))}
               </div>
