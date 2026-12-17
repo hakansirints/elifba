@@ -16,7 +16,7 @@ import {
   useSiteProgress,
 } from '../utils/siteProgress.js';
 import TopicBranch from '../components/TopicBranch.jsx';
-import { normalizeSearch as normalize, searchSections } from '../utils/topicTree.js';
+import { normalizeSearch as normalize, searchSections, topicMenu } from '../utils/topicTree.js';
 import '../styles/site-home.css';
 
 const chapters = SITE_MAIN_SECTIONS.map(section => ({
@@ -169,8 +169,11 @@ export default function HomePage({
     : visible;
   const split = topics.length > SINGLE_COLUMN_LIMIT ? Math.floor(topics.length / 2) : 0;
   const columns = split ? [topics.slice(0, split), topics.slice(split)] : [topics];
-  const expanded = expandedId ? topics.find(topic => topic.id === expandedId && topic.subtopics?.length)
-    : term && expandedId !== '' ? topics.find(topic => topic.subtopics?.length) : null;
+  const canExpand = topic => topicMenu(topic, siteProgress).entries.length > 1;
+  const candidate = expandedId ? topics.find(topic => topic.id === expandedId)
+    : term && expandedId !== '' ? topics.find(canExpand) : null;
+  const expanded = candidate && canExpand(candidate) ? candidate : null;
+  const expandedMenu = expanded && topicMenu(expanded, siteProgress, expanded.matches);
 
   return (
     <div className="gp" data-chapter={games ? 1 : chapter.id}>
@@ -392,7 +395,7 @@ export default function HomePage({
                     <ol key={rows[0].id} className="gp-topics" style={{
                       '--parents': rows.length,
                       '--children': rows.includes(expanded)
-                        ? (expanded.matches || expanded.subtopics).length + (expanded.hubRoute ? 1 : 0) : 0,
+                        ? expandedMenu.visible.length + (expanded.hubRoute ? 1 : 0) : 0,
                     }}>
                       {rows.map(topic => (
                         <TopicBranch

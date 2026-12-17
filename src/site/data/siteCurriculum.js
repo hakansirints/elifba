@@ -94,8 +94,8 @@ export const TOPIC_SUBTOPICS = {
     {
       id: 'ustun-harfler',
       ar: 'بَ',
-      nameTr: 'Üstün (Fetha) ve Harfler',
-      nameDe: 'Fetha & Buchstaben',
+      nameTr: 'Üstün',
+      nameDe: 'Fetha',
       descTr: 'Harfleri ince e / kalın a sesiyle seslendir.',
       descDe: 'Lies die Buchstaben mit dem kurzen e-/a-Laut.',
       route: '/ders/ustun',
@@ -124,8 +124,8 @@ export const TOPIC_SUBTOPICS = {
     {
       id: 'esre-harfler',
       ar: 'بِ',
-      nameTr: 'Esre (Kesra) ve Harfler',
-      nameDe: 'Kesra & Buchstaben',
+      nameTr: 'Esre',
+      nameDe: 'Kesra',
       descTr: 'Harfleri ince i / kalın ı sesiyle oku.',
       descDe: 'Lies die Buchstaben mit dem kurzen i-Laut.',
       route: '/ders/esre',
@@ -154,8 +154,8 @@ export const TOPIC_SUBTOPICS = {
     {
       id: 'otre-harfler',
       ar: 'بُ',
-      nameTr: 'Ötre (Damme) ve Harfler',
-      nameDe: 'Damme & Buchstaben',
+      nameTr: 'Ötre',
+      nameDe: 'Damme',
       descTr: 'Harfleri ince ü / kalın u sesiyle seslendir.',
       descDe: 'Lies die Buchstaben mit dem kurzen u-/ü-Laut.',
       route: '/ders/otre',
@@ -258,8 +258,8 @@ export const TOPIC_SUBTOPICS = {
     {
       id: 'cezim-tutar',
       ar: 'اَبْ',
-      nameTr: 'Cezim (Tutar)',
-      nameDe: 'Das Dschezm-Zeichen',
+      nameTr: 'Cezim',
+      nameDe: 'Dschezm',
       descTr: 'Önceki harfi cezimli harfe bağlayarak oku.',
       descDe: 'Verbinde den vorherigen Buchstaben mit dem Dschezm.',
       route: '/ders/cezim',
@@ -280,8 +280,8 @@ export const TOPIC_SUBTOPICS = {
     {
       id: 'sedde-kural',
       ar: 'اَبَّ',
-      nameTr: 'Şedde (Çift Okuma)',
-      nameDe: 'Das Schedde (Verdoppelung)',
+      nameTr: 'Şedde',
+      nameDe: 'Schedde',
       descTr: 'Şeddeli harfi tutarak iki kez seslendir.',
       descDe: 'Verdoppelte Buchstaben klar aussprechen.',
       route: '/ders/sedde',
@@ -348,10 +348,20 @@ export const SITE_MAIN_SECTIONS = [
 const MERGED_SUBTOPIC_PAGES = new Set([17, 20, 22]);
 
 const PARENT_TOPIC_OVERRIDES = {
-  18: {
-    nameTr: 'Harekeler (Üstün, Esre, Ötre)',
-    nameDe: 'Vokalzeichen (Fetha, Kesra, Damme)',
-  },
+  14: { nameTr: 'Kur’an Harfleri', nameDe: 'Koranbuchstaben' },
+  18: { nameTr: 'Harekeler', nameDe: 'Vokalzeichen' },
+  24: { nameTr: 'Med Harfleri', nameDe: 'Medd-Buchstaben' },
+  28: { nameTr: 'Cezim', nameDe: 'Dschezm' },
+  30: { nameTr: 'Şedde', nameDe: 'Schedde' },
+  32: { nameTr: 'Tenvin', nameDe: 'Tenwin' },
+  34: { nameTr: 'Yuvarlak Te', nameDe: 'Rundes Te' },
+  35: { nameTr: 'Çeker İşareti', nameDe: 'Dehnungszeichen' },
+  37: { nameTr: 'Hemze', nameDe: 'Hamza' },
+  38: { nameTr: 'Uzun He', nameDe: 'Langes He' },
+  40: { nameTr: 'Med İşareti', nameDe: 'Medd-Zeichen' },
+  41: { nameTr: 'Lafzatullah’ın Okunuşu', nameDe: 'Lesung des Wortes Allah' },
+  42: { nameTr: 'Hurûf-u Mukatta‘a', nameDe: 'Mukatta‘a-Buchstaben' },
+  43: { nameTr: 'El-Takısı', nameDe: 'El-Artikel' },
 };
 
 // 2. Bölüm konuları sitede ayrı dua başlıkları olarak sunulur (E-kitap verisi değişmez).

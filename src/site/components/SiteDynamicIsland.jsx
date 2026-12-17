@@ -37,7 +37,7 @@ import {
 } from '../utils/siteProgress.js';
 import { openSiteFeedback } from './SiteFeedbackModal.jsx';
 import TopicBranch from './TopicBranch.jsx';
-import { searchSections } from '../utils/topicTree.js';
+import { searchSections, topicMenu } from '../utils/topicTree.js';
 import '../styles/site-dynamic-island.css';
 
 export default function SiteDynamicIsland({
@@ -158,7 +158,13 @@ export default function SiteDynamicIsland({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeSheet]);
 
-  const results = useMemo(() => searchSections(SITE_SECTIONS, query), [query]);
+  const results = useMemo(() => searchSections(SITE_SECTIONS, query).map(group => ({
+    ...group,
+    topics: group.topics.map(({ topic, lessons }) => {
+      const menu = topicMenu(topic, siteProgress, lessons);
+      return { topic, lessons: menu.visible, grouped: menu.entries.length > 1 };
+    }),
+  })), [query, siteProgress]);
   const firstResult = results[0]?.topics[0]?.lessons[0];
   const section = SITE_SECTIONS.find(s => s.id === sectionId);
   const label = item => de ? item.nameDe : item.nameTr;
@@ -233,7 +239,7 @@ export default function SiteDynamicIsland({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && !e.nativeEvent.isComposing && firstResult) {
                       e.preventDefault();
-                      go(firstResult.route);
+                      go(firstResult.resumeRoute);
                     }
                   }}
                   placeholder={
@@ -283,14 +289,14 @@ export default function SiteDynamicIsland({
               ) : results.map(group => (
                 <div key={group.section.id} className="sdi-matches">
                   <h3>{title(group.section)}</h3>
-                  {group.topics.map(({ topic, lessons }) => (
+                    {group.topics.map(({ topic, lessons, grouped }) => (
                     <div key={topic.id}>
-                      {topic.subtopics?.length > 0 && <h4>{label(topic)}</h4>}
+                      {grouped && <h4>{label(topic)}</h4>}
                       {lessons.map(item => (
                         <button key={item.route} type="button" className="sdi-item"
-                          aria-current={item.route === path ? 'page' : undefined}
-                          onClick={() => go(item.route)}>
-                          {siteProgress.lessons[item.route]?.status === 'done'
+                          aria-current={item.subtopics.some(step => step.route === path) ? 'page' : undefined}
+                          onClick={() => go(item.resumeRoute)}>
+                          {item.status === 'done'
                             ? <Check size={16}/> : <ChevronRight size={16}/>}
                           {label(item)}
                         </button>

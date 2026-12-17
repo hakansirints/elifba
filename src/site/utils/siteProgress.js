@@ -106,17 +106,20 @@ export function markLessonCompleted(route) {
 }
 
 export function toggleLessonCompleted(route) {
-  if (!route || typeof route !== 'string' || !route.startsWith('/ders/')) return loadSiteProgress();
+  return toggleLessonGroupCompleted([route]);
+}
+
+export function toggleLessonGroupCompleted(routes) {
   const prev = loadSiteProgress();
-  const cur = prev.lessons[route];
+  const valid = routes.filter(route => typeof route === 'string' && route.startsWith('/ders/'));
+  if (!valid.length) return prev;
+  const wasDone = valid.every(route => prev.lessons[route]?.status === 'done');
   const nextLessons = { ...prev.lessons };
-  if (cur?.status === 'done') {
-    delete nextLessons[route];
-  } else {
-    nextLessons[route] = {
-      status: 'done',
-      visits: Math.max(1, cur?.visits || 1),
-      updatedAt: Date.now(),
+  const updatedAt = Date.now();
+  for (const route of valid) {
+    if (wasDone) delete nextLessons[route];
+    else nextLessons[route] = {
+      status: 'done', visits: Math.max(1, prev.lessons[route]?.visits || 1), updatedAt,
     };
   }
   return saveSiteProgress({ ...prev, lessons: nextLessons });

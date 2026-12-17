@@ -6,12 +6,12 @@ import { sfx } from '../../utils/audioPlayer.js';
 import { activityTitle, getTopicActivities } from '../data/siteCurriculum.js';
 import {
   getActivityEntry,
-  getLessonStatus,
   getTopicProgressSummary,
   resetTopicProgress,
-  toggleLessonCompleted,
+  toggleLessonGroupCompleted,
   useSiteProgress,
 } from '../utils/siteProgress.js';
+import { topicMenu } from '../utils/topicTree.js';
 import '../styles/site-lesson-fetha.css';
 import '../styles/site-topic-hub.css';
 
@@ -34,17 +34,18 @@ export default function TopicHubPage({
   const [confirmReset, setConfirmReset] = useState(false);
   const [activeTab, setActiveTab] = useState(history.state?.activityList ? 'activities' : 'subtopics');
 
-  const subtopics = topic?.subtopics || [];
+  const menu = topicMenu(topic, progress);
+  const subtopics = menu.entries;
   const topicActivities = getTopicActivities(topic);
   const hasActivities = topicActivities.length > 0;
   const gridColsClass = subtopics.length === 2 || subtopics.length === 4 ? 'is-cols-2' : '';
   const summary = getTopicProgressSummary(topic, progress);
-  const nextSub = subtopics.find(st => getLessonStatus(st.route, progress) !== 'done') || subtopics[0];
+  const nextSub = menu.suggested || subtopics[0];
 
   const openLesson = (sub) => {
     if (!sub?.route || sub.active === false) return;
     sfx.playStar();
-    onNavigate(sub.route);
+    onNavigate(sub.resumeRoute);
   };
 
   const handleConfirmReset = () => {
@@ -126,13 +127,13 @@ export default function TopicHubPage({
             <div className="sth-pb-top">
               <span>
                 {de
-                  ? `Fortschritt: ${summary.done} / ${summary.total} abgeschlossen`
-                  : `Konu İlerlemesi: ${summary.done} / ${summary.total} ders tamamlandı`}
+                  ? `Fortschritt: ${menu.done} / ${menu.total} abgeschlossen`
+                  : `Konu İlerlemesi: ${menu.done} / ${menu.total} alt konu tamamlandı`}
               </span>
-              <strong>%{summary.pct}</strong>
+              <strong>%{menu.pct}</strong>
             </div>
-            <div className="sth-pb-track" role="progressbar" aria-valuenow={summary.pct} aria-valuemin={0} aria-valuemax={100}>
-              <div className="sth-pb-fill" style={{ width: `${summary.pct}%` }} />
+            <div className="sth-pb-track" role="progressbar" aria-valuenow={menu.pct} aria-valuemin={0} aria-valuemax={100}>
+              <div className="sth-pb-fill" style={{ width: `${menu.pct}%` }} />
             </div>
           </div>
 
@@ -175,7 +176,7 @@ export default function TopicHubPage({
           <section className="sth-stage">
             <div className={`sth-grid ${gridColsClass}`}>
               {subtopics.map((sub, idx) => {
-                const status = getLessonStatus(sub.route, progress);
+                const { status } = sub;
                 const isDone = status === 'done';
                 const isProg = status === 'prog';
                 return (
@@ -190,9 +191,9 @@ export default function TopicHubPage({
                         onClick={() => {
                           const prompt = isDone
                             ? (de ? 'Als offen markieren?' : 'Tamamlandı işareti kaldırılsın mı?')
-                            : (de ? 'Lektion abschließen?' : 'Bu dersi bitirdin mi?');
+                            : (de ? 'Alle Schritte als erledigt markieren?' : 'Tüm ders adımları tamamlandı olarak işaretlensin mi?');
                           if (!window.confirm((de ? sub.nameDe : sub.nameTr) + '\n' + prompt)) return;
-                          toggleLessonCompleted(sub.route);
+                          toggleLessonGroupCompleted(sub.subtopics.filter(step => step.active).map(step => step.route));
                           sfx.playStar();
                         }}
                         title={isDone ? (de ? 'Als offen markieren' : 'Tamamlandı işaretini kaldır') : (de ? 'Als erledigt markieren' : 'Tamamlandı olarak işaretle')}
