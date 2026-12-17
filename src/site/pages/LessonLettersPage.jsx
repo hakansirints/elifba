@@ -5,42 +5,27 @@ import { useLessonState } from '../utils/lessonState.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { Info, Square, Volume2, X } from 'lucide-react';
 import { LETTERS, letterName } from '../../data/alphabetData.js';
-import { FETHA_LETTERS } from '../data/siteFethaData.js';
+import { SITE_ACTIVE_LESSONS } from '../data/siteCurriculum.js';
+import { VOWEL_LESSONS } from '../data/siteVowelsData.js';
+import useLessonLetterSize from '../utils/useLessonLetterSize.js';
 import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import '../styles/site-lesson-letters.css';
 import '../styles/site-lesson-rules.css';
 
-const SIZE_MIN = 26;
-const SIZE_MAX = 54;
-const SIZE_STEP = 4;
-const SIZE_DEFAULT = 40;
-const SIZE_KEY = 'elifba_site_letters_size_v1';
-const FETHA_ALPHABET = FETHA_LETTERS.map(letter => {
-  const base = LETTERS.find(item => item.id === (letter.id === 28 ? 29 : letter.id));
-  return {
-    ...base,
-    ...letter,
-    kind: letter.kind === 'ra' ? 'variable' : letter.kind,
-  };
-});
+function vowelAlphabet(letters) {
+  return letters.map(letter => {
+    const base = LETTERS.find(item => item.id === (letter.id === 28 ? 29 : letter.id));
+    return { ...base, ...letter, kind: letter.kind === 'ra' ? 'variable' : letter.kind };
+  });
+}
 
 function matchesCategory(letter, kind) {
   return !kind || (kind === 'lisp' ? letter.lisp : letter.kind === kind);
 }
 
-function loadTileSize() {
-  try {
-    const n = Number(window.localStorage?.getItem(SIZE_KEY));
-    if (Number.isFinite(n) && n >= SIZE_MIN && n <= SIZE_MAX) return n;
-  } catch {
-    // Ignore storage errors
-  }
-  return SIZE_DEFAULT;
-}
-
 export default function LessonLettersPage({
-  fetha = false,
+  vowelKey,
   lang = 'tr',
   speed = 1,
   theme = 'aqua',
@@ -50,16 +35,16 @@ export default function LessonLettersPage({
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const letters = fetha ? FETHA_ALPHABET : LETTERS;
-  const title = fetha
-    ? (de ? 'Buchstabentabelle mit Fetha' : 'Üstünlü Harfler Tablosu')
-    : (de ? 'Koranbuchstabentabelle' : 'Kur’an Harfleri Tablosu');
-  const raLabel = fetha
-    ? (de ? 'رَ (dunkel)' : 'رَ (Kalın okunur)')
+  const vowelLesson = VOWEL_LESSONS[vowelKey];
+  const letters = React.useMemo(() => vowelLesson ? vowelAlphabet(vowelLesson.letters) : LETTERS, [vowelLesson]);
+  const entry = SITE_ACTIVE_LESSONS.find(item => item.route === (vowelLesson ? '/ders/' + vowelKey + '/alfabe' : '/ders/kuran-harfleri'));
+  const title = de ? entry.nameDe : entry.nameTr;
+  const raLabel = vowelLesson
+    ? (de ? vowelLesson.raFilterDe : vowelLesson.raFilterTr)
     : (de ? 'ر (wechselnd)' : 'ر (Duruma göre)');
   const [selectedId, setSelectedId] = useLessonState('selectedId', null);
   const [filterKind, setFilterKind] = useLessonState('filterKind', null);
-  const [arSize, setArSize] = useState(() => loadTileSize());
+  const { size: arSize, controls: fontSize } = useLessonLetterSize(de);
   const [infoLetter, setInfoLetter] = useState(null);
   const [infoHint, setInfoHint] = useState('idle');
 
@@ -112,27 +97,6 @@ export default function LessonLettersPage({
     setSelectedId(null);
   };
 
-  const adjustSize = (delta) => {
-    setArSize((prev) => {
-      const next = Math.max(SIZE_MIN, Math.min(SIZE_MAX, prev + delta));
-      try {
-        window.localStorage?.setItem(SIZE_KEY, String(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
-  };
-
-  const resetSize = () => {
-    setArSize(SIZE_DEFAULT);
-    try {
-      window.localStorage?.setItem(SIZE_KEY, String(SIZE_DEFAULT));
-    } catch {
-      // Ignore storage errors
-    }
-  };
-
   const kindLabel = (letter) => {
     if (letter.kind === 'thick' && letter.lisp) return de ? 'Dunkel & Lispelnd' : 'Kalın & Peltek';
     if (letter.kind === 'thick') return de ? 'Dunkler Buchstabe' : 'Kalın Harf';
@@ -165,15 +129,7 @@ export default function LessonLettersPage({
               lang={lang}
               theme={theme}
               effects={effects}
-              fontSize={{
-                label: de ? 'Schriftgröße' : 'Yazı Boyutu',
-                onDecrease: () => adjustSize(-SIZE_STEP),
-                onReset: resetSize,
-                onIncrease: () => adjustSize(SIZE_STEP),
-                canDecrease: arSize > SIZE_MIN,
-                canReset: arSize !== SIZE_DEFAULT,
-                canIncrease: arSize < SIZE_MAX,
-              }}
+              fontSize={fontSize}
               onLangChange={onLangChange}
               onThemeChange={onThemeChange}
               onEffectsChange={onEffectsChange}
@@ -219,7 +175,7 @@ export default function LessonLettersPage({
               </button>
             </div>
             <div className="sl-listen sl-listen-tools">
-              {!fetha && (
+              {!vowelLesson && (
                 <button
                   type="button"
                   className={`sl-info-trigger${infoHint === 'visible' && selected ? ' sl-info-highlight' : ''}`}
@@ -269,7 +225,7 @@ export default function LessonLettersPage({
                   aria-pressed={letter.id === selectedId}
                   aria-label={`${letterName(letter, lang)} (${letter.char})`}
                   onClick={() => {
-                    if (!fetha && infoHint === 'idle') setInfoHint('visible');
+                    if (!vowelLesson && infoHint === 'idle') setInfoHint('visible');
                     playLetter(letter);
                   }}
                 >

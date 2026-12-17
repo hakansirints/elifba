@@ -124,6 +124,16 @@ export const TOPIC_SUBTOPICS = {
       active: true,
     },
     {
+      id: 'esre-alfabe',
+      ar: 'تِ',
+      nameTr: 'Esreli Harfler Tablosu',
+      nameDe: 'Buchstabentabelle mit Kesra',
+      descTr: 'Esreli harfleri sırayla dinle.',
+      descDe: 'Höre die Buchstaben mit Kesra der Reihe nach an.',
+      route: '/ders/esre/alfabe',
+      active: true,
+    },
+    {
       id: 'esre-ornekler',
       ar: 'عَلِمَ',
       nameTr: 'Esre ile Okuma Örnekleri',
@@ -141,6 +151,16 @@ export const TOPIC_SUBTOPICS = {
       descTr: 'Harfleri ince ü / kalın u sesiyle seslendir.',
       descDe: 'Lies die Buchstaben mit dem kurzen u-/ü-Laut.',
       route: '/ders/otre',
+      active: true,
+    },
+    {
+      id: 'otre-alfabe',
+      ar: 'تُ',
+      nameTr: 'Ötreli Harfler Tablosu',
+      nameDe: 'Buchstabentabelle mit Damme',
+      descTr: 'Ötreli harfleri sırayla dinle.',
+      descDe: 'Höre die Buchstaben mit Damme der Reihe nach an.',
+      route: '/ders/otre/alfabe',
       active: true,
     },
     {

@@ -45,7 +45,7 @@ test('normalizeSiteProgress sanitizes malformed entries and preserves valid less
 test('findTopicByHubSlug resolves Harekeler hub and getTopicProgressSummary calculates percentages', () => {
   const match = findTopicByHubSlug('harekeler');
   assert.ok(match);
-  assert.equal(match.topic.subtopics.length, 7);
+  assert.equal(match.topic.subtopics.length, 9);
 
   const summary = getTopicProgressSummary(match.topic, {
     lessons: {
@@ -56,10 +56,10 @@ test('findTopicByHubSlug resolves Harekeler hub and getTopicProgressSummary calc
     activities: {},
   });
 
-  assert.equal(summary.total, 7);
+  assert.equal(summary.total, 9);
   assert.equal(summary.done, 2);
   assert.equal(summary.prog, 1);
-  assert.equal(summary.pct, 29);
+  assert.equal(summary.pct, 22);
   assert.equal(summary.status, 'prog');
 });
 
@@ -68,8 +68,8 @@ test('findLessonTrail returns parent hub, sibling list, and next topic route', (
   assert.ok(trail);
   assert.equal(trail.scope, 'topic');
   assert.equal(trail.hubRoute, '/konu/harekeler');
-  assert.equal(trail.siblings.length, 7);
-  assert.equal(trail.siblingIndex, 6);
+  assert.equal(trail.siblings.length, 9);
+  assert.equal(trail.siblingIndex, 8);
   assert.equal(trail.isLastInTopic, true);
   assert.equal(trail.nextTopicRoute, '/konu/med');
 
@@ -110,6 +110,10 @@ test('getNextStepForLesson advances seamlessly without premature home exit and m
 
   assert.equal(getNextStepForLesson('/ders/ustun').route, '/ders/ustun/alfabe');
   assert.equal(getNextStepForLesson('/ders/ustun/alfabe').route, '/ders/ustun/ornekler');
+  assert.equal(getNextStepForLesson('/ders/esre').route, '/ders/esre/alfabe');
+  assert.equal(getNextStepForLesson('/ders/esre/alfabe').route, '/ders/esre/ornekler');
+  assert.equal(getNextStepForLesson('/ders/otre').route, '/ders/otre/alfabe');
+  assert.equal(getNextStepForLesson('/ders/otre/alfabe').route, '/ders/otre/ornekler');
   const afterFethaWords = getNextStepForLesson('/ders/ustun/ornekler');
   assert.equal(afterFethaWords.route, '/ders/esre');
   assert.equal(afterFethaWords.isNextTopic, false);

@@ -431,3 +431,16 @@
 
 .sf-rule-pairs .rules-letters { flex-wrap: nowrap; }
 .sf-rule-pairs .rules-letter { flex: 0 1 54px; }
+
+.sf-vowel-mark {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.25rem;
+  margin-inline-start: .4em;
+  border-radius: .3rem;
+  background: var(--lesson-active);
+  color: var(--site-ink);
+  font: 700 1.125rem/1 Tahoma, Arial, sans-serif;
+  vertical-align: middle;
+}

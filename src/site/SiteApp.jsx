@@ -364,11 +364,11 @@ export default function SiteApp({
         onEffectsChange={handleEffectsChange}
       />
     );
-  } else if (path === '/ders/kuran-harfleri' || path === '/ders/ustun/alfabe') {
+  } else if (path === '/ders/kuran-harfleri' || /^\/ders\/(ustun|esre|otre)\/alfabe$/.test(path)) {
     content = (
       <LessonLettersPage
         key={path}
-        fetha={path === '/ders/ustun/alfabe'}
+        vowelKey={path.endsWith('/alfabe') ? path.split('/')[2] : undefined}
         lang={lang}
         speed={speed}
         theme={theme}
