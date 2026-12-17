@@ -1,0 +1,31 @@
+.reading-topic-theory .med-sign {
+  inline-size: auto;
+  min-inline-size: 38px;
+  padding-inline: 5px;
+}
+
+.site-app .reading-topic-rules .rules-letter {
+  flex-basis: auto;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+.reading-topic-rules .med-letters > span { min-inline-size: 0; }
+.reading-topic-inline-audio { justify-self: start; }
+
+@media (min-width: 900px) and (min-height: 521px) {
+  .reading-topic-rules[data-comparison-columns="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .reading-topic-rules[data-comparison-columns] > :first-child { grid-column: 1 / -1; }
+
+  .reading-topic-rules[data-comparison-columns] > :nth-child(n+2) {
+    border-block-start: 1px solid var(--site-line);
+    border-inline-start: 0;
+  }
+
+  .reading-topic-rules[data-comparison-columns] > :nth-child(n+3) {
+    border-inline-start: 1px solid var(--site-line);
+  }
+}

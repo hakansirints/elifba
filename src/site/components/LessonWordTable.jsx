@@ -15,6 +15,7 @@ export default function LessonWordTable({
   originalRows,
   renderWord,
   packRowsOnMobile = false,
+  wideWords = false,
   lang = 'tr',
   speed = 1,
   theme = 'aqua',
@@ -67,10 +68,11 @@ export default function LessonWordTable({
   const resetLabel = de ? 'Originalreihenfolge' : 'Orijinal sıraya dön';
   const progressLabel = de ? 'gelesen' : 'okundu';
   const progress = (checked.size / totalWords) * 100;
+  const tableClass = wideWords ? ' sfw-wide-table' : packRowsOnMobile ? ' sfw-reflow-table' : '';
 
   return (
     <>
-      <div className={'sm-shell sfw-table-only' + (packRowsOnMobile ? ' sfw-reflow-table' : '')}
+      <div className={'sm-shell sfw-table-only' + tableClass}
         style={{ '--sm-ar-size': size + 'px', '--sfw-columns': originalRows[0].length }}>
         <div className="sm-container">
           <LessonLayout sectionId={1} lang={lang}
@@ -108,7 +110,8 @@ export default function LessonWordTable({
                       const key = rowIndex + '-' + columnIndex;
                       return (
                         <ReadingCell key={item.id + '-' + columnIndex}
-                          className="sfw-table-cell font-quran" done={checked.has(key)}
+                          className={'sfw-table-cell font-quran' + (wideWords && item.span2 ? ' sfw-wide-cell' : '')}
+                          done={checked.has(key)}
                           speaking={speaking === key} aria-label={item.word}
                           onClick={() => playWord(item, key)}>
                           <span lang="ar">{renderWord(item)}</span>

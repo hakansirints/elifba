@@ -28,7 +28,7 @@ export function Rule({ number, title, description, children, review, expanded, o
         </button>
       </h2>
       <div id={bodyId} className="rules-body">
-        <p>{description}</p>
+        {description && <p>{description}</p>}
         {children}
       </div>
     </article>

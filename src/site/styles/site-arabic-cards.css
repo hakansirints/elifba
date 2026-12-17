@@ -86,3 +86,11 @@
     font-size: clamp(20px, 7dvh, 30px);
   }
 }
+.lesson-word-highlight {
+  color: var(--site-accent);
+  text-decoration: none;
+}
+
+.rules-letter:active .lesson-word-highlight {
+  color: inherit;
+}

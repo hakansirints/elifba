@@ -14,12 +14,9 @@ import LessonPositionsPage from './pages/LessonPositionsPage.jsx';
 import LessonFethaPage from './pages/LessonFethaPage.jsx';
 import LessonFethaWordsPage from './pages/LessonFethaWordsPage.jsx';
 import LessonMedPage from './pages/LessonMedPage.jsx';
-import LessonCezimPage from './pages/LessonCezimPage.jsx';
-import LessonCezimWordsPage from './pages/LessonCezimWordsPage.jsx';
-import LessonSeddePage from './pages/LessonSeddePage.jsx';
-import LessonSeddeWordsPage from './pages/LessonSeddeWordsPage.jsx';
-import LessonTenvinPage from './pages/LessonTenvinPage.jsx';
-import LessonRuleTopicPage from './pages/LessonRuleTopicPage.jsx';
+import LessonReadingSignPage from './pages/LessonReadingSignPage.jsx';
+import LessonReadingTopicPage from './pages/LessonReadingTopicPage.jsx';
+import { READING_TOPICS_BY_ROUTE } from './data/siteReadingTopics.js';
 import LessonEzanPage from './pages/LessonEzanPage.jsx';
 import LessonEzanAmentuPage from './pages/LessonEzanAmentuPage.jsx';
 import LessonTesbihatPage from './pages/LessonTesbihatPage.jsx';
@@ -51,20 +48,6 @@ import './styles/site-arabic-cards.css';
 import './styles/site-lesson-dock.css';
 
 const SiteActivityPage = lazy(() => import('./pages/SiteActivityPage.jsx'));
-
-const EXTRA_TOPIC_ROUTE_MAP = {
-  '/ders/yuvarlak-te': 'yuvarlak-te',
-  '/ders/ceker': 'ceker',
-  '/ders/uzatan-harfler': 'uzatan-harfler',
-  '/ders/hemze': 'hemze',
-  '/ders/uzun-he': 'uzun-he',
-  '/ders/uzun-he/ornekler': 'uzun-he-ornekler',
-  '/ders/med-isareti': 'med-isareti',
-  '/ders/lafzatullah': 'lafzatullah',
-  '/ders/mukattaa': 'mukattaa',
-  '/ders/el-takisi': 'el-takisi',
-  '/ders/el-takisi/ornekler': 'el-takisi-ornekler',
-};
 
 const PRAYER_ROUTE_MAP = {
   '/ders/ezan-duasi': 'ezan-duasi',
@@ -464,9 +447,12 @@ export default function SiteApp({
         onEffectsChange={handleEffectsChange}
       />
     );
-  } else if (path === '/ders/cezim') {
+  } else if (/^\/ders\/(cezim|sedde)(\/ornekler)?$/.test(path)) {
     content = (
-      <LessonCezimPage
+      <LessonReadingSignPage
+        key={path}
+        sign={path.split('/')[2]}
+        practice={path.endsWith('/ornekler')}
         lang={lang}
         speed={speed}
         theme={theme}
@@ -476,67 +462,11 @@ export default function SiteApp({
         onEffectsChange={handleEffectsChange}
       />
     );
-  } else if (path === '/ders/cezim/ornekler') {
+  } else if (READING_TOPICS_BY_ROUTE.has(path)) {
     content = (
-      <LessonCezimWordsPage
-        lang={lang}
-        speed={speed}
-        theme={theme}
-        effects={store.effects}
-        onLangChange={handleLangChange}
-        onThemeChange={handleThemeChange}
-        onEffectsChange={handleEffectsChange}
-      />
-    );
-  } else if (path === '/ders/sedde') {
-    content = (
-      <LessonSeddePage
-        lang={lang}
-        speed={speed}
-        theme={theme}
-        effects={store.effects}
-        onLangChange={handleLangChange}
-        onThemeChange={handleThemeChange}
-        onEffectsChange={handleEffectsChange}
-      />
-    );
-  } else if (path === '/ders/sedde/ornekler') {
-    content = (
-      <LessonSeddeWordsPage
-        lang={lang}
-        speed={speed}
-        theme={theme}
-        effects={store.effects}
-        onLangChange={handleLangChange}
-        onThemeChange={handleThemeChange}
-        onEffectsChange={handleEffectsChange}
-      />
-    );
-  } else if (
-    path === '/ders/tenvin/ustun' ||
-    path === '/ders/tenvin/esre' ||
-    path === '/ders/tenvin/otre'
-  ) {
-    const tenvinKey = path.slice('/ders/tenvin/'.length);
-    content = (
-      <LessonTenvinPage
-        key={`tenvin-${tenvinKey}`}
-        tenvinKey={tenvinKey}
-        lang={lang}
-        speed={speed}
-        theme={theme}
-        effects={store.effects}
-        onLangChange={handleLangChange}
-        onThemeChange={handleThemeChange}
-        onEffectsChange={handleEffectsChange}
-      />
-    );
-  } else if (EXTRA_TOPIC_ROUTE_MAP[path]) {
-    const topicKey = EXTRA_TOPIC_ROUTE_MAP[path];
-    content = (
-      <LessonRuleTopicPage
-        key={`topic-${topicKey}`}
-        topicKey={topicKey}
+      <LessonReadingTopicPage
+        key={path}
+        topic={READING_TOPICS_BY_ROUTE.get(path)}
         lang={lang}
         speed={speed}
         theme={theme}

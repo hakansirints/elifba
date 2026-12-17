@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { lessonFlow, readingStride } from '../src/site/utils/focusFlow.js';
 import { SITE_ACTIVE_LESSONS } from '../src/site/data/siteCurriculum.js';
 
-test('Elifba has 38 distinct routes in curriculum order', () => {
+test('Elifba has 49 distinct routes in curriculum order', () => {
   const routes = SITE_ACTIVE_LESSONS.filter(item => item.sectionId === 1).map(item => item.route);
-  assert.equal(routes.length, 38);
+  assert.equal(routes.length, 49);
   const fethaStart = routes.indexOf('/ders/ustun');
   assert.deepEqual(routes.slice(fethaStart, fethaStart + 9), [
     '/ders/ustun', '/ders/ustun/alfabe', '/ders/ustun/ornekler',
@@ -20,7 +20,20 @@ test('Elifba has 38 distinct routes in curriculum order', () => {
   ]);
   assert.equal(new Set(routes).size, routes.length);
   assert.equal(routes[0], '/ders/kuran-harfleri');
-  assert.equal(routes.at(-1), '/ders/el-takisi/ornekler');
+  assert.deepEqual(routes.slice(routes.indexOf('/ders/tenvin/ustun')), [
+    '/ders/tenvin/ustun', '/ders/tenvin/ustun/okuma',
+    '/ders/tenvin/esre', '/ders/tenvin/esre/okuma',
+    '/ders/tenvin/otre', '/ders/tenvin/otre/okuma',
+    '/ders/yuvarlak-te', '/ders/yuvarlak-te/okuma',
+    '/ders/ceker', '/ders/ceker/okuma',
+    '/ders/uzatan-harfler', '/ders/uzatan-harfler/okuma',
+    '/ders/hemze', '/ders/hemze/okuma',
+    '/ders/uzun-he', '/ders/uzun-he/ornekler',
+    '/ders/med-isareti', '/ders/med-isareti/okuma',
+    '/ders/lafzatullah', '/ders/lafzatullah/okuma',
+    '/ders/mukattaa', '/ders/mukattaa/okuma',
+    '/ders/el-takisi', '/ders/el-takisi/okuma', '/ders/el-takisi/ornekler',
+  ]);
 });
 
 test('rule panels and rows form one reversible sequence', () => {

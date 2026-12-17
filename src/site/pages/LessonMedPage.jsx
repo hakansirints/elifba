@@ -26,7 +26,7 @@ function renderMedWord(item) {
     if (start === -1) return item.word;
     if (start > offset) segments.push(item.word.slice(offset, start));
     segments.push(item.medIdx.includes(index)
-      ? <span className="med-elongation" key={index}>{syllable}</span>
+      ? <span className="lesson-word-highlight" key={index}>{syllable}</span>
       : syllable);
     offset = start + syllable.length;
   }

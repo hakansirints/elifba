@@ -1,0 +1,47 @@
+.site-app .reading-sign-rules .rules-letter {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-basis: auto;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+.reading-sign-pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: 7px;
+}
+
+.reading-sign-pair {
+  display: grid;
+  gap: 5px;
+  min-inline-size: 0;
+  padding: 6px;
+  border: 1px solid var(--site-line);
+  border-radius: 9px;
+}
+
+.reading-sign-pair > div {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+@media (min-width: 900px) and (min-height: 521px) {
+  .reading-sign-rules[data-wide-comparison] > :nth-child(n+3) {
+    grid-column: 1 / -1;
+    border-inline-start: 0;
+  }
+
+  .reading-sign-rules[data-wide-comparison] > :last-child .rules-body {
+    margin-block-start: 4px;
+  }
+
+  .reading-sign-pair > div {
+    grid-template-columns: minmax(3.125rem, auto) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 5px;
+  }
+}

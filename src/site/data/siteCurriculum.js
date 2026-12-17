@@ -1,5 +1,6 @@
 import { SECTIONS_DATA } from '../../data/curriculumData.js';
 import { PAGE_ACTIVITIES } from '../../data/bookActivities.js';
+import { READING_SUBTOPICS_BY_PAGE } from './siteReadingTopics.js';
 
 /**
  * Ana web sitesi müfredat ve yayın durumu yapılandırması.
@@ -35,7 +36,14 @@ export const TOPIC_HUB_SLUGS = {
   28: 'cezim',
   30: 'sedde',
   32: 'tenvin',
+  34: 'yuvarlak-te',
+  35: 'ceker',
+  36: 'uzatan-harfler',
+  37: 'hemze',
   38: 'uzun-he',
+  40: 'med-isareti',
+  41: 'lafzatullah',
+  42: 'mukattaa',
   43: 'el-takisi',
 };
 
@@ -290,82 +298,7 @@ export const TOPIC_SUBTOPICS = {
       active: true,
     },
   ],
-  32: [
-    {
-      id: 'tenvin-ustun',
-      ar: 'بًا',
-      nameTr: '1. İki Üstün ( ً )',
-      nameDe: '1. Doppel-Fetha ( ً )',
-      descTr: 'Kelime sonunda en / an sesiyle oku.',
-      descDe: 'Auslaut mit -en / -an lesen.',
-      route: '/ders/tenvin/ustun',
-      active: true,
-    },
-    {
-      id: 'tenvin-esre',
-      ar: 'بٍ',
-      nameTr: '2. İki Esre ( ٍ )',
-      nameDe: '2. Doppel-Kesra ( ٍ )',
-      descTr: 'Kelime sonunda in / ın sesiyle oku.',
-      descDe: 'Auslaut mit -in lesen.',
-      route: '/ders/tenvin/esre',
-      active: true,
-    },
-    {
-      id: 'tenvin-otre',
-      ar: 'بٌ',
-      nameTr: '3. İki Ötre ( ٌ )',
-      nameDe: '3. Doppel-Damme ( ٌ )',
-      descTr: 'Kelime sonunda ün / un sesiyle oku.',
-      descDe: 'Auslaut mit -un / -ün lesen.',
-      route: '/ders/tenvin/otre',
-      active: true,
-    },
-  ],
-  38: [
-    {
-      id: 'uzun-he-kural',
-      ar: 'لَهُ',
-      nameTr: 'Uzun He (Zamîr) Kuralı',
-      nameDe: 'Langes He · Regel',
-      descTr: 'Zamîr he harfinin uzatılma kuralını öğren.',
-      descDe: 'Regel zur Dehnung des langen He.',
-      route: '/ders/uzun-he',
-      active: true,
-    },
-    {
-      id: 'uzun-he-ornekler',
-      ar: 'بِهِ',
-      nameTr: 'Uzun He · Okuma Örnekleri',
-      nameDe: 'Langes He · Übungen',
-      descTr: 'Zamîr içeren kelimeleri dinle ve tekrar et.',
-      descDe: 'Leseübungen mit langem He.',
-      route: '/ders/uzun-he/ornekler',
-      active: true,
-    },
-  ],
-  43: [
-    {
-      id: 'el-takisi-kural',
-      ar: 'اَلْ',
-      nameTr: 'El-Takısı (Şemsî & Kamerî)',
-      nameDe: 'El-Artikel (Sonnen- & Mondbuchstaben)',
-      descTr: 'Şemsî ve kamerî harflerde El-takısının okunuşu.',
-      descDe: 'Aussprache des El-Artikels bei Sonnen- & Mondbuchstaben.',
-      route: '/ders/el-takisi',
-      active: true,
-    },
-    {
-      id: 'el-takisi-ornekler',
-      ar: 'اَلْحَمْدُ',
-      nameTr: 'Bölüm Finali · Okuma Örnekleri',
-      nameDe: 'Teil 1 Abschluss · Leseübungen',
-      descTr: '1. Bölümün tüm kurallarını içeren final alıştırmaları.',
-      descDe: 'Abschlussübungen für alle Regeln aus Teil 1.',
-      route: '/ders/el-takisi/ornekler',
-      active: true,
-    },
-  ],
+  ...READING_SUBTOPICS_BY_PAGE,
 };
 
 export const SITE_MAIN_SECTIONS = [
