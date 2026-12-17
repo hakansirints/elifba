@@ -3,14 +3,20 @@ import assert from 'node:assert/strict';
 import { lessonFlow, readingStride } from '../src/site/utils/focusFlow.js';
 import { SITE_ACTIVE_LESSONS } from '../src/site/data/siteCurriculum.js';
 
-test('Elifba has 35 distinct routes in curriculum order', () => {
+test('Elifba has 38 distinct routes in curriculum order', () => {
   const routes = SITE_ACTIVE_LESSONS.filter(item => item.sectionId === 1).map(item => item.route);
-  assert.equal(routes.length, 35);
+  assert.equal(routes.length, 38);
   const fethaStart = routes.indexOf('/ders/ustun');
   assert.deepEqual(routes.slice(fethaStart, fethaStart + 9), [
     '/ders/ustun', '/ders/ustun/alfabe', '/ders/ustun/ornekler',
     '/ders/esre', '/ders/esre/alfabe', '/ders/esre/ornekler',
     '/ders/otre', '/ders/otre/alfabe', '/ders/otre/ornekler',
+  ]);
+  const medStart = routes.indexOf('/ders/med/elif');
+  assert.deepEqual(routes.slice(medStart, medStart + 7), [
+    '/ders/med/elif', '/ders/med/elif/okuma',
+    '/ders/med/ye', '/ders/med/ye/okuma',
+    '/ders/med/vav', '/ders/med/vav/okuma', '/ders/med/ornekler',
   ]);
   assert.equal(new Set(routes).size, routes.length);
   assert.equal(routes[0], '/ders/kuran-harfleri');

@@ -448,17 +448,13 @@ export default function SiteApp({
         onEffectsChange={handleEffectsChange}
       />
     );
-  } else if (
-    path === '/ders/med/elif' ||
-    path === '/ders/med/ye' ||
-    path === '/ders/med/vav' ||
-    path === '/ders/med/ornekler'
-  ) {
-    const medKey = path.slice('/ders/med/'.length);
+  } else if (/^\/ders\/med\/(?:(elif|ye|vav)(\/okuma)?|ornekler)$/.test(path)) {
+    const medKey = path.split('/')[3];
     content = (
       <LessonMedPage
-        key={`med-${medKey}`}
+        key={path}
         medKey={medKey}
+        practice={medKey === 'ornekler' || path.endsWith('/okuma')}
         lang={lang}
         speed={speed}
         theme={theme}

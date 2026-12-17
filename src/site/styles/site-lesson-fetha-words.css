@@ -144,7 +144,7 @@
 .sfw-table-only .sm-table-wrap { overflow: visible; gap: 5px; }
 
 .sfw-table-only .sm-table-row {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--sfw-columns, 6), minmax(0, 1fr));
   min-width: 0;
   gap: 5px;
 }
@@ -168,4 +168,15 @@
 
 @media (max-width: 560px) {
   .sfw-table-only .sm-table-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .sfw-reflow-table .sm-table-wrap {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    direction: rtl;
+  }
+  .sfw-reflow-table .sm-table-row { display: contents; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .sfw-reflow-table .sfw-table-cell { font-size: min(calc(var(--sm-ar-size) * .7), 30px); }
 }

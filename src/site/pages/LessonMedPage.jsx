@@ -1,488 +1,152 @@
-import LessonContentNavigation from '../components/LessonContentNavigation.jsx';
-import ReadingRows, { useReadingStride, useRowPlayback } from '../components/ReadingRows.jsx';
-import ReadingCell from '../components/ReadingCell.jsx';
-import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
-import React, { useMemo, useState } from 'react';
-import { Grid2x2, RotateCcw, Rows3, Shuffle, Volume2 } from 'lucide-react';
-import { shuffle } from '../../data/alphabetData.js';
-import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
+import React from 'react';
+import { Volume2 } from 'lucide-react';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
+import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
+import FocusNavigation from '../components/FocusNavigation.jsx';
+import LessonLayout from '../components/LessonLayout.jsx';
+import LessonWordTable from '../components/LessonWordTable.jsx';
+import { Rule } from '../components/LetterRulesOverview.jsx';
+import { SITE_ACTIVE_LESSONS } from '../data/siteCurriculum.js';
 import { MED_LESSONS } from '../data/siteMedData.js';
+import { useLessonState } from '../utils/lessonState.js';
+import useLessonLetterSize from '../utils/useLessonLetterSize.js';
 import '../styles/site-lesson-rules.css';
 import '../styles/site-lesson-fetha.css';
-import '../styles/site-lesson-mixed.css';
-import '../styles/site-lesson-fetha-words.css';
 import '../styles/site-lesson-med.css';
 
-const SIZE_MIN = 26;
-const SIZE_MAX = 54;
-const SIZE_STEP = 4;
-const SIZE_DEFAULT = 40;
-const SIZE_KEY = 'elifba_site_letters_size_v1';
-const COLS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const MED_LETTERS = Object.values(MED_LESSONS).filter(lesson => lesson.medChar);
 
-function loadTileSize() {
-  try {
-    const n = Number(window.localStorage?.getItem(SIZE_KEY));
-    if (Number.isFinite(n) && n >= SIZE_MIN && n <= SIZE_MAX) return n;
-  } catch {
-    // Ignore storage errors
+function renderMedWord(item) {
+  let offset = 0;
+  const segments = [];
+
+  // Use the original text so spaces between words and Arabic joining are preserved.
+  for (const [index, syllable] of item.syl.entries()) {
+    const start = item.word.indexOf(syllable, offset);
+    if (start === -1) return item.word;
+    if (start > offset) segments.push(item.word.slice(offset, start));
+    segments.push(item.medIdx.includes(index)
+      ? <span className="med-elongation" key={index}>{syllable}</span>
+      : syllable);
+    offset = start + syllable.length;
   }
-  return SIZE_DEFAULT;
+
+  return [...segments, item.word.slice(offset)];
 }
 
-export default function LessonMedPage({
-  medKey = 'elif',
-  lang = 'tr',
-  speed = 1,
-  theme = 'aqua',
-  effects = true,
-  onLangChange,
-  onThemeChange,
-  onEffectsChange,
-}) {
+function MedTheory({ lesson, title, lang = 'tr', speed = 1, theme = 'aqua', effects = true,
+  onLangChange, onThemeChange, onEffectsChange }) {
   const de = lang === 'de';
-  const lesson = MED_LESSONS[medKey] || MED_LESSONS.elif;
-  const colCount = lesson.cols || 6;
-  const activeCols = COLS.slice(0, colCount);
-  const isPracticeOnly = Boolean(lesson.practiceOnly);
-  const allItems = useMemo(() => lesson.rows.flat(), [lesson]);
-  const itemById = (id) => allItems.find((x) => x.id === id);
+  const { size, controls } = useLessonLetterSize(de);
+  const [expanded, setExpanded] = useLessonState('expandedMedRule', 1);
+  const words = new Map(lesson.rows.flat().map(word => [word.id, word]));
+  const example = words.get(lesson.formulaResultWordId);
 
-  const [rows, setRows] = useState(() => lesson.rows.map((r) => [...r]));
-  const [viewMode, setViewMode] = useState('row'); // 'row' | 'all'
-  const [arSize, setArSize] = useState(() => loadTileSize());
-  const stride = useReadingStride(rows, arSize, isPracticeOnly);
-  const { step, activeRow, flow } = useFocusSteps({ steps: 1, rows: rows.length, stride, viewMode, practiceOnly: isPracticeOnly });
-  const [readKeys, setReadKeys] = useState(() => new Set());
-  const [activeWord, setActiveWord] = useRowSelection(rows, activeRow, viewMode, stride);
+  function ruleState(number) {
+    return {
+      number,
+      expanded: expanded === number,
+      onToggle: () => setExpanded(current => current === number ? null : number),
+    };
+  }
 
-  const { playingRow, speakingKey, setSpeakingKey, speakTimerRef, stopAutoPlay, toggleRow } =
-    useRowPlayback(rows, speed, stride);
-
-  const playSample = (item) => {
-    if (!item?.audio) return;
-    stopAutoPlay();
+  function play(item) {
     stopCurrentAudio();
+    playAudioFile(item.audio, { label: item.word, speed, presentation: 'quiet' });
+  }
 
-    playAudioFile(item.audio, {
-      label: item.word,
-      speed,
-      presentation: 'quiet',
+  function narrate() {
+    stopCurrentAudio();
+    playAudioFile(lesson.narration[lang] || lesson.narration.tr, {
+      label: title + (de ? ' · Erklärung' : ' · Konu Anlatımı'), speed, presentation: 'activity',
     });
-  };
+  }
 
-  const playCell = (r, c, item, { fromAuto = false } = {}) => {
-    if (!item) return;
-    if (!fromAuto) stopAutoPlay();
-    stopCurrentAudio();
+  function tile(item) {
+    return <button key={item.id} type="button" className="rules-letter font-quran"
+      dir="rtl" lang="ar" onClick={() => play(item)}>{item.word}</button>;
+  }
 
-    const key = `${r}-${c}`;
-    setReadKeys((prev) => {
-      if (prev.has(key)) return prev;
-      const next = new Set(prev);
-      next.add(key);
-      return next;
-    });
-    setActiveWord(item);
-    setSpeakingKey(key);
-
-    if (item.audio) {
-      playAudioFile(item.audio, {
-        label: item.word,
-        speed,
-        presentation: 'quiet',
-      });
-    }
-
-    if (speakTimerRef.current) clearTimeout(speakTimerRef.current);
-    speakTimerRef.current = setTimeout(() => {
-      setSpeakingKey((curr) => (curr === key ? null : curr));
-    }, 650);
-  };
-
-  const playNarration = () => {
-    stopAutoPlay();
-    stopCurrentAudio();
-    const audioPath = lesson.narration[lang] || lesson.narration.tr;
-    const label = de ? `${lesson.headerDe} · Erklärung` : `${lesson.headerTr} · Konu Anlatımı`;
-
-    playAudioFile(audioPath, {
-      label,
-      speed,
-      presentation: 'activity',
-    });
-  };
-
-  const handleShuffle = () => {
-    stopAutoPlay();
-    stopCurrentAudio();
-    const flat = shuffle(rows.flat());
-    const nextRows = Array.from({ length: Math.ceil(flat.length / colCount) }, (_, r) =>
-      flat.slice(r * colCount, r * colCount + colCount)
-    );
-    setRows(nextRows);
-    setReadKeys(new Set());
-    setActiveWord(null);
-
-    sfx.playStar();
-  };
-
-  const handleResetOrder = () => {
-    stopAutoPlay();
-    stopCurrentAudio();
-    const fresh = lesson.rows.map((r) => [...r]);
-    setRows(fresh);
-    setReadKeys(new Set());
-    setActiveWord(null);
-
-    sfx.playStar();
-  };
-
-  const adjustSize = (delta) => {
-    setArSize((prev) => {
-      const next = Math.max(SIZE_MIN, Math.min(SIZE_MAX, prev + delta));
-      try {
-        window.localStorage?.setItem(SIZE_KEY, String(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
-  };
-
-  const resetSize = () => {
-    setArSize(SIZE_DEFAULT);
-    try {
-      window.localStorage?.setItem(SIZE_KEY, String(SIZE_DEFAULT));
-    } catch {
-      // Ignore storage errors
-    }
-  };
-
-  const medIntroCards = [
-    { char: 'ا', tr: '1. Üstünü uzatır', de: '1. Dehnt Fetha' },
-    { char: 'ى', tr: '2. Esreyi uzatır', de: '2. Dehnt Kesra' },
-    { char: 'و', tr: '3. Ötreyi uzatır', de: '3. Dehnt Damme' },
-  ];
-
-  const formulaResultItem = lesson.formulaResultWordId ? itemById(lesson.formulaResultWordId) : null;
-  const thinSamples = (lesson.thinSampleIds || []).map(itemById).filter(Boolean);
-  const thickSamples = (lesson.thickSampleIds || []).map(itemById).filter(Boolean);
-
-  return (<>
-    <div
-      className="sf-shell"
-      style={{ '--sf-ar-size': `${arSize}px`, '--sm-ar-size': `${arSize}px` }}
-    >
-      <div className="sf-container">
-        {/* Top Lesson Bar */}
-        <header className="sf-header">
-          <div className="sf-head-left">
-
-            <div className="sf-titles">
-              <h1>{de ? lesson.headerDe : lesson.headerTr}</h1>
-              <span>{de ? lesson.subDe : lesson.subTr}</span>
-            </div>
-          </div>
-
-          <div className="sf-head-right">
-            {lesson.narration && (
-              <button
-                type="button"
-                className="sr-narrate-btn"
-                onClick={playNarration}
-              >
+  return (
+    <>
+      <div className="sf-shell med-theory" style={{ '--sr-ar-size': size + 'px' }}>
+        <div className="sf-container">
+          <LessonLayout sectionId={1} lang={lang} title={title}
+            description={
+              <>
+                <span>{de ? lesson.subDe : lesson.subTr}</span>
+                <span className="med-sign font-quran" lang="ar" aria-hidden="true">{lesson.medChar}</span>
+              </>
+            }
+            settings={
+              <SiteSettingsMenu lang={lang} theme={theme} effects={effects}
+                fontSize={controls} onLangChange={onLangChange}
+                onThemeChange={onThemeChange} onEffectsChange={onEffectsChange} />
+            }
+            actions={
+              <button type="button" className="sr-narrate-btn" onClick={narrate}>
                 <Volume2 size={15} aria-hidden="true" />
                 <span>{de ? 'Erklärung' : 'Konuyu Dinle'}</span>
               </button>
-            )}
-
-            <SiteSettingsMenu
-              lang={lang}
-              theme={theme}
-              effects={effects}
-              fontSize={{
-                label: de ? 'Schriftgröße' : 'Yazı Boyutu',
-                onDecrease: () => adjustSize(-SIZE_STEP),
-                onReset: resetSize,
-                onIncrease: () => adjustSize(SIZE_STEP),
-                canDecrease: arSize > SIZE_MIN,
-                canReset: arSize !== SIZE_DEFAULT,
-                canIncrease: arSize < SIZE_MAX,
-              }}
-              onLangChange={onLangChange}
-              onThemeChange={onThemeChange}
-              onEffectsChange={onEffectsChange}
-            />
-          </div>
-        </header>
-
-        {/* Main Scrollable Stage */}
-        <LessonContentNavigation flow={flow} forwardLabel={step === 0 ? (de ? 'Üben' : 'Alıştırma') : undefined} stop={stopAutoPlay} />
-        <section key={step + activeRow} className="sr-stage lesson-compact" aria-live="polite">
-          {step === 0 && (
-            <div className="lesson-compare">
-              <div className="lesson-column">
-                <div className="sr-stage-head">
-                  <span className="sr-eyebrow">
-                    {de ? lesson.step1EyebrowDe : lesson.step1EyebrowTr}
-                  </span>
-                  <h2>{de ? lesson.step1TitleDe : lesson.step1TitleTr}</h2>
-                  <p>{de ? lesson.step1LeadDe : lesson.step1LeadTr}</p>
-                </div>
-
-                <div className="sf-vowels-strip" dir="rtl">
-                  {medIntroCards.map((mc, idx) => {
-                    const isNow = idx === lesson.activeMedIndex;
-                    return (
-                      <div key={mc.char} className={`sf-vowel-card ${isNow ? 'is-now' : ''}`}>
-                        <span className="sf-vowel-glyph font-quran" lang="ar">
-                          {mc.char}
-                        </span>
-                        <span className="sf-vowel-name">
-                          {de ? mc.de : mc.tr}
-                          {isNow ? (de ? ' (Jetzt)' : ' (Şimdi)') : ''}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="smed-formula" dir="rtl">
-                  <div className="smed-fbox">
-                    <span className="smed-fbox-lbl">
-                      {de ? lesson.formulaLeftLabelDe : lesson.formulaLeftLabelTr}
-                    </span>
-                    <span className="smed-fbox-ar font-quran" lang="ar">
-                      {lesson.formulaLeftGlyph}
-                    </span>
-                  </div>
-
-                  <span className="sr-eq-op" aria-hidden="true">+</span>
-
-                  <div className="smed-fbox is-med">
-                    <span className="smed-fbox-lbl">
-                      {de ? lesson.formulaRightLabelDe : lesson.formulaRightLabelTr}
-                    </span>
-                    <span className="smed-fbox-ar font-quran" lang="ar">
-                      {lesson.formulaRightGlyph}
-                    </span>
-                  </div>
-
-                  <span className="sr-eq-op" aria-hidden="true">=</span>
-
-                  {formulaResultItem && (
-                    <button
-                      type="button"
-                      className="smed-fresult"
-                      onClick={() => playSample(formulaResultItem)}
-                    >
-                      <span className="smed-fresult-lbl">
-                        {de ? lesson.formulaResultLabelDe : lesson.formulaResultLabelTr}
-                      </span>
-                      <span className="smed-fresult-ar font-quran" lang="ar">
-                        {formulaResultItem.syl[0]} ← {formulaResultItem.word}
-                      </span>
-                    </button>
-                  )}
-                </div>
-
-                {lesson.noteTr && (
-                  <div className="smed-rhythm-pill">
-                    {de ? lesson.noteDe : lesson.noteTr}
-                  </div>
-                )}
-              </div>
-              <div className="lesson-column">
-                <div className="sr-stage-head">
-                  <span className="sr-eyebrow is-red">
-                    {de ? 'Hell ↔ Dunkel' : 'İnce ↔ Kalın Uzatma'}
-                  </span>
-                  <h2>{de ? lesson.step2TitleDe : lesson.step2TitleTr}</h2>
-                  <p>{de ? lesson.step2LeadDe : lesson.step2LeadTr}</p>
-                </div>
-
-                <div className="smed-compare-grid">
-                  <div className="smed-group-box">
-                    <span className="smed-group-title">
-                      {de ? lesson.thinGroupDe : lesson.thinGroupTr}
-                    </span>
-                    <div className="smed-sample-grid" dir="rtl">
-                      {thinSamples.map((it) => (
-                        <button
-                          key={it.id}
-                          type="button"
-                          className="smed-sample-card font-quran"
-                          lang="ar"
-                          onClick={() => playSample(it)}
-                        >
-                          {it.word}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="smed-group-box is-thick">
-                    <span className="smed-group-title">
-                      {de ? lesson.thickGroupDe : lesson.thickGroupTr}
-                    </span>
-                    <div className="smed-sample-grid" dir="rtl">
-                      {thickSamples.map((it) => (
-                        <button
-                          key={it.id}
-                          type="button"
-                          className="smed-sample-card font-quran"
-                          lang="ar"
-                          onClick={() => playSample(it)}
-                        >
-                          {it.word}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="smed-rhythm-pill">
-                  {de
-                    ? '1 Alif-Länge = fließende Dehnung über zwei Zählzeiten (● ━━━ ●)'
-                    : '1 Elif Miktarı = İki vuruşluk akıcı uzatma (● ━━━ ●)'}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {step === 1 && (
-            <>
-              <div className="smed-practice-bar">
-                <div className="sm-mode-switch" role="group" aria-label={de ? 'Ansicht' : 'Görünüm'}>
-                  <button
-                    type="button"
-                    className={`sm-mode-btn ${viewMode === 'row' ? 'is-active' : ''}`}
-                    aria-pressed={viewMode === 'row'}
-                    onClick={() => {
-                      stopAutoPlay();
-                      setViewMode('row');
-                    }}
-                  >
-                    <Rows3 size={14} aria-hidden="true" />
-                    <span>{de ? `Zeile für Zeile (${colCount})` : `Satır Satır (${colCount})`}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`sm-mode-btn ${viewMode === 'all' ? 'is-active' : ''}`}
-                    aria-pressed={viewMode === 'all'}
-                    onClick={() => {
-                      stopAutoPlay();
-                      setViewMode('all');
-                    }}
-                  >
-                    <Grid2x2 size={14} aria-hidden="true" />
-                    <span>{de ? `Tabelle (${rows.length}×${colCount})` : `Tam Tablo (${rows.length}×${colCount})`}</span>
-                  </button>
-                </div>
-
-                <div className="sm-tool-actions">
-                  <button type="button" className="sm-tool-btn" onClick={handleShuffle}>
-                    <Shuffle size={14} aria-hidden="true" />
-                    <span>{de ? 'Mischen' : 'Karıştır'}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="sm-tool-btn"
-                    onClick={handleResetOrder}
-                    aria-label={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
-                    title={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
-                  >
-                    <RotateCcw size={14} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-
-              {/* Syllable Breakdown (Med Syllable Grouped Together) */}
-              {activeWord && (
-                <div className="sfw-breakdown-box" dir="rtl">
-                  <span className="sfw-breakdown-label">
-                    {de ? 'Silben:' : 'Heceleme:'}
-                  </span>
-                  <div className="sfw-breakdown-parts">
-                    {activeWord.syl.map((s, i) => {
-                      const isMed = activeWord.medIdx.includes(i);
-                      return (
-                        <React.Fragment key={i}>
-                          <span
-                            className={`sfw-part-chip font-quran ${isMed ? 'smed-part-med' : ''}`}
-                            lang="ar"
-                          >
-                            {s}
-                          </span>
-                          {i < activeWord.syl.length - 1 && (
-                            <span className="sfw-part-op" aria-hidden="true">+</span>
-                          )}
-                        </React.Fragment>
-                      );
-                    })}
-                    <span className="sfw-part-op" aria-hidden="true">=</span>
-                    <span className="sfw-part-result font-quran" lang="ar">
-                      {activeWord.word}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {viewMode === 'row' ? (
-                <ReadingRows rows={rows} activeRow={activeRow} de={de} stride={stride}
-                  readKeys={readKeys} speakingKey={speakingKey} playingRow={playingRow}
-                  onPlay={playCell} onListen={index => toggleRow(index, playCell)} />
-              ) : (
-                <div className="sm-table-wrap">
-                  <div
-                    className="sm-table-head"
-                    style={{ gridTemplateColumns: `30px repeat(${colCount}, minmax(0, 1fr))` }}
-                    dir="rtl"
-                    aria-hidden="true"
-                  >
-                    <span>#</span>
-                    {activeCols.map((col) => (
-                      <span key={col}>{col}</span>
-                    ))}
-                  </div>
-                  {rows.map((rowArr, r) => (
-                    <div
-                      key={r}
-                      className="sm-table-row"
-                      style={{ gridTemplateColumns: `30px repeat(${colCount}, minmax(0, 1fr))` }}
-                      dir="rtl"
-                    >
-                      <span className="sm-row-num">{r + 1}</span>
-                      {rowArr.map((item, c) => {
-                        const key = `${r}-${c}`;
-                        const isDone = readKeys.has(key);
-                        const isSpeaking = speakingKey === key;
-                        return (
-                          <ReadingCell
-                            key={item.id + '-' + c}
-                            className="sfw-table-cell font-quran"
-                            done={isDone}
-                            speaking={isSpeaking}
-                            aria-label={item.word}
-                            onClick={() => playCell(r, c, item)}
-                          >
-                            <span lang="ar">{item.word}</span>
-                          </ReadingCell>
-                        );
-                      })}
-                    </div>
+            }
+          >
+            <div className="rules-overview med-rules">
+              <Rule {...ruleState(1)} title={de ? 'Wann wird gedehnt?' : 'Ne zaman uzatır?'}
+                description={de ? lesson.step1LeadDe : lesson.step1LeadTr}>
+                <div className="med-letters" dir="rtl">
+                  {MED_LETTERS.map(item => (
+                    <span key={item.key} className="font-quran" lang="ar" data-current={item === lesson}>{item.medChar}</span>
                   ))}
                 </div>
-              )}
-            </>
-          )}
-        </section>
-
+              </Rule>
+              <Rule {...ruleState(2)} title={de ? 'So entsteht der lange Laut' : 'Uzun ses nasıl oluşur?'}
+                description={de ? 'Tippe auf das Beispiel und höre die Dehnung.' : 'Örneğe dokun ve sesin nasıl uzadığını dinle.'}>
+                <div className="med-equation" dir="rtl">
+                  <span className="font-quran" lang="ar">{lesson.formulaLeftGlyph}</span>
+                  <span aria-hidden="true">+</span>
+                  <span className="font-quran" lang="ar">{lesson.formulaRightGlyph}</span>
+                  <span aria-hidden="true">=</span>
+                  <span className="font-quran is-result" lang="ar">{example.syl[0]}</span>
+                </div>
+                <div className="rules-letters" dir="rtl">{tile(example)}</div>
+              </Rule>
+              <Rule {...ruleState(3)} title={de ? 'Helle und dunkle Laute hören' : 'İnce ve kalın sesleri dinle'}
+                description={de ? lesson.step2LeadDe : lesson.step2LeadTr}>
+                <div className="med-samples">
+                  <div>
+                    <strong>{de ? lesson.thinGroupDe : lesson.thinGroupTr}</strong>
+                    <div className="rules-letters" dir="rtl">{lesson.thinSampleIds.map(id => tile(words.get(id)))}</div>
+                  </div>
+                  <div>
+                    <strong>{de ? lesson.thickGroupDe : lesson.thickGroupTr}</strong>
+                    <div className="rules-letters" dir="rtl">{lesson.thickSampleIds.map(id => tile(words.get(id)))}</div>
+                  </div>
+                </div>
+              </Rule>
+              <Rule {...ruleState(4)} title={de ? 'Eine Alif-Länge' : 'Bir elif miktarı'}
+                description={de ? 'Verlängere den Laut gleichmäßig über zwei Zählzeiten.' : 'Sesi iki vuruş boyunca kesmeden uzat.'}>
+                <div className="med-rhythm" aria-hidden="true"><span /><i /><span /></div>
+                {lesson.noteTr && <small>{de ? lesson.noteDe : lesson.noteTr}</small>}
+              </Rule>
+            </div>
+          </LessonLayout>
+        </div>
       </div>
-    </div>
-    <FocusNavigation stop={stopAutoPlay} />
-  </>);
+      <FocusNavigation />
+    </>
+  );
+}
+
+export default function LessonMedPage({ medKey = 'elif', practice = false, ...props }) {
+  const lesson = MED_LESSONS[medKey];
+  const route = '/ders/med/' + medKey + (practice && medKey !== 'ornekler' ? '/okuma' : '');
+  const entry = SITE_ACTIVE_LESSONS.find(item => item.route === route);
+  const title = props.lang === 'de' ? entry.nameDe : entry.nameTr;
+
+  if (practice) {
+    return <LessonWordTable {...props} title={title} originalRows={lesson.rows}
+      renderWord={renderMedWord} packRowsOnMobile />;
+  }
+
+  return <MedTheory {...props} lesson={lesson} title={title} />;
 }
