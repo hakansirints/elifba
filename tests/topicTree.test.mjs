@@ -10,8 +10,8 @@ test('searching a vowel returns its lessons before unrelated sibling lessons', (
   const match = search('ESRE')[0].topics[0];
   assert.equal(match.lessons[0].route, '/ders/esre');
   assert.equal(match.lessons.length, 2);
-  assert.equal(match.topic.subtopics.length, 6);
-  assert.equal(routes('harekeler').length, 6);
+  assert.equal(match.topic.subtopics.length, 7);
+  assert.equal(routes('harekeler').length, 7);
   assert.equal(routes('fatiha')[0], '/ders/fatiha');
   assert.equal(routes('kisa namaz sureleri').length, 12);
   assert.deepEqual(routes('  '), []);

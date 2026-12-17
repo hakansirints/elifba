@@ -1,3 +1,4 @@
+import LessonLayout from '../components/LessonLayout.jsx';
 import LessonContentNavigation from '../components/LessonContentNavigation.jsx';
 import ReadingCell from '../components/ReadingCell.jsx';
 import FocusNavigation, { useFocusSteps, useRowSelection } from '../components/FocusNavigation.jsx';
@@ -69,14 +70,16 @@ export default function LessonFethaWordsPage({
   const de = lang === 'de';
   const lesson = VOWEL_LESSONS[vowelKey] || VOWEL_LESSONS.ustun;
   const sourceRows = lesson.wordRows;
+  const tableOnly = vowelKey === 'ustun';
 
   const [rows, setRows] = useState(() => sourceRows.map((r) => [...r]));
   const [viewMode, setViewMode] = useState('row'); // 'row' | 'all'
-  const { activeRow, flow } = useFocusSteps({ rows: rows.length, viewMode });
+  const activeView = tableOnly ? 'all' : viewMode;
+  const { activeRow, flow } = useFocusSteps({ rows: rows.length, viewMode: activeView });
   const [thickHighlight, setThickHighlight] = useState(true);
   const [showSplit, setShowSplit] = useState(true);
   const [checkedKeys, setCheckedKeys] = useState(() => new Set());
-  const [activeWord, setActiveWord] = useRowSelection(rows, activeRow, viewMode);
+  const [activeWord, setActiveWord] = useRowSelection(rows, activeRow, activeView);
   const [speakingKey, setSpeakingKey] = useState(null);
   const [autoPlaying, setAutoPlaying] = useState(false);
   const [arSize, setArSize] = useState(() => loadTileSize());
@@ -119,7 +122,7 @@ export default function LessonFethaWordsPage({
     });
     setActiveWord(item);
     setSpeakingKey(key);
-    setStatusLabel(`${r + 1}-${COLS[c]} · ${item.word}`);
+    if (!tableOnly) setStatusLabel(`${r + 1}-${COLS[c]} · ${item.word}`);
 
     if (item.audio) {
       playAudioFile(item.audio, {
@@ -166,7 +169,7 @@ export default function LessonFethaWordsPage({
     setRows(nextRows);
     setCheckedKeys(new Set());
     setActiveWord(null);
-    setStatusLabel(de ? 'Wörter neu gemischt' : 'Kelimeler yeniden karıştırıldı');
+    if (!tableOnly) setStatusLabel(de ? 'Wörter neu gemischt' : 'Kelimeler yeniden karıştırıldı');
     sfx.playStar();
   };
 
@@ -177,7 +180,7 @@ export default function LessonFethaWordsPage({
     setRows(fresh);
     setCheckedKeys(new Set());
     setActiveWord(null);
-    setStatusLabel(de ? 'Originalreihenfolge wiederhergestellt' : 'Orijinal sıraya dönüldü');
+    if (!tableOnly) setStatusLabel(de ? 'Originalreihenfolge wiederhergestellt' : 'Orijinal sıraya dönüldü');
     sfx.playStar();
   };
 
@@ -207,75 +210,76 @@ export default function LessonFethaWordsPage({
   const progressPct = Math.round((readCount / totalWords) * 100);
   const activeRowReadCount = rows[activeRow].filter((_, c) => checkedKeys.has(`${activeRow}-${c}`)).length;
 
-  return (<>
-    <div className="sm-shell" style={{ '--sm-ar-size': `${arSize}px` }}>
-      <div className="sm-container">
-        {/* Top Lesson Bar */}
-        <header className="sm-header">
-          <div className="sm-head-left">
+  const settings = (
+    <SiteSettingsMenu
+      lang={lang}
+      theme={theme}
+      effects={effects}
+      fontSize={{
+        label: de ? 'Schriftgröße' : 'Yazı Boyutu',
+        onDecrease: () => adjustSize(-SIZE_STEP),
+        onReset: resetSize,
+        onIncrease: () => adjustSize(SIZE_STEP),
+        canDecrease: arSize > SIZE_MIN,
+        canReset: arSize !== SIZE_DEFAULT,
+        canIncrease: arSize < SIZE_MAX,
+      }}
+      onLangChange={onLangChange}
+      onThemeChange={onThemeChange}
+      onEffectsChange={onEffectsChange}
+    />
+  );
 
-            <div className="sm-titles">
-              <h1>{de ? lesson.wordsTitleDe : lesson.wordsTitleTr}</h1>
-              <span>
-                {de
-                  ? '42 Wörter · Erst selbst lesen, dann zum Prüfen antippen'
-                  : '42 kelime · Önce kendin oku, sonra kelimeye dokunup dinle'}
-              </span>
-            </div>
-          </div>
+  const tableActions = (<>
+    <button type="button" className="sm-tool-btn" onClick={handleShuffle}>
+      <Shuffle size={14} aria-hidden="true" />
+      <span>{de ? 'Mischen' : 'Karıştır'}</span>
+    </button>
 
-          <div className="sm-head-right">
-            <SiteSettingsMenu
-              lang={lang}
-              theme={theme}
-              effects={effects}
-              fontSize={{
-                label: de ? 'Schriftgröße' : 'Yazı Boyutu',
-                onDecrease: () => adjustSize(-SIZE_STEP),
-                onReset: resetSize,
-                onIncrease: () => adjustSize(SIZE_STEP),
-                canDecrease: arSize > SIZE_MIN,
-                canReset: arSize !== SIZE_DEFAULT,
-                canIncrease: arSize < SIZE_MAX,
-              }}
-              onLangChange={onLangChange}
-              onThemeChange={onThemeChange}
-              onEffectsChange={onEffectsChange}
-            />
-          </div>
-        </header>
+    <button
+      type="button"
+      className="sm-tool-btn"
+      onClick={handleResetOrder}
+      aria-label={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
+      title={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
+    >
+      <RotateCcw size={14} aria-hidden="true" />
+    </button>
+  </>);
 
-        {/* Mode & Tool Bar */}
-        <section className="sm-toolbar" aria-label={de ? 'Leseoptionen' : 'Okuma seçenekleri'}>
-          <div className="sm-mode-switch" role="group" aria-label={de ? 'Ansicht' : 'Görünüm'}>
-            <button
-              type="button"
-              className={`sm-mode-btn ${viewMode === 'row' ? 'is-active' : ''}`}
-              aria-pressed={viewMode === 'row'}
-              onClick={() => {
-                stopAutoPlay();
-                setViewMode('row');
-              }}
-            >
-              <Rows3 size={14} aria-hidden="true" />
-              <span>{de ? 'Zeile für Zeile (6)' : 'Satır Satır (6 Kelime)'}</span>
-            </button>
-            <button
-              type="button"
-              className={`sm-mode-btn ${viewMode === 'all' ? 'is-active' : ''}`}
-              aria-pressed={viewMode === 'all'}
-              onClick={() => {
-                stopAutoPlay();
-                setViewMode('all');
-              }}
-            >
-              <Grid2x2 size={14} aria-hidden="true" />
-              <span>{de ? 'Gesamttabelle (7×6)' : 'Tam Tablo (7×6)'}</span>
-            </button>
-          </div>
+  const content = (<>
+    {/* Mode & Tool Bar */}
+    {!tableOnly && (
+      <section className="sm-toolbar" aria-label={de ? 'Leseoptionen' : 'Okuma seçenekleri'}>
+        <div className="sm-mode-switch" role="group" aria-label={de ? 'Ansicht' : 'Görünüm'}>
+          <button
+            type="button"
+            className={`sm-mode-btn ${viewMode === 'row' ? 'is-active' : ''}`}
+            aria-pressed={viewMode === 'row'}
+            onClick={() => {
+              stopAutoPlay();
+              setViewMode('row');
+            }}
+          >
+            <Rows3 size={14} aria-hidden="true" />
+            <span>{de ? 'Zeile für Zeile (6)' : 'Satır Satır (6 Kelime)'}</span>
+          </button>
+          <button
+            type="button"
+            className={`sm-mode-btn ${viewMode === 'all' ? 'is-active' : ''}`}
+            aria-pressed={viewMode === 'all'}
+            onClick={() => {
+              stopAutoPlay();
+              setViewMode('all');
+            }}
+          >
+            <Grid2x2 size={14} aria-hidden="true" />
+            <span>{de ? 'Gesamttabelle (7×6)' : 'Tam Tablo (7×6)'}</span>
+          </button>
+        </div>
 
-          <details className="sfw-tools">
-            <summary>{de ? 'Optionen' : 'Seçenekler'}</summary>
+        <details className="sfw-tools">
+          <summary>{de ? 'Optionen' : 'Seçenekler'}</summary>
           <div className="sm-tool-actions">
             <button
               type="button"
@@ -313,164 +317,185 @@ export default function LessonFethaWordsPage({
               </span>
             </button>
 
-            <button type="button" className="sm-tool-btn" onClick={handleShuffle}>
-              <Shuffle size={14} aria-hidden="true" />
-              <span>{de ? 'Mischen' : 'Karıştır'}</span>
-            </button>
+            {tableActions}
+          </div>
+        </details>
+      </section>
+    )}
+
+    {/* Progress + Live Word Breakdown */}
+    <section className="sfw-breakdown-wrap">
+      <div className="sfw-progress-top">
+        <div className="sm-progress-left">
+          <span className="sm-progress-text">
+            {readCount} / {totalWords} {de ? 'gelesen' : 'okundu'}
+          </span>
+          <div className="sm-progress-track">
+            <div className="sm-progress-fill" style={{ width: `${progressPct}%` }} />
+          </div>
+        </div>
+        {!tableOnly && (
+          <span className="sm-status-msg">
+            {statusLabel
+              ? `🔊 ${statusLabel}`
+              : de
+                ? 'Von rechts nach links (A → F) lesen'
+                : 'Sağdan sola (A → F) oku ve dokun'}
+          </span>
+        )}
+      </div>
+
+      {!tableOnly && showSplit && activeWord && (
+        <div className="sfw-breakdown-box" dir="rtl">
+          <span className="sfw-breakdown-label">
+            {de ? 'Buchstaben einzeln:' : 'Kelime Çözümleme:'}
+          </span>
+          <div className="sfw-breakdown-parts">
+            {activeWord.parts.map((part, i) => (
+              <React.Fragment key={i}>
+                <span className="sfw-part-chip font-quran" lang="ar">
+                  {renderColoredArabic(part, thickHighlight)}
+                </span>
+                {i < activeWord.parts.length - 1 && (
+                  <span className="sfw-part-op" aria-hidden="true">+</span>
+                )}
+              </React.Fragment>
+            ))}
+            <span className="sfw-part-op" aria-hidden="true">=</span>
+            <span className="sfw-part-result font-quran" lang="ar">
+              {renderColoredArabic(activeWord.word, thickHighlight)}
+            </span>
+          </div>
+        </div>
+      )}
+    </section>
+
+    {/* Main Scrollable Reading Stage */}
+    {!tableOnly && <LessonContentNavigation flow={flow} stop={stopAutoPlay} />}
+    <section className="sm-stage">
+      {activeView === 'row' ? (
+        <>
+          <div className="sm-row-head">
+            <div className="sm-row-badge">
+              <span className="sm-row-pill">
+                {de ? `Zeile ${activeRow + 1} / 7` : `${activeRow + 1}. Satır / 7`}
+              </span>
+              <span className="sm-row-sub">
+                {activeRowReadCount} / 6 {de ? 'gelesen' : 'okundu'}
+              </span>
+            </div>
 
             <button
               type="button"
-              className="sm-tool-btn"
-              onClick={handleResetOrder}
-              aria-label={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
-              title={de ? 'Originalreihenfolge' : 'Orijinal sıraya dön'}
+              className="sm-play-row-btn"
+              onClick={handleTogglePlayRow}
             >
-              <RotateCcw size={14} aria-hidden="true" />
+              {autoPlaying ? (
+                <>
+                  <Square size={14} aria-hidden="true" />
+                  <span>{de ? 'Stoppen' : 'Durdur'}</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 size={15} aria-hidden="true" />
+                  <span>{de ? 'Zeile anhören' : 'Satırı Sırayla Dinle'}</span>
+                </>
+              )}
             </button>
           </div>
-          </details>
-        </section>
 
-        {/* Progress + Live Word Breakdown */}
-        <section className="sfw-breakdown-wrap">
-          <div className="sfw-progress-top">
-            <div className="sm-progress-left">
-              <span className="sm-progress-text">
-                {readCount} / {totalWords} {de ? 'gelesen' : 'okundu'}
-              </span>
-              <div className="sm-progress-track">
-                <div className="sm-progress-fill" style={{ width: `${progressPct}%` }} />
-              </div>
-            </div>
-            <span className="sm-status-msg">
-              {statusLabel
-                ? `🔊 ${statusLabel}`
-                : de
-                  ? 'Von rechts nach links (A → F) lesen'
-                  : 'Sağdan sola (A → F) oku ve dokun'}
-            </span>
+          <div className="sfw-word-grid" dir="rtl">
+            {rows[activeRow].map((item, c) => {
+              const key = `${activeRow}-${c}`;
+              const isDone = checkedKeys.has(key);
+              const isSpeaking = speakingKey === key;
+
+              return (
+                <ReadingCell
+                  key={item.id + '-' + c}
+                  className="sfw-word-card"
+                  column={COLS[c]}
+                  done={isDone}
+                  speaking={isSpeaking}
+                  aria-label={item.word}
+                  onClick={() => playWord(activeRow, c, item)}
+                >
+                  <span className="sfw-word-ar font-quran" lang="ar">
+                    {renderColoredArabic(item.word, thickHighlight)}
+                  </span>
+                </ReadingCell>
+              );
+            })}
           </div>
 
-          {showSplit && activeWord && (
-            <div className="sfw-breakdown-box" dir="rtl">
-              <span className="sfw-breakdown-label">
-                {de ? 'Buchstaben einzeln:' : 'Kelime Çözümleme:'}
-              </span>
-              <div className="sfw-breakdown-parts">
-                {activeWord.parts.map((part, i) => (
-                  <React.Fragment key={i}>
-                    <span className="sfw-part-chip font-quran" lang="ar">
-                      {renderColoredArabic(part, thickHighlight)}
+        </>
+      ) : (
+        <div className="sm-table-wrap">
+          <div className="sm-table-head" dir="rtl" aria-hidden="true">
+            <span>#</span>
+            {COLS.map((col) => (
+              <span key={col}>{col}</span>
+            ))}
+          </div>
+          {rows.map((rowArr, r) => (
+            <div key={r} className="sm-table-row" dir="rtl">
+              <span className="sm-row-num">{r + 1}</span>
+              {rowArr.map((item, c) => {
+                const key = `${r}-${c}`;
+                const isDone = checkedKeys.has(key);
+                const isSpeaking = speakingKey === key;
+
+                return (
+                  <ReadingCell
+                    key={item.id + '-' + c}
+                    className="sfw-table-cell font-quran"
+                    done={isDone}
+                    speaking={isSpeaking}
+                    aria-label={item.word}
+                    onClick={() => playWord(r, c, item)}
+                  >
+                    <span lang="ar">
+                      {renderColoredArabic(item.word, thickHighlight)}
                     </span>
-                    {i < activeWord.parts.length - 1 && (
-                      <span className="sfw-part-op" aria-hidden="true">+</span>
-                    )}
-                  </React.Fragment>
-                ))}
-                <span className="sfw-part-op" aria-hidden="true">=</span>
-                <span className="sfw-part-result font-quran" lang="ar">
-                  {renderColoredArabic(activeWord.word, thickHighlight)}
+                  </ReadingCell>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  </>);
+
+  return (<>
+    <div className={tableOnly ? 'sm-shell sfw-table-only' : 'sm-shell'} style={{ '--sm-ar-size': `${arSize}px` }}>
+      <div className="sm-container">
+        {tableOnly ? (
+          <LessonLayout sectionId={1} lang={lang} title={de ? lesson.wordsTitleDe : lesson.wordsTitleTr}
+            description={de ? 'Erst selbst lesen, dann zum Anhören antippen' : 'Önce kendin oku, sonra kelimeye dokunup dinle'}
+            settings={settings} actions={<div className="sm-tool-actions">{tableActions}</div>}>
+            {content}
+          </LessonLayout>
+        ) : (<>
+          <header className="sm-header">
+            <div className="sm-head-left">
+
+              <div className="sm-titles">
+                <h1>{de ? lesson.wordsTitleDe : lesson.wordsTitleTr}</h1>
+                <span>
+                  {de
+                    ? '42 Wörter · Erst selbst lesen, dann zum Prüfen antippen'
+                    : '42 kelime · Önce kendin oku, sonra kelimeye dokunup dinle'}
                 </span>
               </div>
             </div>
-          )}
-        </section>
 
-        {/* Main Scrollable Reading Stage */}
-        <LessonContentNavigation flow={flow} stop={stopAutoPlay} />
-        <section className="sm-stage">
-          {viewMode === 'row' ? (
-            <>
-              <div className="sm-row-head">
-                <div className="sm-row-badge">
-                  <span className="sm-row-pill">
-                    {de ? `Zeile ${activeRow + 1} / 7` : `${activeRow + 1}. Satır / 7`}
-                  </span>
-                  <span className="sm-row-sub">
-                    {activeRowReadCount} / 6 {de ? 'gelesen' : 'okundu'}
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  className="sm-play-row-btn"
-                  onClick={handleTogglePlayRow}
-                >
-                  {autoPlaying ? (
-                    <>
-                      <Square size={14} aria-hidden="true" />
-                      <span>{de ? 'Stoppen' : 'Durdur'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Volume2 size={15} aria-hidden="true" />
-                      <span>{de ? 'Zeile anhören' : 'Satırı Sırayla Dinle'}</span>
-                    </>
-                  )}
-                </button>
-              </div>
-
-              <div className="sfw-word-grid" dir="rtl">
-                {rows[activeRow].map((item, c) => {
-                  const key = `${activeRow}-${c}`;
-                  const isDone = checkedKeys.has(key);
-                  const isSpeaking = speakingKey === key;
-
-                  return (
-                    <ReadingCell
-                      key={item.id + '-' + c}
-                      className="sfw-word-card"
-                      column={COLS[c]}
-                      done={isDone}
-                      speaking={isSpeaking}
-                      aria-label={item.word}
-                      onClick={() => playWord(activeRow, c, item)}
-                    >
-                      <span className="sfw-word-ar font-quran" lang="ar">
-                        {renderColoredArabic(item.word, thickHighlight)}
-                      </span>
-                    </ReadingCell>
-                  );
-                })}
-              </div>
-
-            </>
-          ) : (
-            <div className="sm-table-wrap">
-              <div className="sm-table-head" dir="rtl" aria-hidden="true">
-                <span>#</span>
-                {COLS.map((col) => (
-                  <span key={col}>{col}</span>
-                ))}
-              </div>
-              {rows.map((rowArr, r) => (
-                <div key={r} className="sm-table-row" dir="rtl">
-                  <span className="sm-row-num">{r + 1}</span>
-                  {rowArr.map((item, c) => {
-                    const key = `${r}-${c}`;
-                    const isDone = checkedKeys.has(key);
-                    const isSpeaking = speakingKey === key;
-
-                    return (
-                      <ReadingCell
-                        key={item.id + '-' + c}
-                        className="sfw-table-cell font-quran"
-                        done={isDone}
-                        speaking={isSpeaking}
-                        aria-label={item.word}
-                        onClick={() => playWord(r, c, item)}
-                      >
-                        <span lang="ar">
-                          {renderColoredArabic(item.word, thickHighlight)}
-                        </span>
-                      </ReadingCell>
-                    );
-                  })}
-                </div>
-              ))}
+            <div className="sm-head-right">
+              {settings}
             </div>
-          )}
-        </section>
+          </header>
+          {content}
+        </>)}
       </div>
     </div>
     <FocusNavigation stop={stopAutoPlay} />

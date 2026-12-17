@@ -364,9 +364,11 @@ export default function SiteApp({
         onEffectsChange={handleEffectsChange}
       />
     );
-  } else if (path === '/ders/kuran-harfleri') {
+  } else if (path === '/ders/kuran-harfleri' || path === '/ders/ustun/alfabe') {
     content = (
       <LessonLettersPage
+        key={path}
+        fetha={path === '/ders/ustun/alfabe'}
         lang={lang}
         speed={speed}
         theme={theme}

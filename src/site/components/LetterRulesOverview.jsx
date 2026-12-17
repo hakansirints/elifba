@@ -12,7 +12,7 @@ const NON_JOIN_DEMOS = {
   26: { right: 'بَـو', left: 'و ب' },
 };
 
-function Rule({ number, title, description, children, review, expanded, onToggle }) {
+export function Rule({ number, title, description, children, review, expanded, onToggle }) {
   const ref = useRef(null);
   const bodyId = useId();
   useEffect(() => {

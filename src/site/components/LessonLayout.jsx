@@ -20,14 +20,19 @@ export default function LessonLayout({
   return (
     <>
       <header className="lesson-section-bar">
-        <div className="lesson-section-name">{de ? section.titleDe : section.titleTr}</div>
+        <div className="lesson-section-titles">
+          <div className="lesson-section-name">{de ? section.titleDe : section.titleTr}</div>
+          <h1 className="lesson-topic-title" id={titleId}>{title}</h1>
+        </div>
         {settings}
       </header>
       <section className="lesson-content-card" aria-labelledby={titleId}>
-        <div className="lesson-content-heading">
-          <LessonHeading id={titleId} title={title} description={description} />
-          {actions}
-        </div>
+        {(description || actions) && (
+          <div className="lesson-content-heading">
+            {description && <p className="lesson-description">{description}</p>}
+            {actions}
+          </div>
+        )}
         {children}
       </section>
     </>

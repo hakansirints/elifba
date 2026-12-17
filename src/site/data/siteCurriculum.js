@@ -94,6 +94,16 @@ export const TOPIC_SUBTOPICS = {
       active: true,
     },
     {
+      id: 'ustun-alfabe',
+      ar: 'تَ',
+      nameTr: 'Üstünlü Harfler Tablosu',
+      nameDe: 'Buchstabentabelle mit Fetha',
+      descTr: 'Üstünlü harfleri sırayla dinle.',
+      descDe: 'Höre die Buchstaben mit Fetha der Reihe nach an.',
+      route: '/ders/ustun/alfabe',
+      active: true,
+    },
+    {
       id: 'ustun-ornekler',
       ar: 'كَتَبَ',
       nameTr: 'Üstün ile Okuma Örnekleri',

@@ -211,8 +211,8 @@
 /* Narrow tables keep the original RTL groups, without a second scroll axis.
    Intrinsic minimum width gives a long unbreakable word its own line. */
 @media (max-width: 760px) {
-  .site-app .sm-table-head { display: none; }
-  .site-app .sm-table-row {
+  .site-app :where(:not(.sfw-table-only *)).sm-table-head { display: none; }
+  .site-app :where(:not(.sfw-table-only *)).sm-table-row {
     display: flex;
     flex-wrap: wrap;
     min-width: 0;
@@ -220,23 +220,23 @@
     gap: 7px;
     counter-reset: column;
   }
-  .site-app .sm-table-row .sm-row-num {
+  .site-app :where(:not(.sfw-table-only *)).sm-table-row .sm-row-num {
     flex: 0 0 100%;
     padding: 3px;
     border-radius: 10px;
     background: var(--site-tint);
   }
-  .site-app .sm-table-row > button {
+  .site-app :where(:not(.sfw-table-only *)).sm-table-row > button {
     flex: 1 0 calc(50% - 4px);
     min-width: min-content;
     position: relative;
     padding: 12px 9px 7px;
     counter-increment: column;
   }
-  .site-app .sm-table-row > .sm-cell { flex-basis: calc(33.333% - 5px); }
-  .site-app .sm-table-row > .stop-span-2,
-  .site-app .sm-table-row > button[aria-label*=" "] { flex-basis: 100%; }
-  .site-app .sm-table-row > button::before {
+  .site-app :where(:not(.sfw-table-only *)).sm-table-row > .sm-cell { flex-basis: calc(33.333% - 5px); }
+  .site-app :where(:not(.sfw-table-only *)).sm-table-row > .stop-span-2,
+  .site-app :where(:not(.sfw-table-only *)).sm-table-row > button[aria-label*=" "] { flex-basis: 100%; }
+  .site-app :where(:not(.sfw-table-only *)).sm-table-row > button::before {
     content: counter(column, upper-alpha);
     position: absolute;
     top: 3px;
@@ -245,7 +245,7 @@
     color: var(--site-muted);
   }
   .site-app .sm-table-wrap { overflow: visible; }
-  .site-app .sm-table-row > button.is-speaking { transform: none; }
+  .site-app :where(:not(.sfw-table-only *)).sm-table-row > button.is-speaking { transform: none; }
 }
 @media (max-width: 720px) {
   .site-app :is(.sr-shell,.sf-shell,.sl-shell,.sp-shell,.sm-shell) { min-width: 0; }

@@ -420,3 +420,14 @@
     min-height: 70px;
   }
 }
+.sf-rules-overview .rules-letter[data-kind="thick"] { --tone: #c6344b; }
+.sf-rules-overview .rules-letter[data-kind="ra"] { --tone: #16835d; }
+
+.sf-rule-pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: var(--lesson-gap);
+}
+
+.sf-rule-pairs .rules-letters { flex-wrap: nowrap; }
+.sf-rule-pairs .rules-letter { flex: 0 1 54px; }

@@ -5,6 +5,7 @@ import { useLessonState } from '../utils/lessonState.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { Info, Square, Volume2, X } from 'lucide-react';
 import { LETTERS, letterName } from '../../data/alphabetData.js';
+import { FETHA_LETTERS } from '../data/siteFethaData.js';
 import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import '../styles/site-lesson-letters.css';
@@ -15,6 +16,14 @@ const SIZE_MAX = 54;
 const SIZE_STEP = 4;
 const SIZE_DEFAULT = 40;
 const SIZE_KEY = 'elifba_site_letters_size_v1';
+const FETHA_ALPHABET = FETHA_LETTERS.map(letter => {
+  const base = LETTERS.find(item => item.id === (letter.id === 28 ? 29 : letter.id));
+  return {
+    ...base,
+    ...letter,
+    kind: letter.kind === 'ra' ? 'variable' : letter.kind,
+  };
+});
 
 function matchesCategory(letter, kind) {
   return !kind || (kind === 'lisp' ? letter.lisp : letter.kind === kind);
@@ -31,6 +40,7 @@ function loadTileSize() {
 }
 
 export default function LessonLettersPage({
+  fetha = false,
   lang = 'tr',
   speed = 1,
   theme = 'aqua',
@@ -40,6 +50,13 @@ export default function LessonLettersPage({
   onEffectsChange,
 }) {
   const de = lang === 'de';
+  const letters = fetha ? FETHA_ALPHABET : LETTERS;
+  const title = fetha
+    ? (de ? 'Buchstabentabelle mit Fetha' : 'Üstünlü Harfler Tablosu')
+    : (de ? 'Koranbuchstabentabelle' : 'Kur’an Harfleri Tablosu');
+  const raLabel = fetha
+    ? (de ? 'رَ (dunkel)' : 'رَ (Kalın okunur)')
+    : (de ? 'ر (wechselnd)' : 'ر (Duruma göre)');
   const [selectedId, setSelectedId] = useLessonState('selectedId', null);
   const [filterKind, setFilterKind] = useLessonState('filterKind', null);
   const [arSize, setArSize] = useState(() => loadTileSize());
@@ -58,8 +75,8 @@ export default function LessonLettersPage({
   const selectedTile = useRef(null);
   const [playingAll, setPlayingAll] = useState(false);
   const [heard, setHeard] = useState(() => new Set());
-  const matchingLetters = LETTERS.filter(letter => matchesCategory(letter, filterKind));
-  const selected = LETTERS.find(letter => letter.id === selectedId);
+  const matchingLetters = letters.filter(letter => matchesCategory(letter, filterKind));
+  const selected = letters.find(letter => letter.id === selectedId);
 
   useEffect(() => {
     if (playingAll) selectedTile.current?.scrollIntoView({ block: 'nearest' });
@@ -141,7 +158,7 @@ export default function LessonLettersPage({
         <LessonLayout
           sectionId={1}
           lang={lang}
-          title={de ? 'Koranbuchstabentabelle' : 'Kur’an Harfleri Tablosu'}
+          title={title}
           description={de ? 'Zum Anhören einen Buchstaben antippen' : 'Sesini duymak için harfe dokun'}
           settings={
             <SiteSettingsMenu
@@ -198,27 +215,29 @@ export default function LessonLettersPage({
                 onClick={() => changeFilter('variable')}
               >
                 <span className="sl-dot green" aria-hidden="true" />
-                <span>{de ? 'ر (wechselnd)' : 'ر (Duruma göre)'}</span>
+                <span>{raLabel}</span>
               </button>
             </div>
             <div className="sl-listen sl-listen-tools">
-              <button
-                type="button"
-                className={`sl-info-trigger${infoHint === 'visible' && selected ? ' sl-info-highlight' : ''}`}
-                disabled={!selected}
-                aria-haspopup="dialog"
-                aria-label={selected ? (de ? `Buchstabeninfo zu ${selected.char}` : `${selected.char} harfinin bilgisi`) : (de ? 'Buchstabeninfo' : 'Harf bilgisi')}
-                onClick={() => {
-                  stop();
-                  setInfoHint('seen');
-                  setInfoLetter(selected);
-                }}
-              >
-                <Info size={16} aria-hidden="true" />
-                {selected
-                  ? <span className="sl-info-button-letter font-quran" lang="ar" dir="rtl">{selected.char}</span>
-                  : <span className="sl-info-button-letter" aria-hidden="true">–</span>}
-              </button>
+              {!fetha && (
+                <button
+                  type="button"
+                  className={`sl-info-trigger${infoHint === 'visible' && selected ? ' sl-info-highlight' : ''}`}
+                  disabled={!selected}
+                  aria-haspopup="dialog"
+                  aria-label={selected ? (de ? `Buchstabeninfo zu ${selected.char}` : `${selected.char} harfinin bilgisi`) : (de ? 'Buchstabeninfo' : 'Harf bilgisi')}
+                  onClick={() => {
+                    stop();
+                    setInfoHint('seen');
+                    setInfoLetter(selected);
+                  }}
+                >
+                  <Info size={16} aria-hidden="true" />
+                  {selected
+                    ? <span className="sl-info-button-letter font-quran" lang="ar" dir="rtl">{selected.char}</span>
+                    : <span className="sl-info-button-letter" aria-hidden="true">–</span>}
+                </button>
+              )}
               <ContentProgress
                 value={matchingLetters.filter(letter => heard.has(letter.id)).length}
                 total={matchingLetters.length}
@@ -239,9 +258,9 @@ export default function LessonLettersPage({
             className="sl-grid"
             dir="rtl"
             role="list"
-            aria-label={de ? 'Arabische Buchstaben' : 'Kur’an harfleri tablosu'}
+            aria-label={title}
           >
-            {LETTERS.map((letter) => (
+            {letters.map((letter) => (
               <div key={letter.id} role="listitem" className={`sl-tile-wrap${filterKind ? (matchesCategory(letter, filterKind) ? ' is-highlighted' : ' is-dimmed') : ''}`}>
                 <button
                   type="button"
@@ -250,7 +269,7 @@ export default function LessonLettersPage({
                   aria-pressed={letter.id === selectedId}
                   aria-label={`${letterName(letter, lang)} (${letter.char})`}
                   onClick={() => {
-                    if (infoHint === 'idle') setInfoHint('visible');
+                    if (!fetha && infoHint === 'idle') setInfoHint('visible');
                     playLetter(letter);
                   }}
                 >

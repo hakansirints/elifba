@@ -1,3 +1,5 @@
+import FethaRulesOverview from '../components/FethaRulesOverview.jsx';
+import LessonLayout from '../components/LessonLayout.jsx';
 import LessonContentNavigation from '../components/LessonContentNavigation.jsx';
 import FocusNavigation, { useFocusSteps } from '../components/FocusNavigation.jsx';
 import React, { useState } from 'react';
@@ -99,6 +101,51 @@ export default function LessonFethaPage({
     }
   };
 
+  const narration = (
+    <button
+      type="button"
+      className="sr-narrate-btn"
+      onClick={playNarration}
+    >
+      <Volume2 size={15} aria-hidden="true" />
+      <span>{de ? 'Erklärung' : 'Konuyu Dinle'}</span>
+    </button>
+  );
+  const settings = (
+    <SiteSettingsMenu
+      lang={lang}
+      theme={theme}
+      effects={effects}
+      fontSize={{
+        label: de ? 'Schriftgröße' : 'Yazı Boyutu',
+        onDecrease: () => adjustSize(-SIZE_STEP),
+        onReset: resetSize,
+        onIncrease: () => adjustSize(SIZE_STEP),
+        canDecrease: arSize > SIZE_MIN,
+        canReset: arSize !== SIZE_DEFAULT,
+        canIncrease: arSize < SIZE_MAX,
+      }}
+      onLangChange={onLangChange}
+      onThemeChange={onThemeChange}
+      onEffectsChange={onEffectsChange}
+    />
+  );
+
+  if (vowelKey === 'ustun') {
+    return (<>
+      <div className="sf-shell" style={{ "--sr-ar-size": arSize + "px" }}>
+        <div className="sf-container">
+          <LessonLayout sectionId={1} lang={lang}
+            title={de ? 'Fetha & Buchstaben' : 'Üstün (Fetha) ve Harfler'}
+            description={de ? lesson.subDe : lesson.subTr} settings={settings} actions={narration}>
+            <FethaRulesOverview de={de} lesson={lesson} playLetter={playItem} />
+          </LessonLayout>
+        </div>
+      </div>
+      <FocusNavigation />
+    </>);
+  }
+
   const vowelCards = [
     { glyph: 'بَ', tr: '1. Üstün', de: '1. Fetha' },
     { glyph: 'بِ', tr: '2. Esre', de: '2. Kesra' },
@@ -119,32 +166,8 @@ export default function LessonFethaPage({
           </div>
 
           <div className="sf-head-right">
-            <button
-              type="button"
-              className="sr-narrate-btn"
-              onClick={playNarration}
-            >
-              <Volume2 size={15} aria-hidden="true" />
-              <span>{de ? 'Erklärung' : 'Konuyu Dinle'}</span>
-            </button>
-
-            <SiteSettingsMenu
-              lang={lang}
-              theme={theme}
-              effects={effects}
-              fontSize={{
-                label: de ? 'Schriftgröße' : 'Yazı Boyutu',
-                onDecrease: () => adjustSize(-SIZE_STEP),
-                onReset: resetSize,
-                onIncrease: () => adjustSize(SIZE_STEP),
-                canDecrease: arSize > SIZE_MIN,
-                canReset: arSize !== SIZE_DEFAULT,
-                canIncrease: arSize < SIZE_MAX,
-              }}
-              onLangChange={onLangChange}
-              onThemeChange={onThemeChange}
-              onEffectsChange={onEffectsChange}
-            />
+            {narration}
+            {settings}
           </div>
         </header>
 
