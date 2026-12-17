@@ -188,7 +188,6 @@ const OTRE_WORD_ROWS = [
 export const VOWEL_LESSONS = {
   ustun: {
     key: 'ustun',
-    markDisplay: 'َ',
     headerTr: 'Harekeler · 1. Üstün (Fetha)',
     headerDe: 'Vokalzeichen · 1. Fetha',
     subTr: 'Harflerin üzerine konulan eğik çizgi',
@@ -214,7 +213,6 @@ export const VOWEL_LESSONS = {
   },
   esre: {
     key: 'esre',
-    markDisplay: 'ِ',
     headerTr: 'Harekeler · 2. Esre (Kesra)',
     headerDe: 'Vokalzeichen · 2. Kesra',
     subTr: 'Harflerin altına konulan eğik çizgi',
@@ -243,7 +241,6 @@ export const VOWEL_LESSONS = {
   },
   otre: {
     key: 'otre',
-    markDisplay: 'ُ',
     headerTr: 'Harekeler · 3. Ötre (Damme)',
     headerDe: 'Vokalzeichen · 3. Damme',
     subTr: 'Harflerin üzerine konulan küçük و işareti',

@@ -432,15 +432,42 @@
 .sf-rule-pairs .rules-letters { flex-wrap: nowrap; }
 .sf-rule-pairs .rules-letter { flex: 0 1 54px; }
 
+.sf-vowel-lesson {
+  --sf-action-size: 38px;
+}
+
+.sf-vowel-lesson .lesson-content-heading { flex-wrap: nowrap; }
+
+.sf-vowel-lesson .lesson-description {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 14px);
+  min-width: 0;
+}
+
+.sf-vowel-lesson .sr-narrate-btn {
+  flex: none;
+  box-sizing: border-box;
+  block-size: var(--sf-action-size);
+}
+
 .sf-vowel-mark {
-  display: inline-grid;
+  display: grid;
   place-items: center;
-  inline-size: 1.5rem;
-  block-size: 1.25rem;
-  margin-inline-start: .4em;
-  border-radius: .3rem;
+  flex: none;
+  inline-size: var(--sf-action-size);
+  block-size: var(--sf-action-size);
+  border-radius: 12px;
   background: var(--lesson-active);
   color: var(--site-ink);
-  font: 700 1.125rem/1 Tahoma, Arial, sans-serif;
-  vertical-align: middle;
+}
+
+.sf-vowel-mark svg { display: block; inline-size: 80%; block-size: 80%; }
+
+.sf-vowel-mark-guide {
+  stroke: currentColor;
+  opacity: .29;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2.5;
 }

@@ -4,6 +4,7 @@ import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
 import FocusNavigation from '../components/FocusNavigation.jsx';
 import LessonLayout from '../components/LessonLayout.jsx';
+import VowelMark from '../components/VowelMark.jsx';
 import VowelRulesOverview from '../components/VowelRulesOverview.jsx';
 import { SITE_ACTIVE_LESSONS } from '../data/siteCurriculum.js';
 import { VOWEL_LESSONS } from '../data/siteVowelsData.js';
@@ -43,7 +44,7 @@ export default function LessonFethaPage({
 
   return (
     <>
-      <div className="sf-shell" style={{ '--sr-ar-size': size + 'px' }}>
+      <div className="sf-shell sf-vowel-lesson" style={{ '--sr-ar-size': size + 'px' }}>
         <div className="sf-container">
           <LessonLayout
             sectionId={1}
@@ -51,10 +52,8 @@ export default function LessonFethaPage({
             title={title}
             description={
               <>
-                {de ? lesson.subDe : lesson.subTr}
-                <span className="sf-vowel-mark" lang="ar" dir="rtl" aria-hidden="true">
-                  {'◌' + lesson.markDisplay}
-                </span>
+                <span>{de ? lesson.subDe : lesson.subTr}</span>
+                <VowelMark vowelKey={vowelKey} />
               </>
             }
             settings={
