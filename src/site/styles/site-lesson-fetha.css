@@ -432,20 +432,23 @@
 .sf-rule-pairs .rules-letters { flex-wrap: nowrap; }
 .sf-rule-pairs .rules-letter { flex: 0 1 54px; }
 
-.sf-vowel-lesson {
+.sf-vowel-lesson,
+.reading-topic-theory[data-vector-sign] {
   --sf-action-size: 38px;
 }
 
 .sf-vowel-lesson .lesson-content-heading { flex-wrap: nowrap; }
 
-.sf-vowel-lesson .lesson-description {
+.sf-vowel-lesson .lesson-description,
+.med-theory.reading-topic-theory[data-vector-sign] .lesson-description {
   display: flex;
   align-items: center;
   gap: clamp(8px, 1.4vw, 14px);
   min-width: 0;
 }
 
-.sf-vowel-lesson .sr-narrate-btn {
+.sf-vowel-lesson .sr-narrate-btn,
+.reading-topic-theory[data-vector-sign] .sr-narrate-btn {
   flex: none;
   box-sizing: border-box;
   block-size: var(--sf-action-size);

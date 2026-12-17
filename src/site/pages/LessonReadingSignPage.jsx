@@ -101,7 +101,7 @@ function SignTheory({ topic, title, lang = 'tr', speed = 1, theme, effects,
                   <span className="font-quran" lang="ar">{second}</span>
                   <span aria-hidden="true">=</span>
                   {topic.formulaAudio ? tile('formula', [result], topic.formulaAudio) :
-                    <span className="font-quran is-result" lang="ar">{markWord(result, mark)}</span>}
+                    <span className="font-quran is-result" lang="ar"><span>{markWord(result, mark)}</span></span>}
                 </div>
               </Rule>
               <Rule {...ruleState(3)} title={topic.compare[language]} description={topic.compareCopy[language]}>

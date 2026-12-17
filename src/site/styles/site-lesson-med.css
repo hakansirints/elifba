@@ -227,7 +227,10 @@
 .med-letters > [data-current="true"],
 .med-equation > .is-result { background: var(--lesson-active); }
 .med-letters > [data-current="true"] { outline: 1px solid var(--site-accent); }
-.med-equation > .is-result { color: var(--site-accent); }
+.med-equation > .is-result {
+  color: var(--site-accent);
+  white-space: nowrap;
+}
 
 .med-rules .rules-letter {
   flex: 0 1 auto;

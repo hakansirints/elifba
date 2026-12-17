@@ -43,18 +43,20 @@ const DAMMA = `
 
 const MARKS = {
   ustun: { outline: DIAGONAL, transform: 'translate(5.71429 45.75429) scale(0.45714)' },
+  'iki-ustun': { outline: 'M6 6.5 18 2 M6 9.5 18 5', strokeWidth: 1.05 },
   esre: { outline: DIAGONAL, transform: 'translate(5.71429 55.75429) scale(0.45714)' },
   otre: { outline: DAMMA, transform: 'translate(8.89303 32.67828) scale(0.29173)' },
 };
 
 export default function VowelMark({ vowelKey }) {
-  const { outline, transform } = MARKS[vowelKey];
+  const { outline, transform, strokeWidth } = MARKS[vowelKey];
 
   return (
     <span className="sf-vowel-mark" aria-hidden="true">
       <svg viewBox="0 0 24 20" fill="none" focusable="false">
         <path className="sf-vowel-mark-guide" d="M4 10h16" />
-        <path fill="currentColor" d={outline} transform={transform} />
+        <path d={outline} transform={transform} fill={strokeWidth ? 'none' : 'currentColor'}
+          stroke={strokeWidth ? 'currentColor' : undefined} strokeWidth={strokeWidth} strokeLinecap="round" />
       </svg>
     </span>
   );
