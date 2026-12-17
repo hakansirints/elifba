@@ -352,7 +352,6 @@
   .site-app .sp-head-right { flex: 1; justify-content: space-between; }
   .site-app .sp-container { overflow-y: auto; }
   .site-app .sp-panel { flex: none; padding: 9px; }
-  .site-app .sp-pos-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .site-app .sp-header .sl-step-tabs { width: auto; }
   .site-app .sp-header .sl-step-tab { flex: auto; }
   .site-app .sf-header .sez-pills { flex-wrap: wrap; min-width: 0; }

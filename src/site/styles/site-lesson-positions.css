@@ -291,41 +291,116 @@
   box-shadow: 0 3px 0 var(--site-accent-dark);
 }
 
-/* One shared strip, read from right to left. */
-.sp-pos-grid {
+/* Harf Stüdyosu */
+.sp-form-guide {
   --arabic-card-line-height: 1.7;
+  --form-gap: 6px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--form-gap);
   container-type: inline-size;
-  border: 1px solid var(--site-line);
-  border-radius: var(--lesson-radius);
-  background: var(--lesson-active);
+  scroll-margin-block-start: 8px;
 }
 
-.site-app .sp-pos-grid .sp-pos-card {
+.sp-form-options {
   display: grid;
-  grid-template-rows: auto auto 1fr;
-  justify-items: center;
-  align-items: start;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--form-gap);
+}
+
+.sp-form-options button,
+.sp-form-listen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--form-gap);
   min-width: 0;
-  padding-block: 9px 10px;
-  padding-inline: 5px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  gap: 6px;
-  text-align: center;
+  min-height: 44px;
+  padding: 3px 6px;
+  border: 1px solid var(--site-line);
+  border-radius: 10px;
+  background: var(--lesson-paper);
+  color: var(--site-ink);
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 750;
   cursor: pointer;
 }
 
-.site-app .sp-pos-grid .sp-pos-card + .sp-pos-card { border-inline-start: 1px solid var(--site-line); }
-.site-app .sp-pos-grid .sp-pos-card:is(:hover, :focus-visible) {
-  background: var(--site-surface);
+.sp-form-options button[aria-pressed="true"],
+.sp-form-options button:hover,
+.sp-form-listen:hover {
+  background: var(--lesson-active);
+  border-color: var(--site-accent);
 }
 
+.sp-form-option-glyph {
+  font-size: min(calc(var(--sp-ar-size) * .65), 29px);
+  line-height: var(--arabic-card-line-height);
+  font-weight: 400;
+}
+
+.sp-form-guide .sp-pos-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "caption caption" "glyph example" "audio audio";
+  align-items: center;
+  gap: var(--form-gap);
+  padding-inline: 8px;
+  text-align: center;
+}
+
+.sp-form-caption,
+.sp-form-display,
+.sp-form-example {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-width: 0;
+}
+
+.sp-form-caption {
+  grid-area: caption;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--form-gap);
+}
+
+.sp-form-map {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px 5px;
+  border-radius: 20px;
+  background: var(--site-tint);
+}
+
+.sp-form-map > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--site-muted);
+}
+
+.sp-form-map > .is-target {
+  background: var(--site-accent);
+  border-color: var(--site-accent);
+}
+
+.sp-form-display {
+  grid-area: glyph;
+  min-height: 68px;
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--site-tint);
+}
+
+.sp-form-example { grid-area: example; }
+.sp-form-example small { color: var(--site-muted); font-size: .8125rem; }
+.sp-form-listen { grid-area: audio; justify-self: center; padding-inline: 9px; }
+.sp-form-listen svg { flex: none; }
+
 .sp-pos-label {
-  font-size: 12px;
+  font-size: .875rem;
   font-weight: 800;
   color: var(--site-muted);
 }
@@ -368,28 +443,29 @@
 
 .sp-pos-glyph {
   font-size: var(--sp-ar-size, 40px);
+  font-weight: 400;
   color: var(--site-ink);
 }
 
 .sp-pos-example {
-  inline-size: min(100%, 8em);
-  padding: 3px 4px 2px;
-  border-block-start: 1px solid var(--site-line);
-  font-size: min(calc(var(--sp-ar-size, 40px) * .72), 10cqi);
+  font-size: min(calc(var(--sp-ar-size, 40px) * .74), 8cqi);
   line-height: var(--arabic-card-line-height);
   color: var(--site-ink);
   box-sizing: border-box;
 }
 
-.sp-pos-base-chip {
-  align-self: center;
-  font-size: 11px;
-  font-weight: 800;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--site-lg-card);
-  border: 1px solid var(--site-lg-rim-soft);
-  color: var(--site-muted);
+@media (max-width: 600px) and (orientation: portrait) {
+  .sp-form-options button { flex-direction: column; gap: 0; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .sp-form-guide .sp-pos-card {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas: "caption glyph example audio";
+  }
+  .sp-form-caption { flex-direction: column; }
+  .sp-form-display { min-height: 52px; }
+  .sp-pos-glyph { font-size: calc(var(--sp-ar-size) * .86); }
 }
 
 /* Mode 2: Word Split / Join Lab */
@@ -989,14 +1065,6 @@ button.sp-table-row:is(:hover, :focus-visible) {
 
 @media (max-width: 760px) {
   .sp-picker-strip { grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); }
-}
-
-@media (max-width: 620px) {
-  .site-app .sp-studio .sp-pos-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .site-app .sp-pos-grid .sp-pos-card:nth-child(3) { border-inline-start: 0; }
-  .site-app .sp-pos-grid .sp-pos-card:nth-child(n+3) { border-block-start: 1px solid var(--site-line); }
 }
 
 @media (max-width: 600px) {

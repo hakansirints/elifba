@@ -54,7 +54,7 @@
   min-width: 0;
 }
 
-.has-focus :is(.sl-tile,.sr-mini-tile,.sf-tile,.sp-pos-card):hover,
+.has-focus :is(.sl-tile,.sr-mini-tile,.sf-tile):hover,
 .has-focus :is(.sl-tile.is-selected,.sf-vowel-card.is-now,.sf-tile.is-done,
   .sf-tile.is-speaking) {
   background: var(--lesson-active);

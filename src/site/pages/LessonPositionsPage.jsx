@@ -2,6 +2,7 @@ import LessonContentNavigation from '../components/LessonContentNavigation.jsx';
 import LessonLayout, { LessonHeading } from '../components/LessonLayout.jsx';
 import FocusNavigation from '../components/FocusNavigation.jsx';
 import PositionReferenceTable from '../components/PositionReferenceTable.jsx';
+import PositionStudioForms from '../components/PositionStudioForms.jsx';
 import { useLessonState } from '../utils/lessonState.js';
 import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
@@ -50,6 +51,7 @@ export default function LessonPositionsPage({
 }) {
   const de = lang === 'de';
   const containerRef = useRef(null);
+  const studioFormsRef = useRef(null);
   const [activeTab, setActiveTab] = useLessonState('activeTab', () => history.state?.focusEntry === 'last' ? views.at(-1).id : views[0].id);
   const [groupFilter, setGroupFilter] = useLessonState('groupFilter', 'all'); // 'all' | 'chameleon' | 'tail' | 'nonjoin'
   const [selectedId, setSelectedId] = useLessonState('selectedId', SITE_LETTER_POSITIONS[0].id);
@@ -88,6 +90,19 @@ export default function LessonPositionsPage({
     });
   };
 
+  const selectStudioLetter = (letter, revealForms = false) => {
+    setSelectedId(letter.id);
+    playLetterAudio(letter);
+    if (revealForms && window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches) {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      requestAnimationFrame(() => studioFormsRef.current?.scrollIntoView({
+        block: 'start',
+        inline: 'nearest',
+        behavior: reduceMotion ? 'instant' : 'smooth',
+      }));
+    }
+  };
+
   const adjustSize = (delta) => {
     setArSize((prev) => {
       const next = Math.max(SIZE_MIN, Math.min(SIZE_MAX, prev + delta));
@@ -109,16 +124,6 @@ export default function LessonPositionsPage({
     }
   };
 
-  const renderHighlightedExample = (parts, targetIdx, hlClass) => (
-    <span className="sp-pos-example font-quran" lang="ar" dir="rtl">
-      {parts.map((part, idx) => (
-        <span key={idx} className={idx === targetIdx ? hlClass : undefined}>
-          {part.replaceAll('ـ', '')}
-        </span>
-      ))}
-    </span>
-  );
-
   const activeLabWord = POSITION_LAB_WORDS[labWordIdx] || POSITION_LAB_WORDS[0];
   const selectLabWord = (index) => {
     setLabWordIdx(index);
@@ -131,9 +136,7 @@ export default function LessonPositionsPage({
     unit: 'letter',
     total: filteredLetters.length,
     move(index) {
-      const letter = filteredLetters[index];
-      setSelectedId(letter.id);
-      playLetterAudio(letter);
+      selectStudioLetter(filteredLetters[index]);
     },
   } : activeTab === 'lab' ? {
     index: labWordIdx,
@@ -195,21 +198,17 @@ export default function LessonPositionsPage({
                 <LessonContentNavigation flow={letterFlow} />
               </div>
 
-              <div className="sp-picker-strip" dir="rtl" role="list">
+              <div className="sp-picker-strip" dir="rtl" role="group" aria-label={de ? 'Buchstaben' : 'Harfler'}>
                 {filteredLetters.map((item) => {
                   const isSel = item.id === currentLetter.id;
                   return (
                     <button
                       key={item.id}
                       type="button"
-                      role="listitem"
                       className={`sp-pick-btn font-quran ${item.group === 'chameleon' ? 'is-chameleon' : ''} ${isSel ? 'is-selected' : ''}`}
                       aria-pressed={isSel}
                       aria-label={item.isolated}
-                      onClick={() => {
-                        setSelectedId(item.id);
-                        playLetterAudio(item);
-                      }}
+                      onClick={() => selectStudioLetter(item, true)}
                     >
                       <span lang="ar">{item.isolated}</span>
                     </button>
@@ -244,58 +243,8 @@ export default function LessonPositionsPage({
                 </div>
               </div>
 
-              {/* 4 Position Cards (RTL: Yalniz -> Basta -> Ortada -> Sonda) */}
-              <div className="sp-pos-grid" dir="rtl">
-                <button
-                  type="button"
-                  className="sp-pos-card"
-                  onClick={() => playLetterAudio(currentLetter)}
-                >
-                  <span className="sp-pos-label">{de ? 'Allein' : 'Yalnız'}</span>
-                  <span className="sp-pos-glyph font-quran" lang="ar">
-                    {currentLetter.isolated}
-                  </span>
-                  <span className="sp-pos-base-chip">
-                    {de ? 'Grundform' : 'Temel Şekil'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  className="sp-pos-card is-ini"
-                  onClick={() => playLetterAudio(currentLetter)}
-                >
-                  <span className="sp-pos-label">{de ? 'Anfang' : 'Başta'}</span>
-                  <span className="sp-pos-glyph font-quran" lang="ar">
-                    {currentLetter.initial}
-                  </span>
-                  {renderHighlightedExample(currentLetter.ex.ini, 0, 'sp-hl-ini')}
-                </button>
-
-                <button
-                  type="button"
-                  className="sp-pos-card is-med"
-                  onClick={() => playLetterAudio(currentLetter)}
-                >
-                  <span className="sp-pos-label">{de ? 'Mitte' : 'Ortada'}</span>
-                  <span className="sp-pos-glyph font-quran" lang="ar">
-                    {currentLetter.medial}
-                  </span>
-                  {renderHighlightedExample(currentLetter.ex.med, 1, 'sp-hl-med')}
-                </button>
-
-                <button
-                  type="button"
-                  className="sp-pos-card is-fin"
-                  onClick={() => playLetterAudio(currentLetter)}
-                >
-                  <span className="sp-pos-label">{de ? 'Ende' : 'Sonda'}</span>
-                  <span className="sp-pos-glyph font-quran" lang="ar">
-                    {currentLetter.final}
-                  </span>
-                  {renderHighlightedExample(currentLetter.ex.fin, 1, 'sp-hl-fin')}
-                </button>
-              </div>
+              <PositionStudioForms letter={currentLetter} lang={lang}
+                panelRef={studioFormsRef} onListen={() => playLetterAudio(currentLetter)} />
             </section>
           )}
 
