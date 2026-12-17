@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, RotateCcw, Shuffle } from 'lucide-react';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import { shuffle } from '../../data/alphabetData.js';
@@ -13,6 +13,33 @@ import '../styles/site-lesson-fetha-words.css';
 function readingGroupSize() {
   if (window.matchMedia('(orientation: landscape) and (max-height: 520px)').matches) return 6;
   return window.matchMedia('(max-width: 700px)').matches ? 8 : 12;
+}
+
+function fitReadingWords(table) {
+  const words = [...table.querySelectorAll('.sfw-word-ink')];
+  for (const word of words) word.style.removeProperty('--sfw-word-scale');
+
+  const naturalWidths = words.map(word => word.getBoundingClientRect().width);
+  const layout = getComputedStyle(table);
+  const tracks = layout.display === 'grid' ? layout.gridTemplateColumns.split(' ') : [];
+  const allowSpan = tracks.length > 1 && window.matchMedia('(orientation: portrait) and (max-width: 1024px)').matches;
+  const cells = words.map(word => word.closest('.sfw-table-cell'));
+  const insets = allowSpan ? cells.map(cell => {
+    const style = getComputedStyle(cell);
+    return parseFloat(style.paddingLeft) + parseFloat(style.paddingRight) +
+      parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
+  }) : [];
+  for (const [index, cell] of cells.entries()) {
+    cell.toggleAttribute('data-wide-reading-word', allowSpan && naturalWidths[index] > parseFloat(tracks[0]) - insets[index]);
+  }
+
+  const availableWidths = words.map(word => word.parentElement.clientWidth);
+  for (const [index, word] of words.entries()) {
+    const width = naturalWidths[index];
+    if (width > availableWidths[index] - 2 && availableWidths[index] > 4) {
+      word.style.setProperty('--sfw-word-scale', (availableWidths[index] - 2) / width);
+    }
+  }
 }
 
 export default function LessonWordTable({
@@ -58,6 +85,27 @@ export default function LessonWordTable({
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, [groupedReading]);
+
+  useLayoutEffect(() => {
+    const grid = table.current;
+    let active = true;
+    let width = grid.clientWidth;
+    const fit = () => { if (active) fitReadingWords(grid); };
+    const observer = new ResizeObserver(() => {
+      if (width === grid.clientWidth) return;
+      width = grid.clientWidth;
+      fit();
+    });
+    observer.observe(grid);
+    window.addEventListener('resize', fit);
+    document.fonts.ready.then(fit);
+    fit();
+    return () => {
+      active = false;
+      observer.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, [rows, firstInGroup, groupSize, showingGroups, size]);
 
   function stopWord() {
     stopCurrentAudio();
@@ -168,7 +216,7 @@ export default function LessonWordTable({
                         done={checked.has(item.id)}
                         speaking={speaking === item.id} aria-label={item.word}
                         onClick={() => playWord(item)}>
-                        <span lang="ar">{renderWord(item)}</span>
+                        <span className="sfw-word"><span className="sfw-word-ink" lang="ar">{renderWord(item)}</span></span>
                       </ReadingCell>
                     ))}
                   </div>

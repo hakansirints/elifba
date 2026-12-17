@@ -129,6 +129,23 @@
 }
 .site-activity-host .memory-card { min-height: 0; }
 .site-activity-host .activity-pairs { padding-bottom: 5px; }
+
+@media (orientation: portrait) and (max-width: 1024px) {
+  .site-activity-host .memory-game .activity-pairs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: clamp(64px, 12vw, 86px);
+    align-content: start;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+@media (orientation: landscape) and (min-height: 541px) and (max-width: 1366px) {
+  .site-activity-host .memory-game .activity-pairs {
+    grid-template-rows: repeat(2, minmax(0, 120px));
+    align-content: start;
+  }
+}
 @media (max-width: 480px) {
   .game-guide-head { gap: 9px; }
   .game-guide-head > svg { width: 38px; height: 38px; }

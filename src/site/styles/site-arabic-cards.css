@@ -86,6 +86,13 @@
     font-size: clamp(20px, 7dvh, 30px);
   }
 }
+
+@media (orientation: portrait) and (max-width: 1024px) {
+  .site-app.has-focus .lesson-content-card .sl-grid {
+    flex: 0 0 auto;
+    grid-auto-rows: clamp(62px, calc(var(--alphabet-card-size) * 1.5 + 18px), 100px);
+  }
+}
 .lesson-word-highlight {
   color: var(--site-accent);
   text-decoration: none;
