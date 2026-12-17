@@ -498,9 +498,6 @@
   .wagon-cargo-card .activity-glyph { font-size: 32px; }
   .wagon-slot-q { font-size: 20px; }
   .wagon-roof-tag { font-size: 9px; padding: 1px 5px; }
-  .chameleon-wardrobe { gap: 6px; }
-  .chameleon-slot { padding: 4px 2px; border-radius: 12px; }
-  .chameleon-slot .activity-glyph { font-size: 28px; }
   .detective-lens { width: 98px !important; height: 98px !important; }
   .detective-glyph { font-size: 46px !important; }
   .detective-audio-btn { left: calc(50% + 60px) !important; width: 38px !important; height: 38px !important; }
@@ -962,107 +959,6 @@
   background: #1f2937;
   border: 2.5px solid #9ca3af;
   box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-}
-
-/* 2. Chameleon Game */
-.chameleon-game-container {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  align-items: center;
-  width: 100%;
-}
-.chameleon-prompt {
-  width: 100%;
-  max-width: 560px;
-}
-.chameleon-header-badge {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--play-berry);
-  border: 1.5px solid #d4a5d4;
-  padding: 6px 14px;
-  border-radius: 16px;
-}
-.chameleon-badge-icon {
-  font-size: 24px;
-  line-height: 1;
-}
-.chameleon-header-badge strong {
-  font-size: 14.5px;
-  display: block;
-}
-.chameleon-header-badge p {
-  margin: 1px 0 0;
-  font-size: 12px;
-  color: var(--reader-muted);
-}
-.chameleon-wardrobe {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  width: 100%;
-  max-width: 580px;
-  direction: rtl;
-}
-.chameleon-slot {
-  background: var(--activity-card);
-  border: 2px solid var(--reader-line);
-  border-radius: 16px;
-  padding: 6px 4px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  box-shadow: 0 3px 0 var(--reader-line);
-  position: relative;
-  transition: border-color 0.15s, background 0.15s, transform 0.15s;
-}
-.chameleon-slot.is-target {
-  border: 2px dashed var(--play-pop);
-  background: var(--play-sun);
-  animation: slot-pulse 1.8s infinite ease-in-out;
-}
-.chameleon-slot.is-matched-slot {
-  border-color: var(--play-green-edge);
-  background: var(--play-good);
-  box-shadow: 0 3px 0 var(--play-green-edge);
-}
-.chameleon-slot.is-drag-hover {
-  border-color: #10b981 !important;
-  background: rgba(209, 250, 229, 0.9) !important;
-  transform: scale(1.05);
-}
-.chameleon-slot-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--reader-muted);
-  margin-bottom: 2px;
-  white-space: nowrap;
-}
-.chameleon-slot-display {
-  min-height: 54px;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  position: relative;
-}
-.chameleon-drop-prompt {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-}
-.chameleon-drop-prompt small {
-  font-size: 9px;
-  font-weight: 700;
-  color: var(--reader-muted);
-}
-.chameleon-slot-placeholder {
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--play-pop);
 }
 
 /* 3. Detective Game */
@@ -2611,12 +2507,6 @@
 :root[data-theme="dark"] .wagon-cargo-slot {
   background: rgba(231, 138, 78, 0.15) !important;
   border-color: #e78a4e !important;
-}
-
-.reader-theme-dark .chameleon-slot,
-:root[data-theme="dark"] .chameleon-slot {
-  background: #282828 !important;
-  color: #d4be98 !important;
 }
 
 .reader-theme-dark .detective-clue-card,

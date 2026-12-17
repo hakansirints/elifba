@@ -342,6 +342,7 @@ export default function SiteApp({
       },
     }));
 
+  const currentActivity = SITE_ACTIVITIES.find(item => item.route === path);
   let content;
   if (path === '/') {
     content = (
@@ -651,10 +652,10 @@ export default function SiteApp({
         </div>
       );
     }
-  } else if (path.startsWith('/etkinlik/')) {
+  } else if (currentActivity) {
     const { source, defaults = {} } = history.state || {};
     const activityRoute = path.slice('/etkinlik/'.length);
-    const currentAct = SITE_ACTIVITIES.find(item => item.route === path);
+    const currentAct = currentActivity;
     content = (
       <Suspense fallback={<div className="site-not-found"><p>{de ? 'Laden...' : 'Yükleniyor...'}</p></div>}>
         <SiteActivityPage

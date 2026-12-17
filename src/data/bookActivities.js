@@ -49,15 +49,6 @@ export const PAGE_ACTIVITIES = {
         de: 'Waggons verbinden: Anfangs-, Mittel- und Endform in den Zug setzen!',
       },
     },
-    {
-      id: 'chameleon',
-      tr: 'Harf Bukalemunu',
-      de: 'Buchstaben-Chamäleon',
-      hint: {
-        tr: 'Harfin 4 halini tamamla: Yalnız, başta, ortada ve sonda kıyafetlerini bul!',
-        de: 'Die 4 Formen sammeln: Allein, Anfang, Mitte und Ende zuordnen!',
-      },
-    },
   ],
 };
 

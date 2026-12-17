@@ -118,9 +118,9 @@ test('getNextStepForLesson advances seamlessly without premature home exit and m
 
   assert.equal(getLessonActivities('/ders/kuran-harfleri/kurallar')[0].key, 'quiz-letters');
   assert.deepEqual(getLessonActivities('/ders/kuran-harfleri/karisik').map(a => a.key), ['act-14-trace', 'act-14-squirrel']);
-  assert.deepEqual(getLessonActivities('/ders/harf-bicimleri').map(a => a.key), ['act-17-chameleon', 'act-17-train']);
+  assert.deepEqual(getLessonActivities('/ders/harf-bicimleri').map(a => a.key), ['act-17-train']);
   const alfabeHub = findTopicByHubSlug('kuran-harfleri');
-  assert.equal(getTopicActivities(alfabeHub.topic).length, 7);
+  assert.equal(getTopicActivities(alfabeHub.topic).length, 6);
 });
 
 test('last lesson alone never completes a trail and filling an earlier gap does', () => {

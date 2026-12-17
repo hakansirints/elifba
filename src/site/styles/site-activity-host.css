@@ -194,7 +194,7 @@
    for dark mode and answer feedback. Keep their state colors on the site. */
 .site-activity-host.book-reader :is(
   .activity-btn, .activity-card, .activity-letter, .memory-face,
-  .mk-letter-tile, .chameleon-slot, .kahoot-tile, .squirrel-letter-sign,
+  .mk-letter-tile, .kahoot-tile, .squirrel-letter-sign,
   .kunut-listen-all-btn, .kunut-wagon-slot, .kunut-word-tile, .kunut-skip-btn
 ) {
   border-width: 1px;

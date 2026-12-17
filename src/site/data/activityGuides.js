@@ -23,10 +23,6 @@ export const activityGuides = {
     tr: 'Boş vagondaki etikete bak. Harfin o konuma uygun şeklini seç veya vagona sürükle.',
     de: 'Lies das Schild am leeren Waggon. Tippe auf die passende Buchstabenform oder ziehe sie in den Waggon.',
   },
-  chameleon: {
-    tr: 'Boş kutunun etiketine bak. Harfin yalnız, başta, ortada veya sonda yazılan uygun şeklini seç.',
-    de: 'Sieh dir das leere Feld an. Wähle die passende Form für allein, am Anfang, in der Mitte oder am Ende.',
-  },
   kunut_ladder: {
     tr: 'Her basamağı üç kez sonuna kadar dinle. Her dinleyişten sonra sen de tekrar et. Tüm basamaklar bitince çalışma tamamlanır.',
     de: 'Höre jeden Schritt dreimal bis zum Ende und sprich ihn jeweils nach. Schließe so alle Schritte ab.',

@@ -90,7 +90,6 @@ const ACTIVITY_ACCENTS = {
   similar:   'coral',
   grid:      'sky',
   train:     'sky',
-  chameleon: 'coral',
   detective: 'gold',
   puzzle:    'emerald',
 };

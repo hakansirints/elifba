@@ -243,7 +243,6 @@ export function ActivityIcon({ id, className = '' }) {
         </svg>
       );
     case 'recognize':
-    case 'chameleon':
       return (
         <svg {...props}>
           <rect x="2" y="2" width="32" height="32" rx="10" fill="#D9820B" />

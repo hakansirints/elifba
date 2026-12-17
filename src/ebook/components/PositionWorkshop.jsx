@@ -5,8 +5,7 @@ import { ArrowLeft, Check, CheckCircle2, RotateCcw, Sparkles, Star, Timer, Troph
 import { CardConfetti, Feedback, Glyph } from './ActivityPrimitives';
 import {
   createTrainQuestions,
-  createChameleonQuestions,
-  POSITION_META, LETTER_POSITIONS,
+  POSITION_META,
 } from '../../data/letterPositions';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer';
 
@@ -124,16 +123,11 @@ function TrainLocomotive({ isDeparting }) {
   );
 }
 
-export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onBack, onFinish }) {
+export default function PositionWorkshop({ lang, speed = 1, onBack, onFinish }) {
   const de = lang === 'de';
   const { clock, paused, replay } = useActivitySession();
 
-  const [questions, setQuestions] = useState(() => {
-    if (mode === 'train') return createTrainQuestions(Math.random, 6);
-    if (mode === 'chameleon') return createChameleonQuestions(Math.random, 6);
-    return [];
-  });
-
+  const [questions, setQuestions] = useState(() => createTrainQuestions());
   const [index, setIndex] = useState(0);
   const [selectedCorrect, setSelectedCorrect] = useState(null);
   const [hint, setHint] = useState('');
@@ -176,7 +170,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
     if (done || !currentQ) return;
     clock.cancel(audioTimer.current);
 
-    const letter = currentQ.letter || currentQ.baseLetter;
+    const letter = currentQ.letter;
     if (letter?.audio) {
       audioTimer.current = clock.after(() => {
         playAudioFile(letter.audio, {
@@ -191,7 +185,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
       clock.cancel(audioTimer.current);
       stopCurrentAudio();
     };
-  }, [index, done, mode, de, speed]);
+  }, [index, done, de, speed]);
 
   // Clean up timers on unmount
   useEffect(() => {
@@ -224,8 +218,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
     setTrainArriving(false);
     tileDrag.cancel();
 
-    if (mode === 'train') setQuestions(createTrainQuestions(Math.random, 6));
-    else if (mode === 'chameleon') setQuestions(createChameleonQuestions(Math.random, 6));
+    setQuestions(createTrainQuestions());
   };
 
   const handleChoose = option => {
@@ -243,7 +236,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
       setConfetti(true);
       sfx.playStar();
 
-      const letter = currentQ?.letter || currentQ?.baseLetter;
+      const letter = currentQ?.letter;
       if (letter?.audio) {
         try {
           playAudioFile(letter.audio, {
@@ -258,26 +251,18 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
         setScore(s => s + 1);
       }
 
-      // If Train mode: Barrier opens immediately (via isOpen={isResolved}),
-      // then train departs to the right after the barrier is fully raised!
-      if (mode === 'train') {
-        clock.cancel(advanceTimerRef.current);
-        advanceTimerRef.current = clock.after(() => {
-          setTrainDeparting(true);
-          // After departing animation (1.25s), advance to next question
-          advanceTimerRef.current = clock.after(() => {
-            handleAutoAdvance();
-          }, 1250);
-        }, 700);
-      }
+      clock.cancel(advanceTimerRef.current);
+      advanceTimerRef.current = clock.after(() => {
+        setTrainDeparting(true);
+        advanceTimerRef.current = clock.after(handleAutoAdvance, 1250);
+      }, 700);
     } else {
       // Wrong!
       // Do NOT reveal the correct answer!
       // Highlight the wrong choice for 1s, then reset
       setWrongOption(optKey);
-      // Train distractors are other positions. Chameleon distractors are other letters.
-      const pos = currentQ.targetPos || Object.keys(POSITION_META).find(p => currentQ.letter[p] === option);
-      const letter = mode === 'train' ? currentQ.letter : LETTER_POSITIONS.find(l => l[pos] === option);
+      const letter = currentQ.letter;
+      const pos = Object.keys(POSITION_META).find(position => letter[position] === option);
       if (letter && pos) setHint((de ? 'Deine Wahl · ' + letter.nameDe : 'Seçtiğin biçim · ' + letter.nameTr)
         + ' · ' + POSITION_META[pos][lang]);
       setFirstTry(false);
@@ -316,7 +301,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
 
   const handleNextClick = () => {
     clock.cancel(advanceTimerRef.current);
-    if (mode === 'train' && !trainDeparting) {
+    if (!trainDeparting) {
       setTrainDeparting(true);
       clock.after(() => {
         handleAutoAdvance();
@@ -327,7 +312,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
   };
 
   const playLetterAudio = () => {
-    const letter = currentQ?.letter || currentQ?.baseLetter;
+    const letter = currentQ?.letter;
     if (letter?.audio) {
       playAudioFile(letter.audio, {
         label: de ? letter.nameDe : letter.nameTr,
@@ -392,8 +377,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
             </button>
           )}
           <h3 className="all-letters-title">
-            {mode === 'train' && (de ? 'Buchstaben-Zug' : 'Harf Treni')}
-            {mode === 'chameleon' && (de ? 'Buchstaben-Chamäleon' : 'Harf Bukalemunu')}
+            {(de ? 'Buchstaben-Zug' : 'Harf Treni')}
           </h3>
         </div>
         <div className="all-letters-top-right">
@@ -412,322 +396,223 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
 
       {/* Main Workspace Area */}
       <div className="position-workspace">
-        {/* MODE 1: HARF TRENİ (TRAIN WAGON GAME) */}
-        {mode === 'train' && (
-          <div className="train-game-container">
-            <div className="train-instruction">
-              <div className="train-header-row">
-                <span className="train-badge">
-                  {currentQ.letter.isolated}
-                </span>
-                <button
-                  className="activity-btn"
-                  onClick={playLetterAudio}
-                  style={{ padding: '3px 9px', minHeight: '28px', fontSize: '12px' }}
-                >
-                  <Volume2 size={14} /> {de ? 'Hören' : 'Dinle'}
-                </button>
-              </div>
-              <p className="train-instruction-text">
-                {de ? 'Finde die Form · ' : 'Doğru biçimi seç · '}<strong>{POSITION_META[currentQ.missingPos][lang]}</strong>
-              </p>
+        <div className="train-game-container">
+          <div className="train-instruction">
+            <div className="train-header-row">
+              <span className="train-badge">
+                {currentQ.letter.isolated}
+              </span>
+              <button
+                className="activity-btn"
+                onClick={playLetterAudio}
+                style={{ padding: '3px 9px', minHeight: '28px', fontSize: '12px' }}
+              >
+                <Volume2 size={14} /> {de ? 'Hören' : 'Dinle'}
+              </button>
             </div>
-
-            {/* Continuous Train Track & Full Train Scene */}
-            <div className="train-track-wrap">
-              {/* Railroad track running under all wheels across full width */}
-              <div className="train-track-ties" aria-hidden="true">
-                <div className="train-track-rail top-rail"></div>
-                <div className="train-track-sleepers"></div>
-                <div className="train-track-rail bot-rail"></div>
-              </div>
-
-              {/* Train Track Stage: Train + Crossing Barrier */}
-              <div className="train-track-scene">
-                {/* Connected Train (RTL: Locomotive on RIGHT, pulling wagons to the left) */}
-                <div
-                  className={`train-composition rtl-flow ${trainDeparting ? 'is-departing' : ''} ${
-                    trainArriving ? 'is-arriving' : ''
-                  }`}
-                >
-                  {/* 1. RIGHT FRONT: THE LOCOMOTIVE (Baş kısım önde ve bağlı) */}
-                  <TrainLocomotive isDeparting={trainDeparting} />
-
-                {/* Coupler hitch */}
-                <div className="train-coupler-chain" aria-hidden="true">
-                  <span></span>
-                </div>
-
-                {/* 2. FIRST WAGON: BAŞTA (Anfangsform) */}
-                <div
-                  className={`train-wagon-car ${
-                    currentQ.missingPos === 'initial' ? 'is-target-wagon' : ''
-                  } ${currentQ.missingPos === 'initial' && isResolved ? 'is-wagon-filled' : ''} ${
-                    currentQ.missingPos === 'initial' && isDragOver ? 'is-drag-hover' : ''
-                  }`}
-                  ref={currentQ.missingPos === 'initial' ? dropTargetRef : null}
-                >
-                  {/* Roof position tag */}
-                  <div className="wagon-roof-tag">
-                    <span>{de ? 'Başta' : 'Başta'}</span>
-                  </div>
-
-                  {/* CARGO: Letter Card sitting ON TOP of the wagon flatbed */}
-                  <div className="wagon-cargo-bed">
-                    {currentQ.missingPos === 'initial' ? (
-                      isResolved ? (
-                        <div className="wagon-cargo-card is-solved-card">
-                          <span className="activity-glyph">{currentQ.correctForm}</span>
-                          {confetti && <CardConfetti />}
-                        </div>
-                      ) : (
-                        <div className="wagon-cargo-slot">
-                          <span className="wagon-slot-q">?</span>
-                        </div>
-                      )
-                    ) : (
-                      <div className="wagon-cargo-card">
-                        <span className="activity-glyph">{currentQ.wagons.initial}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Wagon Chassis / Flatbed Platform */}
-                  <div className="wagon-chassis">
-                    <div className="wagon-flatbed-beam"></div>
-                    <div className="wagon-wheels-truck">
-                      <span className="wagon-wheel"></span>
-                      <span className="wagon-wheel"></span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Coupler hitch */}
-                <div className="train-coupler-chain" aria-hidden="true">
-                  <span></span>
-                </div>
-
-                {/* 3. SECOND WAGON: ORTADA (Mittelform) */}
-                <div
-                  className={`train-wagon-car ${
-                    currentQ.missingPos === 'medial' ? 'is-target-wagon' : ''
-                  } ${currentQ.missingPos === 'medial' && isResolved ? 'is-wagon-filled' : ''} ${
-                    currentQ.missingPos === 'medial' && isDragOver ? 'is-drag-hover' : ''
-                  }`}
-                  ref={currentQ.missingPos === 'medial' ? dropTargetRef : null}
-                >
-                  <div className="wagon-roof-tag">
-                    <span>{de ? 'Ortada' : 'Ortada'}</span>
-                  </div>
-
-                  <div className="wagon-cargo-bed">
-                    {currentQ.missingPos === 'medial' ? (
-                      isResolved ? (
-                        <div className="wagon-cargo-card is-solved-card">
-                          <span className="activity-glyph">{currentQ.correctForm}</span>
-                          {confetti && <CardConfetti />}
-                        </div>
-                      ) : (
-                        <div className="wagon-cargo-slot">
-                          <span className="wagon-slot-q">?</span>
-                        </div>
-                      )
-                    ) : (
-                      <div className="wagon-cargo-card">
-                        <span className="activity-glyph">{currentQ.wagons.medial}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="wagon-chassis">
-                    <div className="wagon-flatbed-beam"></div>
-                    <div className="wagon-wheels-truck">
-                      <span className="wagon-wheel"></span>
-                      <span className="wagon-wheel"></span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Coupler hitch */}
-                <div className="train-coupler-chain" aria-hidden="true">
-                  <span></span>
-                </div>
-
-                {/* 4. THIRD WAGON: SONDA (Endform) */}
-                <div
-                  className={`train-wagon-car ${
-                    currentQ.missingPos === 'final' ? 'is-target-wagon' : ''
-                  } ${currentQ.missingPos === 'final' && isResolved ? 'is-wagon-filled' : ''} ${
-                    currentQ.missingPos === 'final' && isDragOver ? 'is-drag-hover' : ''
-                  }`}
-                  ref={currentQ.missingPos === 'final' ? dropTargetRef : null}
-                >
-                  <div className="wagon-roof-tag">
-                    <span>{de ? 'Sonda' : 'Sonda'}</span>
-                  </div>
-
-                  <div className="wagon-cargo-bed">
-                    {currentQ.missingPos === 'final' ? (
-                      isResolved ? (
-                        <div className="wagon-cargo-card is-solved-card">
-                          <span className="activity-glyph">{currentQ.correctForm}</span>
-                          {confetti && <CardConfetti />}
-                        </div>
-                      ) : (
-                        <div className="wagon-cargo-slot">
-                          <span className="wagon-slot-q">?</span>
-                        </div>
-                      )
-                    ) : (
-                      <div className="wagon-cargo-card">
-                        <span className="activity-glyph">{currentQ.wagons.final}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="wagon-chassis">
-                    <div className="wagon-flatbed-beam"></div>
-                    <div className="wagon-wheels-truck">
-                      <span className="wagon-wheel"></span>
-                      <span className="wagon-wheel"></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Railway Crossing Barrier placed in front of the locomotive (on the right) */}
-              <RailwayBarrier isOpen={isResolved} />
-            </div>
+            <p className="train-instruction-text">
+              {de ? 'Finde die Form · ' : 'Doğru biçimi seç · '}<strong>{POSITION_META[currentQ.missingPos][lang]}</strong>
+            </p>
           </div>
 
-            {/* Draggable & Clickable Option Cards */}
-            <div className="position-options-grid" {...tileDrag.handlers}>
-              {currentQ.options.map((opt, i) => {
-                const isThisWrong = wrongOption === opt;
-                const isThisCorrect = isResolved && selectedCorrect === opt;
-                let btnCls = 'activity-letter position-option-card draggable-card';
-                if (tileDrag.preview?.item === opt) btnCls += ' is-dragging-source';
-                if (isThisCorrect) btnCls += ' is-correct';
-                else if (isThisWrong) btnCls += ' is-incorrect shake-wrong';
-
-                return (
-                  <button
-                    key={i}
-                    className={btnCls}
-                    disabled={isResolved || wrongOption !== null}
-                    onPointerDown={event => tileDrag.begin(event, opt)}
-                    onClick={event => { if (event.detail === 0) handleChoose(opt); }}
-                    aria-label={`Harf seçeneği: ${opt}`}
-                  >
-                    <span className="activity-glyph">{opt}</span>
-                    {isThisCorrect && (
-                      <span className="answer-check">
-                        <Check size={16} />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+          {/* Continuous Train Track & Full Train Scene */}
+          <div className="train-track-wrap">
+            {/* Railroad track running under all wheels across full width */}
+            <div className="train-track-ties" aria-hidden="true">
+              <div className="train-track-rail top-rail"></div>
+              <div className="train-track-sleepers"></div>
+              <div className="train-track-rail bot-rail"></div>
             </div>
-          </div>
-        )}
 
-        {/* MODE 2: HARF BUKALEMUNU (4 HALİ TAMAMLA) */}
-        {mode === 'chameleon' && (
-          <div className="chameleon-game-container">
-            <div className="chameleon-prompt">
-              <div className="chameleon-header-badge">
-                <span className="chameleon-badge-icon">🦎</span>
-                <div>
-                  <strong>
-                    {currentQ.letter.char}
-                  </strong>
-                  <p>
-                    {de ? 'Finde die Form · ' : 'Doğru biçimi seç · '}{POSITION_META[currentQ.targetPos][lang]}
-                  </p>
+            {/* Train Track Stage: Train + Crossing Barrier */}
+            <div className="train-track-scene">
+              {/* Connected Train (RTL: Locomotive on RIGHT, pulling wagons to the left) */}
+              <div
+                className={`train-composition rtl-flow ${trainDeparting ? 'is-departing' : ''} ${
+                  trainArriving ? 'is-arriving' : ''
+                }`}
+              >
+                {/* 1. RIGHT FRONT: THE LOCOMOTIVE (Baş kısım önde ve bağlı) */}
+                <TrainLocomotive isDeparting={trainDeparting} />
+
+              {/* Coupler hitch */}
+              <div className="train-coupler-chain" aria-hidden="true">
+                <span></span>
+              </div>
+
+              {/* 2. FIRST WAGON: BAŞTA (Anfangsform) */}
+              <div
+                className={`train-wagon-car ${
+                  currentQ.missingPos === 'initial' ? 'is-target-wagon' : ''
+                } ${currentQ.missingPos === 'initial' && isResolved ? 'is-wagon-filled' : ''} ${
+                  currentQ.missingPos === 'initial' && isDragOver ? 'is-drag-hover' : ''
+                }`}
+                ref={currentQ.missingPos === 'initial' ? dropTargetRef : null}
+              >
+                {/* Roof position tag */}
+                <div className="wagon-roof-tag">
+                  <span>{de ? 'Başta' : 'Başta'}</span>
                 </div>
-                <button
-                  className="activity-btn"
-                  onClick={playLetterAudio}
-                  style={{ marginLeft: 'auto', padding: '6px 12px' }}
-                  aria-label={de ? 'Buchstaben anhören' : 'Harfi dinle'}
-                >
-                  <Volume2 size={16} />
-                </button>
+
+                {/* CARGO: Letter Card sitting ON TOP of the wagon flatbed */}
+                <div className="wagon-cargo-bed">
+                  {currentQ.missingPos === 'initial' ? (
+                    isResolved ? (
+                      <div className="wagon-cargo-card is-solved-card">
+                        <span className="activity-glyph">{currentQ.correctForm}</span>
+                        {confetti && <CardConfetti />}
+                      </div>
+                    ) : (
+                      <div className="wagon-cargo-slot">
+                        <span className="wagon-slot-q">?</span>
+                      </div>
+                    )
+                  ) : (
+                    <div className="wagon-cargo-card">
+                      <span className="activity-glyph">{currentQ.wagons.initial}</span>
+                    </div>
+                  )}
+                </div>
+
+                {/* Wagon Chassis / Flatbed Platform */}
+                <div className="wagon-chassis">
+                  <div className="wagon-flatbed-beam"></div>
+                  <div className="wagon-wheels-truck">
+                    <span className="wagon-wheel"></span>
+                    <span className="wagon-wheel"></span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Coupler hitch */}
+              <div className="train-coupler-chain" aria-hidden="true">
+                <span></span>
+              </div>
+
+              {/* 3. SECOND WAGON: ORTADA (Mittelform) */}
+              <div
+                className={`train-wagon-car ${
+                  currentQ.missingPos === 'medial' ? 'is-target-wagon' : ''
+                } ${currentQ.missingPos === 'medial' && isResolved ? 'is-wagon-filled' : ''} ${
+                  currentQ.missingPos === 'medial' && isDragOver ? 'is-drag-hover' : ''
+                }`}
+                ref={currentQ.missingPos === 'medial' ? dropTargetRef : null}
+              >
+                <div className="wagon-roof-tag">
+                  <span>{de ? 'Ortada' : 'Ortada'}</span>
+                </div>
+
+                <div className="wagon-cargo-bed">
+                  {currentQ.missingPos === 'medial' ? (
+                    isResolved ? (
+                      <div className="wagon-cargo-card is-solved-card">
+                        <span className="activity-glyph">{currentQ.correctForm}</span>
+                        {confetti && <CardConfetti />}
+                      </div>
+                    ) : (
+                      <div className="wagon-cargo-slot">
+                        <span className="wagon-slot-q">?</span>
+                      </div>
+                    )
+                  ) : (
+                    <div className="wagon-cargo-card">
+                      <span className="activity-glyph">{currentQ.wagons.medial}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="wagon-chassis">
+                  <div className="wagon-flatbed-beam"></div>
+                  <div className="wagon-wheels-truck">
+                    <span className="wagon-wheel"></span>
+                    <span className="wagon-wheel"></span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Coupler hitch */}
+              <div className="train-coupler-chain" aria-hidden="true">
+                <span></span>
+              </div>
+
+              {/* 4. THIRD WAGON: SONDA (Endform) */}
+              <div
+                className={`train-wagon-car ${
+                  currentQ.missingPos === 'final' ? 'is-target-wagon' : ''
+                } ${currentQ.missingPos === 'final' && isResolved ? 'is-wagon-filled' : ''} ${
+                  currentQ.missingPos === 'final' && isDragOver ? 'is-drag-hover' : ''
+                }`}
+                ref={currentQ.missingPos === 'final' ? dropTargetRef : null}
+              >
+                <div className="wagon-roof-tag">
+                  <span>{de ? 'Sonda' : 'Sonda'}</span>
+                </div>
+
+                <div className="wagon-cargo-bed">
+                  {currentQ.missingPos === 'final' ? (
+                    isResolved ? (
+                      <div className="wagon-cargo-card is-solved-card">
+                        <span className="activity-glyph">{currentQ.correctForm}</span>
+                        {confetti && <CardConfetti />}
+                      </div>
+                    ) : (
+                      <div className="wagon-cargo-slot">
+                        <span className="wagon-slot-q">?</span>
+                      </div>
+                    )
+                  ) : (
+                    <div className="wagon-cargo-card">
+                      <span className="activity-glyph">{currentQ.wagons.final}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="wagon-chassis">
+                  <div className="wagon-flatbed-beam"></div>
+                  <div className="wagon-wheels-truck">
+                    <span className="wagon-wheel"></span>
+                    <span className="wagon-wheel"></span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* 4-Forms Wardrobe (RTL: Yalnız -> Başta -> Ortada -> Sonda) */}
-            <div className="chameleon-wardrobe rtl-flow">
-              {['isolated', 'initial', 'medial', 'final'].map(pos => {
-                const isTarget = pos === currentQ.targetPos;
-                const meta = POSITION_META[pos];
-                const isTargetSolved = isTarget && isResolved;
+            {/* Railway Crossing Barrier placed in front of the locomotive (on the right) */}
+            <RailwayBarrier isOpen={isResolved} />
+          </div>
+        </div>
 
-                return (
-                  <div
-                    key={pos}
-                    className={`chameleon-slot ${isTarget ? 'is-target' : 'is-revealed'} ${
-                      isTargetSolved ? 'is-matched-slot' : ''
-                    } ${isTarget && isDragOver ? 'is-drag-hover' : ''} ${
-                      isTarget && wrongOption ? 'shake-slot-wrong' : ''
-                    }`}
-                    ref={isTarget ? dropTargetRef : null}
-                  >
-                    <span className="chameleon-slot-label">
-                      {meta[lang] || meta.tr}
+          {/* Draggable & Clickable Option Cards */}
+          <div className="position-options-grid" {...tileDrag.handlers}>
+            {currentQ.options.map((opt, i) => {
+              const isThisWrong = wrongOption === opt;
+              const isThisCorrect = isResolved && selectedCorrect === opt;
+              let btnCls = 'activity-letter position-option-card draggable-card';
+              if (tileDrag.preview?.item === opt) btnCls += ' is-dragging-source';
+              if (isThisCorrect) btnCls += ' is-correct';
+              else if (isThisWrong) btnCls += ' is-incorrect shake-wrong';
+
+              return (
+                <button
+                  key={i}
+                  className={btnCls}
+                  disabled={isResolved || wrongOption !== null}
+                  onPointerDown={event => tileDrag.begin(event, opt)}
+                  onClick={event => { if (event.detail === 0) handleChoose(opt); }}
+                  aria-label={`Harf seçeneği: ${opt}`}
+                >
+                  <span className="activity-glyph">{opt}</span>
+                  {isThisCorrect && (
+                    <span className="answer-check">
+                      <Check size={16} />
                     </span>
-                    <div className="chameleon-slot-display">
-                      {isTarget ? (
-                        isTargetSolved ? (
-                          <span className="activity-glyph">{currentQ.correctForm}</span>
-                        ) : (
-                          <div className="chameleon-drop-prompt">
-                            <span className="chameleon-slot-placeholder">?</span>
-                            <small>{de ? 'Hier ablegen' : 'Buraya bırak'}</small>
-                          </div>
-                        )
-                      ) : (
-                        <span className="activity-glyph">{currentQ.forms[pos]}</span>
-                      )}
-                      {confetti && isTarget && <CardConfetti />}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Draggable & Clickable Options */}
-            <div className="position-options-grid" {...tileDrag.handlers}>
-              {currentQ.options.map((opt, i) => {
-                const isThisWrong = wrongOption === opt;
-                const isThisCorrect = isResolved && selectedCorrect === opt;
-                let btnCls = 'activity-letter position-option-card draggable-card';
-                if (tileDrag.preview?.item === opt) btnCls += ' is-dragging-source';
-                if (isThisCorrect) btnCls += ' is-correct';
-                else if (isThisWrong) btnCls += ' is-incorrect shake-wrong';
-
-                return (
-                  <button
-                    key={i}
-                    className={btnCls}
-                    disabled={isResolved || wrongOption !== null}
-                    onPointerDown={event => tileDrag.begin(event, opt)}
-                    onClick={event => { if (event.detail === 0) handleChoose(opt); }}
-                    aria-label={(de ? 'Form ' : 'Harf biçimi ') + opt}
-                  >
-                    <span className="activity-glyph">{opt}</span>
-                    {isThisCorrect && (
-                      <span className="answer-check">
-                        <Check size={16} />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                  )}
+                </button>
+              );
+            })}
           </div>
-        )}
+        </div>
+
       </div>
 
       <ActivityTilePreview preview={tileDrag.preview}>{tileDrag.preview?.item}</ActivityTilePreview>
@@ -738,13 +623,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
         reward={score}
         title={
           isResolved
-            ? mode === 'train'
-              ? de
-                ? 'Super! Der Zug fährt ab!'
-                : 'Tebrikler! Vagon bağlandı, tren kalkıyor!'
-              : de
-              ? 'Ausgezeichnet!'
-              : 'Tebrikler, Tam İsabet!'
+            ? (de ? 'Super! Der Zug fährt ab!' : 'Tebrikler! Vagon bağlandı, tren kalkıyor!')
             : !firstTry || wrongOption
             ? de
               ? 'Schau noch einmal genau hin!'
@@ -755,13 +634,7 @@ export default function PositionWorkshop({ mode, page = 17, lang, speed = 1, onB
         }
         detail={
           isResolved
-            ? mode === 'train'
-              ? de
-                ? 'Gleich kommt der nächste Zug angefahren.'
-                : 'Tren hareket ediyor, birazdan yeni vagonlar gelecek.'
-              : de
-              ? 'Toll gemacht! Drücke auf Weiter für die nächste Frage.'
-              : 'Harika yerleşti! Sıradaki soruya geçebilirsin.'
+            ? (de ? 'Gleich kommt der nächste Zug angefahren.' : 'Tren hareket ediyor, birazdan yeni vagonlar gelecek.')
             : hint
         }
       >

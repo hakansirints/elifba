@@ -515,7 +515,6 @@ const ACTIVITY_ACCENTS = {
   trace: 'emerald',
   quiz: 'gold',
   train: 'sky',
-  chameleon: 'coral',
 };
 
 function buildPlannedActivities() {
@@ -707,7 +706,7 @@ export const LESSON_ACTIVITIES = {
   '/ders/kuran-harfleri': ['act-14-makhraj', 'act-14-trace', 'act-14-pairs'],
   '/ders/kuran-harfleri/kurallar': ['quiz-letters'],
   '/ders/kuran-harfleri/karisik': ['act-14-trace', 'act-14-squirrel'],
-  '/ders/harf-bicimleri': ['act-17-chameleon', 'act-17-train'],
+  '/ders/harf-bicimleri': ['act-17-train'],
   '/ders/kunut-1': ['kunut-ladder', 'kunut-train', 'kunut-eraser'],
   '/ders/kunut-2': ['kunut-ladder', 'kunut-train', 'kunut-eraser'],
 };

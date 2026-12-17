@@ -334,11 +334,9 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
             standalone={hideBack}
             onFinish={result => onFinish(page, session, result)}
           />
-        ) : ['train', 'chameleon'].includes(session) ? (
+        ) : session === 'train' ? (
           <PositionWorkshop
             key={`pos-${page}-${session}-${run}`}
-            mode={session}
-            page={page}
             lang={lang}
             speed={speed}
             onBack={hideBack ? null : back}
@@ -357,7 +355,7 @@ export default function ActivityDrawer({pages,lang,speed,progress,onFinish,onClo
               : a.id === 'pairs' ? Copy
               : a.id === 'train' ? Layers
               : Sparkles;
-            const accent = a.id === 'squirrel' || a.id === 'pairs' || a.id === 'chameleon' ? 'berry'
+            const accent = a.id === 'squirrel' || a.id === 'pairs' ? 'berry'
               : a.id === 'makhraj' || a.id === 'train' ? 'sky'
               : 'mint';
             const complete = progress.completed?.includes(activityKey(page, a.id));

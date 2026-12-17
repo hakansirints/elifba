@@ -9,7 +9,6 @@ import {
 } from '../src/data/bookActivities.js';
 import {
   createTrainQuestions,
-  createChameleonQuestions,
   LETTER_POSITIONS,
 } from '../src/data/letterPositions.js';
 import { memoryReducer, newMemoryGame, performMonteSwap } from '../src/utils/memoryGame.js';
@@ -19,7 +18,7 @@ import { evaluateDrawing } from '../src/utils/drawingEvaluation.js';
 
 test('Only pages 14 and 17 offer the active book activities', () => {
   for (let page = 6; page <= 74; page++) {
-    const expected = page === 14 ? 4 : page === 17 ? 2 : 0;
+    const expected = page === 14 ? 4 : page === 17 ? 1 : 0;
     assert.equal(activitiesForPage(page).length, expected);
   }
   assert.ok(activitiesForPage(14).some(a => a.id === 'squirrel'));
@@ -36,10 +35,9 @@ test('Only pages 14 and 17 offer the active book activities', () => {
   assert.ok(activitiesForPage(14).some(a => a.id === 'pairs'));
   assert.ok(activitiesForPage(14).some(a => a.id === 'trace'));
   assert.equal(activitiesForPage(17)[0].id, 'train');
-  assert.equal(activitiesForPage(17)[1].id, 'chameleon');
 });
 
-test('Page 17 letter positions and games generate valid questions with four options and correct answers', () => {
+test('Harf Treni generates valid questions with four options and correct answers', () => {
   assert.equal(LETTER_POSITIONS.length, 28);
   const trainQs = createTrainQuestions(() => 0.5, 6);
   assert.equal(trainQs.length, 6);
@@ -48,12 +46,6 @@ test('Page 17 letter positions and games generate valid questions with four opti
     assert.ok(q.options.includes(q.correctForm));
   }
 
-  const chamQs = createChameleonQuestions(() => 0.5, 6);
-  assert.equal(chamQs.length, 6);
-  for (const q of chamQs) {
-    assert.equal(q.options.length, 4);
-    assert.ok(q.options.includes(q.correctForm));
-  }
 });
 
 test('Memory decks offer 6, 8 or 10 unique letter pairs and default to twelve cards', () => {
