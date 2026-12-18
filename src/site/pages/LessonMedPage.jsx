@@ -5,10 +5,9 @@ import { playAudioFile, stopCurrentAudio } from '../../utils/audioPlayer.js';
 import FocusNavigation from '../components/FocusNavigation.jsx';
 import LessonLayout from '../components/LessonLayout.jsx';
 import LessonWordTable from '../components/LessonWordTable.jsx';
-import { Rule } from '../components/LetterRulesOverview.jsx';
+import LessonTheory, { lessonText, TheoryExpression, TheoryFormula, TheoryTile } from '../components/LessonTheory.jsx';
 import { SITE_ACTIVE_LESSONS } from '../data/siteCurriculum.js';
 import { MED_LESSONS } from '../data/siteMedData.js';
-import { useLessonState } from '../utils/lessonState.js';
 import useLessonLetterSize from '../utils/useLessonLetterSize.js';
 import '../styles/site-lesson-rules.css';
 import '../styles/site-lesson-fetha.css';
@@ -38,17 +37,8 @@ function MedTheory({ lesson, title, lang = 'tr', speed = 1, theme = 'aqua', effe
   onLangChange, onThemeChange, onEffectsChange }) {
   const de = lang === 'de';
   const { size, controls } = useLessonLetterSize(de);
-  const [expanded, setExpanded] = useLessonState('expandedMedRule', 1);
   const words = new Map(lesson.rows.flat().map(word => [word.id, word]));
   const example = words.get(lesson.formulaResultWordId);
-
-  function ruleState(number) {
-    return {
-      number,
-      expanded: expanded === number,
-      onToggle: () => setExpanded(current => current === number ? null : number),
-    };
-  }
 
   function play(item) {
     stopCurrentAudio();
@@ -63,8 +53,9 @@ function MedTheory({ lesson, title, lang = 'tr', speed = 1, theme = 'aqua', effe
   }
 
   function tile(item) {
-    return <button key={item.id} type="button" className="rules-letter font-quran"
-      dir="rtl" lang="ar" onClick={() => play(item)}>{item.word}</button>;
+    return <TheoryTile key={item.id} audioIcon onClick={() => play(item)}>
+      <TheoryExpression text={item.word} />
+    </TheoryTile>;
   }
 
   return (
@@ -74,7 +65,7 @@ function MedTheory({ lesson, title, lang = 'tr', speed = 1, theme = 'aqua', effe
           <LessonLayout sectionId={1} lang={lang} title={title}
             description={
               <>
-                <span>{de ? lesson.subDe : lesson.subTr}</span>
+                <span>{lessonText(de ? lesson.subDe : lesson.subTr)}</span>
                 <span className="med-sign font-quran" lang="ar" aria-hidden="true">{lesson.medChar}</span>
               </>
             }
@@ -90,45 +81,34 @@ function MedTheory({ lesson, title, lang = 'tr', speed = 1, theme = 'aqua', effe
               </button>
             }
           >
-            <div className="rules-overview med-rules">
-              <Rule {...ruleState(1)} title={de ? 'Wann wird gedehnt?' : 'Ne zaman uzatır?'}
-                description={de ? lesson.step1LeadDe : lesson.step1LeadTr}>
-                <div className="med-letters" dir="rtl">
+            <LessonTheory title={de ? 'Wann wird gedehnt?' : 'Ne zaman uzatır?'}
+                description={de ? lesson.step1LeadDe : lesson.step1LeadTr}
+                intro={<div className="med-letters" dir="rtl">
                   {MED_LETTERS.map(item => (
                     <span key={item.key} className="font-quran" lang="ar" data-current={item === lesson}>{item.medChar}</span>
                   ))}
-                </div>
-              </Rule>
-              <Rule {...ruleState(2)} title={de ? 'So entsteht der lange Laut' : 'Uzun ses nasıl oluşur?'}
-                description={de ? 'Tippe auf das Beispiel und höre die Dehnung.' : 'Örneğe dokun ve sesin nasıl uzadığını dinle.'}>
-                <div className="med-equation" dir="rtl">
+                </div>}
+                formula={<TheoryFormula example={tile(example)}
+                  description={de ? 'Tippe auf das Beispiel und höre die Dehnung.' : 'Örneğe dokun ve sesin nasıl uzadığını dinle.'}>
                   <span className="font-quran" lang="ar">{lesson.formulaLeftGlyph}</span>
                   <span aria-hidden="true">+</span>
                   <span className="font-quran" lang="ar">{lesson.formulaRightGlyph}</span>
                   <span aria-hidden="true">=</span>
                   <span className="font-quran is-result" lang="ar">{example.syl[0]}</span>
-                </div>
-                <div className="rules-letters" dir="rtl">{tile(example)}</div>
-              </Rule>
-              <Rule {...ruleState(3)} title={de ? 'Helle und dunkle Laute hören' : 'İnce ve kalın sesleri dinle'}
-                description={de ? lesson.step2LeadDe : lesson.step2LeadTr}>
-                <div className="med-samples">
-                  <div>
-                    <strong>{de ? lesson.thinGroupDe : lesson.thinGroupTr}</strong>
-                    <div className="rules-letters" dir="rtl">{lesson.thinSampleIds.map(id => tile(words.get(id)))}</div>
-                  </div>
-                  <div>
-                    <strong>{de ? lesson.thickGroupDe : lesson.thickGroupTr}</strong>
-                    <div className="rules-letters" dir="rtl">{lesson.thickSampleIds.map(id => tile(words.get(id)))}</div>
-                  </div>
-                </div>
-              </Rule>
-              <Rule {...ruleState(4)} title={de ? 'Eine Alif-Länge' : 'Bir elif miktarı'}
-                description={de ? 'Verlängere den Laut gleichmäßig über zwei Zählzeiten.' : 'Sesi iki vuruş boyunca kesmeden uzat.'}>
-                <div className="med-rhythm" aria-hidden="true"><span /><i /><span /></div>
-                {lesson.noteTr && <small>{de ? lesson.noteDe : lesson.noteTr}</small>}
-              </Rule>
-            </div>
+                </TheoryFormula>}
+                exampleLead={de ? lesson.step2LeadDe : lesson.step2LeadTr}
+                groups={[
+                  { title: de ? lesson.thinGroupDe : lesson.thinGroupTr,
+                    body: <div className="rules-letters" dir="rtl">{lesson.thinSampleIds.map(id => tile(words.get(id)))}</div> },
+                  { title: de ? lesson.thickGroupDe : lesson.thickGroupTr,
+                    body: <div className="rules-letters" dir="rtl">{lesson.thickSampleIds.map(id => tile(words.get(id)))}</div> },
+                ]}
+                noteTitle={de ? 'Eine Alif-Länge' : 'Bir elif miktarı'}
+                note={<>
+                  <p>{de ? 'Verlängere den Laut gleichmäßig über zwei Zählzeiten.' : 'Sesi iki vuruş boyunca kesmeden uzat.'}</p>
+                  <div className="med-rhythm" aria-hidden="true"><span /><i /><span /></div>
+                  {lesson.noteTr && <small>{lessonText(de ? lesson.noteDe : lesson.noteTr)}</small>}
+                </>} />
           </LessonLayout>
         </div>
       </div>

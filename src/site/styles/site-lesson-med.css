@@ -239,15 +239,6 @@
   white-space: nowrap;
 }
 
-.med-samples { display: grid; gap: 7px; }
-.med-samples strong {
-  display: block;
-  margin-bottom: 3px;
-  color: var(--site-muted);
-  font: 700 .8125rem/1.35 var(--font-body);
-}
-.med-samples > div:nth-child(2) .rules-letter { --tone: #b7304d; }
-
 .med-rhythm {
   display: flex;
   align-items: center;

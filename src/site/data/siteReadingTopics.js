@@ -17,7 +17,6 @@ const groups = [
 ];
 
 const wideReading = new Set(['lafzatullah', 'mukattaa', 'el-takisi']);
-const comparisonColumns = { hemze: 4, 'med-isareti': 2, 'el-takisi': 2 };
 const entries = groups.flatMap(([page, key, nameTr, nameDe, ar, sign, marks]) => {
   const tenvin = page === 32;
   const lesson = tenvin ? TENVIN_LESSONS[key] : SECTION1_EXTRA_LESSONS[key];
@@ -27,7 +26,7 @@ const entries = groups.flatMap(([page, key, nameTr, nameDe, ar, sign, marks]) =>
   const wideWords = wideReading.has(key);
   return [
     { page, key, id, route, nameTr, nameDe, ar, sign, marks, lesson, reading, tenvin,
-      comparisonColumns: comparisonColumns[key], descTr: lesson.subTr, descDe: lesson.subDe, active: true },
+      descTr: lesson.subTr, descDe: lesson.subDe, active: true },
     { page, key, id: key === 'uzun-he' ? 'uzun-he-ornekler' : id + '-okuma',
       route: route + (key === 'uzun-he' ? '/ornekler' : '/okuma'), marks, ar, wideWords, groupedReading: key === 'lafzatullah',
       nameTr: (key === 'uzun-he' ? 'Uzun He' : nameTr) + ' · Okuma Örnekleri',

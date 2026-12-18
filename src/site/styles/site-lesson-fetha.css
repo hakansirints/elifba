@@ -420,8 +420,6 @@
     min-height: 70px;
   }
 }
-.sf-rules-overview .rules-letter[data-kind="thick"] { --tone: #c6344b; }
-.sf-rules-overview .rules-letter[data-kind="ra"] { --tone: #16835d; }
 
 .sf-rule-pairs {
   display: grid;
