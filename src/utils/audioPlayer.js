@@ -279,6 +279,10 @@ export function seekCurrentAudio(time) {
   publishAudio({ ...audioState, currentTime: currentAudio.currentTime });
 }
 
+export function skipCurrentAudio(seconds) {
+  if (currentAudio) seekCurrentAudio(currentAudio.currentTime + seconds);
+}
+
 export function setGlobalPlaybackSpeed(speed) {
   playbackSpeed = speed;
   if (currentAudio) {

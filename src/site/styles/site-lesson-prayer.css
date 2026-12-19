@@ -203,6 +203,123 @@
   line-height: 1.62;
 }
 
+.spr-reading-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 960px);
+  align-self: center;
+  color: var(--site-ink);
+}
+
+.spr-reading-section {
+  min-width: 0;
+  padding: clamp(8px, 1vw, 12px) clamp(12px, 2vw, 22px);
+}
+
+.spr-reading-section h2 {
+  margin: 0 0 4px;
+  font-size: .875rem;
+  font-weight: 750;
+  color: var(--site-accent);
+}
+
+.spr-prayer-listen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.spr-prayer-listen svg {
+  align-self: start;
+  margin-block-start: 4px;
+  color: var(--site-accent);
+}
+
+.spr-prayer-listen:is(:hover, :focus-visible) {
+  background: var(--site-tint);
+  box-shadow: inset 0 0 0 1px var(--site-line);
+}
+
+.spr-reading-arabic {
+  --arabic-card-line-height: 1.75;
+  font-size: calc(var(--sf-ar-size, 40px) * .84);
+  text-align: center;
+}
+
+.spr-reading-text {
+  font-size: clamp(.9375rem, 1.45vw, 1.0625rem);
+  line-height: 1.65;
+}
+
+.spr-reading-section[data-reading="pronunciation"] .spr-reading-text {
+  font-weight: 650;
+}
+
+.spr-reading-section[data-reading="arabic"] {
+  border: 1px solid var(--site-line);
+  border-radius: 22px;
+  background: linear-gradient(150deg, var(--site-tint), var(--site-lg-strong) 80%);
+}
+
+.spr-reading-section:not([data-reading="arabic"]) {
+  border-inline-start: 2px solid var(--site-line);
+  margin-block-start: 8px;
+}
+
+.prayer-parts {
+  width: min(100%, 960px);
+  align-self: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prayer-part {
+  min-width: 0;
+  cursor: default;
+}
+
+.prayer-part:hover {
+  transform: none;
+}
+
+.prayer-part .sez-repeat {
+  min-width: 28px;
+}
+
+.prayer-line-audio {
+  min-width: 0;
+  min-height: 24px;
+  padding-inline: 4px;
+  border: 0;
+  border-radius: 8px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.prayer-line-audio.sez-ar {
+  text-align: right;
+}
+
+.prayer-line-audio:disabled {
+  cursor: default;
+}
+
+.prayer-line-audio:enabled:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: var(--site-tint);
+  box-shadow: inset 0 0 0 1px var(--site-accent);
+}
+
 /* 6 Articles of Faith Strip */
 .spr-pillars {
   display: flex;
@@ -512,7 +629,8 @@
     font-size: calc(var(--sf-ar-size, 40px) * 0.64);
   }
 
-  .spr-full-ar {
+  .spr-full-ar,
+  .spr-reading-arabic {
     font-size: calc(var(--sf-ar-size, 40px) * 0.72);
   }
 }

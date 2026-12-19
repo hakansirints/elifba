@@ -4,14 +4,18 @@
 
 export const EZAN_AUDIO = {
   arabic: 'assets/audio/arabic/ezanarp_1.mp3',
-  introTr: 'assets/audio/turkish/turkce1_2.mp3',
   meaningTr: 'assets/audio/turkish/ezanturkce_1.mp3',
   meaningDe: 'assets/audio/german/ezanalmanca.mp3',
+  // The Sabah and Kâmet paragraphs from the meaning tracks above.
+  explanationTr: 'assets/audio/turkish/ezan-sabah-kamet-anlatim.mp3',
+  explanationDe: 'assets/audio/german/ezan-sabah-kamet-anlatim.mp3',
 };
 
+// Time ranges in the original Arabic recording include all repetitions of each line.
 export const EZAN_LINES = [
   {
     id: 'ez-1',
+    audioRange: [2.2, 11.45],
     repeatTr: '4 defa',
     repeatDe: '4 Mal',
     ar: 'اَللّٰهُ اَكْبَرُ اَللّٰهُ اَكْبَرُ',
@@ -22,6 +26,7 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-2',
+    audioRange: [11.9, 31.3],
     repeatTr: '2 defa',
     repeatDe: '2 Mal',
     ar: 'اَشْهَدُ اَنْ لَآ اِلٰهَ اِلَّا اللّٰهُ',
@@ -32,6 +37,7 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-3',
+    audioRange: [32.5, 60.8],
     repeatTr: '2 defa',
     repeatDe: '2 Mal',
     ar: 'اَشْهَدُ اَنَّ مُحَمَّدًا رَسُولُ اللّٰهِ',
@@ -42,6 +48,7 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-4',
+    audioRange: [64.5, 88],
     repeatTr: '2 defa',
     repeatDe: '2 Mal',
     ar: 'حَىَّ عَلَى الصَّلَاةِ',
@@ -52,6 +59,7 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-5',
+    audioRange: [90.5, 117.1],
     repeatTr: '2 defa',
     repeatDe: '2 Mal',
     ar: 'حَىَّ عَلَى الْفَلَاحِ',
@@ -62,6 +70,7 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-6',
+    audioRange: [118.3, 125.7],
     repeatTr: '2 defa',
     repeatDe: '2 Mal',
     ar: 'اَللّٰهُ اَكْبَرُ اَللّٰهُ اَكْبَرُ',
@@ -72,6 +81,7 @@ export const EZAN_LINES = [
   },
   {
     id: 'ez-7',
+    audioRange: [126.45, null],
     repeatTr: '1 defa',
     repeatDe: '1 Mal',
     ar: 'لَآ اِلٰهَ اِلَّا اللّٰهُ',
@@ -79,14 +89,15 @@ export const EZAN_LINES = [
     readDe: 'Lâ ilâhe illallâh',
     meanTr: 'Allah’tan başka ilâh yoktur.',
     meanDe: 'Es gibt keine Gottheit außer Allah.',
-    span2: true,
   },
 ];
 
+// Each phrase excerpt from meaningTr is duplicated in its recording.
 export const EZAN_EXTRAS = {
   sabah: {
     tagTr: 'Sabah Ezanı · +2 defa',
     tagDe: 'Morgengebet · +2 Mal',
+    audio: 'assets/audio/arabic/ezan-sabah-sozu.mp3',
     introTr: 'Sabah ezanında “Hayye ale l-felâh”tan sonra 2 defa eklenir:',
     introDe: 'Beim Morgengebet wird nach „Hayye ale l-felâh“ 2-mal hinzugefügt:',
     ar: 'اَلصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ',
@@ -98,6 +109,7 @@ export const EZAN_EXTRAS = {
   kamet: {
     tagTr: 'Kâmet (Farz Namaz Öncesi) · +2 defa',
     tagDe: 'Kâmet (Iqama) · +2 Mal',
+    audio: 'assets/audio/arabic/ezan-kamet-sozu.mp3',
     introTr: 'Farz namazlardan önce “Hayye ale l-felâh”tan sonra 2 defa eklenir:',
     introDe: 'Vor den Pflicht-Teilen der Ritualgebete wird nach „Hayye ale l-felâh“ 2-mal hinzugefügt:',
     ar: 'قَدْ قَامَتِ الصَّلَاةُ',

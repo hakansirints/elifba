@@ -66,8 +66,6 @@ export const SITE_PRAYERS = {
     id: 'amentu',
     titleTr: 'Âmentü Duası',
     titleDe: 'Âmentu',
-    noteTr: 'İmanın 6 şartını ve Kelime-i Şehâdet’i bir arada öğreten iman duası. Alttaki şartlara dokunarak duadaki yerini görebilirsin.',
-    noteDe: 'Das Glaubensbekenntnis (Âmentu) mit den 6 Glaubensartikeln und der Schahâda. Tippe unten auf einen Artikel, um ihn im Text zu markieren.',
     audio: {
       arabic: 'assets/audio/arabic/amentuarp.mp3',
       meaningTr: 'assets/audio/turkish/amenttr.mp3',

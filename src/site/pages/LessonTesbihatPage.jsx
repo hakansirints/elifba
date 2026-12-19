@@ -1,48 +1,36 @@
-import React, { useEffect, useState } from 'react';
-import { Check, Eye, EyeOff, Home, RotateCcw, Volume2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, Eye, EyeOff, RotateCcw, Volume2 } from 'lucide-react';
 import { playAudioFile, stopCurrentAudio, sfx } from '../../utils/audioPlayer.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import { TESBIHAT_STEPS } from '../data/siteTesbihatData.js';
+import FocusNavigation, { useFocusSteps } from '../components/FocusNavigation.jsx';
+import LessonLayout from '../components/LessonLayout.jsx';
+import useLessonLetterSize from '../utils/useLessonLetterSize.js';
 import '../styles/site-lesson-rules.css';
 import '../styles/site-lesson-fetha.css';
 import '../styles/site-lesson-mixed.css';
 import '../styles/site-lesson-ezan.css';
 import '../styles/site-lesson-prayer.css';
 
-const SIZE_MIN = 26;
-const SIZE_MAX = 54;
-const SIZE_STEP = 4;
-const SIZE_DEFAULT = 40;
-const SIZE_KEY = 'elifba_site_letters_size_v1';
-
-function loadTileSize() {
-  try {
-    const n = Number(window.localStorage?.getItem(SIZE_KEY));
-    if (Number.isFinite(n) && n >= SIZE_MIN && n <= SIZE_MAX) return n;
-  } catch {
-    // Ignore storage errors
-  }
-  return SIZE_DEFAULT;
-}
-
 export default function LessonTesbihatPage({
   lang = 'tr',
   speed = 1,
   theme = 'aqua',
   effects = true,
-  onGoHome,
   onLangChange,
   onThemeChange,
   onEffectsChange,
 }) {
   const de = lang === 'de';
-  const [step, setStep] = useState(0);
+  const views = TESBIHAT_STEPS.map(item => de ? item.tabDe : item.tabTr);
+  const { step, flow } = useFocusSteps({ steps: views.length, initialStep: history.state?.focusEntry === 'last' ? views.length - 1 : 0 });
+  const containerRef = useRef(null);
   const [showRead, setShowRead] = useState(true);
   const [showMeaning, setShowMeaning] = useState(true);
   const [memMode, setMemMode] = useState(false);
   const [revealedIds, setRevealedIds] = useState(() => new Set());
   const [counts, setCounts] = useState(() => ({ 'ts-1': 0, 'ts-2': 0, 'ts-3': 0 }));
-  const [arSize, setArSize] = useState(() => loadTileSize());
+  const { size: arSize, controls } = useLessonLetterSize(de);
 
   const current = TESBIHAT_STEPS[step];
 
@@ -62,32 +50,11 @@ export default function LessonTesbihatPage({
     });
   };
 
-  const adjustSize = (delta) => {
-    setArSize((prev) => {
-      const next = Math.max(SIZE_MIN, Math.min(SIZE_MAX, prev + delta));
-      try {
-        window.localStorage?.setItem(SIZE_KEY, String(next));
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
-  };
-
-  const resetSize = () => {
-    setArSize(SIZE_DEFAULT);
-    try {
-      window.localStorage?.setItem(SIZE_KEY, String(SIZE_DEFAULT));
-    } catch {
-      // Ignore storage errors
-    }
-  };
-
   const goStep = (idx) => {
     if (idx === step) return;
     stopCurrentAudio();
-    sfx.playStar();
-    setStep(idx);
+    containerRef.current?.querySelector('.lesson-content-card')?.scrollTo(0, 0);
+    flow.move(idx);
     setRevealedIds(new Set());
   };
 
@@ -113,68 +80,26 @@ export default function LessonTesbihatPage({
     setCounts((prev) => ({ ...prev, [id]: 0 }));
   };
 
-  return (
+  return (<>
     <div
-      className="sf-shell"
+      className="sf-shell prayer-lesson"
       style={{ '--sf-ar-size': `${arSize}px`, '--sm-ar-size': `${arSize}px` }}
     >
-      <div className="sf-container">
-        <header className="sf-header">
-          <div className="sf-head-left">
-            <button
-              type="button"
-              className="sf-home-btn"
-              onClick={onGoHome}
-              aria-label={de ? 'Startseite' : 'Anasayfa'}
-              title={de ? 'Startseite' : 'Anasayfa'}
-            >
-              <Home size={18} aria-hidden="true" />
-            </button>
-            <div className="sf-titles">
-              <h1>{de ? 'Tesbihât für das Ritualgebet' : 'Namaz Tesbihâtı'}</h1>
-              <span>
-                {de ? '2. Teil · Bittgebete & Tesbihât' : '2. Bölüm · Namaz Duaları ve Tesbihât'}
-              </span>
+      <div className="sf-container" ref={containerRef}>
+        <LessonLayout sectionId={2} lang={lang} title={de ? 'Tesbihât für das Ritualgebet' : 'Namaz Tesbihâtı'}
+          settings={<SiteSettingsMenu lang={lang} theme={theme} effects={effects}
+            fontSize={controls} onLangChange={onLangChange} onThemeChange={onThemeChange}
+            onEffectsChange={onEffectsChange} />}
+          actions={
+            <div className="sez-pills" role="group" aria-label={de ? 'Schritte' : 'Ders adımları'}>
+              {views.map((view, idx) => (
+                <button key={view} type="button" aria-pressed={step === idx}
+                  className={'sez-pill' + (step === idx ? ' is-active' : '')} onClick={() => goStep(idx)}>
+                  {view}
+                </button>
+              ))}
             </div>
-          </div>
-
-          <div className="sez-pills" role="tablist" aria-label={de ? 'Schritte' : 'Adımlar'}>
-            {TESBIHAT_STEPS.map((st, idx) => (
-              <button
-                key={st.id}
-                type="button"
-                role="tab"
-                aria-selected={step === idx}
-                className={`sez-pill ${step === idx ? 'is-active' : ''}`}
-                onClick={() => goStep(idx)}
-              >
-                {de ? st.tabDe : st.tabTr}
-              </button>
-            ))}
-          </div>
-
-          <div className="sf-head-right">
-            <SiteSettingsMenu
-              lang={lang}
-              theme={theme}
-              effects={effects}
-              fontSize={{
-                label: de ? 'Schriftgröße' : 'Yazı Boyutu',
-                onDecrease: () => adjustSize(-SIZE_STEP),
-                onReset: resetSize,
-                onIncrease: () => adjustSize(SIZE_STEP),
-                canDecrease: arSize > SIZE_MIN,
-                canReset: arSize !== SIZE_DEFAULT,
-                canIncrease: arSize < SIZE_MAX,
-              }}
-              onLangChange={onLangChange}
-              onThemeChange={onThemeChange}
-              onEffectsChange={onEffectsChange}
-            />
-          </div>
-        </header>
-
-        <section key={current.id} className="sr-stage" aria-live="polite">
+          }>
           <div className="sez-sub-strip">
             <p>{de ? current.noteDe : current.noteTr}</p>
 
@@ -333,8 +258,9 @@ export default function LessonTesbihatPage({
               );
             })}
           </div>
-        </section>
+        </LessonLayout>
       </div>
     </div>
-  );
+    <FocusNavigation steps={{ index: step, labels: views, move: goStep }} />
+  </>);
 }

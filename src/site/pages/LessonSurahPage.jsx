@@ -410,7 +410,7 @@ export default function LessonSurahPage({
                 {isFatiha ? (
                   <FatihaControls player={recitation} de={de} />
                 ) : (
-                  <div className="spr-full-label">{de ? 'Arabischer Text' : 'Arapça Metin'}</div>
+                  <div className="spr-full-label">{de ? current.titleDe : current.titleTr}</div>
                 )}
                 <p className={`spr-full-ar font-quran${isFatiha ? ' fatiha-text' : ''}`} lang="ar">
                   {current.ayahs.map((a) => isFatiha ? (

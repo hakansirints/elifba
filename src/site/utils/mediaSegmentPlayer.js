@@ -37,10 +37,8 @@ export function playMediaSegment(url, { startSec = 0, endSec = null, speed = 1, 
   audio.playbackRate = Number.isFinite(speed) && speed > 0 ? speed : 1;
   activeAudio = audio;
 
-  let finished = false;
   const finish = () => {
-    if (finished) return;
-    finished = true;
+    if (activeAudio !== audio) return;
     stopMediaSegment();
     onEnd?.();
   };

@@ -142,6 +142,61 @@ export const SURAH_VIDEO_SEGMENTS = {
   },
 };
 
+// Phrase boundaries in the original meaning recordings. Nested ranges follow
+// the same phrase across the translated recording when its word order differs.
+export const PRAYER_MEANING_SEGMENTS = {
+  amentu: {
+    tr: [
+      [1.42, 4.78],
+      [4.93, 8.16],
+      [8.29, 11.12],
+      [11.30, 15.42],
+      [15.52, 20.42],
+      [20.50, null],
+    ],
+    de: [
+      [1.64, 4.29],
+      [4.29, 7.30],
+      [7.39, 10.58],
+      [10.58, 16.37],
+      [16.42, 19.45],
+      [19.80, null],
+    ],
+  },
+  subhaneke: {
+    tr: [[1.76, 12.35], [12.92, 15.92], [16.38, 19.34], [19.9, 22.87], [23.49, 26.14]],
+    de: [[1.48, 10.2], [10.6, 12.3], [12.39, 14.55], [15.02, 18.42], [18.83, 21]],
+  },
+  ettahiyyatu: {
+    tr: [[2.45, 9.40], [9.53, 16.87], [17.16, 22.14], [22.15, 26.77], [26.77, null]],
+    de: [[1.05, 10.49], [10.77, 16.62], [16.8, 21.3], [21.44, 24.7], [24.7, null]],
+  },
+  salli: {
+    tr: [[[1.65, 2.58], [9.26, 15.48]], [2.74, 8.82], [15.65, null]],
+    de: [[1.5, 7.99], [8.14, 14.16], [14.3, null]],
+  },
+  barik: {
+    tr: [[[1.78, 2.73], [9.23, 15]], [3.04, 9.08], [15.27, null]],
+    de: [[1.23, 6.99], [7.09, 13.2], [13.35, null]],
+  },
+  'rabbena-atina': {
+    tr: [[1.6, 4.63], [4.63, 7.18], [8.53, null], null],
+    de: [[1.63, 4.79], [4.79, 6.76], [[6.76, 7.87], [9.26, null]], null],
+  },
+  rabbenagfirli: {
+    tr: [[[1.72, 2.99], [6.06, 6.9], [10.43, 11.46]], [7.11, 8.88], [8.88, 11.46], [3.16, 5.94]],
+    de: [[1.25, 3.28], [10.55, 11.33], [11.33, 12.56], [3.28, 8.67]],
+  },
+  'kunut-1': {
+    tr: [[1.94, 11.93], [12.41, 15.99], [16.34, 17.71], [[17.99, 19.65], [20.04, 22.62]], [23.03, 26.86], [27.14, null]],
+    de: [[1.28, 7.94], [8.23, 13.22], [13.31, 14.94], [15.2, 19.04], [19.34, 23.66], [23.82, null]],
+  },
+  'kunut-2': {
+    tr: [[1.62, 10.96], [11.2, 19.27], [19.52, 23.82], [24.17, null]],
+    de: [[1.48, 10.17], [10.48, 15.97], [16.08, 21.15], [21.27, null]],
+  },
+};
+
 export const PRAYER_VIDEO_SEGMENTS = {
   'ezan-duasi': [
     [0.0, 6.46],
@@ -182,19 +237,17 @@ export const PRAYER_VIDEO_SEGMENTS = {
     [21.32, 36.97],
     [37.68, 45.43],
   ],
-  // Rabbenâ Âtinâ (kartlara tıklandığında "Allâhu Ekber" dahil baştan sona tam okunur)
   'rabbena-atina': [
-    [0, null],
-    [0, null],
-    [0, null],
-    [0, null],
+    [4.82, 13.25],
+    [13.25, 19.29],
+    [19.29, 26.56],
+    null,
   ],
-  // Rabbenağfirlî (kartlara tıklandığında "Allâhu Ekber" dahil baştan sona tam okunur)
   rabbenagfirli: [
-    [0, null],
-    [0, null],
-    [0, null],
-    [0, null],
+    [4.80, 7.53],
+    [7.53, 10.34],
+    [10.34, 13.25],
+    [13.25, 19.74],
   ],
   // Kunût-1 (görsel takip okuyla 6 kart birebir hizalandı)
   'kunut-1': [

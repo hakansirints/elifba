@@ -5,6 +5,14 @@
   --arabic-card-line-height: 1.5;
 }
 
+/* Use on Arabic phrases inside lesson cards. Keep this clearance at compact
+   breakpoints so tall vowel marks and descenders stay away from card edges. */
+.site-app .arabic-card-phrase {
+  min-inline-size: 0;
+  padding-block: max(var(--arabic-card-padding), .36em);
+  line-height: var(--arabic-card-line-height);
+}
+
 .site-app :is(.rules-letter, .sr-mini-tile, .reading-cell, .sp-pos-card),
 .site-app .lesson-content-card .sl-tile,
 .site-app .site-activity-host :is(.mk-letter-tile, .squirrel-letter-sign) {

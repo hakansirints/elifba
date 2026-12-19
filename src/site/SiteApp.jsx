@@ -18,13 +18,14 @@ import LessonReadingSignPage from './pages/LessonReadingSignPage.jsx';
 import LessonReadingTopicPage from './pages/LessonReadingTopicPage.jsx';
 import { READING_TOPICS_BY_ROUTE } from './data/siteReadingTopics.js';
 import LessonEzanPage from './pages/LessonEzanPage.jsx';
-import LessonEzanAmentuPage from './pages/LessonEzanAmentuPage.jsx';
+import LessonEzanPrayerPage from './pages/LessonEzanPrayerPage.jsx';
+import LessonPrayerPage from './pages/LessonPrayerPage.jsx';
 import LessonTesbihatPage from './pages/LessonTesbihatPage.jsx';
 import LessonSurahPage from './pages/LessonSurahPage.jsx';
 import LessonFarzPage from './pages/LessonFarzPage.jsx';
 import TopicHubPage from './pages/TopicHubPage.jsx';
 import SiteShortcutsHelp from './components/SiteShortcutsHelp.jsx';
-import { FocusContext, focusLessons } from './components/FocusNavigation.jsx';
+import { FocusContext, focusLessonsBySection } from './components/FocusNavigation.jsx';
 import SiteDynamicIsland from './components/SiteDynamicIsland.jsx';
 import SiteLessonTrail from './components/SiteLessonTrail.jsx';
 import SiteFeedbackModal, { OPEN_FEEDBACK_EVENT } from './components/SiteFeedbackModal.jsx';
@@ -50,8 +51,6 @@ import './styles/site-lesson-dock.css';
 const SiteActivityPage = lazy(() => import('./pages/SiteActivityPage.jsx'));
 
 const PRAYER_ROUTE_MAP = {
-  '/ders/ezan-duasi': 'ezan-duasi',
-  '/ders/ezan-duasi-amentu': 'ezan-duasi',
   '/ders/amentu': 'amentu',
   '/ders/subhaneke': 'subhaneke',
   '/ders/ettahiyyatu': 'ettahiyyatu',
@@ -127,11 +126,12 @@ function loadLastHomeContext() {
 }
 
 export default function SiteApp({
-  path,
+  path: requestedPath,
   store,
   setStore,
   storageError,
 }) {
+  const path = requestedPath === '/ders/ezan-duasi-amentu' ? '/ders/ezan-duasi' : requestedPath;
   const contentRef = useRef(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [activeSheet, setActiveSheet] = useState(null);
@@ -483,7 +483,18 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
+        onLangChange={handleLangChange}
+        onThemeChange={handleThemeChange}
+        onEffectsChange={handleEffectsChange}
+      />
+    );
+  } else if (path === '/ders/ezan-duasi') {
+    content = (
+      <LessonEzanPrayerPage
+        lang={lang}
+        speed={speed}
+        theme={theme}
+        effects={store.effects}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -492,14 +503,13 @@ export default function SiteApp({
   } else if (PRAYER_ROUTE_MAP[path]) {
     const prayerId = PRAYER_ROUTE_MAP[path];
     content = (
-      <LessonEzanAmentuPage
+      <LessonPrayerPage
         key={`prayer-${prayerId}`}
         prayerId={prayerId}
         lang={lang}
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -512,7 +522,6 @@ export default function SiteApp({
         speed={speed}
         theme={theme}
         effects={store.effects}
-        onGoHome={() => navigate('/')}
         onLangChange={handleLangChange}
         onThemeChange={handleThemeChange}
         onEffectsChange={handleEffectsChange}
@@ -639,7 +648,8 @@ export default function SiteApp({
   }
 
   const activeTrail = path.startsWith('/ders/') ? findLessonTrail(path) : null;
-  const focusIndex = focusLessons.findIndex(lesson => lesson.route === path);
+  const focusLessons = focusLessonsBySection.find(lessons => lessons.some(lesson => lesson.route === path));
+  const focusIndex = focusLessons?.findIndex(lesson => lesson.route === path) ?? -1;
   const hasLessonTrail = focusIndex < 0 && Boolean(activeTrail?.siblings && activeTrail.siblings.length > 1);
 
   return (
@@ -674,7 +684,7 @@ export default function SiteApp({
       <main id="site-main-content" ref={contentRef} tabIndex={-1}>
         <LessonDraft.Provider key={path} value={lessonDraft}>
           <FocusContext.Provider value={{
-            index: focusIndex, de,
+            lessons: focusLessons, index: focusIndex, de,
             openActivities: () => setActiveSheet('games'),
             onComplete: setCompletedInto,
             justCompleted: completedInto === path,
@@ -688,9 +698,7 @@ export default function SiteApp({
       {path.startsWith('/ders/') && <ReadingContinuation key={path} root={contentRef} de={de} />}
 
       {!path.startsWith('/etkinlik/') &&
-        !PRAYER_ROUTE_MAP[path] &&
         !SURAH_ROUTE_MAP[path] &&
-        path !== '/ders/ezan' &&
         path !== '/ders/tesbihat' && (
         <MediaStatus
           lang={lang}
@@ -737,7 +745,7 @@ function ReadingContinuation({ root, de }) {
   const [remaining, setRemaining] = useState(0);
   const next = useRef(null);
   useEffect(() => {
-    const panel = root.current?.querySelector('.sr-stage:has(.spr-grid)');
+    const panel = root.current?.querySelector('.prayer-lesson .lesson-content-card, .sr-stage:has(.spr-grid)');
     if (!panel) return;
     const update = () => {
       const bottom = panel.getBoundingClientRect().bottom;

@@ -9,7 +9,9 @@ import { loadSiteProgress, markLessonCompleted } from '../utils/siteProgress.js'
 import '../styles/site-focus.css';
 
 export const FocusContext = createContext(null);
-export const focusLessons = SITE_ACTIVE_LESSONS.filter(lesson => lesson.sectionId === 1);
+export const focusLessonsBySection = [1, 2].map(sectionId =>
+  SITE_ACTIVE_LESSONS.filter(lesson => lesson.sectionId === sectionId)
+);
 
 export function useFocusSteps(options) {
   const { stride = 1, rows = 0, initialStep } = options;
@@ -43,11 +45,11 @@ export function useRowSelection(rows, activeRow, viewMode, stride = 1) {
 }
 
 export default function FocusNavigation({ stop = stopCurrentAudio, steps }) {
-  const { index, de, blocked, openActivities, onComplete, justCompleted } = useContext(FocusContext);
+  const { lessons, index, de, blocked, openActivities, onComplete, justCompleted } = useContext(FocusContext);
   const dialog = useRef(null);
-  const lesson = focusLessons[index];
-  const previous = focusLessons[index - 1];
-  const next = focusLessons[index + 1];
+  const lesson = lessons[index];
+  const previous = lessons[index - 1];
+  const next = lessons[index + 1];
   const hasActivities = getLessonActivities(lesson.route).length > 0;
   const [missing, setMissing] = React.useState(null);
   const home = de ? 'Startseite' : 'Ana sayfa';
@@ -72,8 +74,8 @@ export default function FocusNavigation({ stop = stopCurrentAudio, steps }) {
       navigate(next.route);
       return;
     }
-    const { lessons } = loadSiteProgress();
-    setMissing(focusLessons.find(item => item !== lesson && lessons[item.route]?.status !== 'done'));
+    const progress = loadSiteProgress();
+    setMissing(lessons.find(item => item !== lesson && progress.lessons[item.route]?.status !== 'done'));
     dialog.current.showModal();
   }
 

@@ -1,5 +1,5 @@
 import React, { useSyncExternalStore } from 'react';
-import { Square, RotateCcw, Play, Pause } from 'lucide-react';
+import { X, RotateCcw, RotateCw, Play, Pause } from 'lucide-react';
 import {
   subscribeAudio,
   getAudioSnapshot,
@@ -7,6 +7,7 @@ import {
   playAudioFile,
   toggleCurrentAudio,
   seekCurrentAudio,
+  skipCurrentAudio,
 } from '../../utils/audioPlayer';
 
 function formatTime(seconds) {
@@ -32,48 +33,58 @@ export default function MediaStatus({ lang }) {
   const action = failed
     ? (de ? 'Erneut versuchen' : 'Tekrar dene')
     : paused ? (de ? 'Fortsetzen' : 'Devam et') : (de ? 'Pausieren' : 'Duraklat');
-  const stop = de ? 'Stoppen' : 'Durdur';
+  const close = de ? 'Player schließen' : 'Ses oynatıcıyı kapat';
+  const back = de ? '5 Sekunden zurück' : '5 saniye geri';
+  const forward = de ? '5 Sekunden vor' : '5 saniye ileri';
 
   return (
     <aside
       className="media-status"
       aria-label={de ? 'Audiowiedergabe' : 'Ses oynatma'}
     >
-      <button
-        type="button"
-        disabled={loading}
-        aria-label={action}
-        title={action}
-        onClick={failed ? () => playAudioFile(state.url, {
-          label: state.label, speed: state.speed, presentation: state.presentation,
-          anchor: state.anchor, video: state.video,
-        }) : toggleCurrentAudio}
-      >
-        {failed ? <RotateCcw size={16} /> : paused || loading ? <Play size={16} /> : <Pause size={16} />}
+      <button type="button" className="media-status-close" onClick={stopCurrentAudio} aria-label={close} title={close}>
+        <X size={18} aria-hidden="true" />
       </button>
-      <div className="media-status-details">
-        <span className="media-status-label" role="status" title={label}>{label}</span>
+      <div className="media-status-controls">
         {!failed && (
-          <div className="media-status-timeline">
-            <input
-              type="range"
-              min={0}
-              max={duration || 1}
-              step="0.1"
-              value={time}
-              disabled={!duration}
-              style={{ '--media-played': `${duration ? time / duration * 100 : 0}%` }}
-              aria-label={de ? 'Wiedergabeposition' : 'Kayıtta ilerle'}
-              aria-valuetext={timestamp}
-              onChange={event => seekCurrentAudio(Number(event.currentTarget.value))}
-            />
-            <time>{timestamp}</time>
-          </div>
+          <button type="button" className="media-status-skip" disabled={loading || !duration}
+            aria-label={back} title={back} onClick={() => skipCurrentAudio(-5)}>
+            <RotateCcw size={24} aria-hidden="true" /><span aria-hidden="true">5</span>
+          </button>
+        )}
+        <button type="button" className="media-status-toggle" disabled={loading}
+          aria-label={action} title={action}
+          onClick={failed ? () => playAudioFile(state.url, {
+            label: state.label, speed: state.speed, presentation: state.presentation,
+            anchor: state.anchor, video: state.video,
+          }) : toggleCurrentAudio}>
+          {failed ? <RotateCcw size={14} /> : paused || loading ? <Play size={14} fill="currentColor" /> : <Pause size={14} />}
+        </button>
+        {!failed && (
+          <button type="button" className="media-status-skip" disabled={loading || !duration}
+            aria-label={forward} title={forward} onClick={() => skipCurrentAudio(5)}>
+            <RotateCw size={24} aria-hidden="true" /><span aria-hidden="true">5</span>
+          </button>
         )}
       </div>
-      <button type="button" onClick={stopCurrentAudio} aria-label={stop} title={stop}>
-        <Square size={15} />
-      </button>
+      <span className={failed ? 'media-status-error' : 'sr-only'} role="status" title={label}>{label}</span>
+      {!failed && (
+        <div className="media-status-timeline">
+          <input
+            type="range"
+            min={0}
+            max={duration || 1}
+            step="0.1"
+            value={time}
+            disabled={!duration}
+            style={{ '--media-played': `${duration ? time / duration * 100 : 0}%` }}
+            aria-label={de ? 'Wiedergabeposition' : 'Kayıtta ilerle'}
+            aria-valuetext={timestamp}
+            onChange={event => seekCurrentAudio(Number(event.currentTarget.value))}
+          />
+          <time>{timestamp}</time>
+        </div>
+      )}
     </aside>
   );
 }

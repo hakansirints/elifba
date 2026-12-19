@@ -1,0 +1,20 @@
+.amentu-preview .sf-shell {
+  padding-block-end: 72px;
+}
+
+.amentu-preview-label {
+  flex: none;
+  color: var(--site-muted);
+  font-size: .8125rem;
+  font-weight: 650;
+}
+
+.amentu-preview .lesson-content-card {
+  min-height: min(440px, 70dvh);
+}
+
+@media (max-width: 600px) {
+  .amentu-preview-label {
+    grid-area: 1 / 2;
+  }
+}

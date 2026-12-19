@@ -260,12 +260,12 @@
   transform: translateX(-50%);
   z-index: 60;
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  grid-template-columns: 44px auto minmax(0, 1fr);
   align-items: center;
   gap: 4px;
-  width: min(360px, calc(100% - 24px));
+  width: min(440px, calc(100% - 20px));
   min-height: 44px;
-  padding: 0 2px;
+  padding: 0 8px 0 2px;
   border: 1px solid var(--site-line);
   border-radius: 12px;
   background: color-mix(in srgb, var(--site-accent) 8%, var(--site-surface));
@@ -286,7 +286,7 @@
   cursor: pointer;
 }
 
-.site-app .media-status button:hover:not(:disabled) {
+.site-app .media-status button:hover:not(:disabled, .media-status-toggle) {
   background: color-mix(in srgb, var(--site-accent) 13%, var(--site-surface));
 }
 
@@ -295,10 +295,47 @@
   cursor: default;
 }
 
-.media-status-details { min-width: 0; }
+.media-status-controls {
+  display: flex;
+  align-items: center;
+}
 
-.media-status-label {
-  display: block;
+.site-app .media-status .media-status-toggle {
+  position: relative;
+  isolation: isolate;
+  color: var(--site-cta-ink);
+}
+
+.media-status-toggle::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--site-cta-bg);
+}
+
+.media-status-toggle:hover:not(:disabled)::before {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--site-accent) 32%, transparent);
+}
+
+.media-status-skip {
+  position: relative;
+}
+
+.media-status-skip span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -40%);
+  font-size: .5625rem;
+  line-height: 1;
+  font-weight: 800;
+}
+
+.media-status-error {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -308,6 +345,7 @@
 }
 
 .media-status-timeline {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -318,6 +356,10 @@
   font-size: .6875rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .media-status-timeline time { display: none; }
 }
 
 .media-status-timeline input {

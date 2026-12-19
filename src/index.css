@@ -292,9 +292,6 @@ main:focus { outline: none; }
 .shape-card { background: var(--surface-f1e5c7, #f1e5c7); border: 2px solid var(--line-e6d6b4, #e6d6b4); border-radius: 14px; min-height: 150px; font-size: 24px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
 .shape-card .font-quran { font-size: 35px; }
 .shape-card.matched { background: var(--surface-edf3e1, #edf3e1); border-color: var(--line-bacfa2, #bacfa2); opacity: 1 !important; }
-.media-status { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 13px; background: #214e3e; color: #fff; box-shadow: 0 4px 18px #183b2830; font-size: 11px; max-width: calc(100% - 24px); }
-.media-status>span { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.media-status button { display: flex; align-items: center; gap: 7px; min-height: 36px; white-space: nowrap; padding: 4px 8px; background: #ffffff16; border-radius: 7px; font-size: 10px; }
 .media-error { background: #81512e; }
 .library-controls { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 28px 0; }
 .library-search { display: flex; align-items: center; gap: 12px; padding: 0 15px; background: var(--surface-ffffff, #fff); border: 1px solid var(--line-dce5d4, #dce5d4); border-radius: 10px; flex: 1; max-width: 410px; }
@@ -336,7 +333,6 @@ main:focus { outline: none; }
   .lesson-topline { gap: 12px; align-items: flex-start; } .lesson-topline .text-link { font-size: 10px; } .lesson-topline .text-link svg { width: 14px; flex-shrink: 0; } .lesson-heading h1 { font-size: 28px; } .lesson-heading p:not(.eyebrow) { font-size: 12px; line-height: 1.7; } .lesson-steps li { padding: 12px 6px; font-size: 10px; gap: 6px; } .lesson-steps li>span { width: 20px; height: 20px; } .explanation-panel { padding: 20px; gap: 11px; } .explanation-panel p { font-size: 12px; } .explanation-panel .button { margin-left: 0; }
   .sample-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; } .sample-card { min-height: 165px; padding: 20px 14px 15px; } .sample-arabic { font-size: 55px; } .lesson-bottom { flex-direction: column; align-items: stretch; gap: 15px; } .lesson-bottom p { font-size: 10px; } .quiz-panel { padding: 20px 16px; } .quiz-panel h2 { font-size: 20px; } .answer-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } .answer-card { min-height: 115px; } .answer-card .sample-arabic { font-size: 48px; } .quiz-actions { gap: 8px; } .quiz-actions .button { font-size: 10px; padding: 9px; } .quiz-actions .text-link { font-size: 11px; } .result-panel { padding: 28px 20px; } .result-panel h2 { font-size: 23px; } .result-actions { flex-direction: column; }
   .games-grid { grid-template-columns: 1fr; } .game-choice { padding: 24px; } .shape-grid { grid-template-columns: repeat(2,1fr); gap: 12px; } .shape-card { min-height: 130px; } .shape-card .font-quran { font-size: 28px; } .shape-game .section-title { flex-wrap: wrap; }
-  .media-status { gap: 7px; padding: 8px 10px; } .media-status>span { max-width: 150px; font-size: 9px; } .media-status>svg { display: none; } .media-status button { font-size: 9px; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 @media(max-width:700px) {

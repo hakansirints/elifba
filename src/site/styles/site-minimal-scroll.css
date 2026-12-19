@@ -366,8 +366,6 @@
 .site-app .position-workshop:has(.train-game-container) .all-letters-top-left { display: none; }
 .site-app .position-workshop:has(.train-game-container) .all-letters-top-bar { justify-content: flex-end; }
 .site-app .train-track-wrap { width: 100% !important; margin-inline: 0 !important; }
-.site-app:has(.train-game-container) .media-status > span { white-space: normal; }
-.site-app:has(.train-game-container) .media-status button { padding-inline: 6px; }
 .site-app .train-track-scene { container-type: inline-size; }
 .site-app .train-wagon-car { width: min(19cqw,114px); }
 .site-app .train-locomotive { width: min(22cqw,122px); }
@@ -388,7 +386,6 @@
   .site-app .train-game-container .train-instruction { gap: 2px; }
   .site-app .train-game-container .train-instruction-text { line-height: 1.15; }
   .site-app .position-workshop:has(.train-game-container) { gap: 3px; }
-  .site-app:has(.train-game-container) .media-status { padding-block: 4px; }
   .site-app:has(.media-status) .activity-drawer-backdrop:has(.train-game-container) .reader-dialog {
     height: calc(100dvh - 65px); margin-bottom: 52px;
   }

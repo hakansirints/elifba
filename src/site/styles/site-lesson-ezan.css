@@ -31,6 +31,16 @@
   color: var(--site-cta-ink, #ffffff);
 }
 
+.lesson-content-heading .sez-pills {
+  max-width: 100%;
+  flex-wrap: wrap;
+  border-radius: 16px;
+}
+
+.lesson-content-heading .sez-pill {
+  min-height: 36px;
+}
+
 .sez-play-primary {
   display: inline-flex;
   align-items: center;
@@ -81,21 +91,22 @@
   flex-wrap: wrap;
 }
 
-/* High-Efficiency 2-Column Ezan Grid */
 .sez-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 .sez-card {
-  padding: 12px 14px;
+  padding-inline: 14px;
   border-radius: 17px;
   background: var(--site-lg-strong);
   border: 1.5px solid var(--site-lg-rim-soft);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "repeat text arabic";
+  align-items: center;
+  gap: 6px 14px;
   text-align: left;
   color: var(--site-ink);
   font: inherit;
@@ -113,23 +124,8 @@
   background: var(--site-tint);
 }
 
-.sez-card.is-span2 {
-  grid-column: 1 / -1;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 11px 16px;
-}
-
-.sez-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
 .sez-repeat {
+  grid-area: repeat;
   min-width: 54px;
   height: 26px;
   padding: 0 9px;
@@ -141,35 +137,20 @@
   white-space: nowrap;
   display: grid;
   place-items: center;
-  flex-shrink: 0;
 }
 
 .sez-ar {
+  grid-area: arabic;
   font-size: calc(var(--sf-ar-size, 40px) * 0.78);
-  line-height: 1.48;
   color: var(--site-ink);
   text-align: right;
-  flex: 1;
 }
 
 .sez-card-text {
+  grid-area: text;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding-top: 5px;
-  border-top: 1px dashed var(--site-lg-rim-soft);
-}
-
-.sez-card.is-span2 .sez-card-text {
-  border-top: 0;
-  padding-top: 0;
-}
-
-.sez-span2-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
 }
 
 .sez-read {
@@ -197,7 +178,29 @@
   opacity: 1;
 }
 
-/* Step 2: Sabah Ezani & Kamet Cards */
+.sez-extras {
+  display: grid;
+  gap: var(--lesson-gap);
+  margin-block-start: 10px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--site-line);
+}
+
+.sez-extras-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sez-extras-header h2 {
+  margin: 0;
+  scroll-margin-block-start: 12px;
+  font-size: clamp(1.05rem, 2vw, 1.4rem);
+  font-weight: 800;
+}
+
 .sez-diff-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -212,6 +215,10 @@
   display: flex;
   flex-direction: column;
   gap: 9px;
+  color: var(--site-ink);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
 }
 
 .sez-diff-card.is-sabah {
@@ -228,8 +235,23 @@
     var(--site-lg-strong);
 }
 
+.sez-diff-card:is(:hover, :focus-visible) {
+  border-color: var(--site-accent);
+}
+
+.sez-diff-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: var(--site-accent);
+}
+
+.sez-diff-card-heading svg { flex: none; }
+
 .sez-diff-tag {
   align-self: flex-start;
+  margin: 0;
   padding: 4px 10px;
   border-radius: 999px;
   font-size: 11px;
@@ -257,13 +279,12 @@
 }
 
 .sez-diff-ar {
-  padding: 10px 14px;
+  padding-inline: 14px;
   border-radius: 14px;
   background: var(--site-lg-card);
   border: 1px solid var(--site-lg-rim-soft);
   text-align: center;
   font-size: calc(var(--sf-ar-size, 40px) * 0.84);
-  line-height: 1.52;
   color: var(--site-ink);
 }
 
@@ -293,14 +314,19 @@
 }
 
 @media (max-width: 780px) {
-  .sez-grid,
   .sez-diff-grid,
   .sez-compare-strip {
     grid-template-columns: 1fr;
   }
 
-  .sez-card.is-span2 {
-    flex-direction: column;
-    align-items: stretch;
+}
+
+@media (max-width: 640px) {
+  .sez-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "repeat arabic"
+      "text text";
+    padding-block-end: var(--arabic-card-padding);
   }
 }
