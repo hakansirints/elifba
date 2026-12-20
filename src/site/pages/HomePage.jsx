@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, ChevronLeft, ChevronRight, Clock, ExternalLink, Gamepad2, GraduationCap,
-  LibraryBig, MessageSquarePlus, Play, RefreshCw, RotateCcw, Search } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Gamepad2, GraduationCap,
+  LibraryBig, MessageSquarePlus, RotateCcw, Search } from 'lucide-react';
 import ElifbaMark from '../../components/common/ElifbaMark.jsx';
 import { openSiteFeedback } from '../components/SiteFeedbackModal.jsx';
-import { nextReading, readingOnEntry, rememberReading } from '../data/homeReadings.js';
+import { readingOnEntry, rememberReading } from '../data/homeReadings.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import { SectionIcon, ActivityIcon } from '../../components/common/GardenIcons.jsx';
 import { sfx } from '../../utils/audioPlayer.js';
 import { navigate, useRoute } from '../../utils/navigation.js';
-import { SITE_MAIN_SECTIONS, SITE_SECTIONS, SITE_ACTIVITIES, SITE_ACTIVE_LESSONS, activityTitle, findNextResumeLesson } from '../data/siteCurriculum.js';
+import { SITE_MAIN_SECTIONS, SITE_SECTIONS, SITE_ACTIVITIES, activityTitle } from '../data/siteCurriculum.js';
 import {
   getActivityEntry,
   resetActivityProgress,
@@ -21,44 +21,28 @@ import '../styles/site-home.css';
 const chapters = SITE_MAIN_SECTIONS.map(section => ({
   ...section,
   topics: SITE_SECTIONS.find(item => item.id === section.id).topics,
-  first: SITE_ACTIVE_LESSONS.find(item => item.sectionId === section.id),
 }));
 
 const banners = {
-  1: { tr: ['Kur’an Harfleri', 'Harfleri tanı, dinle ve tekrar et.'],
-       de: ['Koranbuchstaben', 'Hör dir die Buchstaben an und sprich nach.'] },
-  2: { tr: ['Ezan ve Kâmet', 'Ezanı dinle, metni takip et.'],
-       de: ['Ezan und Kâmet', 'Hör zu und lies den Gebetsruf mit.'] },
-  3: { tr: ['Fâtiha Suresi', 'Namaz surelerini Fâtiha ile tanı.'],
-       de: ['Sure Fâtiha', 'Lerne die erste Sure des Korans kennen.'] },
-  4: { tr: ['32 Farz', 'İslam’ın ve imanın şartlarını keşfet.'],
-       de: ['32 Pflichten', 'Entdecke die Grundlagen des Glaubens.'] },
+  2: { tr: 'Ezan ve Kâmet', de: 'Ezan und Kâmet' },
+  3: { tr: 'Fâtiha Suresi', de: 'Sure Fâtiha' },
+  4: { tr: '32 Farz', de: '32 Pflichten' },
 };
 
 function HomeReading({ de }) {
   const lang = de ? 'de' : 'tr';
-  const [reading, setReading] = useState(() => readingOnEntry(lang));
+  const [reading] = useState(() => readingOnEntry(lang));
   useEffect(() => rememberReading(reading, lang), [reading, lang]);
   const label = reading.type === 'verse'
     ? (de ? 'Koranvers' : 'Ayet meali')
     : (de ? 'Hadith' : 'Hadis-i şerif');
-  const next = de ? 'Nächster Vers oder Hadith' : 'Başka bir ayet veya hadis';
   return (
     <figure className="gp-reading">
-      <div aria-live="polite" aria-atomic="true">
-        <div className="gp-label">
-          {label}{reading.excerpt && <span>{de ? 'Auszug' : 'Alıntı'}</span>}
-        </div>
-        <blockquote>{de ? '„' + reading.text + '“' : '“' + reading.text + '”'}</blockquote>
-        <a href={reading.url} target="_blank" rel="noopener noreferrer"
-          title={de ? 'Quelle in neuem Tab öffnen' : 'Kaynağı yeni sekmede aç'}>
-          {reading.source} <ExternalLink size={13} aria-hidden="true" />
-        </a>
-      </div>
-      <button className="gp-next-reading" aria-label={next} title={next}
-        onClick={() => setReading(current => nextReading(current.url, lang))}>
-        <RefreshCw size={16} aria-hidden="true" />
-      </button>
+      <figcaption className="gp-label">
+        {label}{reading.excerpt && <span>{de ? 'Auszug' : 'Alıntı'}</span>}
+      </figcaption>
+      <blockquote>{de ? '„' + reading.text + '“' : '“' + reading.text + '”'}</blockquote>
+      <cite>{reading.source}</cite>
     </figure>
   );
 }
@@ -136,9 +120,8 @@ export default function HomePage({
   const title = item => de ? item.titleDe : item.titleTr;
   const term = normalize(query);
   const showAll = all || !!term;
-  const resumeInfo = findNextResumeLesson(chapter.id, siteProgress);
-  const first = resumeInfo?.lesson || chapter.first;
-  const [heading, intro] = banners[chapter.id][lang];
+  const chapterTitle = de ? chapter.titleDe : chapter.titleTr;
+  const heading = banners[chapter.id]?.[lang] ?? chapterTitle;
   const start = item => {
     if (!item?.route || item.active === false) return;
     sfx.playStar();
@@ -207,36 +190,13 @@ export default function HomePage({
           <section className="gp-banner">
             <div className="gp-copy">
               <div className="gp-label">
-                <BookOpen size={17} />
+                <BookOpen size={17} aria-hidden="true" />
                 {games ? (de ? 'Aktivitäten' : 'Etkinlikler') : (de ? chapter.labelDe : chapter.labelTr)}
-                {!games && (
-                  <span>
-                    {resumeInfo?.mode === 'resume'
-                      ? `${resumeInfo.index + 1}/${resumeInfo.total} · ${de ? 'Weiter' : 'Kaldığın yer'}`
-                      : resumeInfo?.mode === 'review'
-                        ? (de ? 'Abgeschlossen ✓' : 'Tamamlandı ✓')
-                        : (de ? 'Lektion 1' : '1. Ders')}
-                  </span>
-                )}
               </div>
               <h1>{games ? (de ? 'Spielend lernen' : 'Oynayarak öğren')
                 : heading}</h1>
-              <p>{games ? (de ? 'Wähle ein Spiel und übe die Buchstaben.' : 'Bir oyun seç ve harfleri pekiştir.')
-                : intro}</p>
-              {games || first ? (
-                <button className="gp-start" onClick={() => start(games ? SITE_ACTIVITIES[0] : first)}>
-                  <Play size={16} fill="currentColor" />
-                  {games
-                    ? (de ? SITE_ACTIVITIES[0].de : SITE_ACTIVITIES[0].tr)
-                    : resumeInfo?.mode === 'resume'
-                      ? `${de ? 'Weiter' : 'Devam et'}: ${name(first)}`
-                      : resumeInfo?.mode === 'review'
-                        ? (de ? 'Nochmal üben' : 'Baştan tekrar et')
-                        : (de ? 'Lektion starten' : 'Derse başla')}
-                </button>
-              ) : (
-                <span className="gp-start gp-upcoming"><Clock size={17} />{de ? 'Bald verfügbar' : 'Yakında'}</span>
-              )}
+              {games && <p>{de ? 'Übe die Buchstaben mit Spielen.' : 'Oyunlarla harfleri pekiştir.'}</p>}
+              {!games && heading !== chapterTitle && <p>{chapterTitle}</p>}
             </div>
             <HomeReading key={lang} de={de} />
           </section>

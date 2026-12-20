@@ -411,42 +411,51 @@
 }
 
 .gp .gp-top-reading .gp-banner {
+  --panel-padding: clamp(14px, 2.4vw, 30px);
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: clamp(12px, 2vw, 24px);
-  align-items: center;
-  padding: clamp(12px, 2vw, 24px);
-}
-.gp .gp-top-reading .gp-copy {
-  display: block;
-  width: auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  align-items: stretch;
   padding: 0;
+  border: 1px solid var(--site-line);
+}
+.gp .gp-top-reading :is(.gp-copy, .gp-reading) {
+  display: grid;
+  align-content: center;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: var(--panel-padding);
+  border-radius: 0;
   background: transparent;
   overflow-wrap: anywhere;
 }
+.gp .gp-top-reading .gp-copy {
+  grid-template-columns: minmax(0, 1fr);
+}
 .gp .gp-top-reading .gp-copy .gp-label { display: flex; flex-wrap: wrap; }
 .gp .gp-top-reading .gp-reading {
-  width: auto;
-  margin: 0;
-  padding: 12px 14px;
-  border: 1px solid var(--site-line);
-  border-radius: 15px;
-  background: var(--site-surface);
+  border: 0;
+  border-inline-start: 1px solid var(--site-line);
 }
-.gp .gp-top-reading .gp-reading blockquote { padding-inline-end: 30px; }
-.gp .gp-top-reading .gp-next-reading {
-  top: 6px;
-  right: 6px;
-  background: var(--site-tint);
+.gp .gp-top-reading .gp-reading .gp-label { padding-inline-end: 0; }
+.gp .gp-top-reading .gp-reading cite {
+  color: var(--strong);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 800;
 }
 @media (max-width: 720px), (max-height: 520px) and (orientation: landscape) {
   .gp .gp-top-reading .gp-banner { min-height: 0; border-radius: 20px; }
   .gp .gp-top-reading .gp-copy h1 { margin-block: 4px; font-size: clamp(20px, 4vw, 28px); }
   .gp .gp-top-reading .gp-copy p { display: block; font-size: 13px; }
-  .gp .gp-top-reading .gp-copy .gp-start { margin-top: 8px; max-width: 100%; }
 }
 @media (max-width: 560px) {
   .gp .gp-top-reading .gp-banner { grid-template-columns: minmax(0, 1fr); }
+  .gp .gp-top-reading .gp-reading {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--site-line);
+  }
 }
 
 /* Progress Pills, Activity Progress Bar & Reset Confirmation */
