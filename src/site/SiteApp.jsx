@@ -333,7 +333,6 @@ export default function SiteApp({
         lang={lang}
         theme={theme}
         effects={store.effects}
-        speed={speed}
         initialQuickTab={homeContext.quickTab}
         initialSectionId={homeContext.sectionId}
         returnRoute={lastLesson.current}

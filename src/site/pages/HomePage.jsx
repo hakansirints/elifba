@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, ChevronLeft, ChevronRight, Clock, ExternalLink, Gamepad2, GraduationCap,
-  LibraryBig, MessageSquarePlus, Play, RefreshCw, RotateCcw, Search, Sun, Volume2 } from 'lucide-react';
+  LibraryBig, MessageSquarePlus, Play, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import ElifbaMark from '../../components/common/ElifbaMark.jsx';
 import { openSiteFeedback } from '../components/SiteFeedbackModal.jsx';
 import { nextReading, readingOnEntry, rememberReading } from '../data/homeReadings.js';
 import SiteSettingsMenu from '../../components/common/SiteSettingsMenu.jsx';
 import { SectionIcon, ActivityIcon } from '../../components/common/GardenIcons.jsx';
-import { LETTERS, letterName } from '../../data/alphabetData.js';
-import { playAudioFile, sfx } from '../../utils/audioPlayer.js';
+import { sfx } from '../../utils/audioPlayer.js';
 import { navigate, useRoute } from '../../utils/navigation.js';
 import { SITE_MAIN_SECTIONS, SITE_SECTIONS, SITE_ACTIVITIES, SITE_ACTIVE_LESSONS, activityTitle, findNextResumeLesson } from '../data/siteCurriculum.js';
 import {
@@ -36,7 +35,7 @@ const banners = {
        de: ['32 Pflichten', 'Entdecke die Grundlagen des Glaubens.'] },
 };
 
-function HomeReading({ de, readingRef }) {
+function HomeReading({ de }) {
   const lang = de ? 'de' : 'tr';
   const [reading, setReading] = useState(() => readingOnEntry(lang));
   useEffect(() => rememberReading(reading, lang), [reading, lang]);
@@ -45,7 +44,7 @@ function HomeReading({ de, readingRef }) {
     : (de ? 'Hadith' : 'Hadis-i şerif');
   const next = de ? 'Nächster Vers oder Hadith' : 'Başka bir ayet veya hadis';
   return (
-    <figure className="gp-reading" ref={readingRef} tabIndex={-1}>
+    <figure className="gp-reading">
       <div aria-live="polite" aria-atomic="true">
         <div className="gp-label">
           {label}{reading.excerpt && <span>{de ? 'Auszug' : 'Alıntı'}</span>}
@@ -89,7 +88,6 @@ function pageForItem(items, id, pageSize, field = 'id') {
 
 export default function HomePage({
   lang = 'tr',
-  speed = 1,
   onNavigate,
   ebookHref,
   initialQuickTab = 'sections',
@@ -103,7 +101,6 @@ export default function HomePage({
   const route = useRoute();
   const chapterRef = useRef(null);
   const topicsRef = useRef(null);
-  const readingRef = useRef(null);
   const compact = () => window.matchMedia('(max-width: 720px), (max-height: 520px) and (orientation: landscape)').matches;
   const reveal = (node, block = 'start') => {
     node?.focus({ preventScroll: true });
@@ -135,7 +132,6 @@ export default function HomePage({
   const [gamePage, setGamePage] = useState(() => pageForItem(SITE_ACTIVITIES, history.state?.activityKey ?? initialActivityKey, GAMES_PER_PAGE, 'key'));
   const [confirmActReset, setConfirmActReset] = useState(false);
   const siteProgress = useSiteProgress();
-  const [letter] = useState(() => LETTERS[new Date().getDate() % Math.min(28, LETTERS.length)]);
   const name = item => de ? item.nameDe : item.nameTr;
   const title = item => de ? item.titleDe : item.titleTr;
   const term = normalize(query);
@@ -207,7 +203,7 @@ export default function HomePage({
       </header>
 
       <div className="gp-width gp-content">
-        <div className="gp-top">
+        <div className="gp-top gp-top-reading">
           <section className="gp-banner">
             <div className="gp-copy">
               <div className="gp-label">
@@ -241,20 +237,9 @@ export default function HomePage({
               ) : (
                 <span className="gp-start gp-upcoming"><Clock size={17} />{de ? 'Bald verfügbar' : 'Yakında'}</span>
               )}
-              <button className="gp-mobile-link" onClick={() => reveal(readingRef.current)}>
-                {de ? 'Vers / Hadith und Buchstabe' : 'Ayet / hadis ve günün harfi'} ↓
-              </button>
             </div>
-            <HomeReading readingRef={readingRef} key={lang} de={de} />
+            <HomeReading key={lang} de={de} />
           </section>
-          <button className="gp-daily" disabled={!letter.audio}
-            onClick={() => playAudioFile(letter.audio, {
-              label: letterName(letter, lang), speed, presentation: 'activity',
-            })}>
-            <span className="gp-daily-title"><Sun size={21} />{de ? 'Buchstabe des Tages' : 'Günün Harfi'}</span>
-            <span className="gp-glyph font-quran" lang="ar" dir="rtl">{letter.char}</span>
-            <span className="gp-listen"><Volume2 size={18} />{de ? 'Hören' : 'Dinle'}</span>
-          </button>
         </div>
 
         {games ? (() => {
